@@ -64,7 +64,13 @@
 
 .areaPopup { position: fixed; inset: auto; margin: 0; transform: none; width: min(360px, calc(100vw - 16px)); max-height: calc(100dvh - 16px); overflow-y: auto; border: 0; }
 .areaPopup::backdrop { background: transparent; }
-.areaList > .nameTrigger { display: block; min-height: 24px; margin: 0 auto; border: 0; padding: 2px 4px; background: transparent; color: #94a3b8; font-size: 11px; }
-.noConcernsRow { display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap; min-height: 24px; font-size: 10px; color: #94a3b8; }
-.noConcernsRow label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; color: #cbd5e1; }
-.noConcernsRow input { accent-color: #67e8f9; width: 14px; height: 14px; }
+.areaList > .nameTrigger { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 24px; margin: 0 auto; border: 0; padding: 2px 4px; background: transparent; color: #94a3b8; font-size: 11px; }
+.noConcernsRow { display: flex; width: 100%; flex-direction: column; justify-content: center; align-items: center; gap: 2px; color: #94a3b8; }
+.noConcernsRow > span { font-size: 11px; }
+.noConcernsRow label { display: flex; width: 100%; min-height: 44px; justify-content: center; align-items: center; gap: 8px; cursor: pointer; color: #e2e8f0; font-size: 14px; font-weight: 600; }
+.noConcernsRow input { accent-color: #67e8f9; width: 16px; height: 16px; flex-shrink: 0; }
+
+.figureHalf { position: absolute; inset: 0; }
+.figureHalf > svg { width: 100% !important; height: 100% !important; max-width: none !important; max-height: none !important; }
+
+.emptySelection { margin: 2px 0; text-align: center; color: #94a3b8; font-size: 11px; line-height: 1.4; }

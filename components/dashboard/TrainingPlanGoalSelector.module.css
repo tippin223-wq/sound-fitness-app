@@ -1,0 +1,29 @@
+.root {min-width:0;}
+.label {display:block;font-size:10px;line-height:14px;color:#67e8f9;font-weight:800;}
+.trigger {display:flex;align-items:center;gap:8px;width:100%;min-height:34px;padding:2px 0;border:0;background:none;color:#f1f5f9;text-align:left;cursor:pointer;}
+.trigger strong {min-width:0;font-size:13px;line-height:17px;font-weight:800;}
+.trigger > svg {width:16px;height:16px;flex-shrink:0;margin-left:auto;color:#a5f3fc;}
+.icons {display:inline-flex;align-items:center;gap:3px;flex-shrink:0;color:#fbbf24;}
+.icons svg {width:23px;height:23px;filter:drop-shadow(0 1px 0 #78350f);}
+.icons svg[data-secondary='true'] {color:#fb7185;}
+.popup {position:fixed;left:0;right:0;z-index:40;box-sizing:border-box;padding:12px max(12px,env(safe-area-inset-left));overflow-y:auto;background:linear-gradient(135deg,#173149fa,#071321fa);backdrop-filter:blur(18px);box-shadow:0 12px 25px #0007;color:#e2e8f0;scrollbar-width:thin;}
+.heading {display:flex;align-items:center;gap:7px;font-size:11px;font-weight:800;color:#fde68a;margin-bottom:7px;}
+.heading svg {width:18px;height:18px;}
+.option {display:flex;align-items:center;gap:10px;width:100%;padding:9px 6px;border:0;border-bottom:1px solid #ffffff0c;background:none;color:inherit;text-align:left;cursor:pointer;}
+.option > span:not(.icons):not(.active) {display:grid;gap:2px;min-width:0;flex:1;}
+.option strong {font-size:12px;line-height:17px;}
+.option small {font-size:10px;color:#94a3b8;}
+.option[aria-pressed='true'],.option:hover {background:radial-gradient(ellipse at left,#fbbf241f,transparent 80%);}
+.active {display:inline-flex;align-items:center;gap:3px;font-size:9px;color:#fbbf24;}
+.active svg {width:12px;height:12px;}
+.check {width:18px;height:18px;flex-shrink:0;color:#67e8f9;}
+.trigger:focus-visible,.option:focus-visible {outline:2px solid #67e8f9;outline-offset:2px;}
+
+/* Restore the selected goal's icons as artwork below and behind its name. */
+.trigger {min-height:42px;gap:5px;}
+.selectedGoalContent {position:relative;isolation:isolate;display:inline-grid;align-items:center;min-width:0;min-height:38px;padding:6px 0;}
+.selectedGoalContent strong {position:relative;z-index:1;text-shadow:0 1px 2px #020617,0 2px #020617;}
+.selectedGoalContent .icons {position:absolute;left:50%;top:50%;transform:translate(-50%,-35%);z-index:-1;opacity:.42;pointer-events:none;}
+.selectedGoalContent .icons svg {width:38px;height:38px;}
+
+.selectedGoalContent .icons {transform:translate(-50%,-70%);}

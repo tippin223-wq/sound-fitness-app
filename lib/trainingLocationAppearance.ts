@@ -17,13 +17,21 @@ export const trainingLocationColors = [
 ] as const;
 
 export type TrainingLocationAppearance = {
+  photoUrl?: string;
   icon?: typeof trainingLocationIconBank[number]["id"];
   color?: typeof trainingLocationColors[number]["id"];
 };
 
-export function resolveTrainingLocationAppearance(value?: TrainingLocationAppearance) {
+const locationTypeColors: Record<string, TrainingLocationAppearance["color"]> = {
+  Gym: "blue", "Commercial Gym": "blue", Home: "green", "Apt Gym": "cyan", Outdoors: "gold", Travel: "purple", "Small Space": "rose",
+};
+
+export function resolveTrainingLocationAppearance(value?: TrainingLocationAppearance, locationType?: string) {
+  const colorId = trainingLocationColors.find(color => color.id === value?.color)?.id || locationTypeColors[locationType || ""] || "cyan";
   return {
+    photoUrl: value?.photoUrl?.startsWith("https://") ? value.photoUrl : undefined,
     icon: trainingLocationIconBank.find(icon => icon.id === value?.icon)?.id,
-    color: trainingLocationColors.find(color => color.id === value?.color)?.color || trainingLocationColors[0].color,
+    colorId,
+    color: trainingLocationColors.find(color => color.id === colorId)!.color,
   };
 }

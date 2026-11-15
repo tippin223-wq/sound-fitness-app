@@ -41,3 +41,18 @@ test('plan recommendations and training-day notes carry the saved area precautio
   assert.ok(plan.reasons.some(reason => /Neck: 10\/10.*avoid/.test(reason)));
   assert.ok(plan.days.filter(day => day.training).every(day => /Neck: 10\/10.*avoid/.test(day.notes)));
 });
+
+test('programming guidance changes at the blue, yellow and red boundaries', () => {
+  assert.match(care.trainingAreaCareLabel(3), /precautions.*guidance.*alerts/);
+  assert.match(care.trainingAreaCareLabel(4), /supported, stabilized/);
+  assert.match(care.trainingAreaCareLabel(6), /supported, stabilized/);
+  assert.match(care.trainingAreaCareLabel(7), /avoid loading/);
+  assert.match(care.trainingAreaCareLabel(10), /Avoid involving/);
+});
+
+test('legacy arm muscle selections merge without losing the higher pain rating', () => {
+  const migrated = care.normalizeTrainingAreaPreferences({areas: ['Left Biceps', 'Left Triceps', 'Wrists / hands'], movements: [], adjustments: [], areaCareLevels: {'Left Biceps': 4, 'Left Triceps': 8, 'Wrists / hands': 3}});
+  assert.deepEqual(Array.from(migrated.areas), ['Left Arms', 'Hands']);
+  assert.equal(migrated.areaCareLevels['Left Arms'], 8);
+  assert.equal(migrated.areaCareLevels.Hands, 3);
+});

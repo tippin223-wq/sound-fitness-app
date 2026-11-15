@@ -4,6 +4,18 @@ export type TrainingAreaPreferences = {
   noAreasOfConcern?: boolean;
 };
 
+/** Merge previous upper-arm muscle selections, retaining the highest care level. */
+export function normalizeTrainingAreaPreferences(value: TrainingAreaPreferences): TrainingAreaPreferences {
+  const rename = (area: string) => area.replace(/(Upper arms|Biceps|Triceps)$/, "Arms").replace(/Wrists \/ hands$/, "Hands");
+  const areas = Array.from(new Set((value.areas || []).map(rename)));
+  const levels: Record<string, number> = {};
+  for (const area of value.areas || []) {
+    const level = value.areaCareLevels?.[area];
+    if (typeof level === "number") levels[rename(area)] = Math.max(levels[rename(area)] || 0, level);
+  }
+  return {...value, areas, areaCareLevels: levels};
+}
+
 export function painLevelColor(level: number | undefined): string {
   return level === undefined ? "#64748b" : level >= 7 ? "#f87171" : level >= 4 ? "#fbbf24" : "#67e8f9";
 }
@@ -13,7 +25,7 @@ export function avatarAreaPainLevel(preferences: Partial<TrainingAreaPreferences
   if (preferences?.noAreasOfConcern) return undefined;
   const areasByRegion: Record<string, string[]> = {
     neck: ["Neck"], frontDelt: ["Shoulders"], lateralDelt: ["Shoulders"], rearDelt: ["Shoulders"],
-    biceps: ["Upper arms", "Elbows"], triceps: ["Upper arms", "Elbows"], forearms: ["Forearms", "Wrists / hands"],
+    biceps: ["Arms", "Biceps", "Upper arms", "Elbows"], triceps: ["Arms", "Triceps", "Upper arms", "Elbows"], forearms: ["Forearms", "Hands", "Wrists / hands"],
     chest: ["Chest"], upperChest: ["Chest"], midChest: ["Chest"], lowerChest: ["Chest"],
     lats: ["Back"], traps: ["Back"], rhomboids: ["Back"], lowerBack: ["Back"],
     abs: ["Core"], obliques: ["Core"], glutes: ["Hips"], hipRotators: ["Hips"],
@@ -28,9 +40,9 @@ export function avatarAreaPainLevel(preferences: Partial<TrainingAreaPreferences
 export function trainingAreaCareLabel(level: number | undefined): string {
   if (level === undefined) return "Set care level";
   if (level === 10) return "Avoid involving this area";
-  if (level >= 7) return "High care · major adjustments";
-  if (level >= 4) return "Moderate care · modify as needed";
-  return "Light care · use precautions";
+  if (level >= 7) return "High care · avoid loading this area; review comfortable alternatives with your coach";
+  if (level >= 4) return "Moderate care · favor supported, stabilized exercises, lighter loads and comfortable ranges";
+  return "Light care · use precautions, extra guidance and alerts";
 }
 
 export function trainingAreaCareContext(preferences: Partial<TrainingAreaPreferences> | undefined): string[] {

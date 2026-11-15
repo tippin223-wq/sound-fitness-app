@@ -43,7 +43,7 @@ export function validatePlanningImport(values: Record<string, unknown>): string 
       const items = Array.isArray(value) ? value : record(value) ? value.items : null;
       valid = objects(items) && uniqueIds(items) && items.every(item => text(item.id) && text(item.title));
     }
-    else if (key === "soundFitnessDashboardSupportSignals") valid = Array.isArray(value) && value.length <= 20 && new Set(value).size === value.length && value.every(item => oneOf(item, ["sleep", "stress", "fatigue", "soreness", "recovery", "core", "fuel", "hydration", "weight", "photos", "measurements", "readiness", "benchmarks", "bloodPressure", "bodyScan", "caffeine", "protein", "carbs", "fat", "meals"]));
+    else if (key === "soundFitnessDashboardSupportSignals") valid = Array.isArray(value) && value.length <= 21 && new Set(value).size === value.length && value.every(item => oneOf(item, ["pain", "sleep", "stress", "fatigue", "soreness", "recovery", "core", "fuel", "hydration", "weight", "photos", "measurements", "readiness", "benchmarks", "bloodPressure", "bodyScan", "caffeine", "protein", "carbs", "fat", "meals"]));
     else if (key === SUPPORT_RECORDS_KEY) valid = validSupportHistory(value);
     else if (key === "soundFitnessMealDraft") valid = validMealDraft(value);
     else if (key === "soundFitnessMealTemplates") valid = objects(value) && value.length <= 100 && uniqueIds(value) && value.every(validMealTemplate);
@@ -71,7 +71,7 @@ export function validatePlanningImport(values: Record<string, unknown>): string 
     else if (key === "soundFitnessWorkoutPlans") {
       valid = objects(value) && uniqueIds(value) && value.every(plan => text(plan.id) && text(plan.title) && typeof plan.weekStartDate === "string" && validDateOnly(plan.weekStartDate)
         && optionalText(plan, ["goalsVersion", "goal"])
-        && (plan.settings == null || record(plan.settings) && optionalText(plan.settings, ["createdBy", "split", "weeklyTarget", "primaryFocus", "secondaryFocus", "progression", "phase", "notes"]))
+        && (plan.settings == null || record(plan.settings) && optionalText(plan.settings, ["catalogProgramId", "catalogProgramVersion", "planPreset", "locationSchedule", "linkedGoalId", "createdBy", "split", "weeklyTarget", "primaryFocus", "secondaryFocus", "progression", "phase", "notes"]))
         && objects(plan.days) && uniqueIds(plan.days) && plan.days.every(day => text(day.id) && typeof day.date === "string" && validDateOnly(day.date) && optionalText(day, ["title", "focus", "notes"])
           && objects(day.assignments) && uniqueIds(day.assignments) && day.assignments.every(item => text(item.id) && text(item.templateTitle)
             && optionalText(item, ["templateId", "templateContentVersion", "focus", "notes", "time"]))));

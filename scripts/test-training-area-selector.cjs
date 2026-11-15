@@ -44,8 +44,8 @@ function render(selected, extraProps = {}) {
 test('shared front/back figures reflect the profile model and saved areas without sample heat data', () => {
   const {nodes, Body} = render(['Knees']);
   const figures = nodes.filter(node => node.type === Body);
-  assert.equal(figures.length, 2);
-  assert.deepEqual(figures.map(figure => figure.props.side), ['front', 'back']);
+  assert.equal(figures.length, 4);
+  assert.deepEqual(figures.map(figure => figure.props.side), ['front', 'front', 'back', 'back']);
   for (const figure of figures) {
     assert.equal(figure.props.gender, 'female');
     assert.equal(figure.props.data.find(part => part.slug === 'knees').styles.fill, '#64748b');
@@ -102,4 +102,32 @@ test('drag scrolls with the pointer and suppresses removal only after a drag', (
   blocked = false;
   rail.props.onClickCapture({preventDefault() {blocked = true;}, stopPropagation() {}});
   assert.equal(blocked, false);
+});
+
+test('arms highlight biceps and triceps consistently on both views', () => {
+  const both = render(['Arms'], {careLevels: {Arms: 8}});
+  for (const figure of both.nodes.filter(node => node.type === both.Body)) {
+    assert.equal(figure.props.data.filter(part => part.slug === 'biceps').length, 1);
+    assert.equal(figure.props.data.find(part => part.slug === 'biceps').styles.fill, '#f87171');
+    assert.equal(figure.props.data.find(part => part.slug === 'triceps').styles.fill, '#f87171');
+  }
+  const sided = render(['Left Arms'], {careLevels: {'Left Arms': 7}});
+  const figures = sided.nodes.filter(node => node.type === sided.Body);
+  for (const slug of ['biceps', 'triceps']) assert.deepEqual(figures.map(figure => figure.props.data.find(part => part.slug === slug).styles.fill), ['#1e3448', '#f87171', '#f87171', '#1e3448']);
+});
+
+test('injury and flare-up editors can suppress the no-concerns answer', () => {
+  const {nodes} = render([], {allowNoConcerns: false});
+  assert.equal(nodes.some(node => node.type === 'input' && node.props.type === 'checkbox'), false);
+});
+
+test('goal priorities use gold selections without pain scales or side dialogs',()=>{
+ const {nodes,Body,PainDial,changes}=render(['Chest'],{mode:'priority',allowNoConcerns:false});
+ assert.equal(nodes.filter(node=>node.type===PainDial).length,0);
+ const body=nodes.find(node=>node.type===Body);
+ const chest=body.props.data.find(item=>item.slug==='chest');
+ assert.equal(chest.styles.fill,'#fbbf24');
+ const shoulders=nodes.find(node=>node.props?.['aria-label']==='Toggle Shoulders area');
+ shoulders.props.onClick();assert.deepEqual(changes[0],['Chest','Shoulders']);
+ assert.equal(nodes.some(node=>node.props?.['aria-label']==='Toggle Knees area'),false);
 });

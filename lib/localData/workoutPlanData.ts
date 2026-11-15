@@ -59,7 +59,7 @@ export type LocalPlanDay = {
 };
 
 export type LocalWeeklyPlan = {
-  settings?: { createdBy?: string; split: string; weeklyTarget: string; primaryFocus: string; secondaryFocus: string; progression: string; phase: string; notes: string };
+  settings?: { catalogProgramId?:string;catalogProgramVersion?:string;planPreset?:string; locationSchedule?:string; linkedGoalId?:string; createdBy?: string; split: string; weeklyTarget: string; primaryFocus: string; secondaryFocus: string; progression: string; phase: string; notes: string };
   goalsUpdatedAt?: string;
   goalsVersion?: string;
   id: string;
@@ -692,6 +692,7 @@ export function saveWorkoutPlanConfiguration(input: {
   if (planningRecordVersion(planningKeys.profile) !== input.editor.profileVersion) throw new Error("Profile changed since this editor loaded. Reload the plan editor to review recommendations using your current age, equipment, and training context.");
   if (input.editor.recommendationAge !== profileAge(readPlanning<RecommendationProfile>(planningKeys.profile, {}))) throw new Error("Your age context changed since this editor loaded. Export or keep your open draft, then reopen the plan editor to review current age-based recommendations before saving.");
   const goals = requireSavedGoals();
+  if (input.settings.linkedGoalId && !goals.goalBank?.some(entry=>entry.id===input.settings.linkedGoalId && entry.savedAt && !entry.completedAt)) throw new Error("Choose an available saved goal, or select no linked goal.");
   if (planningRecordVersion(planningKeys.goals) !== input.editor.goalsVersion) throw new Error("Goals changed since this editor loaded. Review current Goals before saving this plan.");
   if (!input.title.trim()) throw new Error("Enter a plan name.");
   const goal = normalizeGoalId(input.goal);

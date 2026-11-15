@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabaseClient";
 import { planningAccountGeneration, planningOnlineSaveState, planningOwner, planningKeys, readPlanning, subscribePlanning, syncPlanning } from "@/lib/planning/store";
 
-export default function ProfileCloudStatus({ hasUnsavedChanges = false }: { hasUnsavedChanges?: boolean }) {
+export default function ProfileCloudStatus({ hasUnsavedChanges = false, quietRoutine = false }: { hasUnsavedChanges?: boolean; quietRoutine?: boolean }) {
   const [state, setState] = useState(planningOnlineSaveState);
   const [identityError, setIdentityError] = useState("");
   const [identitySaved, setIdentitySaved] = useState(false);
@@ -28,7 +28,8 @@ export default function ProfileCloudStatus({ hasUnsavedChanges = false }: { hasU
     // Opening an old app tab must not overwrite a photo changed on the website.
     if (profileVersion === mirroredProfile.current && !identityError) { setIdentitySaved(true); return; }
     const data: Record<string, string | null> = {};
-    if (typeof profile.displayName === "string" && profile.displayName.trim()) data.full_name = profile.displayName.trim();
+    const fullName = [profile.firstName, profile.lastName].filter(value => typeof value === "string" && value.trim()).join(" ").trim() || profile.fullName || profile.displayName;
+    if (typeof fullName === "string" && fullName.trim()) data.full_name = fullName.trim();
     const photo = profile.profileImage;
     const avatarBase = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/avatars/`;
     if (typeof photo === "string" && (photo === "" || photo.startsWith(avatarBase))) { data.avatar_url = photo || null; data.sf_avatar_updated_at = typeof profile.updatedAt === "string" ? profile.updatedAt : new Date().toISOString(); }
@@ -62,6 +63,7 @@ export default function ProfileCloudStatus({ hasUnsavedChanges = false }: { hasU
     return () => window.clearTimeout(timer);
   }, [showConfirmation]);
   const saveProblem = /Retry|Not saved|Sync conflict|needs review/i.test(state.status);
+  if (quietRoutine && !saveProblem && !identityError) return null;
   if (!awaitingConfirmation && !showConfirmation && !saveProblem && !identityError) return null;
   const text = planningOwner() === "local-preview" ? "Local preview · sign in to save online" : hasUnsavedChanges ? "Preparing online save…" : identityError || (saveProblem ? state.status : state.pending ? state.deviceCacheFull ? "Saving online — keep this page open" : "Saving profile online…" : state.status === "Synced" ? identitySaved ? "Saved online" : "Syncing website profile…" : state.status);
   return <div role="status" aria-live="polite" className="fixed bottom-5 left-1/2 z-[100020] max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-xl border border-cyan-100/20 bg-slate-950/95 px-4 py-2 text-center text-sm text-cyan-100 shadow-lg">

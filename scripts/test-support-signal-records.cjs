@@ -62,6 +62,11 @@ test('meter evidence uses actual daily records, keeps zero sets, and excludes fu
   const future = {...pressure,id:'future',date:'2026-11-04',value:130};
   const withPressure=evidence.readBodyCommandEvidence(new Date('2026-11-03T20:00:00Z'), {[schema.SUPPORT_RECORDS_KEY]:[pressure,future]});
   assert.equal(withPressure.bloodPressure.value,'120/80');
+  const areaProfile = {trainingRegressions: {areas: ['Neck', 'Left Forearms'], areaCareLevels: {Neck: 3, 'Left Forearms': 8, Chest: 10}}};
+  assert.equal(evidence.readBodyCommandEvidence(new Date('2026-11-03T20:00:00Z'), {profile: areaProfile}).pain.value, '8/10');
+  areaProfile.trainingRegressions.noAreasOfConcern = true;
+  assert.equal(evidence.readBodyCommandEvidence(new Date('2026-11-03T20:00:00Z'), {profile: areaProfile}).pain.value, '0/10');
+  assert.equal(evidence.readBodyCommandEvidence(new Date('2026-11-03T20:00:00Z'), {}).pain.recorded, false);
 });
 
 test('caffeine validates milligrams and totals only recorded intake for today', () => {

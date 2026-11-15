@@ -35,6 +35,10 @@ export function readBodyCommandEvidence(now = new Date(), values: Readonly<Recor
   };
   const profile = (values[planningKeys.profile] ?? {}) as Record<string, unknown>;
   const weight = typeof profile.currentWeight === "string" || typeof profile.currentWeight === "number" ? String(profile.currentWeight) : "";
+  const painPreferences = profile.trainingRegressions as {areas?: string[]; areaCareLevels?: Record<string, number>; noAreasOfConcern?: boolean} | undefined;
+  const painLevels = (painPreferences?.areas || []).map(area => painPreferences?.areaCareLevels?.[area]).filter((level): level is number => typeof level === "number" && Number.isInteger(level) && level >= 1 && level <= 10);
+  const painRecorded = Boolean(painPreferences?.noAreasOfConcern) || painLevels.length > 0;
+  const painMax = painPreferences?.noAreasOfConcern ? 0 : painLevels.length ? Math.max(...painLevels) : null;
   const measurements = profile.measurements as { progressPhotos?: unknown[] } | undefined;
   const weightUnit = (profile.appPersonalization as { preferredUnitSystem?: string } | undefined)?.preferredUnitSystem === "kg" ? "kg" : "lb";
   const scanCount = Array.isArray(profile.bodyScanImports) ? profile.bodyScanImports.length : 0;
@@ -54,6 +58,7 @@ export function readBodyCommandEvidence(now = new Date(), values: Readonly<Recor
     readiness: { value: readiness === null ? "—/100" : `${readiness}/100`, detail: readiness === null ? "Record signals" : "Today’s estimate", description: "Readiness combines today’s recorded sleep, stress, soreness and fatigue. Missing inputs are excluded; this is a wellness summary, not a medical assessment.", recorded: readiness !== null },
     measurements: { value: String(measurementCount), detail: "Measurements & scans", description: "Enter measurements or upload body composition results, including InBody and other bioelectrical impedance scans.", recorded: measurementCount > 0 || scanCount > 0 },
     benchmarks: { value: String(benchmarkCount), detail: "View benchmarks", description: "Browse your saved exercise benchmarks and record a new baseline.", recorded: benchmarkCount > 0 },
+    pain: {value: painMax === null ? "—/10" : `${painMax}/10`, detail: painPreferences?.noAreasOfConcern ? "No concerns" : "Review areas", description: "Select areas to go easy on and rate pain from 1 to 10. The loader shows the highest recorded area rating, not an average.", recorded: painRecorded},
     caffeine: { value: supportValid ? `${caffeineRows.length ? caffeineTotal.toLocaleString("en-US") : "—"} mg` : "— mg", detail: supportValid ? "Log caffeine" : "Review records", description: !supportValid ? "Review saved support records" : caffeineRows.length ? `${caffeineTotal} mg caffeine logged today across ${caffeineRows.length} entries. Open to add intake or review history.` : "No caffeine recorded today. Log intake in milligrams (mg).", recorded: caffeineRows.length > 0 },
     bodyScan: { value: String(scanCount), detail: scanCount ? "View scans" : "Add scan", description: "Record or import InBody and other body composition results.", recorded: scanCount > 0 },
     bloodPressure: { value: pressure ? `${pressure.value}/${pressure.diastolic}` : "—/—", detail: pressure ? `${pressure.date} · mmHg` : "Record · mmHg", description: "Record systolic and diastolic blood pressure together, in mmHg.", recorded: Boolean(pressure) },

@@ -60,3 +60,23 @@ Do not update an existing `(program_id,version)`. Author v2 and preserve v1 for 
 `scripts/sync-shared-programs.cjs` is read-only by default. `--apply` inserts absent versions in a transaction and never overwrites existing definitions. Run with the website's environment and installed `postgres` module; never commit credentials. Future authoring tooling should call this shared backend rather than migrate content separately between the platforms.
 
 Validation: `node --test scripts/test-shared-programs.mjs scripts/test-program-rewards.cjs`. The SQL suite exercises immutable versions, unfunded budgets, unpublished assets, blocked review enrollment and denied client credit writes. It does not imply that the unfinished live award/equip flow has been tested.
+
+## Category expansion — November 2026
+
+Added 120 structured **review** templates, ten in each of the twelve browsing categories, in `lib/programs/catalog.expansion.json`. Authoring inputs are `scripts/program-category-presets.cjs`; regenerate with `node scripts/expand-shared-programs.cjs`. Each outline has its own movements or food practices, duration and weekly schedule, with progression, evidence requirements and fixed reward tracks. These are starting templates, not individualized prescriptions or approved publications.
+
+The original twenty immutable definitions remain unchanged. Category matching now prioritizes an explicit category (including legacy aliases) rather than incidental goal text: nutrition for muscle gain remains Nutrition. Legacy PR entries are mapped to Strength except the running performance entry.
+
+`/api/program-catalog` serves lightweight additional preview summaries; `?id=` serves one complete review definition on demand. The client merges shared records over local previews by program/version, so published shared definitions take precedence. Preview JSON stays server-side. Enrollment/selection remains restricted to published database programs; no review template is silently published or enrolled.
+
+No database credentials for authoring were available in the app environment. The expansion is reviewable in the local app and on a future code deployment, but has **not** been inserted into the shared website database. The existing sync script now includes both catalogs; its normal `--apply` operation inserts only absent immutable versions and refuses mismatches. Cosmetic asset completion and the established publication checks remain required.
+
+Primary references: CDC adult activity guidance, NIDDK eating/activity guidance, and NHS strength/flexibility guidance, linked in each definition. These sources support general programming principles, not endorsement of any named template or promises of a particular outcome.
+
+## Program card presentation
+
+Cards select existing licensed photography by specific program title/activity before category. Indoor rowing uses a public-domain U.S. Air Force photo, with original source and credit in `public/programs/photo-credits.json`; existing asset credits remain in the news credit files. No endorsement is implied.
+
+The ten-segment difficulty ring is an **editorial estimate of program demand**, not a personalized or clinically validated score. `programPresentation.ts` uses category, weekly frequency and explicit title cues such as foundations, intervals and PR preparation; valid explicit 1–10 catalog scores take precedence when present. It does not use goal duration as a proxy for difficulty. Cards label estimates and expose the method in the meter description.
+
+Scheduled workout totals are counted from authored `activities` where `kind === workout`, excluding recovery, nutrition and other checkpoints. The preview endpoint now includes the unchanged original catalog as well as the expansion, so known shared versions can retain exact counts without fetching all activity payloads into the browser. A shared version without matching local metadata shows its weekly frequency instead of an invented total. Duration comparisons show exact week/day differences from the linked goal.

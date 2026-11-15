@@ -119,7 +119,7 @@
   position: relative;
   overscroll-behavior-y: contain;
   scrollbar-color: rgba(103, 232, 249, .82) rgba(15, 23, 42, .72);
-  scrollbar-gutter: stable;
+  scrollbar-gutter: auto;
   scrollbar-width: thin;
   touch-action: pan-y;
   background:
@@ -698,3 +698,93 @@
 .memberBasics { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin: 8px auto 0; color: #cbd5e1; font-size: 12px; font-weight: 600; line-height: 1.5; }
 .memberBasics > span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
 .memberBasics svg { width: 14px; height: 14px; flex: none; color: #7dd3fc; }
+
+.memberStatsRow { display: flex; align-items: center; gap: 4px; width: 100%; min-width: 0; margin-top: 8px; }
+.memberStatsRail { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; white-space: nowrap; padding-block: 3px; color: #cbd5e1; font-size: 12px; font-weight: 600; }
+.memberStatsRail::-webkit-scrollbar { display: none; }
+.memberStatsRail > span { display: inline-flex; align-items: center; gap: 4px; flex: none; }
+.memberStatsRail > span:first-child { margin-left: auto; }
+.memberStatsRail > span:last-child { margin-right: auto; }
+.memberStatsRail svg { width: 14px; height: 14px; flex: none; color: #7dd3fc; }
+.memberStatsArrow { display: grid; place-items: center; flex: 0 0 28px; height: 32px; border: 0; background: transparent; color: inherit; }
+.memberStatsArrow svg { width: 24px; height: 24px; filter: drop-shadow(0 2px #0009); }
+.memberStatsArrow:focus-visible, .memberStatsRail:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.memberStatsRail svg { color: var(--stats-accent, #7dd3fc); }
+
+/* Question-wide help lives in the title row; collapse its former answer header. */
+.answerSurface [data-profile-option-layout] > div:first-child { display: none; }
+.answerSurface [data-profile-option-layout] .selectionRailGroup { margin-top: 0; }
+
+/* Navigation highlights stay behind labels and never change link geometry. */
+.proceedGoals, .goalsProceedAction { --navigation-aura: #fbbf2466; }
+.proceedGoals > .navigationBackdropIcon, .goalsProceedAction > .navigationBackdropIcon {
+  position: absolute; inset: 50% auto auto 50%; width: 58px !important; height: 58px !important;
+  transform: translate(-50%, -50%); z-index: -1; opacity: 0; pointer-events: none;
+  color: inherit; filter: drop-shadow(0 0 12px var(--navigation-aura)); transition: opacity 160ms ease;
+}
+.proceedGoals:is(:hover, :focus-visible) > .navigationBackdropIcon,
+.goalsProceedAction:is(:hover, :focus-visible) > .navigationBackdropIcon { opacity: .23; }
+.goalsProceedAction:is(:hover, :focus-visible)::before { opacity: 1; }
+
+.memberStatsRow[data-stacked='true'] .memberStatsRail { gap: clamp(10px,3vw,24px); padding-block: 5px; }
+.memberStatsRow[data-stacked='true'] .memberStatsRail > span { flex-direction: column; justify-content: center; gap: 5px; min-width: 48px; font-size: 12px; line-height: 1.2; text-align: center; }
+.memberStatsRow[data-stacked='true'] .memberStatsRail svg { width: 21px; height: 21px; filter: drop-shadow(0 2px 1px #78350f80); }
+
+/* Compact personal-stat cards for the Goals hero. */
+.memberStatsRow[data-stacked='true'] .memberStatsRail { gap: 7px; padding-block: 7px; }
+.memberStatsRow[data-stacked='true'] .memberStatsRail > span { position: relative; isolation: isolate; box-sizing: border-box; justify-content: flex-end; min-width: 64px; min-height: 66px; padding: 34px 9px 9px; border-radius: 10px; border-bottom: 2px solid color-mix(in srgb,var(--stats-accent) 50%,transparent); background: radial-gradient(ellipse at 50% 35%,color-mix(in srgb,var(--stats-accent) 12%,transparent),transparent 80%),linear-gradient(145deg,#ffffff06,#ffffff02); color: #fef3c7; font-size: 12px; font-weight: 800; line-height: 1.2; text-shadow: 0 2px 2px #020617; }
+.memberStatsRow[data-stacked='true'] .memberStatsRail svg { position: absolute; top: 7px; left: 50%; transform: translateX(-50%); width: 40px; height: 40px; z-index: -1; opacity: .38; stroke-width: 1.6; filter: drop-shadow(0 0 7px color-mix(in srgb,var(--stats-accent) 35%,transparent)); }
+
+.memberStatsRow[data-stacked='true'] { margin-top: 4px; }
+.memberStatsRow[data-stacked='true'] .memberStatsRail { gap: 12px; padding-block: 3px; }
+.memberStatsRow[data-stacked='true'] .memberStatsRail > span { min-width: 44px; min-height: 38px; padding: 17px 2px 2px; border: 0; border-radius: 0; background: transparent; box-shadow: none; font-size: 11px; line-height: 1.15; }
+.memberStatsRow[data-stacked='true'] .memberStatsRail svg { top: 0; width: 28px; height: 28px; opacity: .32; filter: drop-shadow(0 0 5px color-mix(in srgb,var(--stats-accent) 25%,transparent)); }
+
+/* Keep every question eyebrow inside a reserved header line, including long titles. */
+.expandedQuestionLayout { grid-template-rows:126px 36px minmax(0,1fr); }
+.rowHeader[data-profile-question-header='true'] { box-sizing:border-box; height:126px; align-content:start; justify-content:initial; padding-top:6px !important; gap:4px; }
+.rowHeader [data-profile-question-title='true'] { display:grid; grid-template-rows:24px minmax(0,1fr); align-content:start; align-items:center; gap:2px; height:80px; min-height:80px; flex:0 0 80px; padding-block:2px; }
+.rowHeader [data-profile-question-title='true'] > p { margin:0; min-height:24px; font-size:clamp(11px,1.5vw,12px) !important; line-height:18px !important; opacity:1; align-self:start; }
+.questionEyebrow { justify-self:center; max-width:100%; }
+.rowHeader [data-profile-question-title='true'] h2 { margin:0; padding-inline:0; font-size:clamp(18px,4.5vw,24px); line-height:1.16; overflow-wrap:normal; }
+
+/* The benchmark rail scrolls sideways; its outer answer must not reserve a vertical bar. */
+.questionScroll:has([aria-label='Current benchmarks']) { scrollbar-width:none; scrollbar-gutter:auto; overflow-x:hidden; padding-block:4px !important; }
+.questionScroll:has([aria-label='Current benchmarks'])::-webkit-scrollbar { display:none; width:0; }
+
+.questionTitleInfo { position:absolute; right:12px; top:calc(50% + 8px); transform:translateY(-50%); display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; color:#a5f3fc; }
+.compositionTitleInfo { display:inline-flex; vertical-align:middle; align-items:center; justify-content:center; width:32px; height:32px; margin-left:5px; color:#a5f3fc; }
+.compositionTitleInfo:focus-visible { outline:2px solid #a5f3fc; outline-offset:2px; border-radius:50%; }
+
+.rowHeader[data-profile-question-header='true'] > [data-profile-question-title='true'] { order:0; }
+.rowHeader[data-profile-question-header='true'] > div:has(> .questionTabs) { order:1; flex-shrink:0; }
+
+.questionArrow, .memberStatsArrow { border:0 !important; border-radius:0 !important; background:none !important; box-shadow:none !important; }
+.questionArrow svg, .memberStatsArrow svg { filter:drop-shadow(0 1px 0 #164e63) drop-shadow(0 2px 0 #083344) drop-shadow(0 4px 3px #020617aa); }
+
+/* Keep height above the compact composition rings. */
+.questionScroll:has(:global(.profile-height-weight-controls)) { padding-block:2px !important; scrollbar-gutter:auto; }
+:global(.profile-height-weight-controls) > div { height:auto; }
+:global(.profile-height-weight-controls) > div:not(:last-child) { padding-block:2px; }
+:global(.profile-height-weight-controls) > div > div:nth-child(2) { margin-top:6px; }
+@media (min-width:560px) {
+ :global(.profile-height-weight-controls) { grid-template-columns:minmax(0,1fr); align-items:start; }
+ :global(.profile-height-weight-controls) > div:last-child { grid-column:1 / -1; }
+}
+
+/* Keep routine question controls within the available viewport height. */
+.overviewQuestion { padding-block:4px !important; }
+.expandedQuestionLayout > .answerArticle { margin-top:4px; max-height:calc(100% - 4px); }
+.answerSurface .selectionRailGroup { margin-top:4px; }
+.answerSurface [data-profile-circular-rating] > div { width:min(100%,clamp(150px,calc(100dvh - 390px),240px)); }
+.answerSurface [data-profile-circular-rating] > p:not(:first-child) { margin-top:4px; line-height:1.3; }
+@media (max-height:620px) {
+ .answerSurface [data-profile-option-card] { padding-block:4px; }
+ .selectionRail { padding-block:3px 6px; }
+ .questionScroll { padding-block:2px !important; }
+}
+
+/* Keep circular preference loaders close to the fixed question navigation. */
+.expandedQuestionLayout > .answerArticle:has([data-profile-circular-rating]) { align-self:stretch; height:100%; max-height:100%; margin-top:0; }
+.expandedQuestionLayout > .answerArticle:has([data-profile-circular-rating]) > .answerSurface { flex:1 1 auto; height:100%; }
+.answerSurface > .questionScroll:has([data-profile-circular-rating]) { display:flex; flex-direction:column; justify-content:flex-start; flex:1 1 auto; height:100%; min-height:0; padding-top:12px !important; }

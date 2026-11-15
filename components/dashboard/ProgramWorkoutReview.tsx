@@ -1,0 +1,13 @@
+"use client";
+import {useEffect,useState} from "react";
+import {CalendarDays,Dumbbell} from "lucide-react";
+import {supabase} from "@/lib/supabaseClient";
+import type {SharedProgram} from "@/lib/programs/types";
+import styles from "./ProgramWorkoutReview.module.css";
+export default function ProgramWorkoutReview({initialProgram,programId,version,onLoad}:{initialProgram:SharedProgram|null;programId:string;version:number;onLoad:(program:SharedProgram)=>void}){
+ const [program,setProgram]=useState(initialProgram?.id===programId?initialProgram:null),[message,setMessage]=useState("");
+ useEffect(()=>{if(program?.id===programId)return;if(!programId){setMessage("Choose a program in step 1 to review its workouts.");return;}let active=true;setMessage("Loading program workouts…");void(async()=>{try{const {data}=await supabase.from("fitness_program_versions").select("definition").eq("program_id",programId).eq("version",version).maybeSingle();let definition=data?.definition as SharedProgram|undefined;if(!definition){const response=await fetch(`/api/program-catalog?id=${encodeURIComponent(programId)}`);if(response.ok)definition=(await response.json()).definition;}if(!active)return;if(!definition){setMessage("Program workouts could not be loaded. Go back and select it again.");return;}setProgram(definition);onLoad(definition);setMessage("");}catch{if(active)setMessage("Program workouts could not be loaded. Please try again.");}})();return()=>{active=false;};},[programId,version]);
+ if(!program)return <p role="status">{message}</p>;
+ const workouts=program.activities.filter(activity=>activity.kind==="workout");
+ return <div className={styles.review}><header><Dumbbell aria-hidden="true"/><div><h2>{program.title}</h2><p>{program.weeks}-week program · {workouts.length} workouts · {program.sessionsPerWeek} per week</p></div></header>{program.status==="review"&&<p className={styles.notice}>Program preview · still in review. This does not enroll you or schedule workouts.</p>}{Array.from({length:program.weeks},(_,index)=><section key={index} className={styles.week}><h3><CalendarDays aria-hidden="true"/>Week {index+1}</h3><div className={styles.workouts}>{workouts.filter(activity=>activity.week===index+1).sort((a,b)=>a.day-b.day).map(activity=><article key={activity.id}><small>Day {activity.day}</small><h4>{activity.title}</h4>{activity.exercises?.map((exercise,index)=><p key={`${exercise.name}-${index}`}><strong>{exercise.name}</strong><span>{exercise.sets} × {exercise.reps} · {exercise.restSeconds}s rest</span></p>)}<details><summary>Session guidance</summary><p>{activity.prescription}</p></details></article>)}</div></section>)}</div>;
+}

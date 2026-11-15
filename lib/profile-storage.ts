@@ -80,10 +80,11 @@ export function getProfileDisplay(
   const email = readString(profile.email, authUser?.email);
   const name =
     readString(
-      profile.displayName,
-      profile.username,
+      `${readString(profile.firstName)} ${readString(profile.lastName)}`.trim(),
       profile.fullName,
       profile.full_name,
+      profile.displayName,
+      profile.username,
       profile.handle,
       metadata.full_name,
       metadata.name,
@@ -149,9 +150,10 @@ export function readSharedProfileSnapshot({
   const username = readString(profile.username, profile.handle, current?.username);
   const displayName =
     readString(
-      profile.displayName,
+      `${readString(profile.firstName)} ${readString(profile.lastName)}`.trim(),
       profile.fullName,
       profile.full_name,
+      profile.displayName,
       username,
       authName,
       current?.displayName,

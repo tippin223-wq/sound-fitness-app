@@ -8,20 +8,26 @@ export default function GoalsHeroInsights({goals, onQuestion}: {
   goals: Partial<GoalState>; onQuestion: (index: number) => void;
 }) {
   const hasDirection = Boolean(goals.planDirections?.length);
+  const date = goals.goalDeadline ? new Date(`${goals.goalDeadline}T12:00:00`).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}) : "";
+  const targets = [goals.planDirections?.includes("Build Muscle") && Number(goals.muscleGain)>0 ? `gain ${goals.muscleGain} lb muscle` : "",goals.planDirections?.includes("Lose Fat") && Number(goals.fatLoss)>0 ? `lose ${goals.fatLoss} lb fat` : ""].filter(Boolean).join(" · ");
+  const frequency=({weekly:"weekly",fortnightly:"every two weeks",monthly:"monthly"} as Record<string,string>)[goals.goalCheckInFrequency || ""];
   const actions = [
-    {Icon: Flag, title: "Set a clear destination", detail: hasDirection && goals.goalDeadline
-      ? "Keep your chosen priorities, measurable targets and review date clear. Use your Goal Bank to track the goals you’re working toward."
-      : "Choose your priorities, decide what success looks like and set a review date.", action: "Define your goals", question: 0},
-    {Icon: CalendarCheck, title: "Build a repeatable routine", detail: "Turn your goals into a plan you can follow consistently. Balance training, nutrition and recovery around your availability.", action: "Set your weekly commitment", question: 4},
-    {Icon: ChartNoAxesCombined, title: "Track, review and adjust", detail: "Record your sessions and relevant support signals. Review progress against your targets, adjust when needed and celebrate completed goals.", action: "Review plan settings", question: 7},
+    {Icon:Flag,title:"Destination",detail:hasDirection ? `${goals.planDirections!.join(" + ")}${targets ? ` · ${targets}` : ""}${date ? ` by ${date}.` : "."}` : "Choose your priorities, measurable targets and a target date.",action:hasDirection ? "Create another goal" : "Define your goals"},
+    {Icon:CalendarCheck,title:"Routine",detail:Number(goals.targetWeeklySessions)>0 ? `${goals.targetWeeklySessions} sessions/week${goals.sessionMinutes ? ` · ${goals.sessionMinutes} min each` : ""}${Number(goals.targetCalories)>0 ? ` · ${goals.targetCalories} cal/day` : ""}. Build your training plan around this commitment.` : "Set your weekly sessions, session length and nutrition targets, then build a repeatable training plan."},
+    {Icon:ChartNoAxesCombined,title:"Review",detail:frequency ? `Check in ${frequency}${date ? `, with a final review ${date}` : ""}. Compare your measurements and training results with your targets; adjust your plan as needed.` : "Choose a check-in frequency. Record training and relevant measurements, review progress and celebrate completed goals."},
   ];
   return <section className={styles.goalActionSummary} aria-labelledby="goal-action-summary-title">
-    <h2 id="goal-action-summary-title">Goal summary</h2>
+    <h2 id="goal-action-summary-title">{goals.activeGoalId && goals.goalTitle ? <><small className={styles.heroActiveTitleLabel}>Active goal</small>{goals.goalTitle}</> : "Goal summary"}</h2>
     <div className={styles.goalActionCards}>
-      {actions.map(({Icon, title, detail, action, question}) => <button type="button" key={title} className={styles.goalActionCard} onClick={() => onQuestion(question)}>
-        <Icon aria-hidden="true" className={styles.goalActionIcon} />
-        <span className={styles.goalActionCopy}><strong>{title}</strong><span className={styles.goalActionDetail}>{detail}</span><span className={styles.goalActionLink}>{action} →</span></span>
-      </button>)}
+      {actions.map(({Icon, title, detail, action}, index) => {
+        const content = <>
+          <Icon aria-hidden="true" className={styles.goalActionIcon} />
+          <span className={styles.goalActionCopy}><strong>{title}</strong><span className={styles.goalActionDetail}>{detail}</span>{index === 0 && <span className={styles.goalActionLink}>{action} →</span>}</span>
+        </>;
+        return index === 0
+          ? <button type="button" key={title} className={styles.goalActionCard} onClick={() => onQuestion(0)}>{content}</button>
+          : <div key={title} className={styles.goalActionCard}>{content}</div>;
+      })}
     </div>
   </section>;
 }

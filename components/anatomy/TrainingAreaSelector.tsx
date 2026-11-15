@@ -11,13 +11,13 @@ const regions: {label: string; slugs: Slug[]}[] = [
   {label: "Neck", slugs: ["neck"]},
   {label: "Shoulders", slugs: ["deltoids"]},
   {label: "Elbows", slugs: []},
-  {label: "Wrists / hands", slugs: ["hands"]},
+  {label: "Hands", slugs: ["hands"]},
   {label: "Back", slugs: ["upper-back","lower-back","trapezius"]},
   {label: "Hips", slugs: ["gluteal","adductors"]},
   {label: "Knees", slugs: ["knees"]},
   {label: "Ankles / feet", slugs: ["ankles","feet"]},
   {label: "Chest", slugs: ["chest"]},
-  {label: "Upper arms", slugs: ["biceps","triceps"]},
+  {label: "Arms", slugs: ["biceps", "triceps"]},
   {label: "Forearms", slugs: ["forearm"]},
   {label: "Core", slugs: ["abs","obliques"]},
   {label: "Thighs", slugs: ["quadriceps","hamstring"]},
@@ -27,10 +27,10 @@ const regions: {label: string; slugs: Slug[]}[] = [
 const singularAreas: Record<string, string> = {
   Shoulders: "shoulder",
   Elbows: "elbow",
-  "Wrists / hands": "wrist / hand",
+  Hands: "hand",
   Knees: "knee",
   "Ankles / feet": "ankle / foot",
-  "Upper arms": "upper arm",
+  Arms: "arm",
   Forearms: "forearm",
   "Calves / shins": "calf / shin",
 };
@@ -41,20 +41,22 @@ function selectedAreaLabel(value: string) {
 }
 
 /** Controlled training preferences on the same 2D figures as the exercise library. */
-export default function TrainingAreaSelector({selected, onChange, bodyModel, careLevels = {}, onCareChange, noConcerns = false, onNoConcernsChange}: {
+export default function TrainingAreaSelector({selected, onChange, bodyModel, careLevels = {}, onCareChange, noConcerns = false, onNoConcernsChange, allowNoConcerns = true, mode = "care"}: {
   selected: string[]; onChange: (areas: string[]) => void; bodyModel: BodyModel;
   careLevels?: Record<string, number>; onCareChange?: (area: string, level: number) => void;
+  allowNoConcerns?: boolean; mode?: "care" | "priority";
   noConcerns?: boolean; onNoConcernsChange?: (checked: boolean) => void;
 }) {
+  const availableRegions = mode === "priority" ? regions.filter(region => !["Elbows","Hands","Knees","Ankles / feet"].includes(region.label)).map(region => region.label === "Hips" ? {...region,label:"Glutes",slugs:["gluteal"] as Slug[]} : region) : regions;
   const sideDialog = useRef<HTMLDialogElement>(null);
   const namePopup = useRef<HTMLDivElement>(null);
   const selectionDrag = useRef<{ pointerId: number; startX: number; scrollLeft: number; dragging: boolean } | null>(null);
   const suppressSelectionClick = useRef(false);
   const toggle = (label: string) => onChange(selected.includes(label) ? selected.filter(item => item !== label) : [...selected, label]);
-  const isPaired = (label: string) => ["Shoulders", "Elbows", "Wrists / hands", "Knees", "Ankles / feet", "Upper arms", "Forearms", "Calves / shins"].includes(label);
+  const isPaired = (label: string) => ["Shoulders", "Elbows", "Hands", "Knees", "Ankles / feet", "Arms", "Forearms", "Calves / shins"].includes(label);
   const hasArea = (label: string) => selected.some(value => value === label || value === `Left ${label}` || value === `Right ${label}`);
   const chooseArea = (label: string) => {
-    if (!isPaired(label)) { toggle(label); return; }
+    if (mode === "priority" || !isPaired(label)) { toggle(label); return; }
     const dialog = sideDialog.current;
     if (!dialog) return;
     dialog.dataset.area = label;
@@ -70,28 +72,29 @@ export default function TrainingAreaSelector({selected, onChange, bodyModel, car
     onChange([...remaining, side === "Both" ? label : `${side} ${label}`]);
     sideDialog.current?.close();
   };
-  const data: ExtendedBodyPart[] = regions.flatMap(region => region.slugs.flatMap(slug => {
-    const sides = isPaired(region.label) ? (["left", "right"] as const) : [undefined];
-    return sides.map(side => {
-      const active = selected.includes(region.label) || selected.includes(`${side === "left" ? "Left" : "Right"} ${region.label}`);
-      const areaKey = selected.includes(region.label) ? region.label : `${side === "left" ? "Left" : "Right"} ${region.label}`;
-      const rating = careLevels[areaKey];
-      const color = painLevelColor(Number.isInteger(rating) && rating >= 1 && rating <= 10 ? rating : undefined);
-      return {slug, side, styles: {fill: active ? color : "#1e3448", stroke: active ? "#fef3c7" : "#94a3b844", strokeWidth: active ? 2 : 1}};
-    });
-  }));
+  // The library merges by slug, so render each visible half with one entry per muscle.
+  // Its path names are screen-left/right; anatomical left reverses on the front view.
+  const dataForHalf = (view: "front" | "back", half: "left" | "right"): ExtendedBodyPart[] => availableRegions.flatMap(region => {
+    const anatomicalSide = view === "front" ? (half === "left" ? "Right" : "Left") : (half === "left" ? "Left" : "Right");
+    const areaKey = selected.includes(region.label) ? region.label : `${anatomicalSide} ${region.label}`;
+    const active = selected.includes(areaKey);
+    const rating = careLevels[areaKey];
+    const color = mode === "priority" ? "#fbbf24" : painLevelColor(Number.isInteger(rating) && rating >= 1 && rating <= 10 ? rating : undefined);
+    return region.slugs.map(slug => ({slug, styles: {fill: active ? color : "#1e3448", stroke: active ? "#fef3c7" : "#94a3b844", strokeWidth: active ? 2 : 1}}));
+  });
   return <div className={styles.root}>
 
     <div className={styles.figures}>
       {(["front","back"] as const).map(side => <div key={side} className={styles.figureColumn}>
         <span className={styles.sideLabel}>{side}</span>
         <div className={styles.figure} onPointerDown={event => event.stopPropagation()} onPointerUp={event => event.stopPropagation()}>
-          <Body data={data} side={side} gender={bodyModel} scale={.7} defaultFill="#142436" defaultStroke="#94a3b844" defaultStrokeWidth={1} border="#94a3b866" hiddenParts={["hair"]} onBodyPartPress={part => { const region = regions.find(item => item.slugs.includes(part.slug as Slug)); if (region) chooseArea(region.label); }} />
+          {(["left", "right"] as const).map(half => <div key={half} className={styles.figureHalf} style={{clipPath: half === "left" ? "inset(0 50% 0 0)" : "inset(0 0 0 50%)"}}><Body data={dataForHalf(side, half)} side={side} gender={bodyModel} scale={.7} defaultFill="#142436" defaultStroke="#94a3b844" defaultStrokeWidth={1} border="#94a3b866" hiddenParts={["hair"]} onBodyPartPress={part => { const region = availableRegions.find(item => item.slugs.includes(part.slug as Slug)); if (region) chooseArea(region.label); }} /></div>)}
 
         </div>
       </div>)}
     </div>
     <p className={styles.hint}>Tap an area on either outline. Tap again to remove it.</p>
+    {!selected.length && <p className={styles.emptySelection}>No areas selected</p>}
     <div className={styles.areaList}>
       <button type="button" className={styles.nameTrigger} aria-haspopup="dialog" onClick={event => {
         const popup = namePopup.current;
@@ -102,17 +105,16 @@ export default function TrainingAreaSelector({selected, onChange, bodyModel, car
         const rect = popup.getBoundingClientRect();
         popup.style.left = `${Math.max(8, Math.min(window.innerWidth - rect.width - 8, anchor.left + anchor.width / 2 - rect.width / 2))}px`;
         popup.style.top = `${anchor.bottom + rect.height + 6 <= window.innerHeight - 8 ? anchor.bottom + 6 : Math.max(8, anchor.top - rect.height - 6)}px`;
-      }}>Choose an area by name</button>
-      <div ref={namePopup} popover="auto" className={styles.areaPopup} role="dialog" aria-label="Choose areas to go easy on">
-        <div className={styles.areaChoices}>{regions.map(region => <button key={region.label} type="button" aria-label={`Toggle ${region.label} area`} aria-pressed={hasArea(region.label)} onClick={() => chooseArea(region.label)}>{region.label}</button>)}</div>
+      }}><span>Choose an area by name</span><svg aria-hidden="true" viewBox="0 0 20 20" width="14" height="14" fill="none"><path d="m5 7 5 5 5-5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg></button>
+      <div ref={namePopup} popover="auto" className={styles.areaPopup} role="dialog" aria-label={mode === "priority" ? "Choose priority areas" : "Choose areas to go easy on"}>
+        <div className={styles.areaChoices}>{availableRegions.map(region => <button key={region.label} type="button" aria-label={`Toggle ${region.label} area`} aria-pressed={hasArea(region.label)} onClick={() => chooseArea(region.label)}>{region.label}</button>)}</div>
         <button type="button" className={styles.popupDone} onClick={() => namePopup.current?.hidePopover()}>Done</button>
       </div>
     </div>
-    {!selected.length && <div className={styles.noConcernsRow}>
-      <span>No areas selected</span>
+    {!selected.length && allowNoConcerns && <div className={styles.noConcernsRow}>
       <label><input type="checkbox" checked={noConcerns} onChange={event => onNoConcernsChange?.(event.target.checked)} />No areas of concern</label>
     </div>}
-    <div className={styles.selected} hidden={!selected.length} aria-live="polite" aria-label="Selected areas to go easy on"
+    <div className={styles.selected} hidden={!selected.length} aria-live="polite" aria-label={mode === "priority" ? "Selected priority areas" : "Selected areas to go easy on"}
       onPointerDown={event => {
         if ((event.target as HTMLElement).closest("input,button,[role=slider]")) { event.stopPropagation(); return; }
         if (event.pointerType !== "mouse" || event.button !== 0) return;
@@ -158,7 +160,7 @@ export default function TrainingAreaSelector({selected, onChange, bodyModel, car
       {selected.length ? selected.map(label => {
         const raw = careLevels[label];
         const level = Number.isInteger(raw) && raw >= 1 && raw <= 10 ? raw : undefined;
-        return <div key={label} className={styles.careControl}>
+        return mode === "priority" ? <button key={label} type="button" onClick={() => toggle(label)} aria-label={`Remove ${selectedAreaLabel(label)} priority`}>{selectedAreaLabel(label)} <span aria-hidden="true">×</span></button> : <div key={label} className={styles.careControl}>
           <AreaPainDial label={selectedAreaLabel(label)} value={level} onChange={next => onCareChange?.(label, next)} />
           <button type="button" className={styles.removeArea} onClick={() => toggle(label)} aria-label={`Remove ${selectedAreaLabel(label)} from areas to go easy on`}>×</button>
         </div>;

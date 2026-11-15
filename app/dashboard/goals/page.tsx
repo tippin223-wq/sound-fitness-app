@@ -1,8 +1,13 @@
 "use client";
 
+import { CalendarMonthIcon } from "@/components/dashboard/CalendarMonthHeading";
+import { calendarMonthColor } from "@/lib/calendar-themes";
+import { goalScheduleDefaults } from "@/lib/planning/goalScheduleDefaults";
+import { goalDirectionLimits } from "@/lib/planning/goalDirectionLimits";
 import Link from "next/link";
 import Image from "next/image";
-import { UserRound, ClipboardList, ChevronLeft, ChevronRight, Apple, Flag, Info, Trophy, Medal, Cake, Ruler, Scale, PersonStanding, CalendarCheck, CalendarDays, CalendarRange } from "lucide-react";
+import { createPortal } from "react-dom";
+import { BicepsFlexed, Flame, Dumbbell, HeartPulse, Activity, HeartHandshake, TrendingUp, UserRound, ClipboardList, ArrowLeftRight, ChevronLeft, ChevronRight, ChevronDown, X, Apple, Flag, Info, Trophy, Medal, Cake, Ruler, Scale, PersonStanding, CalendarCheck, CalendarDays, CalendarRange, RotateCcw } from "lucide-react";
 import {
 
   type CSSProperties,
@@ -24,10 +29,29 @@ import DashboardTabIcon from "@/components/dashboard/DashboardTabIcon";
 import { sessionRewardSummary, sessionRewardLabel } from "@/lib/planning/sessionRewards";
 import { readPlanning, planningKeys, planningOwner, planningAccountGeneration, planningRecordVersion, planningSnapshot, subscribePlanning } from "@/lib/planning/store";
 import { normalizeGoalId, normalizeGoals, savedGoalsIssue, saveGoalsRecord, type GoalState, type GoalId } from "@/lib/planning/goals";
-import { completeBankGoal, validGoalBank } from "@/lib/planning/goalBank";
+import { publishedGoalsView, activateBankGoal, completeBankGoal, validGoalBank } from "@/lib/planning/goalBank";
 import profileStyles from "@/components/profile/ProfileHero.module.css";
+import MemberStatsRail from "@/components/profile/MemberStatsRail";
 import PhysicalReadinessMeter from "@/components/profile/PhysicalReadinessMeter";
 import GoalsHeroInsights from "@/components/dashboard/GoalsHeroInsights";
+import {applyStrengthBenchmarkFloors,strengthBenchmarkValues} from "@/lib/planning/strengthBenchmarkGoals";
+import {withProfileBenchmarks,applyBenchmarkEdits,type BenchmarkEdits,recentBenchmarks} from "@/lib/planning/recentBenchmarks";
+import {readStatsWorkoutLogs} from "@/lib/planning/statsSource";
+import {nutritionSuggestionDefaults,nutritionTargetChoice,nutritionSuggestions as calculateNutritionSuggestions} from "@/lib/planning/nutritionSuggestions";
+import {nutritionTargetLimits} from "@/lib/planning/nutritionTargetLimits";
+import { goalCalorieSuggestion } from "@/lib/planning/goalCalorieSuggestion";
+import {derivedGoalWeight} from "@/lib/planning/derivedGoalWeight";
+import GoalWeightFigure from "@/components/dashboard/GoalWeightFigure";
+import { profileCompositionReference } from "@/lib/compositionReference";
+import GoalRealismMeter from "@/components/dashboard/GoalRealismMeter";
+import GoalRecap from "@/components/dashboard/GoalRecap";
+import { boundedDailyTargets, withDailyTargetDefaults } from "@/lib/planning/dailyTargetRecommendations";
+import GoalDailyTargetRail from "@/components/dashboard/GoalDailyTargetRail";
+import GoalScheduleDial from "@/components/dashboard/GoalScheduleDial";
+import TrainingAreaSelector from "@/components/anatomy/TrainingAreaSelector";
+import GoalBankSummaryRow from "@/components/dashboard/GoalBankSummaryRow";
+import GoalNameField from "@/components/dashboard/GoalNameField";
+import GoalCheckInDates from "@/components/dashboard/GoalCheckInDates";
 import GoalDateDots from "@/components/dashboard/GoalDateDots";
 
 import type { TrainingAreaPreferences } from "@/lib/trainingAreaCare";
@@ -39,7 +63,7 @@ import { localDate, validDateOnly } from "@/lib/planning/dates";
 import { goalDateMilestones } from "@/lib/planning/goalDateMilestones";
 import { goalNumber } from "@/lib/planning/goalNumbers";
 import { usePlanningDay } from "@/lib/planning/usePlanningDay";
-import { planGoalsNeedReview, inspectWorkoutPlans, createWorkoutPlan } from "@/lib/localData/workoutPlanData";
+import { planGoalsNeedReview, inspectWorkoutPlans } from "@/lib/localData/workoutPlanData";
 import { ROUTES } from "@/lib/routes";
 
 type JsonObject = Record<string, unknown>;
@@ -189,6 +213,8 @@ const goalCards: Array<{
     phaseType: "Performance block",
   },
 ];
+
+const directionIndicatorIcons = {"Build Muscle": BicepsFlexed, "Lose Fat": Flame, Strength: Dumbbell, Maintain: Scale, "General Health": HeartPulse, Mobility: PersonStanding, Conditioning: Activity, Recovery: HeartHandshake, Performance: TrendingUp};
 
 const planDirectionVisualStyles: Record<
   GoalId,
@@ -478,12 +504,13 @@ const buildGoalsFromProfile = (profile: ProfileSnapshot): GoalState => {
     primaryGoal: normalizeGoalId(profile.primaryGoal) || "General Health",
     secondaryGoal: normalizeGoalId(profile.secondaryGoal) || "",
     constraintGoal: "Recovery-aware training",
+    goalStartDate: localDate(),
     goalDeadline: profile.goalDeadline,
     goalMilestones: profile.goalMilestones,
     goalPriorityRanking: profile.goalPriorityRanking || "Strength, recovery, consistency",
     currentWeight: profile.currentWeight,
     goalWeight: profile.goalWeight,
-    targetWeeklySessions: profile.sessionsPerWeek || "4",
+    targetWeeklySessions: profile.sessionsPerWeek || "",
     targetWeeklySets: "48",
     targetProtein: "150",
     targetSteps: profile.stepsGoal || "8000",
@@ -502,7 +529,7 @@ const getProfileSnapshot = (): ProfileSnapshot => {
   const fallback = defaultProfile();
 
   return {
-    displayName: getString(profile, ["displayName", "fullName", "name"], fallback.displayName),
+    displayName: getString(profile, ["fullName", "displayName", "name"], fallback.displayName),
     primaryGoal: getString(profile, ["primaryGoal", "goal", "goalMode"], fallback.primaryGoal),
     secondaryGoal: getString(profile, ["secondaryGoal"], fallback.secondaryGoal),
     planDirections: normalizePlanDirections(
@@ -555,6 +582,7 @@ function Field({
 }
 
 function MetricSliderField({
+  bare = false,
   accent = "rgb(103,232,249)",
   defaultValue,
   helper,
@@ -566,6 +594,7 @@ function MetricSliderField({
   suffix,
   value,
 }: {
+  bare?: boolean;
   accent?: string;
   defaultValue: number;
   helper: string;
@@ -588,7 +617,7 @@ function MetricSliderField({
   };
 
   return (
-    <div className="rounded-[24px] border border-white/10 bg-white/[0.045] p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+    <div className={bare ? "px-2 py-1" : "rounded-[24px] border border-white/10 bg-white/[0.045] p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-[10px] font-black uppercase tracking-[0.18em] text-slate-400">
@@ -774,7 +803,7 @@ function GoalOrbiterIcon({
 }
 
 export default function GoalsPage() {
-  const { profile: memberIdentity } = useProfile();
+  const { profile: memberIdentity, updateProfile: updateMemberProfile } = useProfile();
   usePlanningDay();
   useSyncExternalStore(subscribePlanning, planningSnapshot, planningSnapshot);
   useSyncExternalStore(subscribePlanning, cloudHistorySnapshot, serverCloudHistory);
@@ -805,26 +834,39 @@ export default function GoalsPage() {
     return () => observer.disconnect();
   }, []);
   const [activeGoalOrbiterIndex, setActiveGoalOrbiterIndex] = useState(0);
+  const [furthestGoalQuestion,setFurthestGoalQuestion]=useState(0);
+  useEffect(()=>{setFurthestGoalQuestion(current=>Math.max(current,activeGoalOrbiterIndex));},[activeGoalOrbiterIndex]);
   const [hoveredDirectionInfo, setHoveredDirectionInfo] = useState<GoalId | null>(null);
   const [pinnedDirectionInfo, setPinnedDirectionInfo] = useState<GoalId | null>(null);
-  const [planNotice, setPlanNotice] = useState("");
   const [highlightedDirection, setHighlightedDirection] = useState(0);
+  const [checkInHelpOpen, setCheckInHelpOpen] = useState(false);
+  const [strengthHelpOpen, setStrengthHelpOpen] = useState(false);
+  const [nutritionHelpOpen,setNutritionHelpOpen]=useState(false);
+  const [goalRecapOpen,setGoalRecapOpen]=useState(false);
+  const [restartGoalOpen,setRestartGoalOpen]=useState(false);
+  const [confirmedGoalSteps,setConfirmedGoalSteps]=useState<Record<number,string>>({});
+  const [goalIdeasOpen, setGoalIdeasOpen] = useState(false);
+  const [directionLimitOpen, setDirectionLimitOpen] = useState(false);
   const [planDirectionMessage, setPlanDirectionMessage] = useState("");
   const [planDirectionScrolling, setPlanDirectionScrolling] = useState(false);
   const [masterJourneyExpanded, setMasterJourneyExpanded] = useState(false);
   const [openMasterJourney, setOpenMasterJourney] = useState<string | null>(null);
   const [savedMessage, setSavedMessage] = useState("");
+  const [expandedBankGoal, setExpandedBankGoal] = useState<string | null>(null);
+  const [openGoalBankGroup,setOpenGoalBankGroup]=useState<"working"|"completed">("working");
   const [goalCelebration, setGoalCelebration] = useState("");
   const [savedSnapshot, setSavedSnapshot] = useState("");
+  const publishedGoals = useMemo(() => publishedGoalsView(savedSnapshot ? JSON.parse(savedSnapshot) as GoalState : {}), [savedSnapshot]);
   const goalsVersionRef = useRef(planningRecordVersion(planningKeys.goals));
   const accountRef = useRef(planningOwner());
   const generationRef = useRef(planningAccountGeneration());
   const goalsRef = useRef(goals);
   const savedRef = useRef(savedSnapshot);
+  const freshGoalDraftKey = () => `soundFitnessFreshGoalDraft:${planningOwner() || "preview"}`;
   useEffect(() => { goalsRef.current = goals; savedRef.current = savedSnapshot; }, [goals, savedSnapshot]);
   useEffect(() => subscribePlanning(() => {
-    if (savedRef.current && JSON.stringify(goalsRef.current) === savedRef.current) {
-      const record = { ...buildGoalsFromProfile(getProfileSnapshot()), ...normalizeGoals(readPlanning(planningKeys.goals, {})) } as GoalState;
+    if (!window.sessionStorage.getItem(freshGoalDraftKey()) && savedRef.current && JSON.stringify(goalsRef.current) === savedRef.current) {
+      const record = withDailyTargetDefaults({ ...buildGoalsFromProfile(getProfileSnapshot()), ...normalizeGoals(readPlanning(planningKeys.goals, {})) }, asRecord(readLocal("soundFitnessProfile"))) as GoalState;
       goalsVersionRef.current = planningRecordVersion(planningKeys.goals);
       accountRef.current = planningOwner(); generationRef.current = planningAccountGeneration();
       setGoals(record); setSavedSnapshot(JSON.stringify(record));
@@ -860,8 +902,13 @@ export default function GoalsPage() {
     goalsVersionRef.current = planningRecordVersion(planningKeys.goals);
       accountRef.current = planningOwner(); generationRef.current = planningAccountGeneration();
     setProfile(profileSnapshot);
-    setGoals(nextGoals);
-    setSavedSnapshot(JSON.stringify(nextGoals));
+    const initializedGoals = withDailyTargetDefaults(nextGoals, asRecord(readLocal("soundFitnessProfile"))) as GoalState;
+    let freshDraft: GoalState | null = null;
+    try { const raw=window.sessionStorage.getItem(freshGoalDraftKey()); if(raw) freshDraft=JSON.parse(raw) as GoalState; } catch { /* Ignore an unreadable tab-local draft. */ }
+    const restored=freshDraft ? {...freshDraft,goalBank:initializedGoals.goalBank} : initializedGoals;
+    goalsRef.current=restored;
+    setGoals(restored);
+    setSavedSnapshot(JSON.stringify(initializedGoals));
   }, []);
 
   useEffect(() => {
@@ -872,6 +919,10 @@ export default function GoalsPage() {
     };
   }, []);
 
+  useEffect(() => {
+    if (window.sessionStorage.getItem(freshGoalDraftKey())) window.sessionStorage.setItem(freshGoalDraftKey(),JSON.stringify(goals));
+  }, [goals]);
+
   const selectedDirections = useMemo(
     () => normalizePlanDirections(goals.planDirections, goals.goalMode),
     [goals.goalMode, goals.planDirections],
@@ -879,12 +930,6 @@ export default function GoalsPage() {
   const primaryDirection = selectedDirections[0];
   const secondaryDirection = selectedDirections[1];
   const activeDirection = primaryDirection || goals.primaryGoal;
-  const selectedGoalCard = useMemo(
-    () =>
-      goalCards.find((goal) => goal.id === activeDirection) ||
-      goalCards[4],
-    [activeDirection],
-  );
   const scrollbarTheme = getPlanDirectionScrollbarTheme(selectedDirections);
   const planDirectionScrollbarStyle = {
     "--plan-scroll-from": scrollbarTheme.from,
@@ -923,7 +968,7 @@ export default function GoalsPage() {
       ? [goals.goalPriorityRanking, ...goalPriorityOptions]
       : [...goalPriorityOptions];
   const displayName = profile.displayName.trim() || "Member";
-  const memberName = getString(memberIdentity, ["displayName", "fullName", "name"], displayName);
+  const memberName = getString(memberIdentity, ["fullName", "displayName", "name"], displayName);
   const memberPhoto = getString(memberIdentity, ["profileImage", "avatarUrl"], "");
   const memberHandle = getString(memberIdentity, ["username", "handle"], memberName.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 24)).replace(/^@+/, "");
   const memberBirthday = getString(memberIdentity, ["birthday"], "");
@@ -1021,7 +1066,7 @@ export default function GoalsPage() {
         : (currentIndex + 1) % goalsHeaderLinks.length,
     );
   };
-  const goalsOrbiterRows = ["Goals Overview","Your Goals","Goal Bank","Plan Bank","Proceed to training plans"].map(label=>({label}));
+  const goalsOrbiterRows = ["Goals Overview","Your Goals","Goal Bank","Proceed to training plans"].map(label=>({label}));
   const activeGoalsOrbiterRowIndex = Math.max(
     0,
     Math.min(activeGoalsOrbiterRow, goalsOrbiterRows.length - 1),
@@ -1236,8 +1281,8 @@ export default function GoalsPage() {
   const renderGoalsHeroRow = () => (
     <section aria-label="Goals hero row" data-goals-orbiter-row="0" className={styles.hero}>
       <nav className={styles.heroPageNavigation} aria-label="Profile setup pages">
-        <Link href={ROUTES.dashboard.profile} className={styles.heroProfileLink}><ChevronLeft aria-hidden="true" /><UserRound aria-hidden="true" /><span>Back to profile</span></Link>
-        <Link href={ROUTES.dashboard.trainingPlans} className={styles.heroPlansLink}><span>Training plans</span><ClipboardList aria-hidden="true" /><ChevronRight aria-hidden="true" /></Link>
+        <Link href={ROUTES.dashboard.profile} className={styles.heroProfileLink}><ChevronLeft aria-hidden="true" /><UserRound aria-hidden="true" /><span className={styles.navigationLabel}><UserRound aria-hidden="true" className={styles.navigationBackdropIcon} /><span>Back to profile</span></span></Link>
+        <Link href={ROUTES.dashboard.trainingPlans} className={styles.heroPlansLink}><span className={styles.navigationLabel}><ClipboardList aria-hidden="true" className={styles.navigationBackdropIcon} /><span>Training plans</span></span><ClipboardList aria-hidden="true" /><ChevronRight aria-hidden="true" /></Link>
       </nav>
       <header className={styles.heroIdentityHeader}>
       <Link href={ROUTES.dashboard.profile} className={styles.heroIdentity} aria-label={`Open ${memberName}'s profile`}>
@@ -1246,28 +1291,78 @@ export default function GoalsPage() {
       </Link>
         <div className={styles.heroPhysicalReadiness}><PhysicalReadinessMeter preferences={memberIdentity.trainingRegressions as TrainingAreaPreferences | undefined} /></div>
       </header>
-      <p className={styles.heroMemberBasics} aria-label="Member basics">
+      <MemberStatsRail stacked
+        accent="#fcd34d"
+        heightCm={numericHeight === null ? null : numericHeight * (metricHeight ? 1 : 2.54)}
+        weightKg={goalNumber(getString(memberIdentity, ["currentWeight", "weight"], "")) === null ? null : Number(getString(memberIdentity, ["currentWeight", "weight"], "")) / (metricHeight ? 1 : 2.2046226218)}
+      >
         <span><Cake aria-hidden="true" />{memberAge !== null && memberAge >= 0 && memberAge <= 120 ? `${memberAge} yrs` : "Age not set"}</span>
         <span><PersonStanding aria-hidden="true" />{memberGender || "Gender not set"}</span>
         <span><Ruler aria-hidden="true" />{memberHeight || "Height not set"}</span>
         <span><Scale aria-hidden="true" />{getString(memberIdentity, ["currentWeight", "weight"], "") ? `${getString(memberIdentity, ["currentWeight", "weight"], "")} ${metricHeight ? "kg" : "lb"}` : "Weight not set"}</span>
-      </p>
+      </MemberStatsRail>
 
-      <GoalsHeroInsights goals={goals} onQuestion={index => {setActiveGoalOrbiterIndex(index); setGoalsOrbiterRow(1);}} />
+      <GoalsHeroInsights goals={publishedGoals} onQuestion={index => {setActiveGoalOrbiterIndex(index); setGoalsOrbiterRow(1);}} />
     </section>
   );
 
-  const requireSequentialGoalEditing = false;
+  const requireSequentialGoalEditing = true;
   const hasPositiveTarget = (value: unknown) => (goalNumber(value) ?? 0) > 0;
+  const confirmationValues: Record<number,string> = {
+    3:JSON.stringify([goals.targetWeeklySessions,goals.sessionMinutes,goals.targetWeeklySets]),
+    4:goals.goalCheckInFrequency || "",
+    5:"skip",
+    6:JSON.stringify([goals.targetCalories,goals.targetProtein,goals.targetCarbs,goals.targetFat,goals.targetFiber,goals.waterGoal]),
+    7:JSON.stringify([goals.currentWeight,goals.goalWeight,goals.muscleGain,goals.fatLoss,goals.goalDeadline]),
+  };
+  const hasStrengthTarget=[goals.benchTarget,goals.squatTarget,goals.deadliftTarget,...(goals.additionalTargets || []).map(target=>target.value)].some(hasPositiveTarget);
+  const stepConfirmed=(index:number)=>confirmedGoalSteps[index] === confirmationValues[index];
   const questionRequirements = [
     { complete: Boolean(goals.goalTitle?.trim() && validDateOnly(goals.goalDeadline) && goals.goalDeadline >= localDate(today)), prompt: "Name your goal and choose a target date." },
     { complete: selectedDirections.length > 0, prompt: "Select a first choice for your goal direction." },
-    { complete: Boolean(goals.goalCheckInFrequency), prompt: "Choose your check-in frequency." },
-    { complete: hasPositiveTarget(goals.goalWeight), prompt: "Set your goal weight." },
-    { complete: [goals.targetWeeklySessions, goals.sessionMinutes, goals.targetWeeklySets, goals.targetSleep].every(hasPositiveTarget), prompt: "Set weekly sessions, time per session, weekly sets, and target sleep." },
-    { complete: [goals.stepsGoal, goals.waterGoal, goals.benchTarget, goals.squatTarget, goals.deadliftTarget, goals.pullupTarget].some(hasPositiveTarget), prompt: "Set at least one daily or strength target." },
-    { complete: [goals.targetCalories, goals.targetProtein, goals.targetCarbs, goals.targetFat, goals.targetFiber].some(hasPositiveTarget), prompt: "Set at least one nutrition target." },
+    { complete: Boolean(goals.wholeBodyPriority || goals.priorityAreas?.length), prompt: "Choose priority areas or whole-body training." },
+    { complete: stepConfirmed(3) && [goals.targetWeeklySessions, goals.sessionMinutes, goals.targetWeeklySets].every(hasPositiveTarget), prompt: "Set weekly sessions, time per session, and weekly sets." },
+    { complete: stepConfirmed(4) && Boolean(goals.goalCheckInFrequency), prompt: "Choose your check-in frequency." },
+    { complete: hasStrengthTarget || stepConfirmed(5), prompt: "Set a strength target or skip this optional question." },
+    { complete: stepConfirmed(6) && [goals.targetCalories, goals.targetProtein, goals.targetCarbs, goals.targetFat, goals.targetFiber, goals.waterGoal].some(hasPositiveTarget), prompt: "Set at least one nutrition or water target." },
+    { complete: stepConfirmed(7) && hasPositiveTarget(goals.goalWeight), prompt: "Set your goal weight." },
+    { complete: true, prompt: "Review your goal recap and difficulty." },
   ];
+
+  const canOpenGoalQuestion = (index:number) => index >= 0 && index < questionRequirements.length && questionRequirements.slice(0,index).every(requirement=>requirement.complete);
+  const navigateGoalQuestion = (index:number) => { if(canOpenGoalQuestion(index)) setActiveGoalOrbiterIndex(index); };
+  const canConfirmTrainingSchedule = activeGoalOrbiterIndex === 3 && canOpenGoalQuestion(3) && [goals.targetWeeklySessions,goals.sessionMinutes,goals.targetWeeklySets].every(hasPositiveTarget);
+  const canConfirmNutrition = activeGoalOrbiterIndex === 6 && canOpenGoalQuestion(6) && [goals.targetCalories,goals.targetProtein,goals.targetCarbs,goals.targetFat,goals.targetFiber,goals.waterGoal].some(hasPositiveTarget);
+  const canConfirmBodyTarget = activeGoalOrbiterIndex === 7 && canOpenGoalQuestion(7) && hasPositiveTarget(goals.goalWeight);
+  const canConfirmCurrentQuestion = canConfirmTrainingSchedule || canConfirmNutrition || canConfirmBodyTarget;
+  const continueGoalQuestion = () => {
+    if(canConfirmBodyTarget) {
+      setConfirmedGoalSteps(current=>({...current,7:confirmationValues[7]}));
+      setActiveGoalOrbiterIndex(8);
+      return;
+    }
+    if(canConfirmNutrition) {
+      setConfirmedGoalSteps(current=>({...current,6:confirmationValues[6]}));
+      setActiveGoalOrbiterIndex(7);
+      return;
+    }
+    if(canConfirmTrainingSchedule) {
+      setConfirmedGoalSteps(current=>({...current,3:confirmationValues[3]}));
+      setActiveGoalOrbiterIndex(4);
+    } else navigateGoalQuestion(activeGoalOrbiterIndex+1);
+  };
+
+  const startNewGoal = (source:GoalState = goals) => {
+    const fresh = buildGoalsFromProfile(defaultProfile());
+    const reset: GoalState = {...fresh, goalBank:source.goalBank, activeGoalId:`new-goal:${crypto.randomUUID()}`,goalSavedAt:"",goalTitle:"",goalStartDate:localDate(today),goalDeadline:"",planDirections:[],primaryGoal:"General Health",secondaryGoal:"",goalMode:"",priorityAreas:[],wholeBodyPriority:false,goalCheckInFrequency:"",muscleGain:"",fatLoss:"",strengthGain:"",benchTarget:"0",squatTarget:"0",deadliftTarget:"0",additionalTargets:[],strengthTargetsVersion:"1",nutritionCustomTargets:[]};
+    goalsRef.current=reset;
+    window.sessionStorage.setItem(freshGoalDraftKey(),JSON.stringify(reset));
+    setGoals(reset);
+    setConfirmedGoalSteps({});
+    setFurthestGoalQuestion(0);
+    setActiveGoalOrbiterIndex(0);
+    setSavedMessage("");
+  };
 
   const renderGoalOrbiterRow = (questions: Record<string, ReactNode>) => {
     const goalDirectionCompletion = calculateCompletion([
@@ -1285,12 +1380,7 @@ export default function GoalsPage() {
       goals.targetProtein,
       goals.targetSleep,
     ]);
-    const signalCompletion = calculateCompletion([
-      weeklySets,
-      favoriteCount,
-      goals.benchmarkGoal,
-      goals.goalMilestones,
-    ]);
+
     const goalStageStatus = goals.goalCheckInFrequency || "Choose a frequency";
     const goalOrbiterCards: Array<{
       completion: number;
@@ -1325,6 +1415,22 @@ export default function GoalsPage() {
         tone: "border-cyan-200/28 bg-cyan-300/10 text-cyan-50",
         wash: "from-cyan-300/26 via-blue-300/12 to-transparent",
       },
+      { completion: goals.wholeBodyPriority || goals.priorityAreas?.length ? 100 : 0, helper: "Choose body areas you want to prioritize.", icon: "scale", label: "Training Priorities", references: [], stat: goals.wholeBodyPriority ? "Whole body" : goals.priorityAreas?.join(", ") || "Choose areas", targetId: "goal-priority-areas", tone: "border-amber-200/30 text-amber-50", wash: "from-amber-300/24 to-transparent" },
+      {
+        completion: weeklyTargetCompletion,
+        helper: "Weekly sessions, session length, estimated sets, and sleep.",
+        icon: "calendar",
+        label: "Training & Recovery",
+        references: [
+          `${goals.targetWeeklySessions || 0} sessions/week`,
+          `${goals.targetWeeklySets || 0} sets/week`,
+          `${goals.targetSleep || 0} hours sleep`,
+        ],
+        stat: `${goals.targetWeeklySessions || 0} sessions/wk`,
+        targetId: "weekly-targets",
+        tone: "border-sky-200/28 bg-sky-300/10 text-sky-50",
+        wash: "from-sky-300/24 via-violet-300/12 to-transparent",
+      },
       {
         completion: goalStageCompletion,
         helper: "Choose how often to review progress toward this goal.",
@@ -1339,6 +1445,22 @@ export default function GoalsPage() {
         targetId: "goal-stage",
         tone: "border-amber-200/30 bg-amber-300/10 text-amber-50",
         wash: "from-amber-300/26 via-orange-300/12 to-transparent",
+      },
+      {
+        completion: 100,
+        helper: "Optional compound lift targets.",
+        icon: "signal", label: "Strength Targets", references: [],
+        stat: "Set strength targets", targetId: "daily-strength-targets",
+        tone: "border-amber-200/30 bg-amber-300/10 text-amber-50",
+        wash: "from-amber-300/26 via-orange-300/12 to-transparent",
+      },
+      {
+        completion: calculateCompletion([goals.targetProtein, goals.waterGoal, goals.targetCalories, goals.targetCarbs, goals.targetFat, goals.targetFiber]),
+        helper: "Set your own daily nutrition targets and review them with your plan.",
+        icon: "nutrition", label: "Nutrition Goals", references: [],
+        stat: goals.targetProtein ? `${goals.targetProtein} g protein / day` : "Set daily targets",
+        targetId: "nutrition-goals", tone: "border-emerald-200/28 bg-emerald-300/10 text-emerald-50",
+        wash: "from-emerald-300/24 via-teal-300/12 to-transparent",
       },
       {
         completion: bodyTargetCompletion,
@@ -1356,51 +1478,11 @@ export default function GoalsPage() {
         wash: "from-emerald-300/24 via-teal-300/12 to-transparent",
       },
       {
-        completion: weeklyTargetCompletion,
-        helper: "Weekly sessions, session length, estimated sets, and sleep.",
-        icon: "calendar",
-        label: "Training & Recovery",
-        references: [
-          `${goals.targetWeeklySessions || 0} sessions/week`,
-          `${goals.targetWeeklySets || 0} sets/week`,
-          `${goals.targetSleep || 0} hours sleep`,
-        ],
-        stat: `${goals.targetWeeklySessions || 0} sessions/wk`,
-        targetId: "weekly-targets",
-        tone: "border-sky-200/28 bg-sky-300/10 text-sky-50",
-        wash: "from-sky-300/24 via-violet-300/12 to-transparent",
+        completion: 100, helper: "Review your complete goal and its estimated difficulty before saving.",
+        icon: "signal", label: "Goal Recap & Difficulty", references: [], stat: "Review and save",
+        targetId: "goal-recap", tone: "border-amber-200/30 text-amber-50", wash: "from-amber-300/24 to-transparent",
       },
-      {
-        completion: calculateCompletion([goals.stepsGoal, goals.waterGoal, goals.benchTarget, goals.squatTarget, goals.deadliftTarget, goals.pullupTarget]),
-        helper: "Choose daily activity and compound lift targets.",
-        icon: "signal", label: "Daily & Strength Targets", references: [],
-        stat: "Set daily and lift targets", targetId: "daily-strength-targets",
-        tone: "border-amber-200/30 bg-amber-300/10 text-amber-50",
-        wash: "from-amber-300/26 via-orange-300/12 to-transparent",
-      },
-      {
-        completion: calculateCompletion([goals.targetProtein, goals.waterGoal, goals.targetCalories, goals.targetCarbs, goals.targetFat, goals.targetFiber]),
-        helper: "Set your own daily nutrition targets and review them with your plan.",
-        icon: "nutrition", label: "Nutrition Goals", references: [],
-        stat: goals.targetProtein ? `${goals.targetProtein} g protein / day` : "Set daily targets",
-        targetId: "nutrition-goals", tone: "border-emerald-200/28 bg-emerald-300/10 text-emerald-50",
-        wash: "from-emerald-300/24 via-teal-300/12 to-transparent",
-      },
-      {
-        completion: signalCompletion,
-        helper: "Weekly volume, saved exercises, benchmarks, and milestones.",
-        icon: "signal",
-        label: "Goal-to-Plan Summary",
-        references: [
-          `${weeklySets} weekly sets`,
-          `${favoriteCount} saved exercise targets`,
-          goals.benchmarkGoal || "Benchmark open",
-        ],
-        stat: `${completion}% weekly volume`,
-        targetId: "goal-signals",
-        tone: "border-fuchsia-200/28 bg-fuchsia-300/10 text-fuchsia-50",
-        wash: "from-fuchsia-300/24 via-cyan-300/12 to-transparent",
-      },
+
     ];
     const activeIndex =
       ((activeGoalOrbiterIndex % goalOrbiterCards.length) +
@@ -1409,40 +1491,52 @@ export default function GoalsPage() {
     const missingQuestion = requireSequentialGoalEditing
       ? questionRequirements.findIndex((requirement, index) => index < activeIndex && !requirement.complete)
       : -1;
+    const activeBankGoal = goals.goalBank?.find(entry => entry.id === goals.activeGoalId);
+    const savedStart = goals.goalStartDate ? new Date(`${goals.goalStartDate}T12:00:00`) : activeBankGoal ? new Date(activeBankGoal.createdAt) : today;
+    const goalStart = Number.isFinite(savedStart.getTime()) ? savedStart : today;
+    const goalStartLabel = goalStart.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+    const goalEnd = goals.goalDeadline ? new Date(`${goals.goalDeadline}T12:00:00`) : null;
+    const goalDurationDays = goalEnd && Number.isFinite(goalEnd.getTime())
+      ? Math.round((Date.UTC(goalEnd.getFullYear(),goalEnd.getMonth(),goalEnd.getDate()) - Date.UTC(goalStart.getFullYear(),goalStart.getMonth(),goalStart.getDate())) / 86400000)
+      : null;
     return (
       <section className={styles.goalOrbitSurface}>
         <div className={styles.goalOrbitHeader}>
-          <p className={styles.goalRowEyebrow}>Your goals</p>
-          <h2 className={styles.goalQuestionTitle}>{goalOrbiterCards[activeIndex].label}</h2>
-          <nav className={styles.goalOrbitIndicators} aria-label="Goal category indicators">
+          <p className={styles.goalRowEyebrow}><Flag aria-hidden="true" className={styles.eyebrowBackdropIcon} /><span>Your goals</span></p><button type="button" className={styles.restartGoal} aria-label="Start a new goal" title="Start a new goal" aria-haspopup="dialog" onClick={()=>setRestartGoalOpen(true)}><RotateCcw aria-hidden="true"/></button>
+          <h2 className={styles.goalQuestionTitle} data-locked={missingQuestion >= 0}>{goalOrbiterCards[activeIndex].label}{activeIndex === 7 && <button type="button" className={styles.checkInTitleInfo} popoverTarget="body-target-information" aria-label="About body target estimates"><Info aria-hidden="true"/></button>}{activeIndex === 6 && <button type="button" className={styles.checkInTitleInfo} aria-label="Nutrition estimate assumptions" aria-haspopup="dialog" onClick={()=>setNutritionHelpOpen(true)}><Info aria-hidden="true"/></button>}{activeIndex === 0 && <button type="button" className={styles.checkInTitleInfo} aria-label="Ideas for creating a goal" aria-haspopup="dialog" onClick={() => setGoalIdeasOpen(true)}><Info aria-hidden="true" /></button>}{activeIndex === 5 && <button type="button" className={styles.checkInTitleInfo} aria-label="About strength targets" aria-haspopup="dialog" onClick={() => setStrengthHelpOpen(true)}><Info aria-hidden="true" /></button>}{activeIndex === 4 && <button type="button" className={styles.checkInTitleInfo} aria-label="About check-in frequency" aria-haspopup="dialog" onClick={() => setCheckInHelpOpen(true)}><Info aria-hidden="true" /></button>}</h2>
+          <nav className={styles.goalOrbitIndicators} aria-label="Goal category indicators" onPointerDown={event => event.stopPropagation()} onPointerUp={event => event.stopPropagation()}>
             {goalOrbiterCards.map((card, index) => (
               <button
                 key={card.label}
                 type="button"
                 aria-label={`Show ${card.label}`}
                 aria-pressed={activeIndex === index}
-                onClick={() => setActiveGoalOrbiterIndex(index)}
+                data-current-step={index === (questionRequirements.some(requirement=>!requirement.complete) ? questionRequirements.findIndex(requirement=>!requirement.complete) : questionRequirements.length - 1)}
+                disabled={!canOpenGoalQuestion(index)}
+                onClick={() => navigateGoalQuestion(index)}
                 title={card.label}
               ><GoalOrbiterIcon name={card.icon} className="h-5 w-5" /></button>
             ))}
           </nav>
           <nav className={styles.goalQuestionArrows} aria-label="Goal question navigation">
-            <button type="button" aria-label="Previous goal question" onClick={() => setActiveGoalOrbiterIndex((activeIndex - 1 + goalOrbiterCards.length) % goalOrbiterCards.length)}><ChevronLeft aria-hidden="true" /></button>
+            <button type="button" aria-label="Previous goal question" disabled={activeIndex === 0} onClick={() => setActiveGoalOrbiterIndex(activeIndex - 1)}><ChevronLeft aria-hidden="true" /></button>
             <span>Question {activeIndex + 1} of {goalOrbiterCards.length}</span>
-            <button type="button" aria-label="Next goal question" onClick={() => setActiveGoalOrbiterIndex((activeIndex + 1) % goalOrbiterCards.length)}><ChevronRight aria-hidden="true" /></button>
+            <button type="button" aria-label="Next goal question" className={(canConfirmCurrentQuestion || canOpenGoalQuestion(activeIndex + 1)) && activeIndex === furthestGoalQuestion ? styles.availableQuestionNext : undefined} disabled={!canConfirmCurrentQuestion && !canOpenGoalQuestion(activeIndex + 1)} onClick={continueGoalQuestion}><ChevronRight aria-hidden="true" /></button>
           </nav>
         </div>
 
         <div className={styles.goalOrbitStage}>
           <article key={activeIndex} className={styles.goalOrbitCard} aria-current="page" aria-label={`Active ${goalOrbiterCards[activeIndex].label}`}>
             <div className={styles.goalQuestionContent} onPointerDown={event => event.stopPropagation()} onPointerUp={event => event.stopPropagation()}>
-              {missingQuestion >= 0 && <div className="mx-2 mb-3 rounded-lg border border-amber-200/25 p-3 text-sm text-amber-100">
-                <p>Complete question {missingQuestion + 1} to unlock editing. {questionRequirements[missingQuestion].prompt}</p>
-                <button type="button" className="mt-2 min-h-8 font-bold underline" onClick={() => setActiveGoalOrbiterIndex(missingQuestion)}>Go to question {missingQuestion + 1}</button>
+              {activeIndex > 0 && <div className={styles.activeGoalContext} aria-label="Current goal and date range">
+                <div className={styles.activeGoalNameRow}><strong className={styles.questionTitleArtwork}><span className={styles.goalNameBackdropIcons} aria-hidden="true">{selectedDirections.slice(0,2).map((direction,index)=>{const Icon=directionIndicatorIcons[direction];return <Icon key={direction} data-priority={index}/>;})}</span>{goals.goalTitle?.trim() || "Name your goal in question 1"}</strong></div>
+                <span className={styles.goalContextDateRange}><span className={styles.goalContextDate} style={{color:calendarMonthColor(goalStart.getMonth())}}><span className={styles.goalDateMonth}><CalendarMonthIcon month={goalStart.getMonth()}/>{goalStart.toLocaleDateString("en-US",{month:"long"})}</span> {goalStart.getDate()}</span><span aria-hidden="true">–</span>{goalEnd && Number.isFinite(goalEnd.getTime()) ? <span className={styles.goalContextDate} style={{color:calendarMonthColor(goalEnd.getMonth())}}><span className={styles.goalDateMonth}><CalendarMonthIcon month={goalEnd.getMonth()}/>{goalEnd.toLocaleDateString("en-US",{month:"long"})}</span> {goalEnd.getDate()}</span> : <span>Choose a target date</span>}{goalDurationDays !== null && goalDurationDays >= 0 && <span>· {goalDurationDays} {goalDurationDays === 1 ? "day" : "days"}</span>}</span>
               </div>}
-              <fieldset disabled={missingQuestion >= 0} className="m-0 min-w-0 border-0 p-0 disabled:opacity-55">
+              <fieldset disabled={missingQuestion >= 0} aria-label={missingQuestion >= 0 ? `Complete question ${missingQuestion + 1} to unlock this question` : undefined} className={`m-0 min-w-0 border-0 p-0 ${styles.goalAnswerFieldset}`}>
                 {questions[goalOrbiterCards[activeIndex].targetId]}
               </fieldset>
+              {[5].includes(activeIndex) && <div className={styles.goalConfirmationRow}><button type="button" disabled={missingQuestion >= 0 || (activeIndex === 3 && ![goals.targetWeeklySessions,goals.sessionMinutes,goals.targetWeeklySets].every(hasPositiveTarget)) || (activeIndex === 6 && ![goals.targetCalories,goals.targetProtein,goals.targetCarbs,goals.targetFat,goals.targetFiber,goals.waterGoal].some(hasPositiveTarget)) || (activeIndex === 7 && !hasPositiveTarget(goals.goalWeight))} onClick={()=>{setConfirmedGoalSteps(current=>({...current,[activeIndex]:confirmationValues[activeIndex]}));setActiveGoalOrbiterIndex(activeIndex+1);}}>{activeIndex === 7 ? "Looks good" : activeIndex === 5 && !hasStrengthTarget ? "Skip" : "Next"}<ChevronRight aria-hidden="true"/></button></div>}
+
             </div>
           </article>
         </div>
@@ -1483,6 +1577,10 @@ export default function GoalsPage() {
     if (card) slider.scrollTo({left: card.offsetLeft - slider.offsetLeft - (slider.clientWidth - card.offsetWidth) / 2, behavior: "smooth"});
   };
   const togglePlanDirection = (direction: GoalId) => {
+    if (!selectedDirections.includes(direction) && selectedDirections.length >= 2) {
+      setDirectionLimitOpen(true);
+      return;
+    }
     setGoals((current) => {
       const currentDirections = normalizePlanDirections(
         current.planDirections,
@@ -1509,6 +1607,7 @@ export default function GoalsPage() {
 
       return {
         ...current,
+        ...(!alreadySelected && direction === "Build Muscle" && !current.muscleGain ? {muscleGain: String(Math.min(2,goalDirectionLimits(current.goalStartDate,current.goalDeadline).muscleGain))} : {}),
         goalMode: nextDirections[0] || current.goalMode,
         planDirections: nextDirections,
         primaryGoal: nextDirections[0] || current.primaryGoal,
@@ -1526,12 +1625,18 @@ export default function GoalsPage() {
     setSavedMessage("");
   };
 
-  const saveGoals = useCallback(() => {
-    const nextDirections = normalizePlanDirections(goals.planDirections, goals.goalMode);
-    const stepsGoal = goals.stepsGoal || goals.targetSteps;
+  const saveGoals = useCallback((candidate: GoalState = goals) => {
+    let recentLiftHistory = {};
+    try {recentLiftHistory=recentBenchmarks(readStatsWorkoutLogs());} catch { /* Preserve manually recorded benchmark context when history needs review. */ }
+    const benchmarkProfile=asRecord(readLocal("soundFitnessProfile"));
+    candidate=applyStrengthBenchmarkFloors(candidate,strengthBenchmarkValues(applyBenchmarkEdits(withProfileBenchmarks(recentLiftHistory,benchmarkProfile),benchmarkProfile.benchmarkHistoryEdits as BenchmarkEdits),benchmarkProfile));
+    const nextDirections = normalizePlanDirections(candidate.planDirections, candidate.goalMode);
+    const stepsGoal = candidate.stepsGoal || candidate.targetSteps;
     const nextGoals = {
-      ...goals, ...normalizeGoals(goals),
+      ...candidate, ...normalizeGoals(boundedDailyTargets(candidate)),
+      bodyCompositionReference: candidate.bodyCompositionReference || profileCompositionReference(benchmarkProfile),
       planDirections: nextDirections,
+      goalStartDate: candidate.goalStartDate || localDate(),
       targetSteps: stepsGoal,
       stepsGoal,
       updatedAt: new Date().toISOString(),
@@ -1541,20 +1646,22 @@ export default function GoalsPage() {
       ...storedProfile,
       primaryGoal: nextGoals.primaryGoal,
       secondaryGoal: nextDirections[1] || "",
-      goalMode: nextDirections[0] || goals.goalMode,
+      goalMode: nextDirections[0] || candidate.goalMode,
       planDirections: nextDirections,
-      goalDeadline: goals.goalDeadline,
-      goalMilestones: goals.goalMilestones,
-      goalPriorityRanking: goals.goalPriorityRanking,
-      motivationFocus: goals.motivationFocus,
-      goalMotivation: goals.motivationFocus,
-      planDirectionNotes: goals.planDirectionNotes,
-      currentWeight: goals.currentWeight,
-      goalWeight: goals.goalWeight,
+      trainingPriorityAreas: nextGoals.priorityAreas || [],
+      wholeBodyPriority: Boolean(nextGoals.wholeBodyPriority),
+      goalDeadline: candidate.goalDeadline,
+      goalMilestones: candidate.goalMilestones,
+      goalPriorityRanking: candidate.goalPriorityRanking,
+      motivationFocus: candidate.motivationFocus,
+      goalMotivation: candidate.motivationFocus,
+      planDirectionNotes: candidate.planDirectionNotes,
+      currentWeight: candidate.currentWeight,
+      goalWeight: candidate.goalWeight,
       stepsGoal,
-      waterGoal: goals.waterGoal,
-      sessionsPerWeek: goals.targetWeeklySessions,
-      sleepGoal: goals.targetSleep,
+      waterGoal: candidate.waterGoal,
+      sessionsPerWeek: candidate.targetWeeklySessions,
+      sleepGoal: candidate.targetSleep,
     };
 
     let savedGoals: GoalState;
@@ -1564,6 +1671,7 @@ export default function GoalsPage() {
     const previousBank = savedSnapshot ? (JSON.parse(savedSnapshot) as GoalState).goalBank || [] : [];
     const newlyCompleted = savedGoals.goalBank?.find(entry => entry.completedAt && !previousBank.some(previous => previous.id === entry.id && previous.completedAt));
     if (newlyCompleted) setGoalCelebration(`${newlyCompleted.title} complete — well done!`);
+    window.sessionStorage.removeItem(freshGoalDraftKey());
     setGoals(savedGoals);
     setSavedSnapshot(JSON.stringify(savedGoals));
     setProfile(getProfileSnapshot());
@@ -1571,23 +1679,19 @@ export default function GoalsPage() {
     return savedGoals;
   }, [goals, savedSnapshot]);
 
-  useEffect(() => {
-    if (savedSnapshot && (JSON.stringify(goals) !== savedSnapshot || (goals.updatedAt && (goals.goalBank === undefined || (goals.planDirections.length > 0 && validGoalBank(goals.goalBank) && goals.goalBank.some(entry => entry.key !== "overall-goal")))))) saveGoals();
-  }, [goals, savedSnapshot, saveGoals]);
 
+  const directionLimits = goalDirectionLimits(goals.goalStartDate, goals.goalDeadline);
   const directionMetrics: Partial<Record<GoalId, { key: keyof GoalState; label: string; max: number }>> = {
-    "Build Muscle": { key: "muscleGain", label: "Muscle to gain (lb)", max: 500 },
-    "Lose Fat": { key: "fatLoss", label: "Fat to lose (lb)", max: 500 },
-    Strength: { key: "strengthGain", label: "Strength gain on a key lift (lb)", max: 1500 },
-    Mobility: { key: "mobilityGain", label: "Range of motion to gain (°)", max: 180 },
-    Conditioning: { key: "conditioningGain", label: "Continuous activity target (min)", max: 1440 },
+    "Build Muscle": { key: "muscleGain", label: "Muscle to gain (lb)", max: directionLimits.muscleGain },
+    "Lose Fat": { key: "fatLoss", label: "Fat to lose (lb)", max: directionLimits.fatLoss },
+    Strength: { key: "strengthGain", label: "Strength gain on a key lift (lb)", max: directionLimits.strengthGain },
   };
   const activeDirectionInfo = goalCards.find(goal => goal.id === (hoveredDirectionInfo ?? pinnedDirectionInfo));
   const directionContent=(<section
           id="goal-direction"
-          className="scroll-mt-28 overflow-hidden rounded-[30px] border border-white/10 bg-slate-950/58 shadow-[0_24px_80px_rgba(0,0,0,0.38)] backdrop-blur-xl"
+          className="scroll-mt-28 overflow-visible"
         >{(
-            <div className="relative border-t border-white/10 p-4" onKeyDown={event => { if (event.key === "Escape") { setHoveredDirectionInfo(null); setPinnedDirectionInfo(null); } }}>
+            <div className="relative" onKeyDown={event => { if (event.key === "Escape") { setHoveredDirectionInfo(null); setPinnedDirectionInfo(null); } }}>
               <div
                 ref={planDirectionSliderRef}
                 onScroll={markPlanDirectionScrolling}
@@ -1599,39 +1703,41 @@ export default function GoalsPage() {
                   .map((goal, optionIndex) => {
                     const selectedIndex = selectedDirections.indexOf(goal.id);
                     const isActive = selectedIndex >= 0;
+                    const metric = isActive ? directionMetrics[goal.id] : undefined;
                     const style = planDirectionVisualStyles[goal.id];
 
                     return (
-                      <div key={goal.id} className="relative w-[230px] shrink-0 snap-center sm:w-[248px]">
+                      <div key={goal.id} className={`${styles.directionChoice} relative w-[126px] shrink-0 snap-center sm:w-[140px]`} data-selection-rank={isActive ? selectedIndex + 1 : undefined}>
+                      {isActive && <><span className={styles.directionSelectionRank}><strong>{selectedIndex + 1}<sup>{selectedIndex === 0 ? "st" : "nd"}</sup></strong><span>selection</span></span><span aria-hidden="true" className={styles.directionParticles}>{Array.from({length: selectedIndex === 0 ? 9 : 6}, (_, particle) => <i key={particle} style={{"--particle-index": particle} as CSSProperties} />)}</span></>}
                       <button
                         type="button"
                         aria-pressed={isActive}
+                        aria-label={isActive ? `Deselect ${goal.id}` : `Select ${goal.id}`}
                         onClick={() => { setHighlightedDirection(optionIndex); togglePlanDirection(goal.id); }}
                         data-highlighted={highlightedDirection === optionIndex}
-                        className={`group relative flex min-h-[82px] w-full items-center gap-3 pr-12 overflow-hidden rounded-[24px] border p-3.5 text-left transition duration-300 hover:-translate-y-1 active:scale-[0.99] ${
-                          isActive
-                            ? `${style.ring} ${selectedIndex === 0 ? "ring-2 ring-white/18" : "ring-1 ring-white/10 opacity-95"}`
-                            : `border-white/10 bg-[radial-gradient(circle_at_18%_0%,rgba(255,255,255,0.055),transparent_34%),rgba(15,23,42,0.58)] shadow-[inset_0_1px_0_rgba(255,255,255,0.07)] ${style.card}`
-                        }`}
+                        className={`${styles.directionIconCard} ${isActive ? styles.directionIconCardSelected : ""}`}
                       >
+
                         <span
                           aria-hidden="true"
-                          className={`pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r ${style.wash} opacity-90`}
-                        />
-                        <span
-                          aria-hidden="true"
-                          className={`grid h-12 w-12 place-items-center rounded-2xl border text-xl ${style.accent}`}
+                          className={styles.directionCardIcon}
+                          hidden={Boolean(metric)}
                         >
                           {style.icon}
                         </span>
-                        <span className="text-base font-black leading-tight text-white">{goal.id}</span>
+                        <span className={styles.directionCardLabel}>{goal.id}</span>
+                        {metric && <ChevronDown aria-hidden="true" className={styles.directionExpandArrow} style={{transform: "rotate(180deg)"}} />}
                       </button>
+                      {metric && <div id={`direction-target-${goal.id.replace(/ /g, "-")}`} className={styles.directionGoalDial}>
+                        <GoalScheduleDial openArc label={metric.label} unit={metric.label.includes("(lb)") ? "lb" : metric.label.includes("(°)") ? "°" : "min"} min={0} max={metric.max} step={metric.key === "muscleGain" || metric.key === "fatLoss" ? 0.5 : 1} value={String(goals[metric.key] ?? "0")} centerIcon={style.icon} onChange={value => updateGoal(metric.key, value)} />
+                      </div>}
+                      {isActive && selectedDirections.length === 2 && <button type="button" className={styles.directionSwap} aria-label={`Swap ${goal.id} priority`} title="Swap primary and secondary" onClick={swapGoalDirections}><ArrowLeftRight aria-hidden="true" /></button>}
                       <button
                         type="button"
                         aria-label={`About ${goal.id}`}
                         aria-expanded={activeDirectionInfo?.id === goal.id}
                         aria-controls="goal-direction-info"
-                        className="absolute right-2 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-full text-amber-200 hover:bg-white/10 focus-visible:outline focus-visible:outline-amber-200"
+                        className="absolute right-0 top-0 grid size-8 place-items-center text-amber-200 hover:text-white focus-visible:outline focus-visible:outline-amber-200"
                         onPointerEnter={event => { if (event.pointerType === "mouse") setHoveredDirectionInfo(goal.id); }}
                         onPointerLeave={() => setHoveredDirectionInfo(null)}
                         onClick={() => {
@@ -1648,234 +1754,251 @@ export default function GoalsPage() {
               <div id="goal-direction-info" hidden={!activeDirectionInfo} className="absolute inset-x-2 top-20 z-30 rounded-xl border border-amber-200/30 bg-slate-950 p-3 text-sm leading-relaxed text-slate-200 shadow-xl">
                 {activeDirectionInfo && <><strong className="text-amber-200">{activeDirectionInfo.id}</strong><p>{activeDirectionInfo.purpose} {activeDirectionInfo.planEffect}</p></>}
               </div>
+              {selectedDirections.length > 0 && <nav className={styles.directionSelectedIndicators} aria-label="Selected goal directions">
+                {selectedDirections.map((direction,index) => { const Icon = directionIndicatorIcons[direction]; return <button key={direction} type="button" data-rank={index + 1} aria-label={`Show ${index === 0 ? "primary" : "secondary"} selection: ${direction}`} title={direction} onClick={() => {
+                  const optionIndex = goalCards.filter(goal => goal.id !== "Maintain").findIndex(goal => goal.id === direction);
+                  if (optionIndex < 0) return;
+                  setHighlightedDirection(optionIndex);
+                  const slider = planDirectionSliderRef.current;
+                  const card = slider?.children[optionIndex] as HTMLElement | undefined;
+                  if (slider && card) slider.scrollTo({left: card.offsetLeft - slider.offsetLeft - (slider.clientWidth-card.offsetWidth)/2,behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"});
+                }}><Icon aria-hidden="true" /></button>; })}
+              </nav>}
               <nav className={styles.goalQuestionArrows} aria-label="Highlight goal direction options">
                 <button type="button" aria-label="Highlight previous goal direction" onClick={() => scrollPlanDirection("left")}><ChevronLeft aria-hidden="true" /></button>
                 <button type="button" aria-label="Highlight next goal direction" onClick={() => scrollPlanDirection("right")}><ChevronRight aria-hidden="true" /></button>
               </nav>
-              <div className="mt-3" aria-label="Selected goal directions">
-                <h3 className="text-xs font-bold text-amber-200">Selected directions</h3>
-                <ol className="mt-2 grid grid-cols-2 gap-2">
-                    {["First choice", "Second choice"].map((rank, index) => {
-                      const direction = selectedDirections[index];
-                      const metric = direction ? directionMetrics[direction] : undefined;
-                      return <li key={rank} className="min-w-0 rounded-lg border border-white/10 p-2">
-                        <span className={styles.directionRank}>{index === 0 ? <Trophy aria-hidden="true" /> : <Medal aria-hidden="true" />}{rank}</span>
-                        {direction ? (
-                        <button
-                          type="button"
-                          aria-label={`Remove ${direction}`}
-                          className={`flex w-full items-center justify-between gap-1 rounded-lg border px-2 py-3 text-xs font-bold ${planDirectionVisualStyles[direction].accent}`}
-                          onClick={() => togglePlanDirection(direction)}
-                        >
-                          <span aria-hidden="true">{planDirectionVisualStyles[direction].icon}</span> {direction} <span aria-hidden="true">×</span>
-                        </button>
-                        ) : <span className="text-xs text-slate-400">{index === 0 ? "Choose a direction" : "Optional"}</span>}
-                        {metric && <label className="mt-2 block text-xs text-amber-100">
-                          {metric.label}
-                          <input className="mt-1 block w-full rounded border border-white/15 bg-slate-950 p-2" type="number" min={0} max={metric.max} step="any" value={String(goals[metric.key] ?? "")} onChange={event => updateGoal(metric.key, event.target.value)} />
-                        </label>}
-                      </li>;
-                    })}
-                </ol>
-                {selectedDirections.length === 2 && <button type="button" className="mt-2 min-h-8 text-xs font-bold text-amber-200 underline underline-offset-4" onClick={swapGoalDirections}>Swap first and second choice</button>}
-              </div>
+
             </div>
           )}</section>);
+const priorityContent = <section className={styles.goalPriorityAreas} aria-label="Areas to prioritize">
+<TrainingAreaSelector mode="priority" selected={goals.priorityAreas || []} allowNoConcerns={false} bodyModel={memberGender.toLowerCase() === "female" ? "female" : "male"} onChange={areas => setGoals(current => ({...current,priorityAreas:areas,wholeBodyPriority:false}))} />
+<label className={styles.wholeBodyPriority}><input type="checkbox" checked={Boolean(goals.wholeBodyPriority)} onChange={event => {const checked=event.target.checked;setGoals(current => ({...current,wholeBodyPriority:checked,priorityAreas:checked?[]:current.priorityAreas}));}}/>Train my whole body evenly</label>
+</section>;
 const profileWeight = goalNumber(getString(memberIdentity, ["currentWeight", "weight"], "")) ?? goalNumber(goals.currentWeight);
 const currentWeightLb = profileWeight === null ? null : profileWeight * (metricHeight ? 2.2046226218 : 1);
-const displayedGoalWeight = goalNumber(goals.goalWeight) ?? currentWeightLb;
+const displayedGoalWeight = derivedGoalWeight(currentWeightLb,selectedDirections,goals.muscleGain,goals.fatLoss);
 const displayUnit = metricHeight ? "kg" : "lb";
-const toDisplayWeight = (pounds: number) => Number((pounds / (metricHeight ? 2.2046226218 : 1)).toFixed(1));
-const targetDays = validDateOnly(goals.goalDeadline) ? Math.round((Date.parse(goals.goalDeadline) - Date.parse(localDate(today))) / 86400000) : 0;
+const compositionBaseline = profileCompositionReference(asRecord(memberIdentity));
+const targetDays = validDateOnly(goals.goalDeadline) ? Math.round((Date.parse(goals.goalDeadline) - Date.parse(goals.goalStartDate || localDate(today))) / 86400000) : 0;
 const muscleTarget = selectedDirections.includes("Build Muscle") ? goalNumber(goals.muscleGain) ?? 0 : 0;
 const fatTarget = selectedDirections.includes("Lose Fat") ? goalNumber(goals.fatLoss) ?? 0 : 0;
-const hasCompositionTargets = muscleTarget > 0 || fatTarget > 0;
-const starterChange = targetDays >= 14 ? (selectedDirections.includes("Lose Fat") ? -1 : selectedDirections.includes("Build Muscle") ? 1 : 0) : 0;
-const suggestedWeight = currentWeightLb === null ? null : Math.max(1, currentWeightLb + (hasCompositionTargets ? muscleTarget - fatTarget : starterChange));
-const setWeightTarget = (pounds: number) => {
-  setGoals(current => ({...current, currentWeight: currentWeightLb === null ? current.currentWeight : String(Number(currentWeightLb.toFixed(2))), goalWeight: String(Number(Math.max(1, Math.min(1500, pounds)).toFixed(2)))}));
-  setSavedMessage("");
-};
-const targetContent = <section className="grid gap-4" aria-label="Body weight target">
-  <p className="text-center text-sm text-slate-300">Current weight <strong className="text-white">{currentWeightLb === null ? "Not recorded" : `${toDisplayWeight(currentWeightLb)} ${displayUnit}`}</strong></p>
-  {displayedGoalWeight === null ? <Link href={ROUTES.dashboard.profile} className="text-center text-amber-200 underline">Add your current weight in Profile</Link> : <>
-    <label className="text-center text-sm font-bold text-amber-100" htmlFor="goal-weight-slider">Goal weight <strong className="block text-3xl">{toDisplayWeight(displayedGoalWeight)} {displayUnit}</strong></label>
-    <div className="flex items-center gap-3">
-      <button type="button" aria-label="Decrease goal weight" className={styles.weightTargetAdjust} onClick={() => setWeightTarget(displayedGoalWeight - (metricHeight ? 1.1023113109 : .5))}>−</button>
-      <input id="goal-weight-slider" type="range" className="min-w-0 flex-1 accent-amber-300" min={Math.max(1, Math.min(displayedGoalWeight, (currentWeightLb ?? displayedGoalWeight) - 15))} max={Math.min(1500, Math.max(displayedGoalWeight, (currentWeightLb ?? displayedGoalWeight) + 15))} step={metricHeight ? 1.1023113109 : .5} value={displayedGoalWeight} onChange={event => setWeightTarget(Number(event.target.value))} />
-      <button type="button" aria-label="Increase goal weight" className={styles.weightTargetAdjust} onClick={() => setWeightTarget(displayedGoalWeight + (metricHeight ? 1.1023113109 : .5))}>+</button>
-    </div>
-    {!goals.goalWeight && <button type="button" className="text-sm font-bold text-amber-200 underline" onClick={() => setWeightTarget(displayedGoalWeight)}>Use current weight as target</button>}
-    {suggestedWeight !== null && <div className="text-center text-xs text-slate-300">
-      <p>{hasCompositionTargets ? "Your muscle-gain and fat-loss amounts give this net weight target." : selectedDirections.includes("Build Muscle") && selectedDirections.includes("Lose Fat") ? "Use a small scale change while tracking muscle and fat separately." : selectedDirections.includes("Build Muscle") ? "Start with a small weight increase and review your progress at check-ins." : selectedDirections.includes("Lose Fat") ? "Start with a small weight decrease and review your progress at check-ins." : "Keep a stable target or adjust it to suit your goal."}</p>
-      {targetDays > 0 && <p className="mt-1">{targetDays} days to your target date.</p>}
-      <button type="button" className="mt-2 min-h-9 font-bold text-amber-200 underline" onClick={() => setWeightTarget(suggestedWeight)}>Use {toDisplayWeight(suggestedWeight)} {displayUnit} {hasCompositionTargets ? "target" : "starting target"}</button>
-    </div>}
-  </>}
-</section>;
-const selector = (key: keyof GoalState, label: string, suffix: string, min: number, max: number, step: number, initial: number) =>
-  <MetricSliderField key={key} label={label} suffix={suffix} min={min} max={max} step={step} defaultValue={initial} value={String(goals[key] ?? "")} helper="" onChange={value => updateGoal(key, value)} />;
-const estimatedSets = Math.max(1, Math.min(500, Math.floor(Number(goals.targetWeeklySessions) * Number(goals.sessionMinutes || 45) / 4) || 1));
-const weeklyContent = <div className="grid gap-3 sm:grid-cols-2">
-  {selector("targetWeeklySessions", "Weekly sessions", "/ week", 1, 7, 1, 3)}
-  {selector("sessionMinutes", "Time per session", "min", 5, 240, 5, 45)}
-  <div className="p-2 text-sm text-amber-100">
-    <p>About {estimatedSets} sets per week</p>
-    <small>Estimate based on four minutes per set, including rest.</small>
-    <button type="button" className="block min-h-9 underline" onClick={() => updateGoal("targetWeeklySets", String(estimatedSets))}>Use this sets target</button>
+useEffect(()=>{
+  if(currentWeightLb===null||displayedGoalWeight===null)return;
+  const current=String(Number(currentWeightLb.toFixed(2))),target=String(displayedGoalWeight);
+  setGoals(previous=>previous.currentWeight===current&&previous.goalWeight===target?previous:{...previous,currentWeight:current,goalWeight:target});
+},[currentWeightLb,displayedGoalWeight]);
+const heightMetres = numericHeight !== null ? numericHeight * (metricHeight ? .01 : .0254) : null;
+const targetContent = <section className={styles.bodyTargetCompact} aria-label="Body weight target">
+  <div className={styles.currentWeightRow}>
+    {currentWeightLb !== null && displayedGoalWeight !== null ? <GoalWeightFigure current={currentWeightLb / (metricHeight ? 2.2046226218 : 1)} goal={displayedGoalWeight / (metricHeight ? 2.2046226218 : 1)} muscle={muscleTarget / (metricHeight ? 2.2046226218 : 1)} fat={fatTarget / (metricHeight ? 2.2046226218 : 1)} currentMuscle={goalNumber(compositionBaseline.muscleMass)} bodyFatPercent={goalNumber(compositionBaseline.bodyFat)} muscleEstimated={compositionBaseline.muscleEstimated} fatEstimated={compositionBaseline.fatEstimated} unit={displayUnit}/> : <Link href={ROUTES.dashboard.profile} className="text-center text-amber-200 underline">Add your current weight in Profile</Link>}
   </div>
-  {selector("targetSleep", "Target sleep", "hrs", 1, 24, .5, 8)}
-</div>;
-const dailyStrengthContent = <div className="grid gap-3 sm:grid-cols-2">
-  {selector("stepsGoal", "Daily steps", "steps", 1, 100000, 1, 8000)}
-  {selector("waterGoal", "Daily water", "oz", 1, 500, 1, 64)}
-  {([
-    ["benchTarget", "Bench press", "lb"],
-    ["squatTarget", "Squat", "lb"],
-    ["deadliftTarget", "Deadlift", "lb"],
-    ["pullupTarget", "Pull-ups", "reps"],
-  ] as const).map(([key, label, suffix]) => <Field key={key} label={label} suffix={suffix} value={goals[key] || ""} onChange={value => updateGoal(key, value)} />)}
-</div>;
+</section>;
+const selector = (key: keyof GoalState, label: string, suffix: string, min: number, max: number, step: number, initial: number, bare = false) =>
+  <MetricSliderField key={key} bare={bare} label={label} suffix={suffix} min={min} max={max} step={step} defaultValue={initial} value={String(goals[key] ?? "")} helper="" onChange={value => updateGoal(key, value)} />;
+const strengthFocused = selectedDirections.some(direction => ["Build Muscle", "Strength"].includes(direction));
+const shortGoalWindow = targetDays > 0 && targetDays < 14;
+const losingWeight = displayedGoalWeight !== null && currentWeightLb !== null && displayedGoalWeight < currentWeightLb;
+const suggestedSessions = shortGoalWindow ? 2 : strengthFocused ? 3 : 5;
+const suggestedMinutes = shortGoalWindow ? 30 : strengthFocused ? (losingWeight ? 50 : 45) : 30;
+const scheduleContext = JSON.stringify({directions:selectedDirections,areas:goals.priorityAreas,wholeBody:goals.wholeBodyPriority,start:goals.goalStartDate,end:goals.goalDeadline,currentWeight:currentWeightLb,goalWeight:displayedGoalWeight,muscle:goals.muscleGain,fat:goals.fatLoss,strength:goals.strengthGain});
+const estimatedTrainingSessions = targetDays > 0 ? Math.round(targetDays / 7 * (Number(goals.targetWeeklySessions) || 0)) : 0;
+const estimatedTrainingMinutes = estimatedTrainingSessions * (Number(goals.sessionMinutes) || 0);
+const scheduleDiffers = Number(goals.targetWeeklySessions) !== suggestedSessions || Number(goals.sessionMinutes) !== suggestedMinutes;
+const weeklyContent = <section className={styles.trainingScheduleCompact}>
+  <div className="text-center text-sm text-amber-100">
+    <div className={styles.scheduleSuggestionRow}>
+    <div className={styles.recommendationGoalIcons} aria-label="Goals informing your training schedule">
+      {(selectedDirections.length ? selectedDirections : ["General Health" as GoalId]).map((direction,index) => (
+        <div key={direction} className={styles.scheduleGoalCard} data-rank={index + 1}>
+          {selectedDirections.length > 0 && <span className={styles.scheduleGoalRank}><strong>{index + 1}<sup>{index === 0 ? "st" : "nd"}</sup></strong><small>selection</small></span>}
+          <span aria-hidden="true">{planDirectionVisualStyles[direction].icon}</span>
+          <strong>{direction}</strong>
+        </div>
+      ))}
+    </div>
+    <div className={styles.scheduleSuggestionCopy}>
+    <strong>Suggested schedule · {suggestedSessions} × {suggestedMinutes} min/session</strong>
+    {targetDays > 0 && <p className={styles.scheduleTotals}><strong>≈ {estimatedTrainingSessions} sessions · {estimatedTrainingMinutes.toLocaleString()} min total</strong><span>Across your selected training dates</span></p>}
+    <p className="mt-1 text-xs text-slate-400">{strengthFocused ? "Strength sessions, with aerobic activity between sessions." : "Build toward 150 aerobic minutes and two strength days weekly."}</p>
+    {scheduleDiffers && <button type="button" className="mt-1 min-h-8 text-xs font-bold underline" onClick={() => setGoals(current => ({...current, targetWeeklySessions: String(suggestedSessions), sessionMinutes: String(suggestedMinutes), trainingScheduleSource: "recommended", trainingScheduleContext:scheduleContext}))}>Use suggested schedule</button>}
+    </div>
+    </div>
+  </div>
+  <div className={styles.scheduleDialRow}>
+    <GoalScheduleDial weeklySegments label="Weekly sessions" unit="/ week" value={goals.targetWeeklySessions} min={1} max={7} step={1} onChange={value => setGoals(current => ({...current,targetWeeklySessions:value,trainingScheduleSource:"custom",trainingScheduleContext:scheduleContext}))} />
+    <GoalScheduleDial label="Time per session" unit="min" value={goals.sessionMinutes || ""} min={5} max={150} step={5} onChange={value => setGoals(current => ({...current,sessionMinutes:value,trainingScheduleSource:"custom",trainingScheduleContext:scheduleContext}))} />
+  </div>
+</section>;
+const dailyStrengthContent = <GoalDailyTargetRail goals={goals} profile={memberIdentity} onBenchmarkEdit={(id,row,edit)=>{
+  const current=asRecord(readLocal("soundFitnessProfile"));
+  updateMemberProfile({...current,benchmarkHistoryEdits:{...asRecord(current.benchmarkHistoryEdits),[`${id}:${row.sessionId}`]:edit}},planningRecordVersion(planningKeys.profile),planningAccountGeneration());
+}} onChange={updateGoal} onAdditionalChange={additionalTargets => setGoals(current => ({...current,additionalTargets}))} />;
 const goalDurationDays = validDateOnly(goals.goalDeadline)
-  ? Math.round((Date.parse(goals.goalDeadline) - Date.parse(localDate(today))) / 86400000)
+  ? Math.round((Date.parse(goals.goalDeadline) - Date.parse(goals.goalStartDate || localDate(today))) / 86400000)
   : 0;
-const monthlyCheckInDate = goalDateMilestones(today, 1)[1].date;
-const monthlyCheckInDays = Math.round((Date.parse(monthlyCheckInDate) - Date.parse(localDate(today))) / 86400000);
+const monthlyCheckInDate = goalDateMilestones(new Date(`${goals.goalStartDate || localDate(today)}T12:00:00`), 1)[1].date;
+const monthlyCheckInDays = Math.round((Date.parse(monthlyCheckInDate) - Date.parse(goals.goalStartDate || localDate(today))) / 86400000);
 const checkInChoices = [
   { value: "weekly", label: "Every week", days: 7, Icon: CalendarCheck, CalendarDays, CalendarRange },
   { value: "fortnightly", label: "Every two weeks", days: 14, Icon: CalendarDays },
   { value: "monthly", label: "Every month", days: monthlyCheckInDays, Icon: CalendarRange },
-];
+].filter(choice => choice.value !== "monthly" || goalDurationDays <= 0 || goalDurationDays >= monthlyCheckInDays);
 const recommendedCheckIn = [...checkInChoices].reverse().find(choice => choice.days < goalDurationDays);
 const milestoneContent = <section id="goal-stage" aria-label="Goal check-ins">
-  <h3 className="text-center text-xl font-black text-amber-100">How often would you like to check in?</h3>
   <div className={styles.checkInChoices}>
     {checkInChoices.map(({value, label, days, Icon}) => <button
       key={value}
       type="button"
-      aria-pressed={goals.goalCheckInFrequency === value}
+      aria-pressed={stepConfirmed(4) && goals.goalCheckInFrequency === value}
       className={styles.checkInChoice}
-      onClick={() => updateGoal("goalCheckInFrequency", value)}
+      onClick={() => {updateGoal("goalCheckInFrequency", value);setConfirmedGoalSteps(current=>({...current,4:value}));}}
     >
       <Icon aria-hidden="true" />
       <strong>{label}</strong>
-      <span>{recommendedCheckIn?.value === value ? "Recommended" : days >= goalDurationDays && goalDurationDays > 0 ? "On or after your target date" : "Review your progress"}</span>
+      <span>{recommendedCheckIn?.value === value ? "Recommended" : days === goalDurationDays && goalDurationDays > 0 ? "Final check-in" : days > goalDurationDays && goalDurationDays > 0 ? "On your final check-in" : "Review your progress"}</span>
     </button>)}
   </div>
-  <p className="mt-3 text-center text-xs text-slate-300">
-    {goalDurationDays > 7
-      ? `${goalDurationDays} days until your target. ${recommendedCheckIn?.label || "Choose a frequency"} gives you time to adjust before then.`
-      : goalDurationDays > 0 ? "Your target is less than a week away. Review your progress on your target date."
-        : "Choose a target date to see a recommended frequency."}
-  </p>
+  {stepConfirmed(4) && <GoalCheckInDates start={goals.goalStartDate || localDate(today)} end={goals.goalDeadline} frequency={goals.goalCheckInFrequency || ""} />}
 </section>;
-const savePlanDraft = () => {
-  if (!savedSnapshot || accountRef.current !== planningOwner() || generationRef.current !== planningAccountGeneration()) { setPlanNotice("Reload Goals for your current account before saving a plan."); return; }
-  if (JSON.stringify(goals) !== savedSnapshot && !saveGoals()) return;
-  try {
-    createWorkoutPlan({title: goals.goalTitle?.trim() || "Goal-based training plan"});
-    setPlanNotice("Draft saved to Plan Bank.");
-  } catch (error) {
-    setPlanNotice(error instanceof Error ? error.message : "Could not save the draft plan.");
+const calorieSuggestion = goalCalorieSuggestion({
+  weightLb: currentWeightLb,
+  goalWeightLb: displayedGoalWeight,
+  heightCm: heightMetres === null ? null : heightMetres * 100,
+  age: memberAge,
+  gender: memberGender,
+  days: targetDays,
+  directions: selectedDirections,
+});
+const suggestedNutrition=calculateNutritionSuggestions(currentWeightLb,calorieSuggestion?.calories ?? null,goals.targetCalories);
+// Prefill recommendations only for unanswered fields; manual choices remain authoritative.
+useEffect(() => {
+  if (activeGoalsOrbiterRowIndex !== 1) return;
+  const patch: Partial<GoalState> = {};
+  if (activeGoalOrbiterIndex === 3) {
+    Object.assign(patch,goalScheduleDefaults(goals,scheduleContext,suggestedSessions,suggestedMinutes));
   }
-};
-const guidanceContent=(<section
-          id="goal-signals"
-          className="scroll-mt-28 rounded-[30px] border border-white/10 bg-slate-950/58 p-5 shadow-2xl"
-        >
-          <p className="text-[10px] font-black uppercase tracking-[0.24em] text-cyan-200">
-            Plan settings
-          </p>
-          <div className={styles.planSummaryRail}>
-            <TranslationCard label="Exercise Library Filters" value={`${selectedGoalCard.libraryFocus} · prioritize ${activeDirection.toLowerCase()} matches`} />
-            <TranslationCard label="Builder Defaults" value={`${selectedGoalCard.intensity} intensity with ${selectedGoalCard.volume.toLowerCase()} volume`} />
-            <TranslationCard label="My Plan Split" value={`${goals.targetWeeklySessions || "—"} sessions weekly · ${goals.sessionMinutes || "—"} min per session · ${goals.targetWeeklySets || "—"} sets weekly`} />
-            <TranslationCard label="Phases" value={selectedGoalCard.phaseType} />
-            <TranslationCard label="Recovery Warnings" value={activeDirection === "Recovery" ? "Lower heat threshold and mobility-first substitutions." : "Warn when volume exceeds the weekly target."} />
-            <TranslationCard label="Nutrition Direction" value={goals.goalMode === "Cut" || activeDirection === "Lose Fat" ? "Protein consistency, steps, and moderate deficit support." : "Fuel performance and recovery around training."} />
-          </div>
-        </section>);
-
+  if (activeGoalOrbiterIndex === 6 && calorieSuggestion && currentWeightLb) {
+    Object.assign(patch,nutritionSuggestionDefaults(goals,suggestedNutrition));
+  }
+  if (Object.keys(patch).length) setGoals(current => ({...current,...patch}));
+}, [activeGoalsOrbiterRowIndex,activeGoalOrbiterIndex,goals.targetWeeklySessions,goals.sessionMinutes,goals.trainingScheduleSource,goals.trainingScheduleContext,scheduleContext,goals.goalCheckInFrequency,goals.targetCalories,suggestedSessions,suggestedMinutes,goalDurationDays,recommendedCheckIn?.value,calorieSuggestion?.calories,currentWeightLb,goals.targetProtein,goals.targetCarbs,goals.targetFat,goals.targetFiber,goals.waterGoal,goals.nutritionDefaultsVersion,goals.nutritionCustomTargets?.join(",")]);
 const nutritionContent = <section aria-label="Daily nutrition targets">
-  <p className="mb-3 text-sm text-slate-300">
-    {goals.currentWeight ? `Current weight ${goals.currentWeight} lb` : "Add current weight in Profile"}
-    {goals.goalWeight && ` · Goal weight ${goals.goalWeight} lb`}
-    {primaryDirection && ` · ${primaryDirection}`}.
-    {primaryDirection === "Build Muscle" || primaryDirection === "Strength"
-      ? " Start with a protein target you can consistently meet."
-      : primaryDirection === "Conditioning" || primaryDirection === "Performance"
-        ? " Set a carb target that fits your training sessions."
-        : " Set targets you can follow and review alongside your weight trend."}
-  </p>
-  <div className="grid gap-3 sm:grid-cols-2">
-    {selector("targetCalories", "Calories / day", "cal", 1, 20000, 1, 2000)}
-    {selector("targetProtein", "Protein / day", "g", 1, 500, 1, 100)}
-    {selector("targetCarbs", "Carbs / day", "g", 0, 2000, 1, 200)}
-    {selector("targetFat", "Fat / day", "g", 0, 1000, 1, 60)}
-    {selector("targetFiber", "Fiber / day", "g", 0, 200, 1, 25)}
+  <div className="mb-2 px-2 text-center">
+    {calorieSuggestion ? <>
+
+    </> : <p className="text-xs text-slate-300">Complete your adult Profile details, goal weight, direction and future target date for a calorie estimate.</p>}
   </div>
+  <GoalDailyTargetRail nutrition nutritionCalculation={calorieSuggestion?.calculation} nutritionSuggestions={suggestedNutrition} goals={goals} onChange={(key,value)=>setGoals(current=>nutritionTargetChoice(current,key as keyof typeof nutritionTargetLimits,value,suggestedNutrition))} nutritionWeightLb={currentWeightLb ?? undefined} maintenanceCalories={calorieSuggestion?.maintenance} />
 </section>;
 const prefaceContent = <section className={styles.goalPreface} aria-label="Goal name and timeline">
-  <h3 className={styles.createGoalHeading}>Create a goal</h3>
-  <label><span className={styles.goalNameHeading}><Flag aria-hidden="true" />Give your goal a name</span><input value={goals.goalTitle || ""} placeholder="e.g. My next strength milestone" maxLength={160} onChange={event => updateGoal("goalTitle", event.target.value)} /></label>
-  <GoalDateDots value={goals.goalDeadline} onChange={value => updateGoal("goalDeadline", value)} today={today} />
+  <GoalNameField value={goals.goalTitle || ""} onChange={value => updateGoal("goalTitle",value)} directions={selectedDirections} />
+  <GoalDateDots mode="start" value={goals.goalStartDate || localDate(today)} onChange={value => setGoals(current => ({...current, goalStartDate: value, goalDeadline: current.goalDeadline && current.goalDeadline < value ? "" : current.goalDeadline}))} today={today} />
+  <GoalDateDots startDate={goals.goalStartDate || localDate(today)} value={goals.goalDeadline} onChange={value => updateGoal("goalDeadline", value)} today={today} />
 </section>;
-const bankEntries = validGoalBank(goals.goalBank) ? goals.goalBank : [];
+const bankEntries = validGoalBank(publishedGoals.goalBank) ? publishedGoals.goalBank : [];
 const goalBankContent = <section className={styles.goalBank} aria-label="Goal Bank">
-  <header className={styles.goalBankHeader}><p className={styles.goalRowEyebrow}>Your progress log</p><h2 className={styles.goalQuestionTitle}>Goal Bank</h2></header>
+  <header className={styles.goalBankHeader}><p className={styles.goalRowEyebrow}><Trophy aria-hidden="true" className={styles.eyebrowBackdropIcon} /><span>Your progress log</span></p><h2 className={styles.goalQuestionTitle}>Goal Bank</h2></header>
   {goalCelebration && <p key={goalCelebration} className={styles.goalCelebration} role="status">✦ {goalCelebration} ✦</p>}
   {!bankEntries.length ? <div className={styles.emptyGoalBank}><Trophy aria-hidden="true" /><p>Add a goal to start tracking your progress.</p><button type="button" onClick={() => {setActiveGoalOrbiterIndex(0); setGoalsOrbiterRow(1);}}>Add a goal</button></div> : <div className={styles.goalBankList}>
     {([false, true] as const).map(completed => <section key={String(completed)} aria-label={completed ? "Completed goals" : "Active goals"}>
-      <h3>{completed ? "Completed" : "Working toward"}</h3>
-      {bankEntries.filter(entry => Boolean(entry.completedAt) === completed).map(entry => <article key={entry.id} className={styles.goalBankItem}>
-        <div><h4>{entry.title}</h4><p>{entry.target} {entry.unit}</p><small>{entry.completedAt ? `Completed ${new Date(entry.completedAt).toLocaleDateString(undefined, {month: "short", day: "numeric", year: "numeric"})}` : entry.reviewDate ? `Review ${entry.reviewDate}` : `Started ${new Date(entry.createdAt).toLocaleDateString(undefined, {month: "short", day: "numeric", year: "numeric"})}`}</small></div>
+      <h3><button type="button" className={styles.goalBankGroupToggle} aria-expanded={openGoalBankGroup === (completed ? "completed" : "working")} aria-controls={completed ? "completed-goal-rows" : "working-goal-rows"} onClick={()=>{setOpenGoalBankGroup(completed ? "completed" : "working");setExpandedBankGoal(null);}}>{completed ? "Completed" : "Working towards"}<ChevronDown aria-hidden="true" style={{transform:openGoalBankGroup === (completed ? "completed" : "working") ? "rotate(180deg)" : undefined}}/></button></h3>
+      {openGoalBankGroup === (completed ? "completed" : "working") && <div id={completed ? "completed-goal-rows" : "working-goal-rows"} className={styles.goalBankThreeRows}>
+      {bankEntries.filter(entry => Boolean(entry.completedAt) === completed).map(entry => <article key={entry.id} className={styles.goalBankItem} data-expanded={false}>
+        <GoalBankSummaryRow title={entry.title} titleIcons={<span className={styles.goalNameBackdropIcons} aria-hidden="true">{(entry.snapshot?.planDirections || []).slice(0,2).map((direction,index)=>{const id=normalizeGoalId(direction);if(!id)return null;const Icon=directionIndicatorIcons[id];return <Icon key={id} data-priority={index}/>;})}</span>} startDate={validDateOnly(entry.snapshot?.goalStartDate || "") ? new Date(`${entry.snapshot!.goalStartDate}T12:00:00`).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}) : new Date(entry.createdAt).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"})} expanded={expandedBankGoal === entry.id} controls={`bank-detail-${entry.id}`} onToggle={() => setExpandedBankGoal(current => current === entry.id ? null : entry.id)} flag={<button type="button" role="radio" aria-checked={publishedGoals.activeGoalId === entry.id} aria-label={`Make ${entry.title} the active goal`} disabled={completed || !entry.snapshot} className={styles.goalActiveFlag} title={completed ? "Completed goal" : publishedGoals.activeGoalId === entry.id ? "Active goal" : "Make active goal"} onClick={() => {
+          if (publishedGoals.activeGoalId === entry.id) return;
+          try { saveGoals(activateBankGoal(JSON.parse(savedSnapshot) as GoalState, entry.id) as GoalState); }
+          catch (error) { setSavedMessage(error instanceof Error ? error.message : "Could not activate this goal."); }
+        }}><Flag aria-hidden="true" /></button>}>
+
+        </GoalBankSummaryRow>
+        {expandedBankGoal === entry.id && createPortal(<dialog id={`bank-detail-${entry.id}`} className={`${styles.directionLimitDialog} ${styles.bankGoalPopup}`} aria-label={entry.title} ref={node=>{if(node&&!node.open)node.showModal();}} onCancel={()=>setExpandedBankGoal(null)} onPointerDown={event=>event.stopPropagation()} onPointerUp={event=>event.stopPropagation()} onClick={event=>event.stopPropagation()}><button type="button" className={styles.fullRecapClose} aria-label="Close goal details" onClick={()=>setExpandedBankGoal(null)}>×</button><h2>{entry.title}</h2><div className={styles.goalBankDetails}>
+          <div className={styles.bankDetailMetrics}>{entry.target.split("\n").filter(line => Boolean(line.trim()) && !/^(Training direction|Weekly sessions):/i.test(line)).map((line,index) => {
+            const [label, ...value] = line.split(":");
+            const nutrition = /protein|calories|carbs|fat|fiber|water/i.test(label);
+            const body = /weight/i.test(label);
+            const schedule = /sessions|sets|sleep|milestones/i.test(label);
+            const Icon = nutrition ? Apple : body ? Scale : schedule ? CalendarCheck : Flag;
+            return <div key={index} data-tone={nutrition ? "nutrition" : body ? "body" : schedule ? "schedule" : "direction"}><Icon aria-hidden="true" /><span><strong>{value.length ? label : "Target"}</strong><span>{value.length ? value.join(":").trim() : line} {entry.unit}</span></span></div>;
+          })}</div>
+          <small><CalendarDays aria-hidden="true" />{entry.completedAt ? `Completed ${new Date(entry.completedAt).toLocaleDateString()}` : `Created ${new Date(entry.createdAt).toLocaleDateString()}`}</small>
         {completed ? <span className={styles.goalCompletedMark} aria-label="Completed">✓</span> : <div className={styles.goalBankActions}>
           <button type="button" aria-label={`Review ${entry.title} goal`} onClick={() => {
-            const question = entry.key === "direction" ? 0 : entry.key === "goalMilestones" ? 1 : ["goalWeight", "stepsGoal"].includes(entry.key) ? 2 : ["targetWeeklySessions", "targetWeeklySets", "targetSleep", "benchmarkGoal"].includes(entry.key) ? 3 : 4;
-            setActiveGoalOrbiterIndex(entry.key === "overall-goal" ? 0 : question + 1); setGoalsOrbiterRow(1);
+            const questionByKey: Record<string,number> = {direction:1,priorityAreas:2,goalMilestones:4,goalWeight:7,stepsGoal:5,targetWeeklySessions:3,targetWeeklySets:3,targetSleep:3,benchmarkGoal:5};
+            setExpandedBankGoal(null); setActiveGoalOrbiterIndex(entry.key === "overall-goal" ? 0 : questionByKey[entry.key] ?? 6); setGoalsOrbiterRow(1);
           }}>Review</button>
-          <button type="button" aria-label={`Mark ${entry.title} goal complete`} onClick={() => setGoals(current => ({...current, goalBank: completeBankGoal(current.goalBank || [], entry.id, new Date().toISOString())}))}>Mark complete</button>
+          <button type="button" aria-label={`Mark ${entry.title} goal complete`} onClick={() => {const saved=JSON.parse(savedSnapshot) as GoalState;saveGoals({...saved,goalBank:completeBankGoal(saved.goalBank || [],entry.id,new Date().toISOString())});}}>Mark complete</button>
         </div>}
+        </div></dialog>,document.body)}
       </article>)}
+      </div>}
     </section>)}
   </div>}
 </section>;
-const planBank = inspectWorkoutPlans();
 const shellContent=[renderGoalsHeroRow(),renderGoalOrbiterRow({
   "goal-preface": prefaceContent,
   "goal-direction": directionContent,
+  "goal-priority-areas": priorityContent,
   "goal-stage": milestoneContent,
   "goal-targets": targetContent,
+  "goal-recap": <div className={styles.goalReview}>
+    <GoalRealismMeter targetSummary={<>{muscleTarget > 0 && Number(compositionBaseline.muscleMass) > 0 && <span><strong style={{color:"#4ade80"}}>{compositionBaseline.muscleEstimated ? "≈ " : ""}+{Number((muscleTarget / (metricHeight ? 2.2046226218 : 1) / Number(compositionBaseline.muscleMass) * 100).toFixed(1))}%</strong><small>Muscle gain</small></span>}{fatTarget > 0 && currentWeightLb && Number(compositionBaseline.bodyFat) > 0 && <span><strong style={{color:"#fb7185"}}>{compositionBaseline.fatEstimated ? "≈ " : ""}−{Number((fatTarget / (currentWeightLb * Number(compositionBaseline.bodyFat) / 100) * 100).toFixed(1))}%</strong><small>Fat mass loss</small></span>}{(() => {const lift=([["benchTarget","Bench press"],["squatTarget","Squat"],["deadliftTarget","Deadlift"]] as const).find(([key])=>Number(goals[key])>0);return lift ? <span><strong>{goals[lift[0]]} lb × {goals[`${lift[0]}Reps`] || (selectedDirections[0] === "Strength" ? "5" : "10")}</strong><small>{lift[1]} PR target</small></span> : null;})()}</>} onRecap={()=>setGoalRecapOpen(true)} sessions={goals.targetWeeklySessions} sessionMinutes={goals.sessionMinutes} checkIn={({weekly:"Weekly",fortnightly:"Fortnightly",monthly:"Monthly"} as Record<string,string>)[goals.goalCheckInFrequency || ""]} displayUnit={displayUnit} input={{currentWeightLb, targetWeightLb: displayedGoalWeight, days: targetDays, muscleGainLb: muscleTarget, fatLossLb: fatTarget}} />
+
+    <button type="button" className={styles.goalQuestionSave} onClick={() => {
+    const saved=saveGoals();
+    if(saved) {
+      startNewGoal(saved);
+      setGoalsOrbiterRow(1);
+      setSavedMessage("Goal saved. Ready to create a new goal.");
+    }
+  }}>Save goal</button></div>,
   "weekly-targets": weeklyContent,
   "daily-strength-targets": dailyStrengthContent,
   "nutrition-goals": nutritionContent,
-  "goal-signals": <div>{guidanceContent}<button type="button" className={styles.goalQuestionSave} onClick={savePlanDraft}>Save draft plan</button><p role="status" className="mt-2 text-sm text-amber-100">{planNotice}</p></div>,
 }),goalBankContent,
-  <section className={styles.goalBank} aria-label="Plan Bank">
-    <h2 className={styles.goalQuestionTitle}>Plan Bank</h2>
-    {planBank.issue ? <p role="status">{planBank.issue}</p> : planBank.plans.length ? <div className={styles.goalBankList}>{planBank.plans.map(plan =>
-      <article key={plan.id} className={styles.goalBankItem}><div><h4>{plan.title}</h4><p>{plan.weekStartDate} · {plan.status}</p></div><Link href={ROUTES.dashboard.myPlan}>Open plans</Link></article>
-    )}</div> : <div className={styles.emptyGoalBank}><ClipboardList aria-hidden="true" /><p>Save a draft from Goal-to-Plan Summary to add it here.</p></div>}
-  </section>,
   <div key="proceed-to-plans" className={`${profileStyles.goalsProceedContent} ${styles.plansProceed}`}>
     <ClipboardList aria-hidden="true" className={profileStyles.goalsProceedIcon} />
     <h2>Your next step: training plans</h2>
     <p>Review your plans and choose how to put your goals into action. You can return to update your goals anytime.</p>
-    <Link href={ROUTES.dashboard.trainingPlans} className={profileStyles.goalsProceedAction}>Proceed to training plans <span aria-hidden="true">›</span></Link>
+    <Link href={ROUTES.dashboard.trainingPlans} className={profileStyles.goalsProceedAction}><ClipboardList aria-hidden="true" className={profileStyles.navigationBackdropIcon} />Proceed to training plans <span aria-hidden="true">›</span></Link>
   </div>
 ];
-return <DashboardExperience headerOnly headerOnlyViewport><section className={styles.shell} data-save-message={savedMessage ? "true" : undefined} aria-label="Goals orbital command center">
-<SessionsCardNavigation accentColor="#fbbf24" labelPrefix="goals" showTitle={false} showHorizontalIndicators={false} rows={goalsOrbiterRows.map((row,index)=>({title:row.label,cards:index===1?["Your Goal & Timeline","Goal Direction","Check-in Frequency","Body Target","Training & Recovery","Daily & Strength Targets","Nutrition Goals","Goal-to-Plan Summary"].map(title=>({title,icon:"goals"})):[{title:row.label,icon:"goals"}]}))} row={activeGoalsOrbiterRowIndex} card={activeGoalsOrbiterRowIndex===1?activeGoalOrbiterIndex:0} onRow={setGoalsOrbiterRow} onCard={setActiveGoalOrbiterIndex} onNavigate={direction=>{if(direction==="up"||direction==="down")moveGoalsOrbiterRow(direction==="up"?-1:1);else if(activeGoalsOrbiterRowIndex===1)setActiveGoalOrbiterIndex(current=>(current+(direction==="left"?-1:1)+8)%8);}} />
+const visibleSavedMessage = /^(bench|squat|deadlift) target must be /i.test(savedMessage) ? "" : savedMessage;
+return <DashboardExperience headerOnly headerOnlyViewport>
+{restartGoalOpen && createPortal(<dialog className={styles.directionLimitDialog} aria-labelledby="restart-goal-title" aria-describedby="restart-goal-description" ref={node=>{if(node&&!node.open)node.showModal();}} onCancel={()=>setRestartGoalOpen(false)} onPointerDown={event=>event.stopPropagation()} onPointerUp={event=>event.stopPropagation()} onClick={event=>event.stopPropagation()}><h2 id="restart-goal-title">Reset and start a new goal?</h2><p id="restart-goal-description">This clears your current goal answers so you can start over. Goals already saved in your Goal Bank will stay there.</p><div className={styles.restartGoalActions}><button type="button" autoFocus onClick={()=>setRestartGoalOpen(false)}>Keep editing</button><button type="button" onClick={()=>{startNewGoal();setRestartGoalOpen(false);}}>Reset and start over</button></div></dialog>,document.body)}
+{goalRecapOpen && createPortal(<dialog className={styles.fullGoalRecapDialog} aria-label="Full goal recap" ref={node=>{if(node&&!node.open)node.showModal();}} onCancel={()=>setGoalRecapOpen(false)} onPointerDown={event=>event.stopPropagation()} onPointerUp={event=>event.stopPropagation()} onClick={event=>event.stopPropagation()}><button type="button" className={styles.fullRecapClose} aria-label="Close full goal recap" onClick={()=>setGoalRecapOpen(false)}>×</button>    <GoalRecap goals={{...goals, bodyCompositionReference: goals.bodyCompositionReference || compositionBaseline}} currentWeightLb={currentWeightLb} targetWeightLb={displayedGoalWeight} displayUnit={displayUnit} startDate={goals.goalStartDate || localDate(today)} onEdit={question=>{setGoalRecapOpen(false);setActiveGoalOrbiterIndex(question);}} /></dialog>,document.body)}
+{nutritionHelpOpen && createPortal(<dialog className={styles.directionLimitDialog} aria-labelledby="nutrition-assumptions-title" ref={node=>{if(node&&!node.open)node.showModal();}} onCancel={()=>setNutritionHelpOpen(false)} onPointerDown={event=>event.stopPropagation()} onPointerUp={event=>event.stopPropagation()} onClick={event=>event.stopPropagation()}><h2 id="nutrition-assumptions-title">Nutrition estimate assumptions</h2>        <p>Mifflin–St Jeor resting energy × 1.4 assumes low everyday activity. Your current weight, height, age and profile gender supply the equation inputs. Goal weight and time frame inform a limited adjustment when your direction includes fat loss or muscle gain. The starting adjustment is capped at −500 or +250 cal/day and is rounded to 50 cal. This app also keeps the suggestion above estimated resting energy and its 1,200/1,500 cal female/male floor. These are editable estimates, not a required intake or a prediction of muscle gain. Review against actual progress and activity. Protein uses an estimated 1.6 g/kg, fat 30% of intake, carbohydrates the remaining calories, and fiber 14 g per 1,000 cal. Water starts at an editable 64 oz beverage target; it is not an individualized hydration requirement.</p>
+        <a className="text-amber-200 underline" href="https://pubmed.ncbi.nlm.nih.gov/2305711/" target="_blank" rel="noreferrer">Equation research</a>
+<button type="button" autoFocus onClick={()=>setNutritionHelpOpen(false)}>Got it</button></dialog>,document.body)}
+{strengthHelpOpen && createPortal(<dialog className={styles.directionLimitDialog} aria-labelledby="strength-help-title" ref={node=>{if(node&&!node.open)node.showModal();}} onCancel={()=>setStrengthHelpOpen(false)}><Dumbbell aria-hidden="true"/><h2 id="strength-help-title">Strength targets</h2><p>Optional: set a weight and rep goal for any lift you want to improve. Leave weight at zero to keep it inactive. These targets are yours to choose; no benchmark is required.</p><p>Default target reps: 5 for a Strength goal, 10 for other goals. Adjust them to suit your exercise and experience.</p><p>Weight limits reference men’s raw records: bench press 782.6 lb — Julius Maddox; squat 1,081.3 lb — Devonte Lewis; deadlift 1,085.7 lb — Colton Engelbrecht. Checked November 2026.</p><a href="https://www.openpowerlifting.org/records/raw" target="_blank" rel="noopener noreferrer">Record source</a><button type="button" autoFocus onClick={()=>setStrengthHelpOpen(false)}>Got it</button></dialog>,document.body)}
+{checkInHelpOpen && createPortal(<dialog className={styles.directionLimitDialog} aria-labelledby="checkin-help-title" ref={node => {if(node&&!node.open)node.showModal();}} onCancel={() => setCheckInHelpOpen(false)}><CalendarCheck aria-hidden="true"/><h2 id="checkin-help-title">How often would you like to check in?</h2><p>Choose when to review your progress and adjust your goal. Regular check-ins follow your goal’s start date, with a final check-in on its complete-by date.</p><button type="button" autoFocus onClick={() => setCheckInHelpOpen(false)}>Got it</button></dialog>,document.body)}
+{goalIdeasOpen && createPortal(<dialog className={styles.directionLimitDialog} aria-labelledby="goal-ideas-title" ref={node => { if (node && !node.open) node.showModal(); }} onCancel={() => setGoalIdeasOpen(false)}>
+<Flag aria-hidden="true" /><h2 id="goal-ideas-title">Choose a goal you can track</h2>
+<p>Give one goal a clear name, a start date, and a target date. Choose up to two directions that support it.</p>
+<ul className={styles.goalIdeasList}><li><strong>Build strength</strong> — Improve a lift from your recorded baseline.</li><li><strong>Change body composition</strong> — Work toward muscle gain or fat loss over a realistic time frame.</li><li><strong>Improve conditioning</strong> — Build toward a longer walk, run, ride, or other activity.</li><li><strong>Build consistency</strong> — Follow a repeatable weekly training routine.</li><li><strong>Improve mobility</strong> — Track a comfortable movement or range-of-motion target.</li></ul>
+<button type="button" autoFocus onClick={() => setGoalIdeasOpen(false)}>Got it</button>
+</dialog>, document.body)}
+{directionLimitOpen && createPortal(<dialog className={styles.directionLimitDialog} aria-labelledby="direction-limit-title"
+  ref={node => { if (node && !node.open) node.showModal(); }}
+  onCancel={() => setDirectionLimitOpen(false)}
+  onClick={event => { if (event.target === event.currentTarget) { const r = event.currentTarget.getBoundingClientRect(); if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) setDirectionLimitOpen(false); } }}>
+  <Flag aria-hidden="true" />
+  <h2 id="direction-limit-title">Only a primary and secondary choice are allowed.</h2>
+  <p>Deselect one of your current choices to choose a different direction.</p>
+  <button type="button" autoFocus onClick={() => setDirectionLimitOpen(false)}>Got it</button>
+</dialog>, document.body)}
+<section className={styles.shell} data-save-message={visibleSavedMessage ? "true" : undefined} aria-label="Goals orbital command center">
+<SessionsCardNavigation accentColor="#fbbf24" labelPrefix="goals" showTitle={false} showHorizontalIndicators={false} rows={goalsOrbiterRows.map((row,index)=>({title:row.label,cards:index===1?["Your Goal & Timeline","Goal Direction","Training Priorities","Training & Recovery","Check-in Frequency","Strength Targets","Nutrition Goals","Body Target","Goal Recap & Difficulty"].map(title=>({title,icon:"goals"})):[{title:row.label,icon:"goals"}]}))} row={activeGoalsOrbiterRowIndex} card={activeGoalsOrbiterRowIndex===1?activeGoalOrbiterIndex:0} onRow={setGoalsOrbiterRow} onCard={navigateGoalQuestion} onNavigate={direction=>{if(direction==="up"||direction==="down")moveGoalsOrbiterRow(direction==="up"?-1:1);else if(activeGoalsOrbiterRowIndex===1)navigateGoalQuestion(activeGoalOrbiterIndex+(direction==="left"?-1:1));}} />
 <div ref={goalsViewportRef} className={styles.viewport} aria-label="Goals rows" tabIndex={0} onKeyDown={handleGoalsOrbiterKeyDown} onScroll={event=>{const el=event.currentTarget;setActiveGoalsOrbiterRow(Math.max(0,Math.min(goalsOrbiterRows.length-1,Math.round(el.scrollTop/el.clientHeight))));}}>
 {shellContent.map((content,index)=><section key={goalsOrbiterRows[index].label} data-goals-shell-row={index} aria-label={goalsOrbiterRows[index].label} className={styles.row}><div className={index===0?styles.heroFrame:styles.rowFrame}><div className={styles.content} data-goals-row-scroll="true"><div className={styles.contentInner}>{content}</div></div></div></section>)}
 </div><div className={styles.status} aria-live="polite">
-{savedMessage ? (
+{visibleSavedMessage ? (
           <p className="rounded-2xl border border-emerald-300/20 bg-emerald-300/10 px-4 py-3 text-sm font-bold text-emerald-100">
-            {savedMessage}
+            {visibleSavedMessage}
           </p>
         ) : null}
 {(savedMessage.includes("Goals changed") || savedMessage.includes("account changed")) && <button type="button" className="rounded-xl border border-white/20 px-4 py-2 text-sm" onClick={() => {
-          const record = { ...buildGoalsFromProfile(getProfileSnapshot()), ...normalizeGoals(readPlanning(planningKeys.goals, {})) } as GoalState;
+          const record = withDailyTargetDefaults({ ...buildGoalsFromProfile(getProfileSnapshot()), ...normalizeGoals(readPlanning(planningKeys.goals, {})) }, asRecord(readLocal("soundFitnessProfile"))) as GoalState;
           goalsVersionRef.current = planningRecordVersion(planningKeys.goals);
       accountRef.current = planningOwner(); generationRef.current = planningAccountGeneration();
           goalsRef.current = record; savedRef.current = JSON.stringify(record);

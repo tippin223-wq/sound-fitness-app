@@ -1,0 +1,213 @@
+.embedded { min-height:0; background:none; }
+.stepNav { display:flex; align-items:center; justify-content:center; gap:20px; position:sticky; top:0; z-index:2; padding:10px 44px; background:#071321; color:#a5f3fc; }
+.stepNav button { padding:6px; background:none; border:0; color:inherit; }
+.stepNav button:disabled { opacity:.25; }
+.embedded > section { display:flex; align-items:flex-start; overflow-x:auto; gap:20px; padding:12px; max-width:none; scroll-snap-type:x proximity; }
+.embedded > section > div { flex:0 0 min(680px,calc(100vw - 48px)); min-width:0; scroll-snap-align:start; }
+.embedded > section > aside { flex:0 0 min(360px,calc(100vw - 48px)); position:static; scroll-snap-align:start; }
+.embedded [data-builder-intro] > p,.embedded [data-builder-intro] > h1 { display:none; }
+.embedded [data-builder-intro] { padding:10px; border:0; background:none; box-shadow:none; }
+.embedded [data-builder-intro] > div { margin-top:0; flex-wrap:nowrap; overflow-x:auto; }
+
+.stepNav { position:static; background:none; padding:8px 44px 0; gap:28px; }
+
+.embedded { background:none !important; }
+.stepNav { position:sticky; top:0; padding:10px 42px 8px; gap:14px; background:#0b1d3055; backdrop-filter:blur(16px); }
+.stepStatus { display:grid; min-width:130px; text-align:center; gap:2px; }
+.stepStatus strong { font-size:14px; }
+.stepStatus small { color:#94a3b8; font-size:10px; }
+.embedded > section { box-sizing:border-box; width:100%; padding:12px; }
+.embedded > section > div { display:flex; flex-direction:column; flex-basis:calc(100% - 2px); gap:12px; }
+.embedded > section > div > * { margin-top:0 !important; order:2; }
+.embedded > section > div > [data-builder-intro] { order:0; padding:0; }
+.embedded > section > div > [data-builder-question] { order:1; background:#ffffff06; border:1px solid #a5f3fc22; border-radius:18px; padding:16px; box-shadow:inset 0 1px #ffffff12; animation:questionReveal 220ms ease-out; }
+.embedded > section > aside { flex-basis:min(360px,calc(100% - 2px)); }
+@keyframes questionReveal { from { opacity:.45; transform:translateX(10px); } to { opacity:1; transform:translateX(0); } }
+@media(prefers-reduced-motion:reduce) { .embedded [data-builder-question] { animation:none !important; } }
+
+.embedded > section,.embedded [data-builder-intro] > div { scrollbar-width:none; }
+.embedded > section::-webkit-scrollbar,.embedded [data-builder-intro] > div::-webkit-scrollbar { display:none; }
+.embedded [data-builder-intro] > div { justify-content:center; gap:4px; }
+.stepIndicator { display:grid; place-items:center; width:38px; height:38px; flex-shrink:0; padding:0; border:0; border-bottom:3px solid transparent; background:none; color:#64748b; cursor:pointer; }
+.stepIndicator svg { width:21px; height:21px; filter:drop-shadow(0 2px 0 #083344); }
+.stepIndicator[aria-pressed='true'] { color:#a5f3fc; border-bottom-color:#22d3ee; filter:drop-shadow(0 0 6px #22d3ee55); }
+
+.embedded > section > div > [data-plan-step="identity"] { border:0; background:none; box-shadow:none; padding:8px 0; }
+
+.recommendationInfo { width:min(850px,calc(100vw - 28px)); max-height:calc(100dvh - 28px); padding:20px; border:1px solid #a5f3fc33; border-radius:22px; background:#0b1d30e8; backdrop-filter:blur(20px); color:#e2e8f0; overflow:hidden; }
+.recommendationInfo > h2 { padding-right:36px; font-size:18px; color:#a5f3fc; font-weight:850; }
+.infoClose { position:absolute; top:12px; right:12px; border:0; background:none; color:#a5f3fc; }
+.recommendationInfoRail { display:flex; align-items:flex-start; gap:20px; overflow-x:auto; margin-top:14px; scroll-snap-type:x proximity; }
+.recommendationInfoRail > section { flex:0 0 100%; min-width:0; max-height:calc(100dvh - 140px); overflow:auto; scroll-snap-align:start; }
+.recommendationInfoRail h3 { color:#a5f3fc; font-weight:800; margin-bottom:8px; }
+.recommendationInfoRail p { font-size:12px; line-height:1.5; margin-block:8px; }
+
+.planNameAboveIndicators { display:block; margin:0 auto 8px; max-width:520px; }
+.planNameAboveIndicators input { width:100%; min-width:0; border:0; background:none; color:#ecfeff; font-size:20px; font-weight:850; text-align:center; padding:6px; text-shadow:0 2px 0 #083344; }
+.planNameAboveIndicators input:focus-visible { outline:1px solid #67e8f980; outline-offset:2px; }
+
+.planIdentityRow { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:14px; align-items:end; margin-bottom:10px; }
+.planIdentityRow label { display:grid; gap:4px; min-width:0; margin:0; max-width:none; }
+.planIdentityRow label > span { font-size:10px; font-weight:800; color:#67e8f9; }
+.planIdentityRow input,.planIdentityRow select { width:100%; min-width:0; box-sizing:border-box; min-height:34px; padding:5px; border:0; border-bottom:1px solid #a5f3fc30; background:none; color:#e2e8f0; font-size:13px; font-weight:750; text-align:left; }
+.planIdentityRow select option { background:#0b1d30; color:#e2e8f0; }
+
+.embedded > section > div > [data-plan-step='identity']:empty { display:none; }
+.embedded > section > div > [data-plan-step='identity']:has(> div:empty) { display:none; }
+.embedded > section > div { gap:6px; }
+.embedded [aria-label='Recommended plan'] { margin-top:0 !important; padding-top:0; }
+.weekDayLoaders { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(76px,1fr); overflow-x:auto; gap:8px; padding:6px 0; scrollbar-width:none; }
+.weekDayLoader { display:grid; justify-items:center; align-content:start; gap:4px; min-width:0; text-align:center; }
+.weekDayLoader > strong { font-size:11px; color:#a5f3fc; }
+.weekDayLoader > small { font-size:9px; line-height:1.3; color:#94a3b8; }
+.dayClock { position:relative; width:72px; height:72px; }
+.dayClock > svg { width:100%; height:100%; transform:rotate(-90deg); }
+.dayClock > span { position:absolute; inset:15%; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+.dayClock b { font-size:12px; color:#ecfeff; }
+.dayClock small { font-size:9px; color:#94a3b8; }
+
+.linkedGoalTitle { position:relative; isolation:isolate; display:inline-block; width:fit-content; min-height:26px; padding-top:6px; }
+.linkedGoalIcons { position:absolute; z-index:-1; left:50%; top:45%; transform:translate(-50%,-50%); display:flex; gap:2px; pointer-events:none; }
+.linkedGoalIcons svg { width:28px; height:28px; color:#fbbf24; opacity:.4; filter:drop-shadow(0 0 5px #fbbf2466); }
+.linkedGoalIcons svg[data-secondary='true'] { color:#fb7185; }
+.weekDayLoaders { display:flex; flex-wrap:wrap; justify-content:center; gap:10px 8px; overflow:visible; }
+.weekDayLoader { flex:0 0 calc((100% - 48px)/7); min-width:76px; }
+@media(max-width:650px) { .weekDayLoader { flex-basis:calc((100% - 24px)/4); min-width:60px; } .dayClock { width:64px; height:64px; } }
+
+.dayClock small { font-size:8px; line-height:12px; }
+.dayClock .daySessionTime { font-size:7px; color:#a5f3fc; text-align:center; line-height:10px; }
+
+.addTrainingDay { flex:0 0 76px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; min-height:90px; border:0; background:radial-gradient(ellipse,#22d3ee20,transparent 70%); color:#67e8f9; cursor:pointer; }
+.addTrainingDay svg { width:28px; height:28px; }
+.addTrainingDay small { font-size:10px; }
+.trainingDayChoices { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin:20px 0; }
+.trainingDayChoices button { display:flex; align-items:center; gap:4px; border:0; border-bottom:3px solid transparent; padding:10px; color:#94a3b8; background:none; }
+.trainingDayChoices button[aria-pressed='true'] { color:#a5f3fc; border-bottom-color:#22d3ee; background:radial-gradient(ellipse,#22d3ee25,transparent 75%); }
+.doneTrainingDays { display:flex; align-items:center; gap:5px; margin-left:auto; min-height:40px; border:0; background:none; color:#a5f3fc; font-weight:800; }
+.doneTrainingDays:disabled { opacity:.3; }
+
+.linkedGoalValue { position:relative; isolation:isolate; display:block; min-width:0; }
+.linkedGoalValue .linkedGoalIcons { top:50%; }
+.linkedGoalValue select { position:relative; background:transparent; }
+.stepIndicator[data-complete='true'] { color:#4ade80; filter:drop-shadow(0 0 5px #4ade8040); }
+.stepIndicator[data-complete='true'][aria-pressed='true'] { border-bottom-color:#4ade80; }
+
+.planLocationCards { display:flex; flex-wrap:wrap; gap:12px; justify-content:center; }
+.planLocationCard { position:relative; isolation:isolate; display:grid; align-content:center; gap:6px; min-height:130px; width:160px; padding:14px 12px 38px; background:radial-gradient(ellipse,#22d3ee18,transparent 75%); text-align:center; }
+.planLocationCard > svg { width:54px; height:54px; position:absolute; inset:20px auto auto 50%; transform:translateX(-50%); z-index:-1; color:#67e8f9; opacity:.22; }
+.planLocationCard strong { font-size:13px; color:#a5f3fc; }
+.planLocationCard small { font-size:10px; color:#94a3b8; }
+.planLocationCard button { position:absolute; right:4px; bottom:4px; width:36px; height:36px; display:grid; place-items:center; border:0; background:none; color:#67e8f9; }
+.locationAvailabilityDialog { position:fixed; inset:12px; width:calc(100vw - 24px); height:calc(100dvh - 24px); max-width:none; max-height:none; padding:16px; border:1px solid #67e8f950; border-radius:22px; background:#0b1d30e8; backdrop-filter:blur(24px); color:#e2e8f0; overflow:auto; }
+.locationAvailabilityDialog > header { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:10px; }
+.locationAvailabilityDialog h2 { font-size:16px; font-weight:800; color:#a5f3fc; }
+.locationAvailabilityDialog header button { border:0; background:none; color:#a5f3fc; }
+
+.trainingStartTime { color:#a5f3fc !important; font-size:12px !important; line-height:16px !important; font-weight:850; }
+.editTrainingTime { display:grid; place-items:center; width:26px; height:24px; border:0; background:none; color:#67e8f9; }
+
+.sessionWatch { position:relative; width:108px; padding-bottom:16px; }
+.sessionWatch > svg { width:108px; height:108px; filter:drop-shadow(0 3px 2px #02061788); }
+.watchDigital { position:absolute; top:59px; left:21px; right:21px; display:grid; justify-items:center; background:#071321e8; border-radius:5px; line-height:1.1; padding:2px 0; }
+.watchDigital strong { color:#ecfeff; font-size:17px; font-weight:900; white-space:nowrap; }
+.watchDigital strong small { font-size:8px; margin-left:2px; color:#67e8f9; }
+.watchDigital > span { font-size:8px; color:#cbd5e1; margin-top:2px; }
+.watchDuration { position:absolute; bottom:0; inset-inline:0; font-size:9px; line-height:14px; color:#94a3b8; text-align:center; }
+.weekDayLoader { min-width:108px; }
+@media(max-width:650px) { .weekDayLoader { flex-basis:calc((100% - 16px)/3); min-width:100px; } .sessionWatch { transform:scale(.92); transform-origin:top center; margin-bottom:-8px; } }
+
+.sessionWatch { padding-bottom:36px; }
+.watchMeridiem { position:absolute; top:31px; inset-inline:0; text-align:center; color:#67e8f9; font-size:8px; line-height:10px; font-weight:800; pointer-events:none; }
+.watchTimeBelow { position:absolute; top:109px; inset-inline:0; text-align:center; color:#ecfeff; font-size:13px; line-height:18px; font-weight:850; }
+.watchDuration { bottom:0; }
+
+.weekDayHeading { display:flex; align-items:center; justify-content:center; gap:3px; min-height:22px; }
+.weekDayHeading > strong { font-size:11px; color:#a5f3fc; }
+.weekDayHeading .editTrainingTime { width:22px; height:22px; }
+.weekDayTrainingType { font-size:9px; line-height:12px; color:#94a3b8; text-align:center; max-width:108px; }
+.weekDayLoader { gap:2px; }
+
+.sessionWatch { padding-bottom:16px; }
+.weekDayLoader > .trainingStartTime { max-width:118px; font-size:11px !important; line-height:15px !important; }
+.daySessionTabs { display:flex; align-items:center; gap:6px; margin-top:12px; overflow-x:auto; scrollbar-width:none; }
+.daySessionTabs button { flex-shrink:0; min-height:34px; padding:4px 8px; border:0; border-bottom:2px solid transparent; background:none; color:#94a3b8; font-size:11px; }
+.daySessionTabs button[aria-pressed='true'] { border-bottom-color:#67e8f9; color:#a5f3fc; }
+.daySessionTabs button:disabled { opacity:.25; }
+
+.watchPeriodControls { position:absolute; top:28px; left:26px; right:26px; display:flex; align-items:center; justify-content:center; gap:2px; }
+.watchPeriodControls strong { font-size:9px; line-height:20px; }
+.watchPeriodControls button { display:grid; place-items:center; width:22px; height:22px; padding:0; border:0; background:none; cursor:pointer; }
+.watchPeriodControls button svg { width:17px; height:17px; filter:drop-shadow(0 1px 0 #020617); }
+.sessionWatch[data-period='pm'] > svg { filter:drop-shadow(0 0 5px #fb71851a); }
+
+.watchPeriodControls { display:block; top:28px; left:50%; right:auto; width:20px; height:22px; transform:translateX(-50%); text-align:center; }
+.watchPeriodControls > strong { display:block; width:20px; }
+.watchPeriodControls button { position:absolute; top:0; }
+.watchPeriodControls .watchToAm { right:100%; }
+.watchPeriodControls .watchToPm { left:100%; }
+.planIdentityRow { gap:10px; margin-bottom:4px; align-items:start; }
+.planIdentityRow label { gap:2px; }
+.planIdentityRow label > span:first-child { order:2; font-size:9px; line-height:12px; }
+.planIdentityRow textarea { width:100%; min-width:0; height:38px; min-height:38px; padding:0 4px; resize:none; overflow:hidden; border:0; background:none; color:#ecfeff; font-size:13px; line-height:18px; font-weight:800; text-align:left; }
+.planIdentityRow .linkedGoalValue { order:1; height:38px; }
+.selectedGoalText { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; padding-right:14px; font-size:13px; line-height:18px; font-weight:800; min-height:36px; color:#ecfeff; }
+.planIdentityRow .goalValueOverlay { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; }
+.linkedGoalValue::after { content:"⌄"; position:absolute; right:0; top:6px; font-size:14px; color:#67e8f9; pointer-events:none; }
+.embedded > section { padding-top:4px; }
+.stepNav { padding-top:6px; padding-bottom:4px; }
+.locationReference { display:grid; gap:3px; margin-top:4px !important; }
+.locationReference > div { display:flex; align-items:baseline; gap:6px; min-width:0; font-size:10px; line-height:14px; }
+.locationReference strong { color:#a5f3fc; flex-shrink:0; }
+.locationReference span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#94a3b8; }
+
+.watchPeriodControls { height:12px; }
+.watchPeriodControls > strong { height:12px; font-size:9px; line-height:12px; }
+.watchPeriodControls button { top:0; width:14px; height:12px; padding:0; line-height:12px; }
+.watchPeriodControls button svg { display:block; width:12px; height:12px; }
+
+.planPresetChoices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.planPresetChoices button { display:grid; justify-items:center; gap:5px; padding:12px 8px; border:0; border-bottom:3px solid transparent; background:radial-gradient(ellipse,#67e8f910,transparent 75%); color:#cbd5e1; text-align:center; }
+.planPresetChoices button[aria-pressed='true'] { border-bottom-color:#67e8f9; background:radial-gradient(ellipse,#67e8f935,transparent 75%); color:#a5f3fc; }
+.planPresetChoices svg { width:30px; height:30px; color:#67e8f9; }
+.planPresetChoices strong { font-size:12px; }
+.planPresetChoices small { font-size:10px; line-height:1.35; color:#94a3b8; }
+
+.firstQuestionIdentity { grid-template-columns:minmax(0,1fr); gap:12px; }
+.firstQuestionIdentity label > span:first-child { order:0; font-size:10px; }
+.firstQuestionIdentity .linkedGoalValue { order:1; }
+.firstQuestionIdentity .planNameAboveIndicators { border:0; border-radius:0; background:none; box-shadow:none; padding:0; }
+.firstQuestionIdentity .planNameAboveIndicators textarea { border:0; border-radius:0; background:none; box-shadow:none; padding:2px 0; height:38px; outline-offset:3px; }
+.embedded > section > div > [data-plan-step='choose-plan'] { border:0; background:none; box-shadow:none; padding:8px 0; }
+
+.firstQuestionIdentity { gap:5px; margin-bottom:0; }
+.firstQuestionIdentity label { gap:1px; }
+.firstQuestionIdentity .linkedGoalValue { height:auto; min-height:20px; }
+.firstQuestionIdentity .selectedGoalText { min-height:18px; line-height:18px; }
+.firstQuestionIdentity .planNameAboveIndicators textarea { box-sizing:border-box; field-sizing:content; min-height:22px; height:auto; max-height:40px; padding:2px 4px; line-height:18px; outline:none; }
+.firstQuestionIdentity .planNameAboveIndicators textarea:focus-visible { outline:none; box-shadow:inset 0 -2px #67e8f9; background:#67e8f908; }
+
+.linkedGoalTimelineRow { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px; align-items:center; min-width:0; }
+.linkedGoalTimeline { display:grid; gap:2px; text-align:right; }
+.linkedGoalTimeline strong { font-size:11px; line-height:14px; color:#d7a0df; }
+.linkedGoalTimeline small { font-size:9px; line-height:12px; color:#94a3b8; }
+
+.embedded > section > div > * { margin-block:0 !important; }
+.embedded > section > div { gap:4px; }
+.embedded > section > div > [data-plan-step='choose-plan'] { padding-top:2px; padding-bottom:2px; }
+
+.goalTimelineLabel { font-size:9px; line-height:12px; font-weight:800; color:#67e8f9; }
+
+/* Keep the adjacent preview outside the viewport at the question snap point. */
+.embedded > section { column-gap:32px; scroll-padding-inline:12px; }
+
+/* Full-screen editor: one stable header and independently scrolling horizontal panes. */
+.embedded .stepNav { flex:0 0 auto; background:none; backdrop-filter:none; box-shadow:none; border:0; }
+.embedded > section { flex:1 1 auto; min-height:0; padding:0; scroll-padding-inline:0; overflow-y:hidden; }
+.embedded > section > div { flex-basis:100%; height:100%; overflow-y:auto; overflow-x:hidden; scrollbar-width:none; box-sizing:border-box; }
+.embedded > section > aside { height:100%; min-height:0; overflow-y:auto; scrollbar-width:none; }
+.embedded > section > div::-webkit-scrollbar,.embedded > section > aside::-webkit-scrollbar { display:none; }
+.embedded > section > div > [data-builder-question] { width:100%; box-sizing:border-box; border-radius:0; }
+.embedded > section > div > [data-plan-step='choose-plan'] { padding-inline:max(8px,env(safe-area-inset-left)); }
+.embedded [data-builder-intro] { padding-inline:8px; }
+
+.embedded > section > div > [data-plan-step='review-plan'] {border:0;background:none;box-shadow:none;padding:6px 12px;}

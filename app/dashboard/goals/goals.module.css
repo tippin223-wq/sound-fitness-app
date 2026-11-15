@@ -85,7 +85,8 @@
 .goalQuestionContent { margin-top: 16px; max-height: min(54dvh,640px); overflow-y: auto; overscroll-behavior-y: contain; scrollbar-width: thin; scrollbar-color: #a78543 transparent; }
 .goalQuestionContent > section { border: 0; border-radius: 0; padding: 0; background: transparent; box-shadow: none; backdrop-filter: none; }
 .goalQuestionContent > section > div:first-child { padding-top: 0; border-top: 0; }
-.goalQuestionSave { display: block; margin-top: 16px; width: 100%; min-height: 44px; border: 1px solid #fbbf2466; border-radius: 12px; background: #fbbf241c; color: #fef3c7; font-size: 12px; font-weight: 800; }
+.goalQuestionSave { display: block; margin: 16px auto 0; width: 100%; min-height: 44px; border: 0; border-radius: 0; background: radial-gradient(ellipse closest-side at center, #fbbf2440, #fbbf2418 60%, transparent 100%); color: #fef3c7; font-size: 12px; font-weight: 800; text-shadow: 0 0 12px #fbbf2466; cursor: pointer; transition: filter 150ms ease; }
+.goalQuestionSave:hover { filter: brightness(1.2); }
 .goalQuestionSave:focus-visible { outline: 2px solid #fde68a; outline-offset: 3px; }
 .goalOrbitCard[aria-current='page'] { width: min(calc(100% - 16px),880px); }
 .contentInner > .goalOrbitSurface > .goalOrbitHeader { min-height: 76px; padding: 0; }
@@ -126,7 +127,7 @@
 .heroProfileLink { color: #7dd3fc; --page-glow: #38bdf870; }
 .heroPlansLink { color: #67e8f9; --page-glow: #22d3ee70; }
 .heroPageNavigation a svg { width: 20px; height: 20px; flex-shrink: 0; filter: drop-shadow(0 2px 1px #0008); }
-.heroPageNavigation a svg:first-child:last-of-type { width: 18px; }
+.heroPageNavigation a svg:not(.navigationBackdropIcon):first-child:last-of-type { width: 18px; }
 .heroPageNavigation a:last-child { text-align: right; justify-content: flex-end; }
 .heroPageNavigation a:hover { text-shadow: 0 0 12px var(--page-glow); filter: brightness(1.15); }
 .heroPageNavigation a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
@@ -174,7 +175,7 @@
   background-image: radial-gradient(ellipse at 20% 0%, #fbbf2438, transparent 58%), linear-gradient(135deg, #302510, #181208 70%, #100d08) !important;
 }
 
-.goalRowEyebrow { margin: 0; font-size: 9px; line-height: 1.2; font-weight: 800; text-transform: uppercase; letter-spacing: .16em; color: #d4a953; text-align: center; }
+.goalRowEyebrow { margin: 0; font-size: clamp(11px,1.5vw,12px); line-height: 18px; font-weight: 800; text-transform: uppercase; letter-spacing: .12em; color: #d4a953; text-align: center; }
 .goalQuestionArrows > span { text-transform: uppercase; font-weight: 800; letter-spacing: .1em; }
 .goalBank { display: flex; flex-direction: column; min-height: 0; max-height: 100%; padding: 10px 12px; border: 0; background: transparent; }
 .contentInner > .goalBank > .goalBankHeader { padding: 0 0 10px 72px; min-height: 70px; display: flex; flex-direction: column; justify-content: center; gap: 5px; }
@@ -205,7 +206,7 @@
 
 .directionSelectionRail { display: flex; position: relative; max-width: 100%; gap: 12px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; touch-action: pan-x; }
 .directionSelectionRail::-webkit-scrollbar { display: none; }
-.directionSelectionRail > button[data-highlighted='true'] { outline: 2px solid #fde68a; outline-offset: 3px; }
+
 .goalPreface { display: grid; gap: 16px; }
 .goalPreface > label { display: grid; gap: 8px; }
 .goalPreface > label > span { font-size: 11px; font-weight: 800; text-transform: uppercase; color: #fde68a; letter-spacing: .08em; }
@@ -291,7 +292,7 @@
 .goalActionSummary > h2 { margin: 0; text-align: center; color: #fde68a; font-size: 18px; font-weight: 900; text-shadow: 0 2px #78350f,0 0 18px #fbbf2430; }
 .goalActionCards { display: grid; gap: 10px; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
 .goalActionCard { display: flex; align-items: center; gap: 14px; width: 100%; min-width: 0; padding: 12px; border: 0; border-bottom: 2px solid #d4a95355; border-radius: 8px; background: linear-gradient(120deg,#fbbf2410,transparent); text-align: left; color: #fef3c7; transition: background 150ms ease; }
-.goalActionCard:hover, .goalActionCard:focus-visible { background: #fbbf241b; }
+button.goalActionCard:hover, button.goalActionCard:focus-visible { background: #fbbf241b; }
 .goalActionCard:focus-visible { outline: 2px solid #fde68a; outline-offset: -2px; }
 .goalActionIcon { flex: 0 0 42px; width: 42px; height: 42px; color: #fcd34d; filter: drop-shadow(0 3px 0 #78350f) drop-shadow(0 0 12px #fbbf2440); }
 .goalActionCopy { display: grid; gap: 4px; min-width: 0; }
@@ -369,7 +370,7 @@
 .goalDateReadoutItem:last-child strong { font-variant-numeric: tabular-nums; }
 .goalDateTrigger:hover .goalDateReadoutItem:first-child strong { text-decoration: underline; text-underline-offset: 4px; }
 
-.directionSelectionRail [data-highlighted='true'] { outline: 2px solid #fde68a; outline-offset: 3px; }
+
 .directionRank { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; color: #fff0b3; font-size: 14px; font-weight: 900; text-shadow: 0 2px #78350f, 0 4px 8px #0009; }
 .directionRank svg { width: 19px; height: 19px; flex: none; color: #fbbf24; filter: drop-shadow(0 2px #78350f); }
 
@@ -413,3 +414,965 @@
 
 .weightTargetAdjust { flex: 0 0 36px; width: 36px; height: 36px; border: 0; background: transparent; color: #fde68a; font-size: 28px; font-weight: 900; text-shadow: 0 2px #78350f; }
 .weightTargetAdjust:focus-visible { outline: 2px solid #fde68a; outline-offset: 2px; }
+
+.directionSelectionRail button[data-highlighted] {
+  background: transparent !important;
+  box-shadow: none;
+}
+
+.directionIconCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 130px;
+  padding: 22px 6px 10px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  color: #e2e8f0;
+}
+.directionCardIcon {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  font-size: 40px;
+  line-height: 1;
+  filter: drop-shadow(0 3px 1px #0008);
+}
+.directionCardIcon svg { width: 46px; height: 46px; }
+.directionCardLabel { font-size: 14px; font-weight: 900; line-height: 1.2; text-align: center; text-shadow: 0 2px #0008; }
+.directionIconCardSelected { border-bottom-color: #fbbf24; color: #fff0b3; }
+.directionIconCardSelected .directionCardIcon { filter: drop-shadow(0 2px #78350f) drop-shadow(0 0 12px #fbbf2460); }
+
+.activeGoalContext { display: grid; gap: 3px; margin: 0 8px 12px; text-align: center; }
+.activeGoalContext strong { color: #fff1ba; font-size: 17px; font-weight: 900; line-height: 1.2; overflow-wrap: anywhere; text-shadow: 0 2px #78350f; }
+.activeGoalContext span { color: #c7b98f; font-size: 11px; line-height: 1.4; }
+
+.scheduleDialRow { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; justify-items: center; }
+.scheduleDialControl { display: grid; justify-items: center; gap: 8px; min-width: 0; color: #fde68a; font-size: 13px; font-weight: 800; text-align: center; }
+.scheduleDial { width: clamp(100px,28vw,140px); aspect-ratio: 1; border-radius: 50%; padding: 7px; box-shadow: 0 3px 0 #78350f,0 0 18px #fbbf2415; touch-action: none; cursor: grab; }
+.scheduleDial > div { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 50%; background: #111622; }
+.scheduleDial strong { font-size: 30px; line-height: 1.2; }
+.scheduleDial small { font-size: 11px; color: #cbd5e1; }
+.scheduleDial:focus-visible { outline: 2px solid #fde68a; outline-offset: 4px; }
+.scheduleDialButtons { display: flex; gap: 20px; }
+.scheduleDialButtons button { width: 32px; height: 30px; background: transparent; color: #fde68a; font-size: 22px; }
+
+.realismMeter { display: grid; gap: 6px; padding: 8px; }
+.realismHeading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 10px; color: #fde68a; font-size: 13px; }
+.realismHeading > span { font-size: 11px; color: #cbd5e1; }
+.realismTrack { height: 15px; overflow: hidden; border-radius: 4px; border: 1px solid #ffffff22; background: linear-gradient(#050914,#253044); box-shadow: inset 0 2px 4px #0008,0 2px 0 #020617; }
+.realismTrack > span { display: block; height: 100%; box-shadow: inset 0 2px 2px #ffffff66; transition: width 150ms ease,background-color 150ms ease; }
+.realismScale { display: flex; justify-content: space-between; font-size: 9px; color: #94a3b8; }
+.realismRate { margin: 0; text-align: center; font-size: 11px; color: #e2e8f0; }
+.realismAssumptions { font-size: 10px; line-height: 1.4; color: #94a3b8; }
+.realismAssumptions summary { width: fit-content; cursor: pointer; color: #c7b98f; }
+.realismAssumptions p { margin-block: 6px; }
+.realismAssumptions a { color: #fde68a; text-decoration: underline; }
+@media (prefers-reduced-motion: reduce) { .realismTrack > span { transition: none; } }
+
+.realismHeading { align-items: center; justify-content: center; }
+.achievabilityDial { width: 124px; aspect-ratio: 1; padding: 8px; margin: 4px auto; border-radius: 50%; box-shadow: 0 3px 0 #111827,0 0 18px #fbbf2410; }
+.achievabilityDial > div { display: flex; height: 100%; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-radius: 50%; background: #111622; text-align: center; }
+.achievabilityDial strong { color: #fef3c7; font-size: 32px; font-weight: 900; line-height: 1; }
+.achievabilityDial small { font-size: 12px; color: #94a3b8; }
+.achievabilityDial span { max-width: 90px; font-size: 10px; color: #cbd5e1; }
+
+.currentWeightRow { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 24px; }
+.currentWeightRow > p { flex: 0 1 130px; }
+.compactAchievability { width: 190px; max-width: 100%; gap: 3px; padding: 0; }
+.compactAchievability .realismHeading { font-size: 11px; }
+.compactAchievability .achievabilityDial { width: 80px; padding: 5px; margin: 2px auto; }
+.compactAchievability .achievabilityDial strong { font-size: 24px; }
+.compactAchievability .achievabilityDial small { font-size: 10px; }
+.compactAchievability .achievabilityDial span { max-width: 62px; font-size: 8px; line-height: 1.2; }
+.compactAchievability .realismRate { font-size: 9px; line-height: 1.3; }
+.compactAchievability .realismAssumptions { font-size: 9px; text-align: center; }
+.compactAchievability .realismAssumptions summary { margin-inline: auto; }
+
+.bodyTargetCompact { display: grid; gap: 6px; padding-inline: 8px; }
+.bodyTargetCompact p { margin: 0; }
+.bodyTargetCompact .currentWeightRow { flex-wrap: nowrap; gap: 12px; }
+.bodyTargetCompact .currentWeightRow > p { flex: 1 1 100px; }
+.bodyTargetCompact .compactAchievability { flex: 0 1 148px; width: 148px; min-width: 110px; }
+.bodyTargetCompact .achievabilityDial { width: 64px; padding: 5px; }
+.bodyTargetCompact .achievabilityDial strong { font-size: 22px; }
+.bodyTargetCompact .achievabilityDial span { font-size: 7px; max-width: 50px; }
+.bodyTargetCompact > label strong { display: inline; margin-left: 8px; font-size: 26px; }
+.bodyTargetCompact .weightTargetAdjust { height: 32px; }
+.bodyTargetCompact > p { font-size: 16px; }
+.bodyTargetCompact > button { min-height: 32px; font-size: 11px; }
+.bodyTargetCompact > div:last-child button { margin-top: 0; min-height: 32px; }
+.achievabilityInfo { padding: 2px; background: transparent; border: 0; color: #bdae84; font-size: 10px; cursor: pointer; }
+.realismInfoPopup { position: fixed; inset: 0; margin: auto; width: min(380px,calc(100vw - 24px)); max-height: calc(100dvh - 32px); overflow-y: auto; padding: 18px; border: 1px solid #d4a95366; border-radius: 14px; background: #0b1020; color: #cbd5e1; box-shadow: 0 20px 80px #000b; font-size: 12px; line-height: 1.5; }
+.realismInfoPopup::backdrop { background: #0008; }
+.realismInfoPopup h3 { color: #fde68a; font-weight: 900; }
+.realismInfoPopup p { margin: 10px 0; }
+.realismInfoPopup a { color: #fde68a; text-decoration: underline; }
+.realismInfoPopup > button { display: block; margin-top: 12px; min-height: 36px; color: #fde68a; font-weight: 800; }
+
+.weightDialRings { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); pointer-events: none; }
+.weightDialTarget { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 8px; font-size: 12px; }
+.weightDialTarget strong { font-size: 12px; }
+.weightDialLegend { display: flex; justify-content: center; gap: 12px; font-size: 9px; }
+.weightDialLegend span:first-child { color: #67e8f9; }
+.weightDialLegend span:nth-child(2) { color: #c084fc; }
+.weightDialLegend span:last-child { color: #fbbf24; }
+.bodyTargetCompact .scheduleDialControl { flex: 0 1 160px; gap: 4px; }
+.bodyTargetCompact .scheduleDial { width: 122px; padding: 12px; }
+.bodyTargetCompact .scheduleDial strong { font-size: 23px; }
+.bodyTargetCompact .scheduleDial small { font-size: 10px; }
+.bodyTargetCompact .scheduleDialButtons { gap: 24px; }
+
+.weightDialGapControls { position: absolute; display: flex; align-items: center; justify-content: center; gap: 5px; bottom: -3px; left: 50%; transform: translateX(-50%); z-index: 2; }
+.weightDialGapControls button { width: 24px; height: 24px; padding: 0; border: 0; background: transparent; color: #fde68a; font-size: 22px; font-weight: 900; line-height: 1; cursor: pointer; }
+.weightDialGapControls button:focus-visible { outline: 2px solid #fde68a; outline-offset: 1px; }
+.bodyTargetCompact .scheduleDial { box-shadow: none; }
+
+.achievabilityChange { margin: 2px 0; text-align: center; font-size: 14px; font-weight: 900; color: #fde68a; }
+.achievabilityChange small { font-size: 10px; font-weight: 600; color: #cbd5e1; }
+.goalEnergyEstimate { display: grid; gap: 3px; text-align: center; font-size: 10px; line-height: 1.4; color: #cbd5e1; }
+.goalEnergyEstimate strong { color: #e2e8f0; font-size: 10px; }
+.goalEnergyLabel { display: flex; align-items: center; justify-content: center; gap: 4px; }
+.goalEnergyInfo { display: inline-grid; place-items: center; flex: 0 0 24px; width: 24px; height: 24px; padding: 0; border: 0; background: transparent; color: #fde68a; cursor: pointer; }
+.goalEnergyInfo:hover { color: #fef3c7; }
+.goalEnergyInfo:focus-visible { outline: 2px solid #fde68a; outline-offset: 2px; border-radius: 50%; }
+.goalEnergyEstimate small { font-size: 8px; color: #94a3b8; }
+.goalReview { display: grid; gap: 24px; padding: 8px; }
+.goalReview > .realismMeter { width: 100%; max-width: 380px; margin-inline: auto; }
+.goalRecap { min-width: 0; }
+.goalRecap h3 { margin-bottom: 12px; color: #fde68a; text-align: center; font-size: 18px; font-weight: 800; }
+.goalRecapGrid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,260px),1fr)); gap: 18px 28px; }
+.goalRecapSection { min-width: 0; border-top: 1px solid #fbbf2426; padding-top: 10px; }
+.goalRecapSection header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.goalRecapSection h4 { color: #fde68a; font-size: 13px; font-weight: 800; }
+.goalRecapSection header button { min-height: 36px; padding-inline: 6px; border: 0; background: transparent; color: #fde68a; font-size: 12px; text-decoration: underline; cursor: pointer; }
+.goalRecapSection header button:focus-visible { outline: 2px solid #fde68a; outline-offset: 2px; }
+.goalRecapSection dl > div { display: flex; justify-content: space-between; gap: 12px; padding-block: 4px; font-size: 12px; line-height: 1.5; }
+.goalRecapSection dt { color: #94a3b8; }
+.goalRecapSection dd { margin: 0; text-align: right; color: #e2e8f0; overflow-wrap: anywhere; white-space: pre-line; }
+
+.recommendationGoalIcons { display: flex; justify-content: center; gap: 10px; }
+.recommendationGoalIcons > div { display: grid; justify-items: center; gap: 5px; width: 112px; padding: 10px 6px; border-bottom: 2px solid #fbbf2460; color: #fde68a; text-align: center; }
+.recommendationGoalIcons > div > span { font-size: 30px; line-height: 1.2; }
+.recommendationGoalIcons strong { font-size: 12px; }
+#goal-signals .compactAchievability { margin-inline: auto; }
+
+.scheduleSuggestionRow { display: flex; align-items: center; gap: 12px; text-align: left; }
+.scheduleSuggestionRow .recommendationGoalIcons { flex: 0 0 86px; flex-direction: column; gap: 4px; }
+.scheduleSuggestionRow .recommendationGoalIcons > div { width: 86px; padding: 6px 2px; }
+.scheduleSuggestionRow .recommendationGoalIcons strong { font-size: 11px; }
+.scheduleSuggestionCopy { min-width: 0; flex: 1; }
+.scheduleSuggestionCopy > strong { display: block; line-height: 1.4; }
+
+.trainingScheduleCompact { display: grid; gap: 10px; padding-inline: 8px; }
+.trainingScheduleCompact .scheduleSuggestionRow { gap: 10px; }
+.trainingScheduleCompact .recommendationGoalIcons { flex-basis: 72px; }
+.trainingScheduleCompact .recommendationGoalIcons > div { width: 72px; padding: 3px 0; gap: 3px; }
+.trainingScheduleCompact .recommendationGoalIcons > div > span { font-size: 25px; }
+.trainingScheduleCompact .recommendationGoalIcons strong { font-size: 10px; }
+.trainingScheduleCompact .scheduleSuggestionCopy > strong { font-size: 12px; line-height: 1.3; }
+.trainingScheduleCompact .scheduleSuggestionCopy p { font-size: 10px; line-height: 1.3; margin-top: 3px; }
+.trainingScheduleCompact .scheduleSuggestionCopy button { min-height: 30px; margin-top: 0; font-size: 11px; }
+.trainingScheduleCompact .scheduleDialRow { gap: 10px; }
+.trainingScheduleCompact .scheduleDialControl { gap: 4px; font-size: 12px; }
+.trainingScheduleCompact .scheduleDial { width: clamp(80px,17dvh,112px); padding: 6px; }
+.trainingScheduleCompact .scheduleDial strong { font-size: 27px; }
+.trainingScheduleCompact .scheduleDialButtons button { height: 28px; }
+.goalQuestionContent:has(.trainingScheduleCompact) .activeGoalContext { margin-bottom: 6px; }
+@media (max-height: 600px) {
+  .trainingScheduleCompact { gap: 6px; }
+  .trainingScheduleCompact .scheduleDial { width: 80px; }
+  .trainingScheduleCompact .scheduleDial strong { font-size: 23px; }
+}
+.trainingScheduleCompact .scheduleDialButtons button { line-height: 1; }
+.trainingScheduleCompact { padding-bottom: 8px; }
+
+.dailyTargetRail { position: relative; display: flex; gap: 12px; padding: 10px max(12px,calc((100% - 160px)/2)); overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
+.dailyTargetRail::-webkit-scrollbar { display: none; }
+.dailyTargetItem { flex: 0 0 160px; min-width: 0; scroll-snap-align: center; opacity: .5; transition: opacity 150ms ease; padding-bottom: 6px; border-bottom: 3px solid transparent; }
+.dailyTargetItem[data-highlighted='true'] { opacity: 1; }
+.dailyTargetItem .scheduleDial { width: 116px; }
+.dailyTargetItem .scheduleDial strong { font-size: 23px; }
+
+.dailyTargetSelector { position: relative; }
+.dailyTargetIcon { display: block; width: 28px; height: 28px; margin: 0 auto 7px; color: #fcd34d; filter: drop-shadow(0 2px #78350f); }
+.dailyTargetSelector > .goalQuestionArrows { position: absolute; inset: 38px 0 auto; height: 40px; pointer-events: none; justify-content: space-between; padding-inline: max(8px,calc((100% - 258px)/2)); }
+.dailyTargetSelector > .goalQuestionArrows button { pointer-events: auto; width: 40px; height: 40px; }
+
+/* Page navigation effects use their own layers without changing link size. */
+.heroPageNavigation a { position: relative; isolation: isolate; overflow: visible; }
+.heroPageNavigation a > :not(.navigationBackdropIcon) { position: relative; z-index: 2; }
+.heroPageNavigation a::before {
+  content: ''; position: absolute; inset: -12px -10px; z-index: 0; pointer-events: none;
+  background: radial-gradient(ellipse, var(--page-glow) 0%, transparent 75%);
+  opacity: 0; transition: opacity 120ms ease;
+}
+.heroPageNavigation a .navigationBackdropIcon {
+  position: absolute; left: 50%; top: 50%; width: 64px; height: 64px;
+  transform: translate(-50%, -50%); z-index: 1; opacity: 0; pointer-events: none;
+  color: inherit; stroke-width: 1.8;
+  filter: drop-shadow(0 0 5px currentColor) drop-shadow(0 0 15px var(--page-glow));
+  transition: opacity 120ms ease;
+}
+.heroPageNavigation a:is(:hover, :focus-visible, :active)::before { opacity: 1; }
+.heroPageNavigation a:is(:hover, :focus-visible, :active) .navigationBackdropIcon { opacity: .68; }
+.heroPageNavigation a:is(:hover, :focus-visible, :active) > span { text-shadow: 0 1px 3px #020617, 0 0 5px #020617; }
+.plansProceed a { --navigation-aura: #22d3ee66; }
+
+.heroPageNavigation .navigationLabel { position: relative; display: inline-block; isolation: isolate; }
+.heroPageNavigation .navigationLabel > span { position: relative; z-index: 2; }
+
+.targetRecommendation { max-width: 460px; margin: 8px auto 0; padding-inline: 12px; text-align: center; font-size: 12px; line-height: 1.4; color: #cbd5e1; }
+.targetRecommendation strong { color: #fde68a; font-size: 12px; }
+.targetRecommendation p { margin: 4px 0 0; }
+.targetRecommendation a { display: block; margin-top: 8px; color: #fcd34d; font-size: 11px; text-decoration: underline; text-underline-offset: 3px; }
+.targetRecommendation small { display: block; margin-top: 3px; font-size: 10px; color: #94a3b8; }
+
+/* The next-step row fits its allotted width; retain touch/wheel access on short screens. */
+.content:has(> .contentInner > .plansProceed) { overflow-x: hidden; scrollbar-width: none; }
+.content:has(> .contentInner > .plansProceed)::-webkit-scrollbar { display: none; }
+.plansProceed { box-sizing: border-box; min-width: 0; max-width: 100%; }
+.plansProceed a { max-width: 100%; box-sizing: border-box; flex-wrap: wrap; }
+
+
+.directionChoice { align-self: flex-start; isolation: isolate; --selection-color: #fbbf24; --goal-dial-color: #fbbf24; }
+.directionChoice[data-selection-rank='2'] { --selection-color: #fb7185; --goal-dial-color: #fb7185; }
+.directionChoice[data-selection-rank]::before { content: ''; position: absolute; inset: -4px -6px; z-index: -1; pointer-events: none; background: radial-gradient(ellipse,color-mix(in srgb,var(--selection-color) 35%,transparent),transparent 72%); }
+.directionChoice[data-selection-rank='2']::before { opacity: .6; }
+.directionChoice .directionIconCard { position: relative; isolation: isolate; }
+.directionChoice:has(.directionGoalDial) .directionIconCard { min-height: 58px; padding-top: 28px; gap: 0; }
+.directionChoice .directionCardIcon[hidden] { display: none; }
+.directionChoice[data-selection-rank] .directionIconCardSelected { color: var(--selection-color); border-bottom: 0; }
+.directionSelectionRank { position: absolute; top: 0; left: -1px; z-index: 3; display: grid; justify-items: center; transform: rotate(-13deg); pointer-events: none; color: var(--selection-color); text-shadow: 0 2px 1px #000a,0 0 8px var(--selection-color); }
+.directionSelectionRank strong { font-size: 22px; line-height: 1; font-weight: 950; }
+.directionSelectionRank sup { font-size: 10px; vertical-align: super; }
+.directionSelectionRank > span { font-size: 8px; font-weight: 750; letter-spacing: .03em; }
+.directionParticles { position: absolute; inset: 15px 4px; pointer-events: none; z-index: -1; }
+.directionParticles i { position: absolute; left: calc(8% + mod(var(--particle-index) * 29, 85) * 1%); top: calc(10% + mod(var(--particle-index) * 37, 80) * 1%); width: 3px; height: 3px; border-radius: 50%; background: #fff1b8; box-shadow: 0 0 5px 1px #fbbf24,0 0 10px #fbbf2499; animation: directionSpark calc(2s + var(--particle-index) * .23s) ease-in-out infinite; animation-delay: calc(var(--particle-index) * -.39s); }
+.directionChoice[data-selection-rank='2'] .directionParticles i { width: 2px; height: 6px; border-radius: 1px; background: #fecdd3; box-shadow: 0 0 5px #fb7185; animation-name: directionEmber; opacity: .6; }
+.directionGoalDial { position: relative; z-index: 1; }
+.directionGoalDial .scheduleDialControl { gap: 4px; font-size: 10px; }
+.directionGoalDial .scheduleDial { width: 106px; padding: 5px; box-shadow: 0 2px 0 #020617,0 0 15px color-mix(in srgb,var(--selection-color) 25%,transparent); }
+.directionGoalDial .scheduleDial strong { font-size: 24px; color: var(--selection-color); }
+.directionGoalDial .scheduleDialButtons button { color: var(--selection-color); }
+.dialCenterIcon { display: grid; place-items: center; color: var(--goal-dial-color,#fbbf24); }
+.dialCenterIcon svg { width: 20px; height: 20px; }
+@keyframes directionSpark { 0%,100% { opacity: .15; transform: translate(0,4px) scale(.6); } 50% { opacity: 1; transform: translate(3px,-8px) scale(1.2); } }
+@keyframes directionEmber { 0% { opacity: 0; transform: translate(-3px,9px) rotate(-20deg); } 45% { opacity: .7; } 100% { opacity: 0; transform: translate(5px,-15px) rotate(25deg); } }
+@media (prefers-reduced-motion: reduce) { .directionParticles i { animation: none; opacity: .5; } }
+
+.directionLimitDialog { width: min(360px,calc(100vw - 32px)); padding: 24px; margin: auto; border: 1px solid #fbbf2455; border-radius: 20px; background: radial-gradient(ellipse at top,#573d19,#17130c 75%); color: #fef3c7; text-align: center; box-shadow: 0 0 40px #fbbf2425,0 20px 70px #000a; }
+.directionLimitDialog::backdrop { background: #020617aa; backdrop-filter: blur(5px); }
+.directionLimitDialog > svg { width: 34px; height: 34px; margin: 0 auto 12px; color: #fbbf24; }
+.directionLimitDialog h2 { font-size: 19px; font-weight: 850; line-height: 1.35; }
+.directionLimitDialog p { margin-top: 10px; font-size: 14px; color: #cbd5e1; line-height: 1.5; }
+.directionLimitDialog button { min-height: 44px; margin-top: 18px; padding: 8px 24px; border-radius: 10px; background: #fbbf24; color: #1c1405; font-weight: 800; }
+
+.directionSelectionRail .directionIconCard[data-highlighted='true'] { outline: none; }
+.directionSelectionRail .directionIconCard[data-highlighted='true'] .directionCardLabel { text-shadow: 0 0 12px var(--selection-color,#fbbf24),0 2px 2px #000; }
+.directionSelectionRail .directionIconCard:focus-visible { outline: 2px dashed var(--selection-color,#fbbf24); outline-offset: 2px; }
+.directionExpandArrow { width: 16px; height: 16px; color: var(--selection-color); transition: transform 140ms ease; }
+.directionGoalDial[hidden] { display: none; }
+.directionRemove { display: grid; place-items: center; width: 28px; height: 28px; margin: 6px auto 0; color: var(--selection-color); opacity: .75; }
+.directionRemove:hover { opacity: 1; }
+.directionRemove svg { width: 15px; height: 15px; }
+
+.goalBankList { container-type: inline-size; }
+.goalBankItem { display: block; padding: 0; }
+.goalBankItem .goalBankSummary { display: grid; grid-template-columns: 22px minmax(110px,1.2fr) minmax(100px,1fr) 20px; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 8px 6px; border-radius: 0; background: transparent; text-align: left; }
+.goalBankSummary > svg { width: 18px; height: 18px; color: #fbbf24; }
+.goalBankSummary > strong, .goalBankSummary > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.goalBankSummary > strong { font-size: 14px; color: #fef3c7; }
+.bankSummaryDirections { color: #c4b5fd; }
+.goalBankSummary .bankSummaryDate, .goalBankSummary .bankSummarySchedule { display: none; }
+.goalBankSummary:hover { background: #fbbf2408; }
+.goalBankItem[data-expanded='true'] .goalBankSummary { border-bottom: 1px solid #fbbf2422; }
+.goalBankDetails { padding: 14px 10px 18px; }
+.goalBankDetails h4 { display: flex; align-items: center; gap: 8px; }
+.goalBankDetails h4 svg { width: 20px; height: 20px; color: #fbbf24; }
+.bankDetailMetrics { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,210px),1fr)); gap: 12px; margin: 14px 0; }
+.bankDetailMetrics > div { display: flex; align-items: flex-start; gap: 8px; color: #fde68a; }
+.bankDetailMetrics > div[data-tone='nutrition'] { color: #6ee7b7; }
+.bankDetailMetrics > div[data-tone='body'] { color: #7dd3fc; }
+.bankDetailMetrics > div[data-tone='schedule'] { color: #c4b5fd; }
+.bankDetailMetrics svg { width: 20px; height: 20px; flex-shrink: 0; }
+.bankDetailMetrics > div > span { display: grid; gap: 3px; font-size: 13px; }
+.bankDetailMetrics strong { font-size: 11px; }
+.bankDetailMetrics > div > span > span { color: #e2e8f0; overflow-wrap: anywhere; }
+.goalBankDetails > small { display: flex; align-items: center; gap: 6px; }
+.goalBankDetails > small svg { width: 14px; height: 14px; }
+.goalBankDetails .goalBankActions { flex-direction: row; margin-top: 12px; }
+@container (min-width: 600px) {
+ .goalBankItem .goalBankSummary { grid-template-columns: 22px minmax(120px,1.2fr) minmax(110px,1fr) 145px 20px; }
+ .goalBankSummary .bankSummaryDate { display: block; color: #94a3b8; }
+}
+@container (min-width: 850px) {
+ .goalBankItem .goalBankSummary { grid-template-columns: 22px minmax(150px,1.2fr) minmax(140px,1fr) 110px 145px 20px; }
+ .goalBankSummary .bankSummarySchedule { display: block; color: #7dd3fc; }
+}
+
+.goalBankSummaryLine { display: flex; align-items: center; gap: 4px; }
+.goalBankItem .goalBankSummary { flex: 1; min-width: 0; grid-template-columns: minmax(110px,1.2fr) minmax(100px,1fr) 20px; }
+.goalBankItem .goalActiveFlag { display: grid; place-items: center; flex: 0 0 38px; width: 38px; min-height: 44px; padding: 0; background: transparent; color: #64748b; }
+.goalActiveFlag svg { width: 20px; height: 20px; }
+.goalActiveFlag[aria-checked='true'] { color: #fbbf24; filter: drop-shadow(0 0 6px #fbbf2480); }
+.goalActiveFlag[aria-checked='true'] svg { fill: #fbbf2444; }
+.goalActiveFlag:disabled { cursor: default; opacity: .4; }
+.heroActiveGoalLabel { margin: 4px 0 10px; text-align: center; color: #fde68a; font-size: 12px; }
+@container (min-width: 600px) { .goalBankItem .goalBankSummary { grid-template-columns: minmax(120px,1.2fr) minmax(110px,1fr) 145px 20px; } }
+@container (min-width: 850px) { .goalBankItem .goalBankSummary { grid-template-columns: minmax(150px,1.2fr) minmax(140px,1fr) 110px 145px 20px; } }
+
+/* A goal stays one row: name, unique direction cards, schedule and deadline. */
+.goalBankItem .goalBankSummary { display: flex; align-items: center; gap: 12px; overflow-x: auto; scrollbar-width: none; min-height: 84px; }
+.goalBankSummary::-webkit-scrollbar { display: none; }
+.goalBankSummary .bankGoalName { flex: 0 1 160px; min-width: 90px; max-width: 180px; }
+.goalBankSummary .bankIconCards { display: flex; flex: 1 0 auto; align-items: stretch; gap: 8px; overflow: visible; white-space: normal; }
+.bankIconCards > span { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 64px; padding: 6px 9px; border-radius: 10px; border-bottom: 2px solid currentColor; background: linear-gradient(150deg,#ffffff08,transparent); }
+.bankIconCards svg { width: 27px; height: 27px; flex-shrink: 0; filter: drop-shadow(0 2px 1px #0008); }
+.bankIconCards .bankDirectionCard { flex-direction: column; gap: 3px; min-width: 76px; color: #fde68a; font-size: 10px; text-align: center; }
+.bankDirectionCard[data-rank='2'] { color: #fda4af; }
+.bankDirectionCard > span:first-child { display: grid; place-items: center; font-size: 27px; line-height: 1; }
+.bankDirectionCard > span:last-child { max-width: 100px; }
+.bankScheduleCard { color: #7dd3fc; }
+.bankDateCard { color: #c4b5fd; }
+.bankScheduleCard > span, .bankDateCard > span { display: grid; gap: 2px; }
+.bankIconCards strong { font-size: 13px; white-space: nowrap; }
+.bankIconCards small { color: #cbd5e1; font-size: 9px; white-space: nowrap; }
+.goalBankSummary > svg:last-child { flex-shrink: 0; position: sticky; right: 0; background: #100e0b; }
+@container (max-width: 600px) {
+ .goalBankItem .goalBankSummary { gap: 8px; }
+ .goalBankSummary .bankGoalName { flex-basis: 100px; min-width: 80px; font-size: 12px; }
+ .goalBankSummary .bankIconCards { gap: 5px; }
+ .bankIconCards > span { padding: 5px 6px; }
+ .bankIconCards .bankDirectionCard { min-width: 68px; }
+}
+
+.goalDateDialog { margin: auto; width: min(800px,calc(100vw - 24px)); max-height: calc(100dvh - 32px); box-sizing: border-box; overflow-y: auto; overflow-x: hidden; padding: 18px; border: 1px solid #fbbf2455; border-radius: 18px; color: #fef3c7; background: radial-gradient(ellipse at top,#392c14,#100e0b 75%); box-shadow: 0 20px 80px #000a; }
+.goalDateDialog::backdrop { background: #020617b8; backdrop-filter: blur(5px); }
+.goalDateDialogHeader { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.goalDateDialogHeader h3 { display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 850; }
+.goalDateDialogHeader button { display: grid; place-items: center; width: 40px; height: 40px; }
+.goalDateDialogHeader svg { width: 22px; height: 22px; }
+.goalDateDialogNavigation { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 12px 0; }
+.goalDateDialogNavigation > button { min-height: 44px; min-width: 44px; display: grid; place-items: center; color: #fde68a; }
+.goalDateDialogNavigation > button:disabled { opacity: .2; }
+.goalDateDialogNavigation svg { width: 30px; height: 30px; filter: drop-shadow(0 2px #78350f); }
+.goalDateTodayLink { font-size: 13px; font-weight: 850; text-decoration: underline; text-underline-offset: 4px; }
+.goalDateDialog .goalMonthRail { position: relative; margin-top: 8px; }
+.goalDateDialog .goalDateHint { margin: 6px 0; color: #aab4c4; font-size: 11px; }
+.goalDateDialog .goalDotGrid button[aria-current='date'] { position: relative; outline: 2px solid #fff; outline-offset: 2px; background: #fbbf24; color: #1c1405; font-weight: 950; box-shadow: 0 0 14px #fbbf2480; z-index: 2; }
+.goalTodayBadge { position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%); padding: 0 2px; background: #18130a; color: #fff; font-size: 7px; font-weight: 900; line-height: 1.3; }
+
+.goalDateDialog .goalDotMonth { flex: 0 0 calc((100% - 28px)/3); min-width: 0; }
+.goalDateDialog .goalDotGrid button { font-size: 12px; }
+@media (max-width: 620px) { .goalDateDialog .goalDotMonth { flex-basis: calc((100% - 14px)/2); } }
+@media (max-width: 400px) { .goalDateDialog .goalDotMonth { flex-basis: 100%; } }
+
+.createGoalTitleRow { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.createGoalTitleRow .createGoalHeading { margin: 0; }
+.createGoalTitleRow > button { display: grid; place-items: center; width: 32px; height: 32px; color: #fde68a; }
+.createGoalTitleRow svg { width: 19px; height: 19px; }
+.goalIdeasList { display: grid; gap: 10px; margin-top: 16px; padding: 0; list-style: none; text-align: left; color: #cbd5e1; font-size: 13px; line-height: 1.45; }
+.goalIdeasList strong { color: #fde68a; }
+.goalDateDialog .goalDotGrid button:disabled { opacity: .25; cursor: not-allowed; box-shadow: none; }
+
+.directionGoalDial .scheduleDial > div { position: relative; isolation: isolate; overflow: hidden; }
+.directionGoalDial .dialCenterIcon { position: absolute; inset: 0; display: grid; place-items: center; z-index: -1; opacity: .3; pointer-events: none; font-size: 60px; filter: drop-shadow(0 0 8px var(--selection-color)); }
+.directionGoalDial .dialCenterIcon svg { width: 64px; height: 64px; }
+.directionGoalDial .scheduleDial strong, .directionGoalDial .scheduleDial small { position: relative; text-shadow: 0 1px 3px #020617,0 0 5px #020617; }
+.directionSwap { display: grid; place-items: center; width: 44px; height: 40px; margin: 6px auto 0; color: #fde68a; background: none; }
+.directionSwap svg { width: 25px; height: 25px; filter: drop-shadow(0 2px #78350f); }
+.directionSwap:hover { color: #fff1b8; filter: drop-shadow(0 0 8px #fbbf2455); }
+
+.directionGoalDial .weightDialGapControls { bottom: -1px; z-index: 4; gap: 4px; }
+.directionGoalDial .weightDialGapControls button { width: 22px; height: 24px; font-size: 19px; color: var(--selection-color); }
+.directionChoice .directionSwap { width: 30px; height: 28px; min-height: 28px; margin-top: 3px; color: var(--selection-color); }
+.directionChoice .directionSwap svg { width: 18px; height: 18px; }
+
+.directionRangeHint { margin: 4px auto 0; max-width: 360px; text-align: center; font-size: 10px; line-height: 1.4; color: #94a3b8; }
+
+/* Keep Goal Direction compact while retaining horizontal access to every choice. */
+.goalQuestionContent:has([id='goal-direction']) { margin-top: 4px; }
+.goalQuestionContent:has([id='goal-direction']) .activeGoalContext { margin-bottom: 4px; gap: 2px; }
+.directionSelectionRail { padding-block: 6px 8px; align-items: flex-start; }
+.directionChoice .directionIconCard { min-height: 108px; padding: 24px 5px 6px; gap: 5px; }
+.directionChoice:has(.directionGoalDial) .directionIconCard { min-height: 46px; padding: 23px 4px 2px; gap: 0; }
+.directionChoice .directionCardLabel { font-size: 12px; line-height: 1.15; }
+.directionChoice .directionCardIcon { width: 44px; height: 44px; font-size: 34px; }
+.directionChoice .directionCardIcon svg { width: 38px; height: 38px; }
+.directionGoalDial .scheduleDialControl { gap: 2px; font-size: 10px; }
+.directionGoalDial .scheduleDial { width: clamp(80px,15dvh,96px); }
+.directionGoalDial .scheduleDial strong { font-size: 23px; }
+.directionChoice .directionSwap { margin-top: 0; height: 25px; min-height: 25px; }
+.directionExpandArrow { width: 14px; height: 14px; }
+.goalQuestionContent [id='goal-direction'] .goalQuestionArrows { margin-top: 0; height: 30px; }
+.goalQuestionContent [id='goal-direction'] .goalQuestionArrows button { height: 30px; }
+
+.directionSelectedIndicators { display: flex; justify-content: center; align-items: center; gap: 8px; margin: 0 auto 2px; }
+.directionSelectedIndicators button { box-sizing: border-box; display: grid; place-items: center; flex: 0 0 30px; width: 30px; height: 30px; min-height: 30px; padding: 0; border: 1px solid #fbbf2470; border-radius: 50%; color: #fde68a; background: #342912; box-shadow: inset 0 1px 2px #fef3c718; line-height: 0; }
+.directionSelectedIndicators button[data-rank='2'] { color: #fda4af; border-color: #fb718570; background: #351824; }
+.directionSelectedIndicators svg { display: block; width: 17px; height: 17px; margin: 0; transform: none; filter: none; }
+.directionSelectedIndicators button:focus-visible { outline: 1px solid currentColor; outline-offset: 2px; }
+.contentInner > .goalOrbitSurface > .goalOrbitHeader { padding-inline: 8px; }
+.goalOrbitHeader > .goalQuestionTitle { max-width: calc(100% - 144px); }
+.goalOrbitHeader > .goalQuestionArrows { width: 100%; margin-inline: auto; }
+
+.directionGoalDial .weightDialGapControls button:first-child { color: #fb7185; text-shadow: 0 1px #881337; }
+.directionGoalDial .weightDialGapControls button:last-child { color: #fbbf24; text-shadow: 0 1px #78350f; }
+
+.goalQuestionTitle:has(.checkInTitleInfo) { position: relative; }
+.checkInTitleInfo { position: absolute; left: calc(100% + 6px); top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: 30px; height: 30px; color: #fde68a; }
+.checkInTitleInfo svg { width: 18px; height: 18px; }
+.checkInDateSchedule { margin-top: 10px; min-width: 0; }
+.checkInDateSchedule > p { text-align: center; font-size: 12px; color: #cbd5e1; }
+.checkInDateRail { display: grid; grid-auto-flow: column; grid-auto-columns: 124px; gap: 6px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; scroll-snap-type: x proximity; }
+.checkInDateRail::-webkit-scrollbar { display: none; }
+.checkInDateCard { display: flex; align-items: center; gap: 7px; padding: 6px 8px; border-bottom: 1px solid #fbbf2450; background: #fbbf2408; scroll-snap-align: start; }
+.checkInDateCard > svg { width: 20px; height: 20px; color: #fcd34d; flex-shrink: 0; }
+.checkInDateCard > span { display: grid; gap: 1px; }
+.checkInDateCard small { font-size: 9px; color: #b8ad96; line-height: 1.2; }
+.checkInDateCard time { font-size: 13px; font-weight: 850; color: #fef3c7; }
+.checkInDateSchedule .goalQuestionArrows { margin-top: 4px; }
+.checkInDateSchedule button:disabled { opacity: .2; }
+.goalQuestionContent:has([id='goal-stage']) .checkInChoices { margin-top: 4px; }
+.goalQuestionContent:has([id='goal-stage']) .checkInChoice { padding-block: 10px; gap: 5px; }
+
+/* Reserve the eyebrow's line box so wrapped question titles cannot squeeze it away. */
+.contentInner > .goalOrbitSurface { grid-template-rows: 148px minmax(0,1fr); }
+.contentInner > .goalOrbitSurface > .goalOrbitHeader { box-sizing: border-box; justify-content: flex-start; padding-block: 10px 0; overflow: visible; gap: 0; }
+.goalOrbitHeader > .goalQuestionArrows { flex-shrink: 0; }
+.goalOrbitHeader > .goalRowEyebrow, .goalBankHeader > .goalRowEyebrow { position: relative; isolation: isolate; display: inline-grid; place-items: center; flex-shrink: 0; min-height: 26px; padding: 4px 16px; box-sizing: border-box; line-height: 18px; overflow: visible; }
+.goalRowEyebrow > span { position: relative; z-index: 1; }
+.goalRowEyebrow > .eyebrowBackdropIcon { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); width: 34px; height: 34px; color: #fbbf24; opacity: .24; pointer-events: none; filter: drop-shadow(0 0 5px #fbbf2455); }
+.goalBankHeader { padding-top: 8px; overflow: visible; }
+.goalOrbitHeader > .goalQuestionTitle { flex-shrink: 0; line-height: 1.25; }
+
+.goalNameField { min-width: 0; }
+.goalNameField > label { display: flex; align-items: center; gap: 8px; color: #fde68a; font-size: 17px; font-weight: 900; text-shadow: 0 2px #78350f; }
+.goalNameInputRow { display: flex; align-items: center; min-width: 0; }
+.goalNameInputRow input { flex: 1; width: 0; min-width: 0; min-height: 40px; padding: 5px 0; border: 0; background: transparent; color: #fef3c7; font-size: clamp(20px,3vw,28px); font-weight: 900; text-shadow: 0 2px #78350f; }
+.goalNameInputRow input::placeholder { color: #b6a579; opacity: .8; }
+.goalNameInputRow input:focus-visible { outline: 0; box-shadow: 0 2px #fbbf24; }
+.goalNameInputRow > button { display: grid; place-items: center; flex: 0 0 40px; width: 40px; height: 40px; color: #fde68a; }
+.goalNameInputRow > button svg { width: 21px; height: 21px; transition: transform 120ms ease; }
+.goalNameInputRow > button[aria-expanded='true'] svg { transform: rotate(180deg); }
+.goalNameSuggestions { position: fixed; inset: auto; margin: 0; box-sizing: border-box; overflow-y: auto; padding: 8px; border: 1px solid #fbbf2450; border-radius: 12px; background: #17130bf5; color: #fef3c7; box-shadow: 0 12px 35px #0009; }
+.goalNameSuggestions p { margin: 3px 6px 6px; font-size: 10px; font-weight: 800; color: #c4ad74; }
+.goalNameSuggestions > button { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 38px; padding: 7px 6px; text-align: left; font-size: 13px; border-radius: 6px; }
+.goalNameSuggestions > button:hover, .goalNameSuggestions > button:focus-visible { background: #fbbf2418; }
+.goalNameSuggestions svg { width: 16px; height: 16px; flex-shrink: 0; color: #fbbf24; }
+
+.checkInDateRail { display: flex; gap: 14px; padding-top: 5px; }
+.checkInMonth { flex: 0 0 auto; min-width: 124px; scroll-snap-align: start; }
+.checkInMonth h4 { position: relative; isolation: isolate; display: flex; align-items: baseline; justify-content: center; gap: 6px; min-height: 26px; margin: 0 0 4px; color: var(--check-in-month-color); text-transform: uppercase; font-weight: 900; font-size: 12px; text-shadow: 0 1px #020617,0 0 8px color-mix(in srgb,var(--check-in-month-color) 40%,transparent); }
+.checkInMonth h4 > svg { position: absolute; top: 50%; left: 50%; width: 30px; height: 30px; transform: translate(-50%,-50%); opacity: .2; z-index: -1; pointer-events: none; }
+.checkInMonth h4 small { font-size: 10px; opacity: .8; }
+.checkInMonthDates { display: grid; grid-auto-flow: column; grid-auto-columns: 124px; gap: 6px; }
+.checkInMonth .checkInDateCard { border-bottom-color: color-mix(in srgb,var(--check-in-month-color) 55%,transparent); background: color-mix(in srgb,var(--check-in-month-color) 7%,transparent); }
+.checkInMonth .checkInDateCard > svg, .checkInMonth .checkInDateCard time { color: var(--check-in-month-color); }
+
+.bankSummaryLayout { display: grid; grid-template-columns: minmax(100px,180px) minmax(0,1fr); gap: 10px; align-items: start; padding-block: 6px; }
+.bankSummaryIdentity { display: grid; justify-items: center; gap: 0; min-width: 0; }
+.goalBankItem .bankSummaryIdentity .goalActiveFlag { min-height: 30px; height: 30px; }
+.goalBankItem .bankWrappedName { width: 100%; min-width: 0; min-height: 32px; padding: 0 4px; background: transparent; color: #fef3c7; font-size: 13px; font-weight: 850; white-space: normal; overflow-wrap: anywhere; text-align: center; line-height: 1.25; }
+.bankSummaryContent { min-width: 0; }
+.goalBankItem .bankSummaryContent .goalBankSummary { width: 100%; box-sizing: border-box; min-height: 76px; }
+.goalBankItem .bankSummaryContent .bankIconCards { flex: 0 0 auto; }
+.bankSummaryContent .goalQuestionArrows { height: 28px; margin-top: 2px; }
+.goalBankItem .bankSummaryContent .goalQuestionArrows button { min-height: 28px; height: 28px; padding: 0; background: transparent; }
+.bankSummaryContent .goalQuestionArrows svg { width: 24px; height: 24px; }
+.bankSummaryContent .goalQuestionArrows button:disabled { opacity: .2; }
+@container (max-width: 500px) { .bankSummaryLayout { grid-template-columns: minmax(90px,30%) minmax(0,1fr); gap: 6px; } }
+
+/* Question tabs remain directly clickable beside the card joystick. */
+.goalOrbitHeader .goalOrbitIndicators { z-index: 80; isolation: isolate; pointer-events: auto; max-width: 100%; gap: 2px; }
+.goalOrbitIndicators button { box-sizing: border-box; flex: 0 0 auto; width: clamp(36px,10vw,44px); min-width: 36px; height: 44px; min-height: 44px; padding: 0; touch-action: manipulation; }
+.goalOrbitIndicators button > svg { pointer-events: none; }
+
+.recommendationGoalIcons .scheduleGoalCard { position: relative; padding-top: 18px; }
+.scheduleGoalCard > .scheduleGoalRank { position: absolute; top: -3px; left: -4px; display: grid; justify-items: center; gap: 0; transform: rotate(-13deg); color: #fbbf24; pointer-events: none; font-size: 10px; line-height: 1; text-shadow: 0 1px #78350f; }
+.scheduleGoalRank strong { font-size: 17px; line-height: 1; }
+.scheduleGoalRank sup { font-size: 8px; vertical-align: super; }
+.scheduleGoalRank small { font-size: 7px; line-height: 1.2; }
+.scheduleGoalCard[data-rank='2'] > .scheduleGoalRank { color: #fb7185; text-shadow: 0 1px #881337; }
+
+.goalPriorityAreas > p { margin: 0 0 6px; text-align: center; color: #fde68a; font-size: 13px; font-weight: 750; }
+.wholeBodyPriority { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 38px; margin-top: 5px; color: #fde68a; font-size: 13px; font-weight: 750; }
+.wholeBodyPriority input { width: 17px; height: 17px; accent-color: #fbbf24; }
+.goalPriorityAreas > div { max-width: 600px; margin-inline: auto; }
+
+.goalOrbitHeader .goalOrbitIndicators { gap: 0; }
+.goalOrbitIndicators button { width: clamp(28px,7vw,36px); min-width: 28px; }
+.goalOrbitIndicators button > svg { width: 18px; height: 18px; }
+
+.goalOrbitStage { padding-top: 0; }
+.goalOrbitCard[aria-current='page'] > .goalQuestionContent { margin-top: 0; }
+.activeGoalContext { margin: 0 8px 5px; gap: 2px; }
+.activeGoalContext strong { font-size: 15px; line-height: 1.2; }
+
+.dailyTargetSelector[data-target-kind='strength'] .dailyTargetItem[data-enabled='false'] { opacity: .4; }
+.dailyTargetSelector[data-target-kind='strength'] .dailyTargetItem[data-enabled='false'][data-highlighted='true'] { opacity: .65; }
+.dailyTargetSelector[data-target-kind='strength'] .dailyTargetItem[data-enabled='false'] .dailyTargetIcon,
+.dailyTargetSelector[data-target-kind='strength'] .dailyTargetItem[data-enabled='false'] .scheduleDialControl { color: #94a3b8; }
+.dailyTargetSelector[data-target-kind='strength'] .dailyTargetItem[data-enabled='true'] { opacity: .85; }
+.dailyTargetSelector[data-target-kind='strength'] .dailyTargetItem[data-enabled='true'][data-highlighted='true'] { opacity: 1; }
+.dailyTargetSelector[data-target-kind='strength'] .scheduleDial { box-shadow: none; }
+.dailyTargetSelector[data-target-kind='strength'] .weightDialGapControls { z-index: 4; bottom: -1px; gap: 3px; }
+.dailyTargetSelector[data-target-kind='strength'] .weightDialGapControls button { width: 24px; height: 24px; padding: 0; }
+.dailyTargetSelector[data-target-kind='strength'] .weightDialGapControls button:first-child { color: #fb7185; }
+.dailyTargetSelector[data-target-kind='strength'] .weightDialGapControls button:last-child { color: #fbbf24; }
+
+.dailyTargetSelector[data-target-kind='strength'] > .goalQuestionArrows { padding-inline: max(8px,calc((100% - 180px)/2)); }
+
+.directionSelectionRail .directionIconCard[data-highlighted='true'] .directionCardLabel { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 5px; text-decoration-color: var(--selection-color,#fbbf24); }
+.addExerciseTarget { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; min-height: 160px; width: 100%; color: #fde68a; }
+.addExerciseTarget > svg { width: 44px; height: 44px; filter: drop-shadow(0 0 10px #fbbf2433); }
+.addExerciseTarget > span { font-size: 12px; font-weight: 800; }
+.removeExerciseTarget { display: grid; place-items: center; width: 28px; height: 24px; margin: 2px auto; color: #94a3b8; }
+.removeExerciseTarget svg { width: 14px; height: 14px; }
+.exerciseTargetDialog { margin: auto; width: min(660px,calc(100vw - 24px)); max-height: calc(100dvh - 32px); box-sizing: border-box; overflow-y: auto; padding: 18px; border: 1px solid #fbbf2455; border-radius: 18px; color: #fef3c7; background: radial-gradient(ellipse at top,#392c14,#100e0b 75%); }
+.exerciseTargetDialog::backdrop { background: #020617aa; backdrop-filter: blur(5px); }
+.exerciseTargetDialog header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.exerciseTargetDialog h2 { display: flex; align-items: center; gap: 7px; font-size: 18px; font-weight: 850; }
+.exerciseTargetDialog header svg { width: 22px; height: 22px; }
+.exerciseTargetDialog header button { min-width: 36px; min-height: 36px; display: grid; place-items: center; }
+.exerciseTargetDialog [role='tablist'] { display: flex; gap: 4px; margin: 14px 0; }
+.exerciseTargetDialog [role='tab'] { flex: 1; min-height: 40px; font-size: 12px; color: #94a3b8; border-bottom: 2px solid transparent; }
+.exerciseTargetDialog [role='tab'][aria-selected='true'] { color: #fde68a; border-bottom-color: #fbbf24; }
+.exerciseTargetGrid { display: grid; grid-template-columns: repeat(auto-fit,minmax(110px,1fr)); gap: 12px; }
+.exerciseTargetGrid > button { position: relative; display: grid; justify-items: center; align-content: center; gap: 6px; min-height: 112px; padding: 10px 6px; border-radius: 10px; background: radial-gradient(ellipse,#fbbf2414,transparent 80%); }
+.exerciseTargetGrid > button > svg:first-child { width: 42px; height: 42px; color: #fbbf24; }
+.exerciseTargetGrid strong { font-size: 12px; }
+.exerciseTargetGrid small { font-size: 10px; color: #94a3b8; }
+.exerciseTargetGrid > button:disabled { opacity: .4; }
+.exerciseTargetGrid > button > svg:last-child:not(:first-child) { position: absolute; top: 4px; right: 4px; width: 16px; height: 16px; }
+.exerciseTargetGrid > button:hover:not(:disabled) { background: radial-gradient(ellipse,#fbbf242b,transparent 80%); }
+
+.targetRepControl { display:flex; align-items:center; justify-content:center; gap:12px; font-size:13px; margin-top:2px; }
+.targetRepControl button { background:none; border:0; font-size:23px; min-width:32px; min-height:32px; color:#fbbf24; }
+.targetRepControl button:first-of-type { color:#fb7185; }
+.targetRepControl strong { min-width:20px; text-align:center; color:white; }
+
+.dailyTargetSelector[data-target-kind='strength'] .dailyTargetItem[data-enabled='false'] { --goal-dial-color:#64748b; filter:saturate(0); }
+.dailyTargetSelector[data-target-kind='strength'] .dailyTargetItem[data-enabled='false'] .targetRepControl { opacity:.5; }
+
+/* Keep the exercise picker steady when category item counts differ. */
+.exerciseTargetDialog { height: min(510px,calc(100dvh - 32px)); overflow: hidden; }
+.exerciseTargetGrid { height: calc(100% - 104px); overflow-y: auto; align-content: start; grid-auto-rows: 124px; scrollbar-width: thin; }
+
+/* Lift labels stay readable while unset loaders remain inactive. */
+.dailyTargetSelector[data-target-kind='strength'] .dailyTargetItem[data-enabled='false'],
+.dailyTargetSelector[data-target-kind='strength'] .dailyTargetItem[data-enabled='false'][data-highlighted='true'] { opacity:1; filter:none; }
+.dailyTargetSelector[data-target-kind='strength'] .dailyTargetItem[data-enabled='false'] .scheduleDialControl { color:#fde68a; }
+.dailyTargetSelector[data-target-kind='strength'] .dailyTargetItem[data-enabled='false'] .scheduleDial { opacity:.38; filter:saturate(0); }
+.dailyTargetSelector[data-target-kind='strength'] .dailyTargetItem[data-enabled='false'] .dailyTargetIcon { color:#fde68a; opacity:1; }
+.dailyTargetItem[data-enabled='false'] .targetRepControl { visibility:hidden; pointer-events:none; }
+.dailyTargetSelector[data-target-kind='strength'] .dailyTargetItem[data-enabled='false'] .targetRepControl { opacity:1; }
+
+.activeGoalNameRow { display:flex; align-items:center; justify-content:center; gap:8px; min-width:0; }
+.activeGoalNameRow > strong { min-width:0; }
+.activeGoalDirectionIcons { display:flex; align-items:center; gap:5px; flex-shrink:0; }
+.activeGoalDirectionIcons > span { display:grid; place-items:center; color:#fbbf24; filter:drop-shadow(0 1px 1px #78350f) drop-shadow(0 0 5px #fbbf2433); }
+.activeGoalDirectionIcons > span[data-priority='1'] { color:#fb7185; }
+.activeGoalDirectionIcons svg { width:20px; height:20px; }
+
+.nutritionEstimate { display:grid; justify-items:center; gap:3px; font-size:11px; color:#cbd5e1; }
+.nutritionEstimate button { color:#fde68a; text-decoration:underline; min-height:28px; }
+
+.dailyTargetSelector[data-target-kind='nutrition'] .dailyTargetItem:first-child .scheduleDial { width:148px; }
+.calorieDialDetail { display:grid; gap:2px; text-align:center; line-height:1.2; margin-top:4px; }
+.calorieDialDetail > span { font-size:9px; color:#cbd5e1; font-weight:650; }
+
+.dailyTargetSelector[data-target-kind='nutrition'] { position:relative; }
+.dailyTargetSelector[data-target-kind='nutrition'] > .goalQuestionArrows { position:absolute; top:36px; left:50%; transform:translateX(-50%); width:min(288px,calc(100% - 16px)); justify-content:space-between; pointer-events:none; margin:0; }
+.dailyTargetSelector[data-target-kind='nutrition'] > .goalQuestionArrows button { pointer-events:auto; }
+
+.dailyTargetItem { position:relative; }
+.benchmarkInfo { position:absolute; top:10px; left:calc(50% + 23px); display:grid; place-items:center; width:28px; height:28px; color:#fde68a; z-index:3; }
+.benchmarkInfo svg { width:17px; height:17px; }
+
+.targetRepControl { gap:4px; }
+.targetRepControl > span { margin-right:5px; }
+.targetRepControl button { min-width:26px; width:26px; padding:0; }
+.targetRepControl strong { min-width:18px; }
+
+.goalQuestionArrows button { border:0 !important; border-radius:0 !important; background:none !important; box-shadow:none !important; }
+.goalQuestionArrows svg { filter:drop-shadow(0 1px 0 #a16207) drop-shadow(0 2px 0 #713f12) drop-shadow(0 4px 3px #020617aa); }
+
+.scheduleDial .currentBenchmarkLabel { max-width:88px; margin-top:2px; font-size:9px; line-height:1.15; text-align:center; color:#94a3b8; }
+
+.dailyTargetSelector[data-target-kind='nutrition'] .weightDialGapControls { z-index:4; bottom:-1px; gap:3px; }
+.dailyTargetSelector[data-target-kind='nutrition'] .weightDialGapControls button { width:24px; height:24px; padding:0; }
+.dailyTargetSelector[data-target-kind='nutrition'] .weightDialGapControls button:first-child { color:#fb7185; }
+.dailyTargetSelector[data-target-kind='nutrition'] .weightDialGapControls button:last-child { color:#fbbf24; }
+.dailyTargetSelector[data-target-kind='nutrition'] .scheduleDial { box-shadow:none; }
+
+.derivedWeightDial { position:relative; isolation:isolate; flex:0 0 148px; width:148px; height:148px; border-radius:50%; border:4px solid #67e8f966; border-top-color:#fbbf24; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; background:#111622; text-align:center; }
+.derivedWeightDial > svg { position:absolute; width:74px; height:74px; color:#fbbf24; opacity:.08; z-index:-1; }
+.derivedWeightDial > small { color:#fde68a; font-size:11px; font-weight:750; }
+.derivedWeightDial > strong { color:#fbbf24; font-size:24px; line-height:1.2; }
+.derivedWeightDial > strong small { font-size:12px; }
+.derivedWeightDial > span { color:#7dd3fc; font-size:10px; margin-top:3px; }
+.derivedWeightDial > b { color:#67e8f9; font-size:15px; }
+
+.useNutritionSuggestion { display:block; margin:5px auto 0; min-height:28px; padding:2px 6px; border:0; background:none; color:#fde68a; font-size:11px; font-weight:750; text-decoration:underline; }
+
+.derivedWeightChanges { display:grid; gap:1px; margin-top:3px; font-size:10px; line-height:1.2; color:#cbd5e1; }
+.derivedWeightChanges > span:first-child { color:#fde68a; }
+
+.bodyTargetCompact .currentWeightRow { flex-wrap:wrap; align-items:center; justify-content:center; gap:20px; }
+.weightGoalFigure { margin:0; width:min(100%,380px); flex:1 1 260px; min-width:0; }
+.weightGoalFlow { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:10px; text-align:center; }
+.weightGoalFlow > div[data-weight] { position:relative; isolation:isolate; display:grid; justify-items:center; gap:4px; padding-block:12px; }
+.weightGoalFlow > div[data-weight] > svg { position:absolute; top:4px; left:50%; transform:translateX(-50%); width:64px; height:64px; opacity:.12; z-index:-1; }
+.weightGoalFlow [data-weight='current'] { color:#67e8f9; }
+.weightGoalFlow [data-weight='goal'] { color:#fbbf24; }
+.weightGoalFlow small { font-size:11px; font-weight:750; }
+.weightGoalFlow [data-weight] strong { font-size:clamp(23px,4vw,32px); line-height:1.1; font-weight:900; }
+.weightGoalFlow strong span { margin-left:3px; font-size:11px; }
+.weightNetChange { display:grid; justify-items:center; gap:4px; color:#f1f5f9; }
+.weightNetChange > svg { width:32px; height:26px; color:#cbd5e1; }
+.weightNetChange > strong { font-size:15px; }
+.weightNetChange > small { color:#94a3b8; font-size:10px; }
+.weightChangeTrack { display:flex; gap:3px; height:5px; margin:7px 6px; }
+.weightChangeTrack > span { min-width:3px; }
+.weightChangeLabels { display:flex; flex-wrap:wrap; justify-content:center; gap:6px 16px; font-size:11px; color:#e2e8f0; }
+.weightChangeLabels > span { display:inline-flex; align-items:center; gap:4px; }
+.weightChangeLabels svg { width:14px; height:14px; color:#fbbf24; }
+@media(max-width:480px) { .bodyTargetCompact .currentWeightRow { gap:12px; } .bodyTargetCompact .compactAchievability { flex-basis:100%; width:auto; } }
+
+.bodyTargetCompact .currentWeightRow { width:100%; max-width:760px; margin-inline:auto; }
+
+.bodyTargetCompact .currentWeightRow { display:grid; grid-template-columns:minmax(0,1fr) 116px; gap:16px; align-items:center; }
+.bodyTargetCompact .weightGoalFigure { width:100%; }
+.weightGoalFlow { grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:12px; text-align:left; }
+.weightTotals { position:relative; isolation:isolate; display:grid; justify-items:start; gap:3px; padding-block:7px; }
+.weightTotals > svg { position:absolute; width:62px; height:62px; top:3px; left:0; z-index:-1; color:#fbbf24; opacity:.1; }
+.weightTotals > small { color:#fde68a; font-size:11px; }
+.weightTotals > strong { color:#fbbf24; font-size:30px; line-height:1.1; }
+.weightTotals > strong > span { margin-left:3px; font-size:12px; }
+.currentWeightUnder { color:#67e8f9; font-size:11px; }
+.currentWeightUnder > b { font-size:13px; margin-left:4px; }
+.weightNetChange { text-align:center; }
+.weightNetChange > strong { font-size:20px; }
+.weightNetChange > small { color:inherit; opacity:.85; font-size:10px; }
+.weightTotalTrack { position:relative; width:100%; height:10px; margin:8px 0; background:#1e293b; overflow:hidden; box-shadow:inset 0 1px 1px #0008; }
+.weightBaselineFill { position:absolute; left:0; top:0; bottom:0; background:linear-gradient(#67e8f9,#0284c7); }
+.weightDeltaFill { position:absolute; top:0; bottom:0; }
+.weightChangeLabels { justify-content:flex-start; }
+.weightChangeLabels [data-change='gain'], .weightChangeLabels [data-change='gain'] svg { color:#4ade80; }
+.weightChangeLabels [data-change='loss'], .weightChangeLabels [data-change='loss'] svg { color:#fb7185; }
+.bodyTargetCompact .compactAchievability { width:116px; min-width:0; }
+@media(max-width:380px) { .bodyTargetCompact .currentWeightRow { grid-template-columns:minmax(0,1fr) 92px; gap:8px; } .bodyTargetCompact .compactAchievability { width:92px; } .weightTotals > strong { font-size:25px; } .weightNetChange > strong { font-size:15px; } .weightGoalFlow { gap:6px; } }
+
+.bodyTargetCompact .currentWeightRow { display: block; }
+.bodyTargetFigure { width: 100%; margin: 0; min-width: 0; }
+.bodyTargetRings { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); align-items: start; gap: clamp(8px,2vw,24px); }
+.bodyTargetMetric { display: grid; justify-items: center; min-width: 0; gap: 6px; text-align: center; }
+.bodyTargetMetric h3 { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 5px; min-height: 36px; font-size: 12px; font-weight: 800; color: #e2e8f0; }
+.bodyTargetMetric h3 > svg { width: 18px; height: 18px; color: #fde68a; }
+.bodyTargetMetricHeading { min-height: 64px; display: grid; align-content: start; gap: 2px; }
+.bodyTargetMetricHeading h3 { min-height: 26px; gap: 2px; }
+.bodyTargetMetricHeading > small { max-width: 150px; font-size: 9px; line-height: 12px; }
+.bodyTargetRing { position: relative; width: min(100%,164px); aspect-ratio: 1; }
+.bodyTargetRing > svg { display: block; width: 100%; height: 100%; transform: rotate(-90deg); }
+.bodyTargetRingValue { position: absolute; inset: 16%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.bodyTargetRingValue > small { font-size: clamp(8px,1.8vw,11px); color: #94a3b8; }
+.bodyTargetRingValue > strong { font-size: clamp(20px,5vw,32px); line-height: 1.1; font-weight: 900; }
+.bodyTargetRingValue > span { color: #cbd5e1; font-size: 10px; }
+.bodyTargetBaseline { color: #94a3b8; font-size: 10px; line-height: 1.5; }
+.bodyTargetBaseline > strong { display: block; color: #cbd5e1; font-weight: 600; }
+.bodyTargetChange { font-size: clamp(12px,2.5vw,17px); font-weight: 800; line-height: 1.4; }
+.bodyTargetChange > small { display: block; color: #94a3b8; font-size: 9px; font-weight: 500; }
+.bodyTargetDetail { font-size: 10px; color: #cbd5e1; line-height: 1.4; }
+.bodyTargetMissing { padding-block: 4px; color: #fde68a; text-decoration: underline; font-size: 10px; line-height: 1.5; }
+.bodyTargetCaption { display: flex; align-items: center; justify-content: center; gap: 4px; margin-top: 18px; color: #94a3b8; font-size: 10px; }
+.bodyTargetWarning { margin-top: 12px !important; color: #fcd34d; font-size: 12px; text-align: center; }
+
+.nutritionAdjustmentHint { display:block; width:100%; text-align:center; margin:2px auto 0; font-size:10px; line-height:1.2; font-weight:500; color:#cbd5e1; text-transform:none; letter-spacing:normal; }
+
+.useRecommendedLabel { border:0; padding:0; background:none; color:#fde68a; font:inherit; font-weight:700; line-height:inherit; text-decoration:underline; cursor:pointer; }
+
+.bodyTargetMetricHeading { min-height:64px; justify-items:center; align-content:start; gap:4px; }
+.bodyTargetHeadingIcon { width:28px; height:28px; filter:drop-shadow(0 2px 0 #020617) drop-shadow(0 0 8px currentColor); stroke-width:1.8; }
+.bodyTargetMetricHeading h3 { min-height:20px; margin:0; font-size:12px; line-height:20px; text-shadow:0 2px 0 #020617; }
+
+.bodyTargetInlineUnit { font-size:clamp(10px,2vw,13px); font-weight:600; white-space:nowrap; }
+.bodyTargetRingValue > .bodyTargetInlineChange { font-size:clamp(11px,2.4vw,15px); font-weight:800; line-height:1.2; }
+
+.bodyTargetMetricHeading h3 { color:var(--body-target-tone); font-weight:850; letter-spacing:.025em; }
+.bodyTargetRing { isolation:isolate; }
+.bodyTargetRing::before { content:""; position:absolute; inset:5%; border-radius:50%; z-index:-1; background:radial-gradient(circle,color-mix(in srgb,var(--body-target-tone) 14%,transparent),transparent 70%); }
+.bodyTargetRing > svg { filter:drop-shadow(0 2px 1px #020617) drop-shadow(0 0 3px color-mix(in srgb,var(--body-target-tone) 25%,transparent)); }
+.bodyTargetRingValue > strong { white-space:nowrap; text-shadow:0 2px 1px #020617; }
+.bodyTargetBaseline { color:var(--body-target-tone); font-size:10px; }
+.bodyTargetBaseline > strong { color:var(--body-target-tone); font-size:12px; font-weight:750; }
+.bodyTargetMetric > .bodyTargetDetail { color:color-mix(in srgb,var(--body-target-tone) 65%,#e2e8f0); font-size:9px; }
+
+.bodyTargetMetricHeading { gap:5px; }
+.bodyTargetHeadingIcon { width:30px; height:30px; opacity:.72; stroke-width:1.5; filter:drop-shadow(0 -1px 0 #ffffff80) drop-shadow(0 2px 1px #02061799) drop-shadow(0 0 7px currentColor); }
+
+.bodyTargetMetricHeading { position:relative; isolation:isolate; width:100%; min-height:44px; display:grid; place-items:center; align-content:center; gap:0; }
+.bodyTargetMetricHeading h3 { position:relative; z-index:1; }
+.bodyTargetMetricHeading .bodyTargetHeadingIcon { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:44px; height:44px; z-index:-1; opacity:.24; stroke-width:1.5; filter:drop-shadow(0 -1px 0 #ffffff90) drop-shadow(0 2px 1px #020617) drop-shadow(0 0 8px currentColor); pointer-events:none; }
+
+.bodyTargetMetricHeading[data-motion='scale'] .bodyTargetHeadingIcon { animation:none; }
+.bodyScaleBeam { transform-origin:12px 7px; animation:bodyBalanceTilt 3.4s ease-in-out infinite; }
+.bodyTargetMetricHeading[data-motion='flex'] .bodyTargetHeadingIcon { animation:bodyBicepFlex 2.8s ease-in-out infinite; transform-origin:65% 75%; }
+.bodyTargetMetricHeading[data-motion='fire'] .bodyTargetHeadingIcon { animation:bodyFlameFlicker 1.2s ease-in-out infinite; transform-origin:50% 90%; opacity:.38; }
+.bodyTargetParticles { position:absolute; inset:0; pointer-events:none; z-index:-1; color:var(--body-target-tone); }
+.bodyTargetParticles i { position:absolute; left:50%; top:65%; width:3px; height:3px; border-radius:50%; background:currentColor; box-shadow:0 0 5px currentColor; opacity:0; animation:bodyIconParticle 2.6s ease-out infinite; }
+.bodyTargetMetricHeading[data-motion='flex'] .bodyTargetParticles i { border-radius:0; width:2px; height:5px; }
+.bodyTargetMetricHeading[data-motion='fire'] .bodyTargetParticles i { width:3px; height:5px; border-radius:70% 30% 65% 35%; }
+@keyframes bodyScaleTilt { 0%,100% { transform:translate(-50%,-50%) rotate(-9deg); } 50% { transform:translate(-50%,-50%) rotate(9deg); } }
+@keyframes bodyBicepFlex { 0%,65%,100% { transform:translate(-50%,-50%) rotate(0) scale(1); } 30%,42% { transform:translate(-50%,-50%) rotate(-12deg) scale(1.12,1.18); } }
+@keyframes bodyFlameFlicker { 0%,100% { transform:translate(-50%,-50%) scale(.96,1.04) rotate(-3deg); } 35% { transform:translate(-50%,-50%) scale(1.08,.95) rotate(3deg); } 70% { transform:translate(-50%,-50%) scale(.94,1.13) rotate(-2deg); } }
+@keyframes bodyIconParticle { 0% { opacity:0; transform:translate(var(--particle-x),0) scale(.5); } 20% { opacity:.65; } 100% { opacity:0; transform:translate(calc(var(--particle-x) + var(--particle-drift)),calc(-1 * var(--particle-rise))) rotate(var(--particle-turn)) scale(.15); } }
+@media(prefers-reduced-motion:reduce) { .bodyTargetMetricHeading .bodyTargetHeadingIcon,.bodyTargetParticles i { animation:none !important; } .bodyTargetParticles { display:none; } }
+
+@keyframes bodyBalanceTilt { 0%,100% { transform:rotate(-10deg); } 50% { transform:rotate(10deg); } }
+.bodyTargetParticles i:nth-child(3n) { width:2px; height:2px; opacity:0; }
+.bodyTargetParticles i:nth-child(4n) { box-shadow:0 0 3px currentColor,0 0 8px currentColor; }
+@media(prefers-reduced-motion:reduce) { .bodyScaleBeam { animation:none; } }
+
+.bodyTargetMetricHeading[data-motion='flex'] .bodyTargetHeadingIcon,
+.bodyTargetMetricHeading[data-motion='fire'] .bodyTargetHeadingIcon { animation:none; }
+.bodyFlexForearm { transform-origin:6px 18px; animation:bodyElbowCurl 3.2s ease-in-out infinite; }
+.bodyBicepContour { transform-origin:17px 15px; animation:bodyMuscleContract 3.2s ease-in-out infinite; }
+.bodyFlameOuter { fill:#fb923c22; transform-origin:12px 22px; animation:bodyFireLick 1.7s ease-in-out infinite; }
+.bodyFlameInner { stroke:#fde68a; fill:#fbbf2444; transform-origin:12px 22px; animation:bodyFireLick 1.1s ease-in-out -.4s infinite reverse; }
+.bodyFlameTongue { fill:#fbbf2466; animation:bodyFireSpark 2.1s ease-out infinite; }
+@keyframes bodyElbowCurl { 0%,15%,100% { transform:rotate(-18deg); } 45%,65% { transform:rotate(15deg); } }
+@keyframes bodyMuscleContract { 0%,15%,100% { transform:scaleY(1); } 45%,65% { transform:scaleY(1.12); } }
+@keyframes bodyFireLick { 0%,100% { transform:skewX(-4deg) scaleY(.96); opacity:.7; } 35% { transform:skewX(5deg) scaleY(1.07); opacity:1; } 70% { transform:skewX(-2deg) scaleY(1.02); opacity:.85; } }
+@keyframes bodyFireSpark { 0% { transform:translateY(3px) scale(.6); opacity:0; } 25% { opacity:1; } 100% { transform:translate(2px,-5px) scale(.2); opacity:0; } }
+@media(prefers-reduced-motion:reduce) { .bodyFlexForearm,.bodyBicepContour,.bodyFlameOuter,.bodyFlameInner,.bodyFlameTongue { animation:none; } }
+
+.bodyTargetMetric { transition:transform 400ms ease; transform-origin:50% 45%; }
+.bodyTargetMetric[data-animating='true'] { transform:scale(1.025); }
+.bodyTargetMetric[data-animating='false'] .bodyTargetHeadingIcon,
+.bodyTargetMetric[data-animating='false'] .bodyTargetHeadingIcon *,
+.bodyTargetMetric[data-animating='false'] .bodyTargetParticles i { animation-play-state:paused !important; }
+.bodyTargetMetric[data-animating='false'] .bodyTargetParticles { visibility:hidden; }
+.bodyLoaderParticles { position:absolute; inset:0; pointer-events:none; color:var(--body-target-tone); }
+.bodyLoaderParticles i { position:absolute; inset:0; opacity:0; animation:bodyLoaderSpark 2.6s ease-out infinite; }
+.bodyLoaderParticles i::before { content:""; position:absolute; left:50%; top:4%; width:2px; height:2px; border-radius:50%; background:currentColor; box-shadow:0 0 4px currentColor; }
+.bodyTargetMetric[data-animating='false'] .bodyLoaderParticles { visibility:hidden; }
+.bodyTargetMetric[data-animating='false'] .bodyLoaderParticles i { animation-play-state:paused; }
+@keyframes bodyLoaderSpark { 0% { opacity:0; transform:rotate(var(--spark-angle)) scale(.98); } 25% { opacity:.65; } 100% { opacity:0; transform:rotate(calc(var(--spark-angle) + 18deg)) scale(1.09); } }
+@media(prefers-reduced-motion:reduce) { .bodyTargetMetric { transition:none; transform:none !important; } .bodyLoaderParticles { display:none; } .bodyLoaderParticles i { animation:none; } }
+
+.bodyTargetPreviewArc { filter:drop-shadow(0 0 2px currentColor); animation:bodyTargetArcPreview 1.8s ease-in-out infinite; }
+.bodyTargetPreviewNumber { animation:bodyTargetNumberPreview 600ms ease-out; }
+@keyframes bodyTargetArcPreview { 0%,100% { opacity:.35; } 50% { opacity:.85; } }
+@keyframes bodyTargetNumberPreview { from { opacity:.55; transform:translateY(2px); } to { opacity:1; transform:translateY(0); } }
+@media(prefers-reduced-motion:reduce) { .bodyTargetPreviewArc,.bodyTargetPreviewNumber { animation:none; } .bodyTargetPreviewArc { opacity:.6; } }
+
+.bodyTargetDefaultLabel { display:block; position:relative; z-index:1; font-size:9px; line-height:12px; color:color-mix(in srgb,var(--body-target-tone) 65%,#e2e8f0); white-space:normal; }
+
+.bodyTargetPercentChange { display:block; width:100%; min-height:14px; text-align:center; font-size:11px; line-height:14px; font-weight:750; white-space:nowrap; }
+
+.bodyTargetMetric { position:relative; isolation:isolate; }
+.bodyTargetColumnAura { position:absolute; inset:-6px -3px; z-index:-2; pointer-events:none; opacity:0; transition:opacity 450ms ease; color:var(--body-target-tone); background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--body-target-tone) 12%,transparent) 35%,color-mix(in srgb,var(--body-target-tone) 18%,transparent) 75%,transparent); mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent); }
+.bodyTargetMetric[data-animating='true'] .bodyTargetColumnAura { opacity:1; }
+.bodyTargetColumnAura i { position:absolute; bottom:5%; width:2px; height:3px; border-radius:50%; background:currentColor; box-shadow:0 0 5px currentColor; opacity:0; animation:bodyColumnRise 4s linear infinite; animation-play-state:paused; }
+.bodyTargetMetric[data-animating='true'] .bodyTargetColumnAura i { animation-play-state:running; }
+@keyframes bodyColumnRise { 0% { opacity:0; transform:translate(0,0) scale(.5); } 20% { opacity:.55; } 75% { opacity:.35; } 100% { opacity:0; transform:translate(var(--column-drift),-190px) scale(.25); } }
+@media(prefers-reduced-motion:reduce) { .bodyTargetColumnAura { transition:none; } .bodyTargetColumnAura i { animation:none; display:none; } }
+
+.achievabilityDial > div { position:relative; isolation:isolate; overflow:hidden; }
+.difficultyBackdrop { position:absolute; width:70px; height:70px; z-index:-1; color:#fbbf24; opacity:.18; animation:difficultyGaugeRock 5s ease-in-out infinite; }
+.difficultySchedule { display:flex; justify-content:center; flex-wrap:wrap; gap:6px 14px; font-size:11px; color:#cbd5e1; }
+.difficultySchedule > span { display:inline-flex; align-items:center; gap:4px; }
+.difficultySchedule svg { width:14px; height:14px; color:#fbbf24; }
+@keyframes difficultyGaugeRock { 0%,100% { transform:rotate(-12deg); } 50% { transform:rotate(12deg); } }
+@media(prefers-reduced-motion:reduce) { .difficultyBackdrop { animation:none; } }
+
+.difficultyOutcomeRow { display:flex; align-items:center; justify-content:center; gap:8px 18px; }
+.difficultyOutcomeRow > .achievabilityChange { flex:1; min-width:0; margin:0; text-align:center; }
+.difficultyOutcomeRow > .goalEnergyEstimate { flex:1; min-width:0; margin:0; text-align:center; }
+.difficultyOutcomeRow .goalEnergyLabel { justify-content:center; }
+
+.difficultyOutcomeRow .goalEnergyLabel { position:relative; display:block; width:fit-content; max-width:calc(100% - 22px); margin-inline:auto; }
+.difficultyOutcomeRow .goalEnergyLabel > .goalEnergyInfo { position:absolute; left:calc(100% + 4px); top:50%; transform:translateY(-50%); }
+
+.difficultyOutcomeRow { gap:8px 14px; }
+.difficultyOutcomeRow > .achievabilityChange,
+.difficultyOutcomeRow > .goalEnergyEstimate { flex:0 1 auto; }
+
+.fullRecapTrigger { display:inline-flex; align-items:center; gap:4px; border:0; padding:0; background:none; color:#fde68a; font:inherit; font-weight:750; text-decoration:underline; cursor:pointer; }
+.fullGoalRecapDialog { position:fixed; inset:0; width:100vw; max-width:none; height:100dvh; max-height:none; margin:0; padding:24px; border:0; background:radial-gradient(ellipse at top,#49361666,transparent 65%),#080d1c; color:#e2e8f0; overflow:hidden; }
+.fullRecapClose { position:absolute; top:10px; right:16px; width:44px; height:44px; border:0; background:none; color:#fde68a; font-size:32px; z-index:2; cursor:pointer; }
+.fullGoalRecapDialog .goalRecap { height:100%; display:grid; grid-template-rows:44px minmax(0,1fr); gap:12px; }
+.fullGoalRecapDialog .goalRecap > h3 { margin:0; padding-right:44px; color:#fbbf24; }
+.fullGoalRecapDialog .goalRecapGrid { display:flex; gap:24px; height:100%; min-height:0; overflow-x:auto; overflow-y:hidden; padding-bottom:12px; scroll-snap-type:x proximity; }
+.fullGoalRecapDialog .goalRecapSection { flex:0 0 min(340px,85vw); height:100%; display:grid; grid-template-rows:44px minmax(0,1fr); gap:8px; scroll-snap-align:start; }
+.fullGoalRecapDialog .goalRecapSection dl { height:100%; margin:0; column-width:280px; column-gap:24px; column-fill:auto; }
+.fullGoalRecapDialog .goalRecapSection dl > div { break-inside:avoid; }
+.fullGoalRecapDialog .goalRecapSection { width:max-content; min-width:min(340px,85vw); flex-basis:auto; }
+
+.fullGoalRecapDialog .goalRecapSection { flex:0 0 min(340px,85vw); width:min(340px,85vw); }
+.fullGoalRecapDialog .goalRecapSection dl { overflow-x:auto; overflow-y:hidden; }
+
+.goalReview { gap:6px; padding:2px 8px; align-content:start; }
+.goalReview > .realismMeter { gap:5px; padding:0; }
+.realismMeter > .fullRecapTrigger { justify-self:center; margin:0 0 3px; min-height:28px; font-size:12px; }
+.realismMeter > .fullRecapTrigger svg { width:16px; height:16px; }
+.goalReview > .goalQuestionSave { margin:2px auto 0; min-height:38px; }
+.goalReview .achievabilityDial { width:clamp(80px,calc(100dvh - 480px),124px); margin:2px auto; padding:6px; }
+.goalReview .difficultyOutcomeRow { line-height:1.25; }
+.goalReview .achievabilityChange { font-size:18px; }
+@media(max-height:700px) { .goalReview > .realismMeter { gap:3px; } .goalReview .achievabilityDial { width:80px; } .goalReview .achievabilityDial strong { font-size:26px; } }
+
+.difficultyTargetsRow { display:flex; justify-content:center; align-items:center; gap:18px; }
+.difficultyTargetsRow > .achievabilityDial { flex-shrink:0; margin:2px 0; }
+.difficultyTargetSummary { display:grid; gap:8px; max-width:170px; }
+.difficultyTargetSummary:empty { display:none; }
+.difficultyTargetSummary > span { display:grid; gap:1px; }
+.difficultyTargetSummary strong { color:#fbbf24; font-size:15px; line-height:1.2; }
+.difficultyTargetSummary small { font-size:10px; line-height:1.2; color:#cbd5e1; }
+
+.difficultyTargetSummary { width:fit-content; max-width:150px; text-align:center; justify-items:center; }
+.difficultyTargetSummary > span { justify-items:center; }
+
+.restartGoal { position:absolute; left:100%; top:50%; transform:translateY(-50%); display:grid; place-items:center; width:28px; height:24px; margin:0; padding:2px; border:0; background:none; color:#fbbf24; cursor:pointer; z-index:2; }
+.restartGoal svg { width:15px; height:15px; }
+.restartGoal:hover svg { transform:rotate(-30deg); transition:transform 180ms ease; }
+.goalOrbitIndicators button[data-current-step='true'] { color:#fde68a; background:radial-gradient(ellipse,#fbbf2445,transparent 72%); filter:drop-shadow(0 0 7px #fbbf2480); animation:goalStepAura 2.6s ease-in-out infinite; }
+@keyframes goalStepAura { 0%,100% { filter:drop-shadow(0 0 4px #fbbf2455); } 50% { filter:drop-shadow(0 0 10px #fbbf24aa); } }
+@media(prefers-reduced-motion:reduce) { .goalOrbitIndicators button[data-current-step='true'] { animation:none; } }
+
+.goalOrbitHeader > .restartGoal { left:auto; right:12px; top:11px; transform:none; width:30px; height:24px; }
+.goalOrbitHeader > .goalQuestionTitle:has(.checkInTitleInfo) { position:static; }
+.goalOrbitHeader > .goalQuestionTitle > .checkInTitleInfo { left:auto; right:12px; top:39px; transform:none; }
+
+.restartGoalActions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; margin-top:16px; }
+.restartGoalActions > button { min-height:44px; padding:8px 12px; }
+
+.goalQuestionTitle[data-locked='true'] { opacity:.38; }
+.goalAnswerFieldset:disabled { opacity:.35; pointer-events:none; user-select:none; }
+
+.checkInChoices { grid-template-columns:repeat(3,minmax(0,1fr)); justify-content:center; }
+.checkInChoices:has(> :nth-child(2):last-child) { grid-template-columns:repeat(2,minmax(0,1fr)); width:66.666%; margin-inline:auto; }
+
+.dailyTargetItem[data-nutrient='targetCalories'] { --goal-dial-color:#fb923c; }
+.dailyTargetItem[data-nutrient='targetProtein'] { --goal-dial-color:#f472b6; }
+.dailyTargetItem[data-nutrient='targetCarbs'] { --goal-dial-color:#facc15; }
+.dailyTargetItem[data-nutrient='targetFat'] { --goal-dial-color:#a78bfa; }
+.dailyTargetItem[data-nutrient='targetFiber'] { --goal-dial-color:#4ade80; }
+.dailyTargetItem[data-nutrient='waterGoal'] { --goal-dial-color:#38bdf8; }
+.dailyTargetItem[data-nutrient] .scheduleDialControl,
+.dailyTargetItem[data-nutrient] .dailyTargetIcon,
+.dailyTargetItem[data-nutrient] .benchmarkInfo,
+.dailyTargetItem[data-nutrient] .useRecommendedLabel { color:var(--goal-dial-color); }
+.dailyTargetItem[data-nutrient] .dailyTargetIcon { filter:drop-shadow(0 2px 0 #020617) drop-shadow(0 0 5px color-mix(in srgb,var(--goal-dial-color) 35%,transparent)); }
+.dailyTargetItem[data-nutrient] .scheduleDial strong { color:var(--goal-dial-color); }
+
+.goalConfirmationRow { display:flex; justify-content:flex-end; width:100%; margin-top:4px; }
+.goalConfirmationRow button { display:inline-flex; align-items:center; gap:4px; min-height:40px; padding:4px 10px; border:0; background:radial-gradient(ellipse,#fbbf2428,transparent 75%); color:#fde68a; font-size:12px; font-weight:800; cursor:pointer; }
+.goalConfirmationRow button:disabled { opacity:.3; cursor:default; }
+.goalConfirmationRow svg { width:20px; height:20px; filter:drop-shadow(0 2px 0 #78350f); }
+.trainingScheduleCompact .scheduleDial { width:104px; }
+
+.trainingScheduleCompact { gap:5px; padding-bottom:0; }
+.trainingScheduleCompact .scheduleDial { width:80px; padding:5px; }
+.trainingScheduleCompact .scheduleDial strong { font-size:23px; }
+.trainingScheduleCompact .scheduleDialControl { gap:3px; font-size:11px; }
+.trainingScheduleCompact .scheduleDialButtons button { height:26px; }
+.trainingScheduleCompact .scheduleTotals { display:grid; gap:1px; margin-top:3px; }
+.scheduleTotals strong { color:#fde68a; font-size:11px; }
+.scheduleTotals span { color:#94a3b8; font-size:9px; }
+
+.goalOrbitIndicators button:disabled { opacity:.3; cursor:default; filter:none; }
+.goalQuestionArrows button:disabled { opacity:.25; cursor:default; pointer-events:none; }
+
+.goalConfirmationRow { position:relative; margin-top:-12px; padding-bottom:0; pointer-events:none; }
+.goalConfirmationRow button { min-height:32px; padding:2px 8px; pointer-events:auto; }
+.goalQuestionContent:has(.goalConfirmationRow) .goalAnswerFieldset { padding-bottom:0; margin-bottom:0; }
+.goalQuestionContent:has(.trainingScheduleCompact) .activeGoalContext { margin-bottom:2px; }
+.trainingScheduleCompact { gap:3px; }
+.trainingScheduleCompact .scheduleDialControl { gap:2px; }
+.trainingScheduleCompact .scheduleDialButtons { margin-bottom:0; }
+
+.questionTitleArtwork { position:relative; isolation:isolate; display:inline-block; }
+.questionTitleBackdrop { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:48px; height:48px; z-index:-1; opacity:.22; color:#fbbf24; filter:drop-shadow(0 -1px 0 #ffffff88) drop-shadow(0 2px 0 #78350f) drop-shadow(0 0 8px #fbbf2470); pointer-events:none; }
+.dailyTargetItem[data-nutrient] .scheduleDial > div { isolation:isolate; }
+.dailyTargetItem[data-nutrient] .dialCenterIcon { position:absolute; inset:0; z-index:-1; display:grid; place-items:center; opacity:.18; pointer-events:none; filter:drop-shadow(0 0 6px var(--goal-dial-color)); }
+.dailyTargetItem[data-nutrient] .dialCenterIcon svg { width:64px; height:64px; }
+.dailyTargetItem[data-nutrient] .benchmarkInfo { top:0; }
+
+.goalQuestionArrows .availableQuestionNext:not(:disabled) { color:#fde68a; animation:questionContinuePulse 2s ease-in-out infinite; }
+@keyframes questionContinuePulse { 0%,100% { filter:drop-shadow(0 0 2px #fbbf2430); transform:translateX(0); } 50% { filter:drop-shadow(0 0 8px #fbbf24b0); transform:translateX(2px); } }
+@media(prefers-reduced-motion:reduce) { .goalQuestionArrows .availableQuestionNext:not(:disabled) { animation:none; filter:drop-shadow(0 0 5px #fbbf2470); } }
+
+.goalQuestionArrows .availableQuestionNext:not(:disabled) { animation:questionContinueBeacon 1.5s ease-in-out infinite; }
+@keyframes questionContinueBeacon { 0%,100% { filter:drop-shadow(0 0 3px #fbbf2460); transform:translateX(0) scale(1); } 45% { filter:drop-shadow(0 0 9px #fbbf24) drop-shadow(0 0 15px #fbbf2480); transform:translateX(5px) scale(1.18); } 65% { filter:drop-shadow(0 0 6px #fbbf24aa); transform:translateX(2px) scale(1.08); } }
+@media(prefers-reduced-motion:reduce) { .goalQuestionArrows .availableQuestionNext:not(:disabled) { animation:none; transform:none; } }
+
+.goalNameBackdropIcons { position:absolute; inset:50% auto auto 50%; transform:translate(-50%,-50%); display:flex; align-items:center; justify-content:center; gap:6px; z-index:-1; pointer-events:none; }
+.goalNameBackdropIcons svg { width:42px; height:42px; flex-shrink:0; color:#fbbf24; opacity:.25; filter:drop-shadow(0 -1px 0 #ffffff88) drop-shadow(0 2px 0 #78350f) drop-shadow(0 0 7px #fbbf2450); }
+.goalNameBackdropIcons svg[data-priority='1'] { color:#fb7185; filter:drop-shadow(0 -1px 0 #ffffff66) drop-shadow(0 2px 0 #881337) drop-shadow(0 0 7px #fb718550); }
+
+.activeGoalNameRow { min-height:44px; overflow:visible; }
+.activeGoalNameRow > .questionTitleArtwork { display:inline-grid; align-items:center; min-height:44px; padding-block:10px; box-sizing:border-box; overflow:visible; }
+.goalNameBackdropIcons svg { width:40px; height:40px; opacity:.48; stroke-width:1.8; filter:drop-shadow(0 -1px 0 #ffffffaa) drop-shadow(0 2px 0 #78350f) drop-shadow(0 0 6px #fbbf2480); }
+.goalNameBackdropIcons svg[data-priority='1'] { opacity:.44; filter:drop-shadow(0 -1px 0 #ffffff99) drop-shadow(0 2px 0 #881337) drop-shadow(0 0 6px #fb718580); }
+
+.activeGoalNameRow { min-height:50px; }
+.activeGoalNameRow > .questionTitleArtwork { min-height:50px; padding-top:20px; padding-bottom:6px; }
+.goalNameBackdropIcons { top:calc(50% - 7px); }
+
+.activeGoalContext .goalContextDateRange { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:4px 6px; }
+.activeGoalContext .goalContextDate { position:relative; isolation:isolate; display:inline-flex; align-items:center; min-height:22px; font-size:11px; font-weight:800; text-shadow:0 1px 0 #020617; }
+.goalContextDate svg { position:absolute; width:24px; height:24px; left:50%; top:50%; transform:translate(-50%,-50%); z-index:-1; opacity:.3; filter:drop-shadow(0 0 4px currentColor); pointer-events:none; }
+
+.activeGoalContext .goalContextDate { gap:4px; }
+.activeGoalContext .goalDateMonth { position:relative; isolation:isolate; color:inherit; font-weight:850; }
+.goalDateMonth svg { width:28px; height:28px; opacity:.35; }
+
+.bodyTargetColumnAura { inset:-8px -5px; opacity:0; overflow:hidden; mask-image:linear-gradient(180deg,transparent,#000 8%,#000 90%,transparent); background:linear-gradient(90deg,transparent 2%,color-mix(in srgb,var(--body-target-tone) 15%,transparent) 15%,color-mix(in srgb,var(--body-target-tone) 32%,transparent) 50%,color-mix(in srgb,var(--body-target-tone) 15%,transparent) 85%,transparent 98%); clip-path:polygon(35% 0,65% 0,100% 100%,0 100%); }
+.bodyTargetColumnAura::before { content:""; position:absolute; inset:0; background:linear-gradient(90deg,transparent 38%,color-mix(in srgb,var(--body-target-tone) 28%,transparent) 50%,transparent 62%); opacity:.8; }
+.bodyTargetColumnAura::after { content:""; position:absolute; bottom:5%; left:8%; right:8%; height:12px; border-radius:50%; background:radial-gradient(ellipse,color-mix(in srgb,var(--body-target-tone) 55%,transparent),transparent 72%); filter:blur(2px); }
+.bodyTargetMetric[data-animating='true'] .bodyTargetColumnAura { opacity:1; }
+.bodyTargetColumnAura i { width:2px; height:3px; box-shadow:0 0 6px currentColor; }
+.bodyTargetMetric[data-animating='true'] .bodyTargetRing { filter:drop-shadow(0 0 8px color-mix(in srgb,var(--body-target-tone) 30%,transparent)); }
+
+.goalBankGroupToggle { display:inline-flex; align-items:center; gap:8px; padding:4px 0; min-height:36px; border:0; background:none; color:#fde68a; font:inherit; font-weight:800; cursor:pointer; }
+.goalBankGroupToggle svg { width:18px; height:18px; transition:transform 180ms ease; }
+.goalBankThreeRows { display:grid; grid-template-rows:repeat(3,auto); grid-auto-flow:column; grid-auto-columns:100%; gap:8px 18px; overflow-x:auto; min-width:0; align-items:start; scroll-snap-type:x proximity; }
+.goalBankThreeRows > .goalBankItem { min-width:0; scroll-snap-align:start; }
+.goalBankThreeRows .goalBankItem:not([data-expanded='true']) .bankSummaryLayout { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.goalBankThreeRows .goalBankItem:not([data-expanded='true']) .bankSummaryIdentity { display:flex; align-items:center; gap:6px; flex:1; }
+.goalBankThreeRows .goalBankItem:not([data-expanded='true']) .bankSummaryContent { flex:0 0 32px; }
+.goalBankThreeRows .goalBankItem:not([data-expanded='true']) .goalBankSummary { min-height:36px; justify-content:center; }
+
+.bankGoalTitleArtwork { position:relative; isolation:isolate; display:block; padding:14px 0 4px; }
+.bankGoalTitleArtwork .goalNameBackdropIcons { top:35%; }
+.bankGoalStartDate { display:block; font-size:10px; line-height:16px; color:#c7b98f; font-weight:500; }
+.bankGoalPopup { width:min(900px,calc(100vw - 24px)); max-height:calc(100dvh - 24px); overflow:auto; }
+.bankGoalPopup > h2 { padding-right:36px; }
+
+.goalBankThreeRows { scrollbar-width:none; }
+.goalBankThreeRows::-webkit-scrollbar { display:none; }
+.goalBankThreeRows .goalBankItem:not([data-expanded='true']) .bankSummaryIdentity { gap:2px; }
+.goalBankThreeRows .goalBankItem .bankSummaryIdentity .goalActiveFlag { flex:0 0 26px; width:26px; min-height:32px; padding:0; }
+.goalBankThreeRows .bankSummaryLayout { padding-left:0; }
+.goalBankThreeRows .goalBankItem .bankWrappedName { padding-inline:0; text-align:left; }
+.goalBankThreeRows .bankGoalTitleArtwork { width:fit-content; }
+
+.goalBankThreeRows .goalBankItem .bankWrappedName { text-align:center; }
+.goalBankThreeRows .bankGoalTitleArtwork { margin-inline:auto; }
+.goalBankThreeRows .bankSummaryLayout { padding-inline:8px; }
+
+.heroActiveTitleLabel { display:block; margin-bottom:2px; font-size:9px; line-height:12px; text-transform:uppercase; letter-spacing:.14em; color:#c7b98f; }
+.goalActionSummary { gap:6px; }
+.goalActionCards { gap:6px; }
+.goalActionCard { padding:8px 10px; }
+.goalActionCopy { gap:3px; }
+.goalActionDetail { font-size:11px; line-height:1.3; }
+@media(max-height:700px) { .goalActionCard { padding:5px 8px; gap:8px; } .goalActionIcon { width:28px; height:28px; flex-basis:28px; } .goalActionCopy strong { font-size:13px; } .goalActionDetail { font-size:10px; } }

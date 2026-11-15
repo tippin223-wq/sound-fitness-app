@@ -2,9 +2,13 @@ import {PGlite} from '@electric-sql/pglite';
 import {readFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-const catalog=JSON.parse(await readFile(new URL('../lib/programs/catalog.v1.json',import.meta.url),'utf8'));
+const original=JSON.parse(await readFile(new URL('../lib/programs/catalog.v1.json',import.meta.url),'utf8'));
+const expansion=JSON.parse(await readFile(new URL('../lib/programs/catalog.expansion.json',import.meta.url),'utf8'));
+const catalog=[...original,...expansion];
 test('catalog budgets, all scheduled signals, fixed currency amounts and unique milestone identities',()=>{
-  assert.equal(catalog.length,20);
+  assert.equal(original.length,20);
+  assert.equal(expansion.length,120);
+  assert.equal(catalog.length,140);
   const cosmetics=new Set();
   for(const p of catalog){
     assert.equal(p.activities.reduce((s,a)=>s+a.points,0),p.totalLevels*100);

@@ -63,6 +63,8 @@ type AvailabilityDragState = {
   axis: AvailabilityDragAxis | null;
   shouldSelect: boolean;
   touched: Set<string>;
+  startScrollLeft: number;
+  panning: boolean;
 };
 
 type AvailabilityTimeBand =
@@ -102,7 +104,11 @@ export function AvailabilityGrid({
   wide = false,
   leading,
   trailing,
+  initialHour = 0,
+  compactControls = false,
 }: {
+  initialHour?:number;
+  compactControls?:boolean;
   value: string[];
   /* AN UPDATER, NOT A VALUE, and this is not a style preference. A drag
      commits up to sixteen cells synchronously in a single pointermove tick
@@ -142,16 +148,46 @@ export function AvailabilityGrid({
   }));
   const [cursor, setCursor] = useState<AvailabilityCursor>({
     dayIndex: 0,
-    hourIndex: 0,
+    hourIndex: Math.max(0,Math.min(23,initialHour)),
   });
   const [joystickDirection, setJoystickDirection] =
     useState<AvailabilityJoystickDirection | null>(null);
   const gridRef = useRef<HTMLDivElement | null>(null);
+  const panRef=useRef<{id:number;x:number;left:number}|null>(null);
   const dragRef = useRef<AvailabilityDragState | null>(null);
   /* Mirrors `cursor` so moveCursor can read a fresh position inside one
      synchronous handler chain. Holding an arrow key repeats faster than React
      re-renders; without this each repeat would move from the same origin. */
-  const cursorRef = useRef<AvailabilityCursor>({ dayIndex: 0, hourIndex: 0 });
+  const cursorRef = useRef<AvailabilityCursor>({ dayIndex: 0, hourIndex: Math.max(0,Math.min(23,initialHour)) });
+  const edgePointer=useRef<{x:number;y:number}|null>(null);
+  const edgeFrame=useRef<number|null>(null);
+  function stopEdgeScroll(){edgePointer.current=null;if(edgeFrame.current!==null)cancelAnimationFrame(edgeFrame.current);edgeFrame.current=null;}
+  function trackEdgePointer(x:number,y:number){
+    edgePointer.current={x,y};
+    if(edgeFrame.current!==null)return;
+    let previous=performance.now();
+    const tick=(now:number)=>{
+      const point=edgePointer.current,grid=gridRef.current;
+      if(!point||!grid||(!dragRef.current&&!panRef.current)){stopEdgeScroll();return;}
+      const dt=Math.min(32,now-previous)/16.67;previous=now;
+      const rect=grid.getBoundingClientRect();
+      const speed=(position:number,min:number,max:number)=>position<min+40?-Math.min(10,(min+40-position)/4):position>max-40?Math.min(10,(position-max+40)/4):0;
+      const old=grid.scrollLeft;
+      grid.scrollLeft+=speed(point.x,rect.left,rect.right)*dt;
+      const moved=grid.scrollLeft-old;
+      if(dragRef.current?.panning)dragRef.current.startScrollLeft+=moved;
+      if(panRef.current)panRef.current.left+=moved;
+      const vertical=grid.scrollHeight>grid.clientHeight+1?grid:grid.closest("dialog");
+      if(vertical){const bounds=vertical.getBoundingClientRect();vertical.scrollTop+=speed(point.y,bounds.top,Math.min(bounds.bottom,window.innerHeight))*dt;}
+      if(dragRef.current?.axis&&!dragRef.current.panning){
+        const cell=document.elementFromPoint(Math.max(rect.left+2,Math.min(rect.right-2,point.x)),Math.max(2,Math.min(window.innerHeight-2,point.y)))?.closest<HTMLButtonElement>(".sf-availability-slot");
+        if(cell&&grid.contains(cell))commitDragRange(Number(cell.dataset.dayIndex),Number(cell.dataset.hourIndex));
+      }
+      edgeFrame.current=requestAnimationFrame(tick);
+    };
+    edgeFrame.current=requestAnimationFrame(tick);
+  }
+  useEffect(()=>()=>stopEdgeScroll(),[]);
   const joystickResetRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(
@@ -305,13 +341,10 @@ export function AvailabilityGrid({
     }
 
     setCursorPosition(dayIndex, hourIndex, false);
+    event.stopPropagation();
     event.preventDefault();
     event.currentTarget.setPointerCapture(event.pointerId);
-    event.currentTarget.scrollIntoView({
-      behavior: "smooth",
-      block: "nearest",
-      inline: "center",
-    });
+
 
     const shouldSelect = !selected;
 
@@ -323,10 +356,11 @@ export function AvailabilityGrid({
       startHourIndex: hourIndex,
       axis: null,
       shouldSelect,
-      touched: new Set([item]),
+      touched: new Set(),
+      startScrollLeft: gridRef.current?.scrollLeft || 0,
+      panning: false,
     };
 
-    setValue(item, shouldSelect);
   }
 
   function handlePointerMove(event: ReactPointerEvent<HTMLButtonElement>) {
@@ -338,12 +372,19 @@ export function AvailabilityGrid({
 
     event.preventDefault();
 
+    trackEdgePointer(event.clientX,event.clientY);
     const deltaX = event.clientX - dragState.originX;
     const deltaY = event.clientY - dragState.originY;
     const horizontalMovement = Math.abs(deltaX);
     const verticalMovement = Math.abs(deltaY);
     const strongestMovement = Math.max(horizontalMovement, verticalMovement);
 
+    const grid=gridRef.current;
+    if (!dragState.axis && grid && grid.scrollWidth > grid.clientWidth + 1 && (dragState.panning || horizontalMovement >= 8 && horizontalMovement > verticalMovement)) {
+      dragState.panning=true;
+      grid.scrollLeft=dragState.startScrollLeft-deltaX;
+      return;
+    }
     /* Straight drags keep their existing row/column paint behavior. Once the
        pointer has deliberately crossed both a day and a time boundary, the
        gesture becomes a rectangle and paints every cell inside it. The mode
@@ -361,14 +402,19 @@ export function AvailabilityGrid({
     }
 
     if (dragState.axis) {
+      commitDragValue(availabilityValue(availabilityDays[dragState.startDayIndex].label,availabilityHours[dragState.startHourIndex]),dragState.shouldSelect);
       commitSlotFromPoint(event);
     }
   }
 
   function handlePointerEnd(event: ReactPointerEvent<HTMLButtonElement>) {
+    stopEdgeScroll();
     const dragState = dragRef.current;
 
     if (dragState?.pointerId === event.pointerId) {
+      if(event.type === "pointerup" && !dragState.panning && !dragState.axis) {
+        setValue(availabilityValue(availabilityDays[dragState.startDayIndex].label,availabilityHours[dragState.startHourIndex]),dragState.shouldSelect);
+      }
       dragRef.current = null;
     }
   }
@@ -551,10 +597,26 @@ export function AvailabilityGrid({
     <div
       className="sf-availability-grid-wrap mt-3"
       data-wide={wide ? "true" : undefined}
+      data-compact-controls={compactControls || undefined}
     >
       <div
         ref={gridRef}
         className="sf-availability-grid"
+        onPointerDown={event=>{
+          event.stopPropagation();
+          if(event.button!==0 || (event.target as HTMLElement).closest("button"))return;
+          const node=event.currentTarget;
+          if(node.scrollWidth<=node.clientWidth)return;
+          panRef.current={id:event.pointerId,x:event.clientX,left:node.scrollLeft};
+          node.setPointerCapture(event.pointerId);event.preventDefault();
+        }}
+        onPointerMove={event=>{
+          const pan=panRef.current;if(!pan||pan.id!==event.pointerId)return;
+          event.preventDefault();event.stopPropagation();trackEdgePointer(event.clientX,event.clientY);event.currentTarget.scrollLeft=pan.left-(event.clientX-pan.x);
+        }}
+        onPointerUp={()=>{panRef.current=null;stopEdgeScroll();}}
+        onPointerCancel={()=>{panRef.current=null;stopEdgeScroll();}}
+        onLostPointerCapture={()=>{panRef.current=null;stopEdgeScroll();}}
         data-profile-orbiter-scroll-area="true"
         data-dashboard-orbiter-local-scroll="true"
         role="group"

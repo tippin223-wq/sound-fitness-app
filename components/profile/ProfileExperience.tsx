@@ -1,5 +1,19 @@
 "use client";
+import {Clock3,X} from "lucide-react";
+import {AvailabilityGrid} from "./ProfileAvailabilityGrid";
+import {withProfileBenchmarks,applyBenchmarkEdits,type BenchmarkEdits,recentBenchmarks, type RecentLift} from "@/lib/planning/recentBenchmarks";
+import {readStatsWorkoutLogs} from "@/lib/planning/statsSource";
+import {localDate} from "@/lib/planning/dates";
+import ProfileNavigationArrow from "./ProfileNavigationArrow";
+import GoalDailyTargetRail from "@/components/dashboard/GoalDailyTargetRail";
+import type {GoalState} from "@/lib/planning/goals";
+import {exerciseTargetCatalog} from "@/lib/planning/exerciseTargetCatalog";
+import { profileQuestionRows, currentProfileRowCompletion } from "@/lib/profileQuestionCompletion";
+import { upsertDailyWeight } from "@/lib/dailyWeightHistory";
 import ProfileCloudStatus from "@/components/profile/ProfileCloudStatus";
+import ProfileCompositionMetrics from "@/components/profile/ProfileCompositionMetrics";
+import ProfileCompositionHistory from "@/components/profile/ProfileCompositionHistory";
+import SectionEyebrow from "@/components/profile/SectionEyebrow";
 import { CalendarMonthHeading } from "@/components/dashboard/CalendarMonthHeading";
 import { calendarMonthColor } from "@/lib/calendar-themes";
 import { dialAngle, dialAngleDelta, dialDragValue, dialPointValue } from "@/lib/profileDial";
@@ -16,6 +30,8 @@ import heroStyles from "@/components/profile/ProfileHero.module.css";
 
 import {
   Children,
+  createContext,
+  useContext,
   Fragment,
   isValidElement,
   type CSSProperties,
@@ -34,7 +50,7 @@ import {
   useState,
 } from "react";
 import Link from "@/components/IntentLink";
-import { Cake, Ruler, Scale, Bandage, Salad, Pencil, Sprout, RotateCcw, ChartNoAxesColumnIncreasing, Mountain, Timer, Flame, BicepsFlexed, Weight, PersonStanding, Monitor, UserRoundCheck, WheatOff, MilkOff, Leaf, Dumbbell, Medal, CircleGauge, Layers, Repeat2, Split, Ellipsis, Footprints, Zap, Bike } from "lucide-react";
+import { Check, Info, BookOpen, HeartPulse, NotebookPen, ChevronDown, Star, Plus, History, Trash2, Cake, Ruler, Scale, Bandage, Salad, Pencil, Sprout, RotateCcw, ChartNoAxesColumnIncreasing, Mountain, Timer, Flame, BicepsFlexed, Weight, PersonStanding, Monitor, UserRoundCheck, WheatOff, MilkOff, Leaf, Dumbbell, Medal, CircleGauge, Layers, Repeat2, Split, Ellipsis, Footprints, Zap, Bike } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
 import {
@@ -44,11 +60,12 @@ import {
 import { useProfile } from "@/components/profile/ProfileProvider";
 import { getSupabaseUser, supabase } from "@/lib/supabaseClient";
 import { ROUTES } from "@/lib/routes";
-import { planningAccountGeneration, planningOwner, planningKeys, planningRecordVersion, planningOnlineSaveState } from "@/lib/planning/store";
+import { planningAccountGeneration, planningOwner, planningKeys, planningRecordVersion, planningOnlineSaveState, subscribePlanning } from "@/lib/planning/store";
 import MuscleHeatMap from "@/components/anatomy/MuscleHeatMap";
 import TrainingAreaSelector from "@/components/anatomy/TrainingAreaSelector";
+import MemberStatsRail from "@/components/profile/MemberStatsRail";
 import PhysicalReadinessMeter from "@/components/profile/PhysicalReadinessMeter";
-import type { TrainingAreaPreferences } from "@/lib/trainingAreaCare";
+import { normalizeTrainingAreaPreferences, type TrainingAreaPreferences } from "@/lib/trainingAreaCare";
 import { readFastingPeriods, updateFastingPeriods, type FastingPeriod } from "@/lib/profileFasting";
 import {
   asRecord,
@@ -100,6 +117,7 @@ function ImagePlusIcon({ className = "" }: { className?: string }) {
 }
 
 const profileChoiceIcons = {
+  "book-open": BookOpen,
   sprout: Sprout, restart: RotateCcw, progression: ChartNoAxesColumnIncreasing,
   summit: Mountain, intervals: Timer, flame: Flame, muscle: BicepsFlexed,
   plates: Weight, calisthenics: PersonStanding, online: Monitor,
@@ -158,13 +176,16 @@ type SelectorIconName = keyof typeof profileChoiceIcons
   | "wallet"
   | "waves";
 
-type CardioMethodDetail = {
+type CardioMethodEntry = {
+  id: string;
+  durationMinutes?: string;
   environment?: "Indoor" | "Outdoor" | "Either";
   route?: string;
   distance?: string;
   distanceUnit?: "km" | "mi";
   notes?: string;
 };
+type CardioMethodDetail = Omit<CardioMethodEntry,"id"> & {entries?: CardioMethodEntry[]};
 
 function SelectorIcon({
   className = "h-5 w-5",
@@ -237,7 +258,7 @@ function SelectorIcon({
     case "heart-handshake":
       return <svg {...iconProps}><path d="M19 14c1.5-1.5 2-4 .4-5.6a4 4 0 0 0-5.7 0L12 10l-1.7-1.6a4 4 0 0 0-5.7 0C3 10 3.5 12.5 5 14l7 7 7-7Z" /><path d="m8 14 2 2 4-4 2 2" /></svg>;
     case "heart-pulse":
-      return <svg {...iconProps}><path d="M19 14c1.5-1.5 2-4 .4-5.6a4 4 0 0 0-5.7 0L12 10l-1.7-1.6a4 4 0 0 0-5.7 0C3 10 3.5 12.5 5 14l7 7 3-3" /><path d="M3 13h4l2-4 4 8 2-4h6" /></svg>;
+      return <HeartPulse aria-hidden="true" className={className} strokeWidth={1.8} />;
     case "home":
       return <svg {...iconProps}><path d="m3 11 9-8 9 8" /><path d="M5 10v11h14V10" /><path d="M9 21v-6h6v6" /></svg>;
     case "kettlebell":
@@ -253,7 +274,7 @@ function SelectorIcon({
     case "rowing":
       return <svg {...iconProps}><circle cx="13" cy="4" r="2" /><path d="m12 8-3 5 5 3h4m-6-8 4 3 4-1M4 8l14 12M3 17c4 3 14 3 18 0M3 22h18" /></svg>;
     case "runner":
-      return <svg {...iconProps}><circle cx="15" cy="4" r="2" /><path d="m5 10 4-2 4 3 4 1 3-3" /><path d="m13 11-3 5-6 1" /><path d="m10 16 5 2 2 4" /><path d="m9 8 3-2" /></svg>;
+      return <svg {...iconProps}><circle cx="15" cy="4" r="2" /><path d="m5 10 4-2 4 3 4 1 3-3" /><path d="m13 11-3 5-6 1" /><path d="m10 16 5 2 2 4" /></svg>;
     case "ruler":
       return <svg {...iconProps}><path d="m4 15 11-11 5 5L9 20l-5-5Z" /><path d="m8 11 2 2" /><path d="m11 8 2 2" /><path d="m14 5 2 2" /></svg>;
     case "scale":
@@ -399,6 +420,10 @@ type SpecialCircumstance = {
   label: string;
   notes: string;
   startDate: string;
+  expectedDueDate?: string;
+  anticipatedEndDate?: string;
+  stressReasons?: string[];
+  affectedAreas?: TrainingAreaPreferences;
   status: SpecialCircumstanceStatus;
 };
 
@@ -412,6 +437,8 @@ type InjuryProfile = {
 };
 
 type Benchmark = {
+  source?: "rolling-workouts";
+  reps?: string;
   confidence: "Low" | "Medium" | "High";
   current: string;
   dateTested: string;
@@ -423,6 +450,8 @@ type Benchmark = {
 };
 
 type NutritionDirection = {
+  foodAllergies?: string;
+  dietaryRestrictionNotes?: Record<string, string>;
   fastingPeriods?: FastingPeriod[];
   fastingStatus?: "No" | "Yes" | "Sometimes";
   fastingStart?: string;
@@ -621,6 +650,8 @@ type SoundFitnessProfile = {
   experienceLevel: string;
   familiarityAreas: string[];
   fullName?: string;
+  firstName?: string;
+  lastName?: string;
   gender: BodyModel;
   goalDeadline: string;
   goalMode: GoalMode;
@@ -645,6 +676,7 @@ type SoundFitnessProfile = {
   preferredSplits: string[];
   previousCoaching: string[];
   previousCoachingNotes?: Record<string, string>;
+  previousCoachingExperiences?: Record<string, CoachingExperienceEntry[]>;
   trainingRegressions?: TrainingAreaPreferences;
   primaryGoal: string;
   priorityExercises: string;
@@ -659,6 +691,12 @@ type SoundFitnessProfile = {
   sessionLength: string;
   sessionsPerWeek: string;
   sleepGoal: string;
+  noSpecialCircumstances?: boolean;
+  noChildcareObligations?: boolean;
+  preferNotToAnswerContact?: boolean;
+  noEmergencyContact?: boolean;
+  noBenchmarks?: boolean;
+  benchmarkHistoryEdits?: BenchmarkEdits;
   specialCircumstances: SpecialCircumstance[];
   stepsGoal: string;
   waterGoal: string;
@@ -666,9 +704,12 @@ type SoundFitnessProfile = {
   trainingLocation: string;
   trainingLocations: string[];
   trainingLocationNames?: Record<string, string>;
+  trainingLocationAvailability?: Record<string,string[]>;
+  additionalTrainingLocations?: {id: string; type: string}[];
   trainingLocationCommuteMinutes?: Record<string, string>;
   trainingLocationAppearance?: Record<string, TrainingLocationAppearance>;
   trainingLocationEquipment?: Record<string, string[]>;
+  trainingLocationEquipmentDetails?: Record<string, Record<string, EquipmentDetails>>;
   trainingLocationEquipmentNotes?: Record<string, Record<string, string>>;
   trainingLocationEquipmentAssumptions?: Record<string, "well-stocked-gym" | "home-selection" | "location-selection">;
   trainingStyles: string[];
@@ -1217,23 +1258,11 @@ const compactTrainingLocationOptions: CompactOptionCard[] = [
     icon: "✈",
     accent: "from-orange-300/26 via-amber-500/12 to-slate-950",
   },
-  {
-    id: "limited-space",
-    title: "Small Space",
-    tone: "amber",
-    icon: "□",
-    accent: "from-violet-300/24 via-fuchsia-500/12 to-slate-950",
-  },
+
 ];
 
 const compactEquipmentOptions: CompactOptionCard[] = [
-  {
-    id: "bodyweight",
-    title: "Bodyweight",
-    tone: "bodyweight",
-    icon: "◎",
-    accent: "from-cyan-300/24 via-blue-500/12 to-slate-950",
-  },
+
   {
     id: "dumbbells",
     title: "Dumbbells",
@@ -1283,13 +1312,7 @@ const compactEquipmentOptions: CompactOptionCard[] = [
     icon: "▭",
     accent: "from-amber-300/22 via-orange-500/10 to-slate-950",
   },
-  {
-    id: "pull-up-bar",
-    title: "Pull-Up",
-    tone: "lime",
-    icon: "↟",
-    accent: "from-lime-300/22 via-emerald-500/12 to-slate-950",
-  },
+
   {
     id: "cardio-equipment",
     title: "Cardio",
@@ -1375,14 +1398,14 @@ const consistencyHistoryOptions: CompactOptionCard[] = [
   },
   {
     id: "consistency-one-year",
-    title: "Consistent for 1+ Years",
+    title: "Consistent for 1–4 Years",
     tone: "lime",
     icon: "1Y+",
     accent: "from-lime-300/26 via-emerald-500/13 to-slate-950",
   },
   {
     id: "consistency-long-term",
-    title: "Long-Term Lifter",
+    title: "Consistent for 5+ Years",
     tone: "steel",
     icon: "LONG",
     accent: "from-slate-200/24 via-blue-400/15 to-slate-950",
@@ -1462,14 +1485,21 @@ const familiarityAreaOptions: CompactOptionCard[] = [
   },
 ];
 
+const familiarityIndicatorColors: Record<string, string> = {
+  "familiar-strength": "#38bdf8",
+  "familiar-hypertrophy": "#fb923c",
+  "familiar-olympic": "#67e8f9",
+  "familiar-powerlifting": "#a5b4fc",
+  "familiar-calisthenics": "#34d399",
+  "familiar-sports": "#fbbf24",
+  "familiar-running": "#a3e635",
+  "familiar-mobility": "#2dd4bf",
+  "familiar-hiit": "#fb7185",
+  "familiar-rehab": "#c084fc",
+};
+
 const previousCoachingOptions: CompactOptionCard[] = [
-  {
-    id: "coaching-self",
-    title: "Self-Taught",
-    tone: "warm",
-    icon: "SELF",
-    accent: "from-amber-300/27 via-orange-500/13 to-slate-950",
-  },
+  {id: "coaching-none", title: "No previous coaching", icon: "—", tone: "steel", accent: "from-slate-300/20 via-slate-500/10 to-slate-950"},
   {
     id: "coaching-online",
     title: "Online Programs",
@@ -1834,16 +1864,16 @@ const selectorCardShortLabels: Record<string, string> = {
   "assisted-stretch": "Assisted",
   "athletic-performance": "Athletic",
   "body-part": "Body Split",
-  "coaching-group": "Group",
+  "coaching-group": "Group Fitness Classes",
   "coaching-online": "Online",
-  "coaching-pt": "PT",
+  "coaching-pt": "Physical Therapy",
   "coaching-self": "Self",
-  "coaching-sports": "Coach",
+  "coaching-sports": "Athletic Coaching",
   "coaching-trainer": "Trainer",
   "consistency-brand-new": "Brand New",
-  "consistency-long-term": "Long-Term",
+  "consistency-long-term": "5+ Years",
   "consistency-on-off": "On/Off",
-  "consistency-one-year": "1+ Years",
+  "consistency-one-year": "1–4 Years",
   "consistency-some": "Some",
   correctives: "Corrective",
   "experience-advanced": "Advanced",
@@ -1912,8 +1942,9 @@ const selectorCardIconNames: Record<string, SelectorIconName> = {
   bodyweight: "user",
   "body-part": "circle-dot",
   cable: "waves",
-  "cardio-equipment": "heart-pulse",
+  "cardio-equipment": "bike",
   caregiving: "heart-handshake",
+  "coaching-none": "circle-dot",
   "coaching-group": "users",
   "coaching-online": "online",
   "coaching-pt": "bandage",
@@ -2428,17 +2459,18 @@ const trainingStyleOptions = [
     description: "Range, control, and low-friction movement frequency.",
   },
   {
-    id: "Low Impact",
-    description: "Machines, controlled tempo, and lower joint stress choices.",
-  },
-  {
     id: "Conditioning",
     description: "Density, work capacity, circuits, and cardiovascular support.",
   },
-  {
-    id: "Beginner Friendly",
-    description: "Simple patterns, clear cues, and repeatable progressions.",
-  },
+  {id: "Olympic Lifting", description: "Snatch and clean-and-jerk technique, power and progressive skill practice."},
+  {id: "Powerlifting", description: "Squat, bench press and deadlift strength with planned progression."},
+  {id: "Running", description: "Running endurance, pacing and gradually developed training volume."},
+  {id: "CrossFit/HIIT", description: "Mixed-modal workouts and higher-intensity intervals with scalable effort."},
+  {id: "Rehab/Correctives", description: "Supported movement practice and corrective exercises guided by your coach or clinician."},
+  {id: "Circuit Training", description: "Rotate through exercise stations for a mix of strength and work capacity."},
+  {id: "Cycling", description: "Indoor or outdoor riding with endurance and interval options."},
+  {id: "Pilates", description: "Controlled movement, trunk strength and coordinated breathing."},
+
 ];
 
 const injuryRegions = [
@@ -2601,10 +2633,10 @@ const specialCircumstanceOptions = [
   },
   {
     id: "illness-return",
-    label: "Returning from illness",
+    label: "Illness",
     icon: "🌡️",
     visual: "from-emerald-300/20 via-teal-300/10 to-transparent",
-    helper: "Ramp volume back gradually and protect recovery.",
+    helper: "Record an active illness so training can be reviewed around your current condition.",
   },
   {
     id: "surgery-history",
@@ -2613,13 +2645,7 @@ const specialCircumstanceOptions = [
     visual: "from-cyan-300/20 via-blue-300/10 to-transparent",
     helper: "Preserve notes for coach review and exercise modifications.",
   },
-  {
-    id: "travel",
-    label: "Travel / Limited Equipment",
-    icon: "🧳",
-    visual: "from-sky-300/20 via-cyan-300/10 to-transparent",
-    helper: "Adjust equipment assumptions and session length.",
-  },
+
   {
     id: "high-stress-season",
     label: "High Stress Season",
@@ -2627,13 +2653,7 @@ const specialCircumstanceOptions = [
     visual: "from-amber-300/22 via-orange-300/10 to-transparent",
     helper: "Treat recovery capacity as lower during demanding weeks.",
   },
-  {
-    id: "sleep-disruption",
-    label: "Sleep Disruption",
-    icon: "🌘",
-    visual: "from-indigo-300/22 via-blue-300/10 to-transparent",
-    helper: "Reduce training heat and protect recovery.",
-  },
+
   {
     id: "manual-labor",
     label: "Manual Labor Job",
@@ -2648,13 +2668,7 @@ const specialCircumstanceOptions = [
     visual: "from-lime-300/20 via-emerald-300/10 to-transparent",
     helper: "Preserve freshness for practices and competitions.",
   },
-  {
-    id: "senior-support",
-    label: "Senior / 55+ Support",
-    icon: "⭐",
-    visual: "from-cyan-300/20 via-slate-300/10 to-transparent",
-    helper: "Favor joint-friendly loading and recovery spacing.",
-  },
+
 ];
 
 const genderOptions: Array<{ id: BodyModel; label: string; symbol: string }> = [
@@ -3229,7 +3243,7 @@ const defaultProfile: SoundFitnessProfile = {
   preferredDays: ["Mon", "Wed", "Fri", "Sat"],
   preferredSplit: "Strength + Mobility",
   preferredSplits: ["Strength + Mobility"],
-  previousCoaching: ["Self-Taught"],
+  previousCoaching: [],
   primaryGoal: "Strength + Mobility Plan",
   priorityExercises: "",
   proteinConsistency: "Moderate",
@@ -4564,7 +4578,7 @@ const getProfileTabCompletions = (
     circumstance.startDate,
     circumstance.notes,
   ]);
-  return {
+  const legacyCompletion = {
     overview: calculateSectionCompletion([
       profile.displayName,
       profile.memberType,
@@ -4727,6 +4741,7 @@ const getProfileTabCompletions = (
       profile.coachNotes,
     ]),
   };
+  return {...legacyCompletion, ...currentProfileRowCompletion(profile)};
 };
 
 const mergeProfile = (saved: Partial<SoundFitnessProfile>): SoundFitnessProfile => {
@@ -4775,6 +4790,7 @@ const mergeProfile = (saved: Partial<SoundFitnessProfile>): SoundFitnessProfile 
   return {
     ...defaultProfile,
     ...saved,
+    trainingRegressions: normalizeTrainingAreaPreferences(saved.trainingRegressions || {areas: [], movements: [], adjustments: []}),
     adaptivePlanningFactors,
     adaptivePlanningNotes,
     age: calculateAgeFromBirthday(saved.birthday || "") || "",
@@ -4784,10 +4800,10 @@ const mergeProfile = (saved: Partial<SoundFitnessProfile>): SoundFitnessProfile 
     },
     benchmarks:
       Array.isArray(saved.benchmarks) && saved.benchmarks.length
-        ? defaultBenchmarks.map((benchmark) => ({
+        ? [...defaultBenchmarks.map((benchmark) => ({
             ...benchmark,
             ...(saved.benchmarks || []).find((item) => item.id === benchmark.id),
-          }))
+          })), ...saved.benchmarks.filter(item=>!defaultBenchmarks.some(base=>base.id===item.id))]
         : defaultBenchmarks,
     bodyModel: gender,
     bodyMetricHistory: normalizeBodyMetricHistory(saved.bodyMetricHistory),
@@ -5670,6 +5686,7 @@ function CompactSelectableCard({
   icon,
   label,
   compactLabel = false,
+  showSelectionIndicator = true,
   onClick,
   selected,
   title,
@@ -5682,6 +5699,7 @@ function CompactSelectableCard({
   icon: React.ReactNode;
   label: string;
   compactLabel?: boolean;
+  showSelectionIndicator?: boolean;
   onClick: () => void;
   selected: boolean;
   title?: string;
@@ -5693,7 +5711,7 @@ function CompactSelectableCard({
     <button
       type="button"
       aria-label={ariaLabel || `Toggle ${label}`}
-      aria-pressed={selected}
+      aria-pressed={showSelectionIndicator ? selected : undefined}
       disabled={disabled}
       title={title}
       onClick={onClick}
@@ -5717,7 +5735,7 @@ function CompactSelectableCard({
           selected ? "opacity-100" : "opacity-45"
         }`}
       />
-      <span
+      {showSelectionIndicator && <span
         className={`absolute right-1 top-1 grid h-5 w-5 place-items-center rounded-full border text-[10px] font-black transition ${
           selected
             ? toneStyle.check
@@ -5725,7 +5743,7 @@ function CompactSelectableCard({
         }`}
       >
         {selected ? "\u2713" : ""}
-      </span>
+      </span>}
       <span className="relative flex h-full flex-col items-center justify-center gap-1.5">
         <span
           data-profile-option-icon="true"
@@ -5774,11 +5792,43 @@ function SelectionCardHelp({ children, label, help }: { children: ReactNode; lab
   </div>;
 }
 
-function ProfileSelectionRail({ children, label, alwaysShowArrows = false }: { children: ReactNode; label: string; alwaysShowArrows?: boolean }) {
+function ProfileSelectionRail({ children, label, alwaysShowArrows = false, highlightRequest, selectedIndex }: { children: ReactNode; label: string; alwaysShowArrows?: boolean; highlightRequest?: {index: number}; selectedIndex?: number }) {
   const railRef = useRef<HTMLDivElement>(null);
   const [columns, setColumns] = useState(3);
   const [highlight, setHighlight] = useState(0);
   const cards = Children.toArray(children);
+  useLayoutEffect(() => {
+    const rail = railRef.current;
+    if (!rail || selectedIndex === undefined || selectedIndex < 0) return;
+    const restoreSelected = () => {
+      const card = rail.children[selectedIndex] as HTMLElement | undefined;
+      if (!card || !rail.clientWidth) return;
+      setHighlight(selectedIndex);
+      const left = card.offsetLeft - (rail.clientWidth - card.offsetWidth) / 2;
+      rail.scrollTo({left: Math.max(0, Math.min(rail.scrollWidth - rail.clientWidth, left)), behavior: "instant"});
+    };
+    restoreSelected();
+    let visible = false;
+    const observer = new IntersectionObserver(entries => {
+      const nowVisible = entries.some(entry => entry.isIntersecting && entry.intersectionRatio >= .25);
+      if (nowVisible && !visible) restoreSelected();
+      visible = nowVisible;
+    }, {threshold: [0, .25]});
+    observer.observe(rail);
+    return () => observer.disconnect();
+  }, [selectedIndex, columns]);
+  useLayoutEffect(() => {
+    if (!highlightRequest) return;
+    const rail = railRef.current;
+    const card = rail?.children[highlightRequest.index] as HTMLElement | undefined;
+    if (!rail || !card) return;
+    setHighlight(highlightRequest.index);
+    const requestedLeft = card.offsetLeft - (rail.clientWidth - card.offsetWidth) / 2;
+    rail.scrollTo({
+      left: Math.max(0, Math.min(rail.scrollWidth - rail.clientWidth, requestedLeft)),
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+    });
+  }, [highlightRequest]);
   useLayoutEffect(() => {
     const rail = railRef.current;
     if (!rail) return;
@@ -5800,11 +5850,11 @@ function ProfileSelectionRail({ children, label, alwaysShowArrows = false }: { c
     }
   };
   return <div className={heroStyles.selectionRailGroup}>
-    <div ref={railRef} className={heroStyles.selectionRail} style={{gridAutoColumns: `calc((100% - ${(columns - 1) * 8}px) / ${columns})`}} role="group" aria-label={label} data-profile-orbiter-scroll-area="true" onPointerDown={event => event.stopPropagation()} onPointerUp={event => event.stopPropagation()} onWheel={event => event.stopPropagation()}>
+    <div ref={railRef} className={heroStyles.selectionRail} style={{gridAutoColumns: `calc((100% - ${(columns - 1) * 8}px) / ${columns})`, justifyContent: cards.length <= columns ? "center" : undefined}} role="group" aria-label={label} data-profile-orbiter-scroll-area="true" onPointerDown={event => event.stopPropagation()} onPointerUp={event => event.stopPropagation()} onWheel={event => event.stopPropagation()}>
       {cards.map((card, index) => <div key={isValidElement(card) ? card.key ?? index : index} data-highlighted={index === highlight ? "true" : undefined} className={heroStyles.selectionRailCard}>{card}</div>)}
     </div>
-    {(alwaysShowArrows || cards.length > columns) && <nav className="flex justify-center gap-6" aria-label={`${label} highlight controls`}>
-      {([-1,1] as const).map(direction => <button key={direction} type="button" className={heroStyles.questionArrow} aria-label={`Highlight ${direction < 0 ? "previous" : "next"} ${label} option`} onClick={() => move(direction)}><span aria-hidden="true" className="text-3xl font-black [text-shadow:0_3px_0_#083344]">{direction < 0 ? "‹" : "›"}</span></button>)}
+    {(alwaysShowArrows || cards.length > columns) && <nav className="relative z-20 flex justify-center gap-6" aria-label={`${label} highlight controls`} onPointerDown={event=>{event.preventDefault();event.stopPropagation();}} onPointerUp={event=>event.stopPropagation()} onClick={event=>event.stopPropagation()}>
+      {([-1,1] as const).map(direction => <button key={direction} type="button" className={heroStyles.questionArrow} aria-label={`Highlight ${direction < 0 ? "previous" : "next"} ${label} option`} onClick={() => move(direction)}><ProfileNavigationArrow direction={direction < 0 ? "left" : "right"}/></button>)}
     </nav>}
   </div>;
 }
@@ -5879,6 +5929,7 @@ function CompactMultiSelectGrid({
   variant?: "bold" | "default";
 }) {
   const selectedValues = Array.isArray(selected) ? selected : [];
+  const [highlightRequest, setHighlightRequest] = useState<{index: number}>();
   const isBold = variant === "bold";
 
   return (
@@ -5898,7 +5949,7 @@ function CompactMultiSelectGrid({
           {selectedValues.length ? `${selectedValues.length} selected` : "Multi-select"}
         </span>
       </div>
-      <ProfileSelectionRail label={title}>
+      <ProfileSelectionRail label={title} highlightRequest={highlightRequest}>
         {options.map((option) => {
           const active = selectedValues.includes(option.title);
           const displayTitle = selectorCardShortLabels[option.id] || option.title;
@@ -5927,9 +5978,46 @@ function CompactMultiSelectGrid({
           );
         })}
       </ProfileSelectionRail>
+      {title === "Familiarity Areas" && (
+        <div className="mt-3 px-1" aria-label="Selected familiarity areas">
+          {selectedValues.length ? (
+            <ul className="grid w-full justify-center gap-1" style={{gridTemplateColumns: `repeat(${Math.max(1, selectedValues.length)}, minmax(0, 40px))`}}>
+              {selectedValues.map(value => {
+                const option = options.find(item => item.title === value);
+                const color = option ? familiarityIndicatorColors[option.id] || "#67e8f9" : "#67e8f9";
+                return <li key={value} className="min-w-0">
+                  <button type="button" className="grid aspect-square w-full place-items-center rounded-full border text-xl focus-visible:outline-2 focus-visible:outline-offset-2" style={{color, borderColor: `${color}99`, background: `radial-gradient(circle at 35% 20%, ${color}55, ${color}18 70%)`, boxShadow: `inset 0 1px 0 #ffffff33, 0 2px 5px #0004, 0 0 10px ${color}20`}} aria-label={`Show ${value} card`} title={value} onPointerDown={event => event.stopPropagation()} onPointerUp={event => event.stopPropagation()} onClick={event => { event.stopPropagation(); const index = options.findIndex(item => item.title === value); if (index >= 0) setHighlightRequest({index}); }}>
+                    <span className="inline-flex aspect-square w-[65%] items-center justify-center [&_svg]:h-full [&_svg]:w-full" aria-hidden="true">{option ? getSelectorCardIcon(option.id, getCompactOptionIcon(option)) : <Dumbbell />}</span>
+                  </button>
+                </li>;
+              })}
+            </ul>
+          ) : <p className="text-center text-xs text-slate-400">Selected areas will appear here.</p>}
+        </div>
+      )}
     </div>
   );
 }
+
+function TrainingPainHelp() { return (      <div className="space-y-3 text-sm leading-relaxed">
+        <p>Your area selections and pain levels guide training programming and coaching suggestions.</p>
+        <p><strong className="text-cyan-200">Blue · 1–3: Caution.</strong> Flag the area for extra guidance, precautions and alerts.</p>
+        <p><strong className="text-amber-200">Yellow · 4–6: Modify.</strong> Favor supported, stabilized exercises, lighter loads and comfortable movement ranges for that area.</p>
+        <p><strong className="text-rose-200">Red · 7–10: Avoid loading.</strong> Avoid exercises that load the painful area. Review with your coach before trying gentle, isolated alternatives and rebuilding comfortable training.</p>
+        <p>Smaller muscle groups are not automatically safe. For severe, new or worsening pain, stop the painful activity and seek professional advice. These settings are not medical clearance.</p>
+      </div>); }
+
+const questionInfoHelp: Record<string, {labels: string[]; content: ReactNode}> = {
+  "Current Experience Level": {labels: ["Current Experience Level"], content: "Your current experience guides starting exercise complexity and progression. Your recent training results and comfort help determine the appropriate workload."},
+  "Consistency History": {labels: ["Consistency History"], content: "Your training history helps set a sustainable starting workload and ramp-up. Recent consistency matters alongside your total years of training."},
+  Gender: {labels: ["Gender"], content: "Sets your anatomy body model across muscle maps and training views. Your avatar appearance can be different."},
+  "Birthday / Age": {labels: ["Birthday"], content: "Your birthday calculates your age and provides context for training recommendations."},
+  "Work + Occupation": {labels: ["Occupation"], content: "Your occupation and work schedule provide context for daily fatigue, movement exposure and available time."},
+  "Location + Phone": {labels: ["Location"], content: "Your location provides broad context for scheduling, weather and travel. Your phone is part of your contact information."},
+  "Training Locations & Availability": {labels: [], content: "Add the places you have access to for training, such as your home, apartment gym, commercial gym or outdoor space. You can add more than one location of the same type and record the equipment available at each."},
+  "Areas to go easy on": {labels: ["How pain levels guide your training"], content: <TrainingPainHelp />},
+};
+const ProfileQuestionHelpContext = createContext<string | null>(null);
 
 function ProfileAnswerSurface({ title, children }: { title: string; children: ReactNode }) {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -5945,8 +6033,36 @@ function ProfileAnswerSurface({ title, children }: { title: string; children: Re
     }
     return () => marked.forEach(heading => heading.removeAttribute("data-profile-repeated-heading"));
   }, [title, children]);
-  return <div ref={rootRef} className={heroStyles.answerSurface} data-profile-answer-content="true">{children}</div>;
+  return <ProfileQuestionHelpContext.Provider value={title}><div ref={rootRef} className={heroStyles.answerSurface} data-profile-answer-content="true">{children}</div></ProfileQuestionHelpContext.Provider>;
 }
+
+const coachingPreferenceAnswers: Record<string, Record<string, string>> = {
+  "Coaching Tone": {
+    Direct: "Clear, concise instructions with an action-first approach.",
+    Encouraging: "Supportive wording that recognizes effort and reinforces progress.",
+    Technical: "More precise terminology and explanations behind exercise cues.",
+    Simple: "Plain-language cues with fewer details to process at once.",
+    Hype: "Upbeat, energetic wording for extra motivation.",
+  },
+  "Exercise Variety": {
+    "Low variety": "Favor familiar exercises so technique and progress are easy to compare.",
+    "Moderate variety": "Keep main exercises consistent and rotate suitable accessories.",
+    "High variety": "Favor more equivalent exercise alternatives while preserving your goals and workload.",
+  },
+};
+
+const trainingBackgroundAnswers: Record<string, string> = {
+  "experience-beginner": "Learn technique with simple exercises and manageable volume; progress gradually.",
+  "experience-returning": "Rebuild from your current capacity with lighter workloads before returning to previous levels.",
+  "experience-intermediate": "Use structured progression, varied exercises and tracked sets, reps and loads.",
+  "experience-advanced": "Use focused training blocks and individualized progression guided by your results.",
+  "experience-competitive": "Match training to your sport and competition schedule, balancing performance and recovery.",
+  "consistency-brand-new": "Build a repeatable routine before increasing training demands.",
+  "consistency-on-off": "Prioritize a sustainable routine and gradual restarts after missed sessions.",
+  "consistency-some": "Keep training consistent and increase workload as your recent logs support it.",
+  "consistency-one-year": "Build on your routine with planned progression; recent performance sets the starting workload.",
+  "consistency-long-term": "Use your training history to tailor progression and address plateaus.",
+};
 
 function CompactSingleSelectRow({
   helper,
@@ -5961,8 +6077,11 @@ function CompactSingleSelectRow({
   selected: string;
   title: string;
 }) {
+  const selectedOption = options.find(option => option.title === selected);
+  const answer = trainingBackgroundAnswers[selectedOption?.id || ""];
+  const answerColor = ({"experience-beginner": "#67e8f9", "experience-returning": "#fbbf24", "experience-intermediate": "#60a5fa", "experience-advanced": "#c4b5fd", "experience-competitive": "#fb7185", "consistency-brand-new": "#67e8f9", "consistency-on-off": "#fbbf24", "consistency-some": "#6ee7b7", "consistency-one-year": "#bef264", "consistency-long-term": "#cbd5e1"} as Record<string, string>)[selectedOption?.id || ""] || "#67e8f9";
   return (
-    <div data-profile-option-layout={["Overall Experience Level", "Consistency History"].includes(title) ? "fit" : undefined} className="relative overflow-visible rounded-[22px] border border-white/10 bg-[radial-gradient(circle_at_18%_0%,rgba(34,211,238,0.09),transparent_34%),radial-gradient(circle_at_92%_0%,rgba(249,115,22,0.07),transparent_32%),rgba(15,23,42,0.38)] p-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.09),0_18px_50px_rgba(0,0,0,0.18)]">
+    <div data-profile-option-layout={["Current Experience Level", "Consistency History"].includes(title) ? "fit" : undefined} className="relative overflow-visible rounded-[22px] border border-white/10 bg-[radial-gradient(circle_at_18%_0%,rgba(34,211,238,0.09),transparent_34%),radial-gradient(circle_at_92%_0%,rgba(249,115,22,0.07),transparent_32%),rgba(15,23,42,0.38)] p-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.09),0_18px_50px_rgba(0,0,0,0.18)]">
       <div className="mb-2.5 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <p className="text-[11px] font-black uppercase tracking-[0.14em] text-slate-200">
@@ -5974,7 +6093,7 @@ function CompactSingleSelectRow({
           Single-select
         </span>
       </div>
-      <ProfileSelectionRail label={title}>
+      <ProfileSelectionRail label={title} selectedIndex={options.findIndex(option => option.title === selected)}>
         {options.map((option) => {
           const active = selected === option.title;
           const visibleTitle = selectorCardShortLabels[option.id] || option.title;
@@ -5994,6 +6113,7 @@ function CompactSingleSelectRow({
           );
         })}
       </ProfileSelectionRail>
+      {answer && <p aria-live="polite" className="mx-auto mt-3 max-w-xl px-2 text-center text-sm font-bold leading-relaxed text-cyan-100"><strong className="font-black underline underline-offset-4" style={{color: answerColor, textDecorationColor: answerColor}}>{selectedOption?.title}</strong> - {answer}</p>}
     </div>
   );
 }
@@ -6202,7 +6322,7 @@ function CircularProfileRating({ label, helper, min, max, value, onChange }: {
         <SelectorIcon name={icon} className="h-10 w-10" /><span className="text-3xl font-black tabular-nums">{safeValue}<span className="text-sm opacity-65">/{max}</span></span><span className="text-xs font-bold uppercase tracking-wider">{level}</span>
       </div>
     </div>
-    <p className="mx-auto max-w-xs text-xs leading-5 text-slate-400">{helper}</p>
+    {label !== "Intensity Preference" && helper && <p className="mx-auto max-w-xs text-xs leading-5 text-slate-400">{helper}</p>}
   </div>;
 }
 
@@ -6290,6 +6410,8 @@ function InfoBubble({
   children: React.ReactNode;
   label: string;
 }) {
+  const questionTitle = useContext(ProfileQuestionHelpContext);
+  if (questionTitle && questionInfoHelp[questionTitle]?.labels.includes(label)) return null;
   return <FloatingInfoBubble label={label}>{children}</FloatingInfoBubble>;
 }
 
@@ -6385,6 +6507,7 @@ function MetricControl({
   max,
   min,
   onChange,
+  onInfo,
   showArrowControls = false,
   showManualInput = true,
   showRangeMarkers = false,
@@ -6407,6 +6530,7 @@ function MetricControl({
   max: number;
   min: number;
   onChange: (value: string) => void;
+  onInfo?: () => void;
   showArrowControls?: boolean;
   showManualInput?: boolean;
   showRangeMarkers?: boolean;
@@ -6432,11 +6556,12 @@ function MetricControl({
   };
   const TooltipComponent =
     tooltipVariant === "fixed" ? FloatingInfoBubble : InfoBubble;
-  const arrowButtonClass = `grid ${dense ? "h-8 w-8 rounded-lg text-xs" : "h-9 w-9 rounded-xl text-sm"} shrink-0 place-items-center border border-white/10 bg-white/[0.045] font-black text-slate-300 transition ${accent.stepper} disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-white/[0.045]`;
+  const arrowButtonClass = `grid ${dense ? "h-8 w-8" : "h-9 w-9"} shrink-0 place-items-center border-0 bg-transparent p-0 shadow-none text-cyan-100 disabled:opacity-35 [&_svg]:size-7 [&_svg]:drop-shadow-[0_3px_1px_#083344]`;
   const stepperButtonClass = `grid ${dense ? "h-8 w-8 rounded-lg text-base" : "h-9 w-9 rounded-xl text-lg"} place-items-center border border-white/10 bg-white/[0.045] font-black text-slate-300 transition ${accent.stepper}`;
 
   return (
     <div
+      data-profile-weight-control={label.toLowerCase() === "current weight" ? "true" : undefined}
       className={`relative z-0 flex h-full flex-col overflow-visible transition focus-within:z-50 hover:z-50 ${
         bare ? "px-2 py-1" : `border shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] ${accent.shell} ${compact ? (dense ? "rounded-[20px] p-3" : "rounded-[22px] p-4") : "rounded-[26px] p-5"}`
       }`}
@@ -6462,7 +6587,7 @@ function MetricControl({
         {showSteppers || (helper && helperMode === "tooltip") ? (
           <div className="flex items-center gap-1">
             {helper && helperMode === "tooltip" ? (
-              <TooltipComponent label={label}>{helper}</TooltipComponent>
+              onInfo ? <button type="button" aria-label={`${label} information and history`} className="grid size-7 place-items-center text-cyan-200" onPointerDown={event=>event.stopPropagation()} onClick={onInfo}><Info className="size-4" aria-hidden="true"/></button> : <TooltipComponent label={label}>{helper}</TooltipComponent>
             ) : null}
             {showSteppers ? (
               <>
@@ -6505,7 +6630,7 @@ function MetricControl({
             disabled={numericValue <= min}
             onClick={() => setNumericValue(numericValue - step)}
           >
-            &lt;
+            <ProfileNavigationArrow direction="left"/>
           </button>
         ) : null}
         <div className={`relative min-w-0 rounded-full border border-white/10 bg-slate-950/80 ${dense ? "h-4 p-1" : "h-5 p-1.5"}`}>
@@ -6539,7 +6664,7 @@ function MetricControl({
             disabled={numericValue >= max}
             onClick={() => setNumericValue(numericValue + step)}
           >
-            &gt;
+            <ProfileNavigationArrow direction="right"/>
           </button>
         ) : null}
       </div>
@@ -6789,9 +6914,9 @@ function Panel({
         <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
           <div>
             {eyebrow ? (
-              <p className="text-[10px] font-black uppercase tracking-[0.22em] text-cyan-200/80">
+              <SectionEyebrow icon={<SelectorIcon name={eyebrow === "Training Style" ? "dumbbell" : eyebrow === "Injury / Recovery Profile" ? "heart-pulse" : eyebrow === "Lifestyle Constraints" ? "briefcase" : eyebrow === "App Personalization" ? "settings" : "clipboard-list"} />}>
                 {eyebrow}
-              </p>
+              </SectionEyebrow>
             ) : null}
             <h2 className="mt-1 text-2xl font-black text-white">{title}</h2>
             {subtitle ? (
@@ -7006,7 +7131,7 @@ function ProfileQuestionPager({
         ref={viewportRef}
         data-profile-orbiter-scroll-area="true"
         aria-label={`${label} questions`}
-        className={`${heroStyles.questionScroll} h-[min(52dvh,560px)] overflow-y-scroll rounded-[30px]`}
+        className={`${heroStyles.questionScroll} h-[min(52dvh,560px)] overflow-y-auto rounded-[30px]`}
       >
         {children}
       </div>
@@ -7014,11 +7139,45 @@ function ProfileQuestionPager({
   );
 }
 
-function SpecialCircumstancePicker({ selected, onToggle, onUpdate }: {
+function ProfileAddLabel({ icon, label }: { icon: SelectorIconName; label: string }) {
+  return <span title={label} className="inline-flex min-h-7 items-center justify-center gap-1.5 align-middle">
+    <span aria-hidden="true" className="inline-flex size-6 items-center justify-center [&>svg]:size-6"><SelectorIcon name={icon} /></span>
+    <Plus aria-hidden="true" className="size-4" strokeWidth={2.5} />
+    <span className="sr-only">{label}</span>
+  </span>;
+}
+
+function ProfileAddHeader({ title, label, icon, color, adding, onAdd, onSelected }: {
+  title: string; label: string; icon: SelectorIconName; color: string; adding: boolean; onAdd: () => void; onSelected: () => void;
+}) {
+  return <div className="flex items-center justify-center gap-2" style={{color}} onPointerDown={event=>event.stopPropagation()} onPointerUp={event=>event.stopPropagation()} onClick={event=>event.stopPropagation()}>
+    <button type="button" aria-expanded={!adding} onClick={onSelected} className="min-h-11 border-0 bg-transparent px-1 text-xs font-black uppercase tracking-wider text-inherit">{title}</button>
+    <button type="button" aria-label={label} aria-expanded={adding} onClick={onAdd} style={adding ? {filter:"drop-shadow(0 0 10px currentColor)",background:"radial-gradient(ellipse,color-mix(in srgb,currentColor 35%,transparent),transparent 72%)"} : undefined} className="inline-flex min-h-11 min-w-11 items-center justify-center border-0 bg-transparent p-1 text-inherit hover:brightness-125 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"><ProfileAddLabel icon={icon} label={label} /></button>
+  </div>;
+}
+
+function ProfileEmptyState({ icon, color, children }: {icon: SelectorIconName; color: string; children: ReactNode}) {
+  return <div className="flex w-full min-w-0 flex-col items-center justify-center gap-1 px-3 py-3 text-center" style={{color}}>
+    <span aria-hidden="true" className="grid size-14 place-items-center" style={{background: `radial-gradient(ellipse,${color}35,transparent 72%)`}}><SelectorIcon name={icon} className="size-8" /></span>
+    <p className="max-w-sm text-sm font-bold leading-relaxed">{children}</p>
+  </div>;
+}
+
+function SpecialCircumstancePicker({ selected, bodyModel, noCircumstances, onNoCircumstances, onToggle, onUpdate }: {
+  noCircumstances: boolean; onNoCircumstances: (value: boolean) => void;
+  bodyModel: BodyModel;
   selected: SpecialCircumstance[];
   onToggle: (item: { id: string; label: string }) => void;
   onUpdate: <K extends keyof SpecialCircumstance>(id: string, key: K, value: SpecialCircumstance[K]) => void;
 }) {
+  const circumstanceColor = (id: string) => ({pregnancy: "253,164,175", postpartum: "196,181,253", injury: "253,186,116", "pain-flare": "252,165,165", "illness-return": "110,231,183", travel: "125,211,252", "high-stress-season": "252,211,77", "sleep-disruption": "165,180,252", "senior-support": "103,232,249"} as Record<string,string>)[id] || "103,232,249";
+  const removedIds = ["travel", "sleep-disruption", "senior-support"];
+  const visibleSelected = selected.filter(item => !removedIds.includes(item.id));
+  const circumstanceLabel = (item: {id: string; label: string}) => item.id === "illness-return" ? "Illness" : item.label;
+  const stressReasonOptions: {label: string; icon: SelectorIconName}[] = [
+    {label: "Work", icon: "briefcase"}, {label: "Family", icon: "users"}, {label: "Finances", icon: "wallet"},
+    {label: "Study", icon: "book-open"}, {label: "Life changes", icon: "restart"}, {label: "Other", icon: "more-horizontal"},
+  ];
   const [view, setView] = useState<"add" | "selected">("selected");
   const [editingId, setEditingId] = useState<string | null>(null);
   const editDialogRef = useRef<HTMLDialogElement>(null);
@@ -7031,36 +7190,59 @@ function SpecialCircumstancePicker({ selected, onToggle, onUpdate }: {
   }, [editing?.id]);
   const railRef = useRef<HTMLDivElement>(null);
   const available = specialCircumstanceOptions.filter(option => !["manual-labor", "sport-season", "surgery-history"].includes(option.id) && !selected.some(item => item.id === option.id));
+  const [canScroll, setCanScroll] = useState(false);
+  useLayoutEffect(() => {
+    const rail = railRef.current;
+    if (!rail) return;
+    const measure = () => setCanScroll(rail.children.length > 0 && rail.scrollWidth > rail.clientWidth + 1);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(rail);
+    return () => observer.disconnect();
+  }, [view, available.length, visibleSelected.length]);
   return <div className="min-w-0 space-y-3 pb-3" data-profile-circumstance-picker="true" onPointerDown={event => event.stopPropagation()} onPointerUp={event => event.stopPropagation()} onWheel={event => event.stopPropagation()}>
-    <div className="flex flex-col items-center justify-center gap-2">
-      {(["add", "selected"] as const).map(item => <button key={item} type="button" aria-expanded={view === item} onClick={() => setView(item)} className={view === item ? "px-3 py-2 text-xs font-black uppercase tracking-wider text-emerald-100" : "rounded-full border border-emerald-200/25 bg-emerald-300/10 px-3 py-2 text-xs font-bold text-slate-300 hover:text-white"}>{item === "add" ? "Add a circumstance" : `Your circumstances · ${selected.length}`}</button>)}
-    </div>
-    <div key={view} ref={railRef} data-profile-orbiter-scroll-area="true" style={{gridAutoColumns: "calc((100% - 24px) / 3)"}} aria-label={view === "add" ? "Available circumstances" : "Your circumstances and notes"} className="grid min-w-0 grid-flow-col auto-cols-[100%] gap-3 overflow-x-auto overflow-y-hidden snap-x snap-mandatory px-1 pb-3 pt-2 [scrollbar-width:none] sm:auto-cols-[calc((100%_-_12px)/2)] lg:auto-cols-[calc((100%_-_24px)/3)]">
+    <ProfileAddHeader title={`Your circumstances · ${visibleSelected.length}`} label="Add a circumstance" icon="sparkles" color="#6ee7b7" adding={view === "add"} onAdd={() => setView(current => current === "add" ? "selected" : "add")} onSelected={() => setView("selected")} />
+    <div key={view} ref={railRef} data-profile-orbiter-scroll-area="true" style={{gridAutoColumns: (view === "add" ? available.length : visibleSelected.length) ? "calc((100% - 24px) / 3)" : "100%"}} aria-label={view === "add" ? "Available circumstances" : "Your circumstances and notes"} className="grid min-w-0 grid-flow-col auto-cols-[100%] gap-3 overflow-x-auto overflow-y-hidden snap-x snap-mandatory px-1 pb-4 pt-4 [scrollbar-width:none] sm:auto-cols-[calc((100%_-_12px)/2)] lg:auto-cols-[calc((100%_-_24px)/3)]">
       {view === "add" ? available.map(option => <button key={option.id} type="button" aria-label={`Add ${option.label}`} onClick={() => onToggle(option)} className="group relative isolate flex h-[116px] min-w-0 snap-start flex-col overflow-hidden rounded-[18px] border border-white/10 bg-slate-950/48 p-2 text-center text-slate-300 transition hover:border-emerald-200/35 hover:bg-emerald-300/8">
         <span aria-hidden="true" className={`absolute inset-x-0 top-0 -z-10 h-24 bg-gradient-to-br ${option.visual} opacity-90`} />
         <span aria-hidden="true" className="absolute -right-8 -top-8 -z-10 h-28 w-28 rounded-full border border-white/10 bg-white/[0.035]" />
         <span aria-hidden="true" className="mx-auto grid h-11 w-11 place-items-center rounded-2xl border border-white/10 bg-slate-950/40 text-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]">{option.icon}</span>
         <span className="relative mt-2 text-[11px] font-black leading-tight text-white">{option.label}</span>
         <span className="relative mt-auto text-[9px] font-bold uppercase tracking-wider text-emerald-200">+ Add</span>
-      </button>) : selected.map(item => <button key={item.id} type="button" aria-label={`Edit ${item.label} details`} aria-haspopup="dialog" onClick={() => setEditingId(item.id)} className="relative flex h-[116px] min-w-0 snap-start flex-col items-center justify-center gap-2 overflow-hidden rounded-[18px] border border-emerald-200/25 bg-emerald-300/10 p-2 text-center">
+      </button>) : visibleSelected.map(item => <div key={item.id} style={{color: `rgb(${circumstanceColor(item.id)})`, background: `radial-gradient(ellipse at 50% 50%,rgba(${circumstanceColor(item.id)},.38),rgba(${circumstanceColor(item.id)},.12) 38%,transparent 68%)`}} className="relative flex h-[116px] min-w-0 snap-start flex-col items-center justify-center gap-2 border-0 bg-transparent px-2 pb-2 pt-10 text-center">
         <span aria-hidden="true" className="text-3xl">{specialCircumstanceOptions.find(option => option.id === item.id)?.icon || "✦"}</span>
-        <span className="text-[11px] font-black leading-tight text-white">{item.label}</span>
-        <Pencil aria-hidden="true" className="absolute right-2 top-2 h-3 w-3 text-emerald-200" />
-      </button>)}
-      {!(view === "add" ? available.length : selected.length) && <p className="py-3 text-sm text-slate-400">{view === "add" ? "All available circumstances have been added." : "Add a circumstance to include context and notes."}</p>}
+        <span className="text-[11px] font-black leading-tight text-current">{circumstanceLabel(item)}</span>
+        <div className="absolute inset-x-1 top-1 flex items-center justify-between">
+          <button type="button" aria-label={`Edit ${circumstanceLabel(item)} details`} aria-haspopup="dialog" className="grid h-10 w-9 place-items-center text-current" onClick={() => setEditingId(item.id)}><Pencil className="size-4" aria-hidden="true" /></button>
+          <button type="button" aria-label={`Remove ${circumstanceLabel(item)}`} className="grid h-10 w-9 place-items-center text-rose-200" onClick={() => onToggle(item)}><Trash2 className="size-4" aria-hidden="true" /></button>
+        </div>
+      </div>)}
+      {!(view === "add" ? available.length : visibleSelected.length) && <ProfileEmptyState icon="sparkles" color="#6ee7b7">{view === "add" ? "All available circumstances have been added." : "Add a circumstance for context and notes."}</ProfileEmptyState>}
     </div>
-    {editing && typeof document !== "undefined" && createPortal(<dialog ref={editDialogRef} className="profile-location-dialog" aria-label={`${editing.label} details`} onCancel={() => setEditingId(null)} onClose={() => setEditingId(null)}>
+    {canScroll && <nav className="flex justify-center gap-6" aria-label="Circumstances scrolling">
+      {([-1, 1] as const).map(direction => <button key={direction} type="button" className={heroStyles.questionArrow} aria-label={`Scroll circumstances ${direction < 0 ? "left" : "right"}`} onClick={() => { const rail = railRef.current; if (rail) rail.scrollBy({left: direction * rail.clientWidth, behavior: "smooth"}); }}><span aria-hidden="true" className="text-3xl font-black [text-shadow:0_3px_0_#065f46]">{direction < 0 ? "‹" : "›"}</span></button>)}
+    </nav>}
+    {!visibleSelected.length && <label className="mx-auto flex min-h-11 w-fit cursor-pointer items-center gap-2 text-sm font-semibold text-slate-200"><input type="checkbox" className="size-4 shrink-0 accent-emerald-300" checked={noCircumstances && !visibleSelected.length} onChange={event => onNoCircumstances(event.target.checked)} />No special circumstances</label>}
+    {editing && typeof document !== "undefined" && createPortal(<dialog ref={editDialogRef} className="profile-location-dialog profile-coaching-dialog" style={{"--coaching-rgb": circumstanceColor(editing.id)} as CSSProperties} aria-label={`${circumstanceLabel(editing)} details`} onCancel={() => setEditingId(null)} onClose={() => setEditingId(null)}>
       <div className="space-y-4 p-5" onPointerDown={event => event.stopPropagation()} onPointerUp={event => event.stopPropagation()}>
-        <header className="flex items-center justify-between gap-3"><h2 className="text-lg font-bold text-emerald-100">{editing.label}</h2><button type="button" className="min-h-11 px-3 font-bold text-emerald-100" onClick={() => setEditingId(null)}>Done</button></header>
-        <SelectField label="Status" options={["active", "improving", "resolved", "monitoring"]} value={editing.status} onChange={value => onUpdate(editing.id, "status", value as SpecialCircumstanceStatus)} />
-        <Field label="Start Date" type="date" value={editing.startDate} onChange={value => onUpdate(editing.id, "startDate", value)} />
-        <TextAreaField label="Notes" rows={3} value={editing.notes} placeholder="Optional training preferences or practical adjustments. Avoid diagnoses or medical history." onChange={value => onUpdate(editing.id, "notes", value)} />
-        <button type="button" className="min-h-11 text-sm font-semibold text-rose-200" onClick={() => { onToggle(editing); setEditingId(null); }}>Remove circumstance</button>
+        <header className="flex items-center justify-between gap-3"><h2 className="flex items-center gap-3 text-lg font-bold text-[rgb(var(--coaching-rgb))]"><span aria-hidden="true" className="text-3xl">{specialCircumstanceOptions.find(option => option.id === editing.id)?.icon}</span>{circumstanceLabel(editing)}</h2><button type="button" className="min-h-11 px-3 font-bold text-[rgb(var(--coaching-rgb))]" onClick={() => setEditingId(null)}>Done</button></header>
+        {editing.id === "high-stress-season" ? <div className="space-y-4">
+          <ProfileSelectionRail label="Stress reasons">{stressReasonOptions.map(reason => <CompactSelectableCard key={reason.label} accent="from-amber-300/25 via-orange-500/12 to-slate-950" icon={<SelectorIcon name={reason.icon} />} label={reason.label} selected={editing.stressReasons?.includes(reason.label) || false} className={editing.stressReasons?.includes(reason.label) ? "!border-transparent !rounded-none !bg-transparent !shadow-none [&>span:nth-child(-n+3)]:!opacity-0 [&_[data-profile-option-icon]]:!border-0 [&_[data-profile-option-icon]]:!bg-transparent [&_[data-profile-option-icon]]:!shadow-none bg-[radial-gradient(ellipse_at_center,rgba(252,211,77,.35),transparent_72%)]" : undefined} onClick={() => onUpdate(editing.id, "stressReasons", toggleArrayValue(editing.stressReasons || [], reason.label))} tone="amber" />)}</ProfileSelectionRail>
+          <div className="grid grid-cols-2 gap-3"><Field label="Anticipated from" type="date" value={editing.startDate} onChange={value => onUpdate(editing.id, "startDate", value)} /><Field label="Anticipated to" type="date" value={editing.anticipatedEndDate || ""} onChange={value => onUpdate(editing.id, "anticipatedEndDate", value)} /></div>
+        </div> : editing.id === "pregnancy" ? <Field label="Expected due date" type="date" value={editing.expectedDueDate || ""} onChange={value => onUpdate(editing.id, "expectedDueDate", value)} /> : <Field label={editing.id === "injury" ? "Injury date" : editing.id === "pain-flare" ? "Flare-up date" : editing.id === "illness-return" ? "Illness start date" : "Start Date"} type="date" value={editing.startDate} onChange={value => onUpdate(editing.id, "startDate", value)} />}
+        {["injury", "pain-flare"].includes(editing.id) && <TrainingAreaSelector
+          bodyModel={bodyModel}
+          selected={editing.affectedAreas?.areas || []}
+          allowNoConcerns={false}
+          careLevels={editing.affectedAreas?.areaCareLevels || {}}
+          onChange={areas => onUpdate(editing.id, "affectedAreas", {...(editing.affectedAreas || {areas: [], movements: [], adjustments: []}), areas, noAreasOfConcern: false, areaCareLevels: Object.fromEntries(Object.entries(editing.affectedAreas?.areaCareLevels || {}).filter(([area]) => areas.includes(area)))})}
+          onCareChange={(area, level) => onUpdate(editing.id, "affectedAreas", {...(editing.affectedAreas || {areas: [], movements: [], adjustments: []}), areaCareLevels: {...editing.affectedAreas?.areaCareLevels, [area]: level}})}
+        />}
+        <details key={editing.id} className="group"><summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-bold text-[rgb(var(--coaching-rgb))]"><NotebookPen className="size-5" aria-hidden="true" />Notes<ChevronDown className="ml-auto size-4 transition-transform group-open:rotate-180" aria-hidden="true" /></summary><TextAreaField label="Notes" rows={3} value={editing.notes} placeholder="Optional training preferences or practical adjustments." onChange={value => onUpdate(editing.id, "notes", value.slice(0, 4000))} /></details>
+        <button type="button" aria-label={`Remove ${circumstanceLabel(editing)}`} title="Remove circumstance" className="grid size-11 place-items-center text-rose-200" onClick={() => { onToggle(editing); setEditingId(null); }}><Trash2 className="size-5" aria-hidden="true" /></button>
       </div>
     </dialog>, document.body)}
-    <nav className="flex justify-center gap-6" aria-label="Circumstances scrolling">
-      {([-1, 1] as const).map(direction => <button key={direction} type="button" className={heroStyles.questionArrow} aria-label={`Scroll circumstances ${direction < 0 ? "left" : "right"}`} onClick={() => { const rail = railRef.current; if (rail) rail.scrollBy({left: direction * rail.clientWidth, behavior: "smooth"}); }}><span aria-hidden="true" className="text-3xl font-black [text-shadow:0_3px_0_#065f46]">{direction < 0 ? "‹" : "›"}</span></button>)}
-    </nav>
+
   </div>;
 }
 
@@ -7084,6 +7266,53 @@ function FitProfileIdentityName({name}: {name: string}) {
   return <span ref={textRef} title={name}>{name}</span>;
 }
 
+function SelectedPreferenceCard({label, icon, note, onEdit, onRemove}: {label: string; icon: ReactNode; note?: string; onEdit: () => void; onRemove: () => void}) {
+  return <div className="relative flex min-h-32 min-w-0 flex-col items-center justify-center gap-2 border-0 bg-[radial-gradient(ellipse_at_center,rgba(52,211,153,.25),transparent_72%)] px-2 pb-2 pt-11 text-center text-emerald-100">
+    <div className="absolute inset-x-1 top-1 flex items-center justify-between"><button type="button" aria-label={`Edit ${label}`} aria-haspopup="dialog" className="grid h-10 w-9 place-items-center" onClick={onEdit}><Pencil className="size-4" aria-hidden="true" /></button><button type="button" aria-label={`Remove ${label}`} className="grid h-10 w-9 place-items-center text-rose-200" onClick={onRemove}><Trash2 className="size-4" aria-hidden="true" /></button></div>
+    <span className="inline-flex size-9 [&>svg]:size-9" aria-hidden="true">{icon}</span><span className="text-xs font-black">{label}</span>
+    {note && <p className="w-full truncate text-xs text-slate-300" title={note}>{note}</p>}
+  </div>;
+}
+
+const dietaryRestrictionOptions: {label: string; value: string; icon: SelectorIconName}[] = [
+  {label: "No restrictions", value: "No dietary restrictions", icon: "circle-dot"},
+  {label: "Food allergies", value: "Food allergies", icon: "shield"},
+  {label: "Gluten-free", value: "Gluten-free", icon: "gluten-free"},
+  {label: "Dairy-free", value: "Dairy-free", icon: "dairy-free"},
+  {label: "Vegetarian", value: "Vegetarian", icon: "salad"},
+  {label: "Vegan", value: "Vegan", icon: "leaf"},
+  {label: "Religious / cultural", value: "Religious / cultural", icon: "heart-handshake"},
+  {label: "Other", value: "Other dietary restrictions", icon: "more-horizontal"},
+];
+function DietaryRestrictionPicker({value, onChange}: {value: NutritionDirection; onChange: (value: NutritionDirection) => void}) {
+  const [adding, setAdding] = useState(false);
+  const [editing, setEditing] = useState<string | null>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const selected = dietaryRestrictionOptions.filter(option => value.dietPreferences.includes(option.value));
+  const editingOption = dietaryRestrictionOptions.find(option => option.value === editing);
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!editing || !dialog) return;
+    dialog.showModal();
+    return () => {if (dialog.open) dialog.close();};
+  }, [editing]);
+  const remove = (key: string) => onChange({...value, dietPreferences: value.dietPreferences.filter(item => item !== key)});
+  return <div className="space-y-3" data-profile-dietary-restrictions="true">
+    <ProfileAddHeader title={`Dietary restrictions · ${selected.length}`} label="Add dietary restriction" icon="salad" color="#6ee7b7" adding={adding} onAdd={() => setAdding(current => !current)} onSelected={() => setAdding(false)} />
+    {adding ? <ProfileSelectionRail label="Available dietary restrictions">{dietaryRestrictionOptions.filter(option => !value.dietPreferences.includes(option.value)).map(option => <CompactSelectableCard key={option.value} accent="from-emerald-300/25 via-teal-500/10 to-slate-950" tone="green" icon={<SelectorIcon name={option.icon} />} label={option.label} selected={false} showSelectionIndicator={false} onClick={() => {
+      const restrictionValues = dietaryRestrictionOptions.map(item => item.value);
+      const next = option.value === "No dietary restrictions" ? [...value.dietPreferences.filter(item => !restrictionValues.includes(item)), option.value] : [...value.dietPreferences.filter(item => item !== "No dietary restrictions"), option.value];
+      onChange({...value, dietPreferences: next}); setAdding(false);
+    }} />)}</ProfileSelectionRail> : selected.length ? <ProfileSelectionRail label="Selected dietary restrictions">{selected.map(option => <SelectedPreferenceCard key={option.value} label={option.label} icon={<SelectorIcon name={option.icon} />} note={option.value === "Food allergies" ? value.foodAllergies || value.dietaryRestrictionNotes?.[option.value] : value.dietaryRestrictionNotes?.[option.value]} onEdit={() => setEditing(option.value)} onRemove={() => remove(option.value)} />)}</ProfileSelectionRail> : <ProfileEmptyState icon="salad" color="#6ee7b7">Add dietary restrictions, or choose No restrictions.</ProfileEmptyState>}
+    {editing && editingOption && typeof document !== "undefined" && createPortal(<dialog ref={dialogRef} className="profile-location-dialog profile-coaching-dialog" aria-label={`${editingOption.label} notes`} onCancel={() => setEditing(null)} onClose={() => setEditing(null)}><div className="space-y-4 p-5" onPointerDown={event => event.stopPropagation()} onPointerUp={event => event.stopPropagation()}>
+      <header className="flex items-center justify-between gap-3"><h2 className="flex items-center gap-2 text-lg font-bold text-emerald-100"><SelectorIcon name={editingOption.icon} className="size-8" />{editingOption.label}</h2><button type="button" className="min-h-11 px-2 text-emerald-100" onClick={() => setEditing(null)}>Done</button></header>
+      {editing === "Food allergies" && <LocationNameField label="Food allergies" showIcons={false} value={value.foodAllergies || ""} suggestions={["Milk", "Eggs", "Peanuts", "Tree nuts", "Wheat", "Soy", "Fish", "Shellfish", "Sesame"]} onChange={foodAllergies => onChange({...value, foodAllergies: foodAllergies.slice(0, 1000)})} />}
+      <details key={editing} className="group"><summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-bold text-emerald-100"><NotebookPen className="size-5" aria-hidden="true" />Notes<ChevronDown className="ml-auto size-4 group-open:rotate-180" aria-hidden="true" /></summary><TextAreaField label="Notes" rows={4} value={value.dietaryRestrictionNotes?.[editing] || ""} placeholder="Foods to avoid or practical preferences…" onChange={note => onChange({...value, dietaryRestrictionNotes: {...value.dietaryRestrictionNotes, [editing]: note.slice(0, 2000)}})} /></details>
+      <button type="button" aria-label={`Remove ${editingOption.label}`} className="grid size-11 place-items-center text-rose-200" onClick={() => {remove(editing); setEditing(null);}}><Trash2 className="size-5" aria-hidden="true" /></button>
+    </div></dialog>, document.body)}
+  </div>;
+}
+
 function FastingPeriodPicker({value, onChange}: {value: NutritionDirection; onChange: (value: NutritionDirection) => void}) {
   const [adding, setAdding] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -7098,7 +7327,7 @@ function FastingPeriodPicker({value, onChange}: {value: NutritionDirection; onCh
   }, [editingId]);
   const patch = (changes: Partial<FastingPeriod>) => onChange(updateFastingPeriods(value, periods.map(period => period.id === editingId ? {...period, ...changes} : period)));
   return <div className="space-y-3" aria-label="Fasting periods question">
-    <div className="flex justify-center"><button type="button" className="min-h-9 rounded-full border border-emerald-200/25 px-4 text-xs font-bold text-emerald-100" onClick={() => setAdding(current => !current)}>{adding ? "Your fasting periods" : "Add a fasting period"}</button></div>
+    <ProfileAddHeader title={`Your fasting periods · ${periods.length}`} label="Add a fasting period" icon="clock" color="#6ee7b7" adding={adding} onAdd={() => setAdding(current => !current)} onSelected={() => setAdding(false)} />
     {adding ? <>
       <ProfileSelectionRail label="Add a fasting period" alwaysShowArrows>
         {(["Regular", "Occasional"] as const).map(kind => <CompactSelectableCard key={kind} compactLabel tone="green" accent="from-emerald-300/25 via-teal-500/10 to-slate-950" icon={<SelectorIcon name={kind === "Regular" ? "clock" : "calendar-clock"} />} label={`${kind} fasting`} selected={false} onClick={() => {
@@ -7108,14 +7337,13 @@ function FastingPeriodPicker({value, onChange}: {value: NutritionDirection; onCh
         <CompactSelectableCard compactLabel tone="green" accent="from-emerald-300/25 via-teal-500/10 to-slate-950" icon={<SelectorIcon name="utensils" />} label="No fasting" selected={value.fastingStatus === "No"} onClick={() => {onChange(updateFastingPeriods(value, [], true)); setAdding(false);}} />
       </ProfileSelectionRail>
     </> : <>
-      <h3 className="text-center text-xs font-bold text-emerald-100">Your fasting periods</h3>
-      {periods.length ? <ProfileSelectionRail label="Your fasting periods" alwaysShowArrows>{periods.map(period => <CompactSelectableCard key={period.id} compactLabel tone="green" accent="from-emerald-300/25 via-teal-500/10 to-slate-950" icon={<SelectorIcon name={period.kind === "Regular" ? "clock" : "calendar-clock"} />} label={`${period.kind} fasting`} selected ariaLabel={`Edit ${period.kind.toLowerCase()} fasting period${period.start ? ` starting ${period.start}` : ""}`} onClick={() => setEditingId(period.id)} />)}</ProfileSelectionRail> : <p className="px-2 text-center text-xs text-slate-400">{value.fastingStatus === "No" ? "No fasting periods" : "No fasting periods added yet"}</p>}
+      {periods.length ? <ProfileSelectionRail label="Your fasting periods" alwaysShowArrows>{periods.map(period => <SelectedPreferenceCard key={period.id} label={`${period.kind} fasting`} icon={<SelectorIcon name={period.kind === "Regular" ? "clock" : "calendar-clock"} />} note={period.notes} onEdit={() => setEditingId(period.id)} onRemove={() => onChange(updateFastingPeriods(value, periods.filter(item => item.id !== period.id)))} />)}</ProfileSelectionRail> : <ProfileEmptyState icon="clock" color="#6ee7b7">{value.fastingStatus === "No" ? "No fasting periods" : "Add your regular or occasional fasting periods."}</ProfileEmptyState>}
     </>}
-    {editing && typeof document !== "undefined" && createPortal(<dialog ref={dialogRef} className="profile-location-dialog" aria-label={`${editing.kind} fasting details`} onCancel={() => setEditingId(null)} onClose={() => setEditingId(null)}><div className="space-y-4 p-5" onPointerDown={event => event.stopPropagation()} onPointerUp={event => event.stopPropagation()}>
-      <h2 className="text-lg font-bold text-emerald-100">{editing.kind} fasting</h2>
+    {editing && typeof document !== "undefined" && createPortal(<dialog ref={dialogRef} className="profile-location-dialog profile-coaching-dialog" aria-label={`${editing.kind} fasting details`} onCancel={() => setEditingId(null)} onClose={() => setEditingId(null)}><div className="space-y-4 p-5" onPointerDown={event => event.stopPropagation()} onPointerUp={event => event.stopPropagation()}>
+      <h2 className="flex items-center gap-2 text-lg font-bold text-emerald-100"><SelectorIcon name={editing.kind === "Regular" ? "clock" : "calendar-clock"} className="size-8" />{editing.kind} fasting</h2>
       <div className="grid grid-cols-2 gap-3"><Field label="Fasting start (optional)" type="time" value={editing.start} onChange={start => patch({start})} /><Field label="Fasting end (optional)" type="time" value={editing.end} onChange={end => patch({end})} /></div>
-      <TextAreaField label="Days or periods (optional)" rows={3} value={editing.notes} placeholder="Certain weekdays or an occasional period" onChange={notes => patch({notes: notes.slice(0, 1000)})} />
-      <div className="flex justify-between gap-3"><button type="button" className="min-h-11 text-sm font-bold text-red-200" onClick={() => {onChange(updateFastingPeriods(value, periods.filter(period => period.id !== editingId))); setEditingId(null);}}>Remove period</button><button type="button" className="min-h-11 text-sm font-bold text-emerald-100" onClick={() => setEditingId(null)}>Done</button></div>
+      <TextAreaField label="Notes" rows={3} value={editing.notes} placeholder="Certain weekdays or an occasional period" onChange={notes => patch({notes: notes.slice(0, 1000)})} />
+      <div className="flex justify-between gap-3"><button type="button" className="grid size-11 place-items-center text-rose-200" onClick={() => {onChange(updateFastingPeriods(value, periods.filter(period => period.id !== editingId))); setEditingId(null);}} aria-label="Remove fasting period"><Trash2 className="size-5" aria-hidden="true" /></button><button type="button" className="min-h-11 text-sm font-bold text-emerald-100" onClick={() => setEditingId(null)}>Done</button></div>
     </div></dialog>, document.body)}
   </div>;
 }
@@ -7125,7 +7353,10 @@ function TrainingRegressionsPicker({ value, onChange, bodyModel }: {
   onChange: (value: TrainingAreaPreferences) => void;
   bodyModel: BodyModel;
 }) {
-  return <section className="space-y-4" aria-label="Training regressions and adjustments">
+  return <section className="relative space-y-4" aria-label="Training regressions and adjustments">
+    <div className="absolute right-0 top-0 z-10"><InfoBubble label="How pain levels guide your training">
+      <TrainingPainHelp />
+    </InfoBubble></div>
 
     <TrainingAreaSelector bodyModel={bodyModel} selected={value.areas} noConcerns={value.noAreasOfConcern} onNoConcernsChange={checked => onChange({...value, noAreasOfConcern: checked, ...(checked ? {areas: [], areaCareLevels: {}} : {})})} careLevels={value.areaCareLevels} onCareChange={(area, level) => onChange({...value, areaCareLevels: {...value.areaCareLevels, [area]: level}})} onChange={areas => onChange({...value, areas, noAreasOfConcern: false, areaCareLevels: Object.fromEntries(Object.entries(value.areaCareLevels || {}).filter(([area]) => areas.includes(area)))})} />
   </section>;
@@ -7134,6 +7365,7 @@ function TrainingRegressionsPicker({ value, onChange, bodyModel }: {
 function TrainingAdjustmentChoices({ kind, selected, onChange }: {
   kind: "movements" | "adjustments"; selected: string[]; onChange: (values: string[]) => void;
 }) {
+  const [highlightRequest, setHighlightRequest] = useState<{index: number}>();
   const options: {label: string; icon: SelectorIconName}[] = kind === "movements" ? [
     {label: "Overhead pressing", icon: "dumbbell"}, {label: "Deep squats", icon: "calisthenics"}, {label: "Lunges", icon: "walking"}, {label: "Hip hinges", icon: "kettlebell"},
     {label: "Running / jumping", icon: "runner"}, {label: "Kneeling", icon: "shield"}, {label: "Floor exercises", icon: "panel-top"}, {label: "Twisting", icon: "shuffle"},
@@ -7143,8 +7375,12 @@ function TrainingAdjustmentChoices({ kind, selected, onChange }: {
   ];
   const title = kind === "movements" ? "Movements to avoid" : "Preferred adjustments";
   return <section className="space-y-3" aria-label={title}>
-    <p className="text-sm text-slate-400">{kind === "movements" ? "Choose any movements you prefer to avoid or modify." : "Choose the adjustments that make training work better for you."} Select as many as you need.</p>
-    <ProfileSelectionRail label={title} alwaysShowArrows>{options.map(option => <CompactSelectableCard key={option.label} ariaLabel={`Toggle ${option.label}`} compactLabel accent="from-emerald-300/25 via-teal-500/10 to-slate-950" icon={<SelectorIcon name={option.icon} />} label={option.label} selected={selected.includes(option.label)} tone="green" onClick={() => onChange(toggleArrayValue(selected, option.label))} />)}</ProfileSelectionRail>
+    {kind !== "movements" && <p className="text-sm text-slate-400">Choose the adjustments that make training work better for you. Select as many as you need.</p>}
+    <ProfileSelectionRail label={title} alwaysShowArrows highlightRequest={highlightRequest}>{options.map(option => <CompactSelectableCard key={option.label} ariaLabel={`Toggle ${option.label}`} compactLabel accent="from-emerald-300/25 via-teal-500/10 to-slate-950" icon={<SelectorIcon name={option.icon} />} label={option.label} selected={selected.includes(option.label)} tone="green" onClick={() => onChange(toggleArrayValue(selected.filter(value => value !== "None"), option.label))} />)}</ProfileSelectionRail>
+    {selected.some(value => options.some(option => option.label === value)) && <ul aria-label={`Selected ${title.toLowerCase()}`} className="grid w-full justify-center gap-1" style={{gridTemplateColumns: `repeat(${options.filter(option => selected.includes(option.label)).length},minmax(0,40px))`}}>
+      {options.filter(option => selected.includes(option.label)).map(option => <li key={option.label} className="min-w-0"><button type="button" aria-label={`Show ${option.label} card`} title={option.label} className="grid aspect-square w-full place-items-center rounded-full border border-emerald-200/60 bg-[radial-gradient(circle_at_35%_20%,#6ee7b755,#6ee7b718_70%)] text-emerald-200 shadow-[inset_0_1px_0_#ffffff33,0_0_10px_#6ee7b720] focus-visible:outline-2 focus-visible:outline-offset-2" onPointerDown={event => event.stopPropagation()} onPointerUp={event => event.stopPropagation()} onClick={event => {event.stopPropagation(); setHighlightRequest({index: options.findIndex(item => item.label === option.label)});}}><span className="inline-flex aspect-square w-[65%] [&_svg]:h-full [&_svg]:w-full" aria-hidden="true"><SelectorIcon name={option.icon} /></span></button></li>)}
+    </ul>}
+    {!selected.some(value=>options.some(option=>option.label===value)) && <label className="mx-auto flex min-h-11 w-fit cursor-pointer items-center justify-center gap-2 px-2 text-sm font-semibold text-slate-200"><input type="checkbox" className="size-4 shrink-0 accent-emerald-300" checked={selected.includes("None")} onChange={event => onChange(event.target.checked ? ["None"] : [])} />{kind === "movements" ? "No movements to avoid" : "No adjustments needed"}</label>}
   </section>;
 }
 
@@ -7153,6 +7389,7 @@ function CardioMethodPicker({ selected, details, onToggle, onDetail, defaultUnit
 }) {
   const [view, setView] = useState<"add" | "selected">("selected");
   const [editing, setEditing] = useState<string | null>(null);
+  const [activeEntry,setActiveEntry]=useState(0);
   const dialogRef = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     if (!editing || !dialogRef.current) return;
@@ -7160,73 +7397,264 @@ function CardioMethodPicker({ selected, details, onToggle, onDetail, defaultUnit
     return () => { if (dialog.open) dialog.close(); };
   }, [editing]);
   const options = cardioPreferenceOptions.filter(option => view === "add" ? !selected.includes(option.title) : selected.includes(option.title));
-  const detail = editing ? details[editing] || {} : {};
-  const patch = (value: Partial<CardioMethodDetail>) => { if (editing) onDetail(editing, {...detail, ...value}); };
+  const savedDetail = editing ? details[editing] || {} : {};
+  const entries:CardioMethodEntry[]=savedDetail.entries?.length ? savedDetail.entries : [{id:"initial",environment:savedDetail.environment,route:savedDetail.route,distance:savedDetail.distance,distanceUnit:savedDetail.distanceUnit,durationMinutes:savedDetail.durationMinutes,notes:savedDetail.notes}];
+  const activeIndex=Math.min(activeEntry,entries.length-1);
+  const detail=entries[activeIndex];
+  const saveEntries=(next:CardioMethodEntry[])=>{if(editing){const {id:_id,...first}=next[0];onDetail(editing,{...first,entries:next});}};
+  const patch=(value:Partial<CardioMethodEntry>)=>saveEntries(entries.map((entry,index)=>index===activeIndex?{...entry,...value}:entry));
+  const addEntry=()=>{saveEntries([...entries,{id:crypto.randomUUID()}]);setActiveEntry(entries.length);};
+  const removeEntry=()=>{if(entries.length===1){if(editing)onToggle(editing);setEditing(null);}else{saveEntries(entries.filter((_,index)=>index!==activeIndex));setActiveEntry(Math.max(0,activeIndex-1));}};
   return <section className="min-w-0 space-y-3" aria-label="Preferred cardio method selections">
-    <div className="flex flex-col items-center gap-2">{(["add", "selected"] as const).map(tab => <button key={tab} type="button" aria-expanded={view === tab} onClick={() => setView(tab)} className={view === tab ? "px-3 py-2 text-xs font-black uppercase tracking-wider text-violet-100" : "rounded-full border border-violet-200/25 bg-violet-300/10 px-3 py-2 text-xs font-bold text-slate-300"}>{tab === "add" ? "Add cardio method" : `Your cardio · ${selected.length}`}</button>)}</div>
-    {options.length ? <ProfileSelectionRail key={view} label={view === "add" ? "Cardio method choices" : "Your cardio methods"}>{options.map(option => <SelectionCardHelp key={option.id} label={option.title} help={option.id === "hiit" ? "HIIT means High-Intensity Interval Training: short harder efforts alternating with easier recovery." : undefined}><CompactSelectableCard ariaLabel={`${view === "add" ? "Add" : "Edit"} ${option.title} cardio method`} accent={option.accent} icon={getSelectorCardIcon(option.id)} label={option.title} selected={view === "selected"} tone={preferenceCardTones[option.id] || "purple"} onClick={() => { if (view === "add") onToggle(option.title); else setEditing(option.title); }} /></SelectionCardHelp>)}</ProfileSelectionRail> : <p className="py-3 text-center text-sm text-slate-400">{view === "add" ? "All cardio methods have been added." : "Add the cardio methods you enjoy."}</p>}
-    {view === "add" && <button type="button" className="mx-auto block min-h-10 px-3 text-xs font-bold text-violet-100" onClick={() => setView("selected")}>Done adding</button>}
+    <ProfileAddHeader title={view === "add" ? "Add cardio" : `Your cardio · ${selected.length}`} label="Add cardio method" icon="heart-pulse" color="#c4b5fd" adding={view === "add"} onAdd={() => setView(current => current === "add" ? "selected" : "add")} onSelected={() => setView("selected")} />
+    {options.length ? <ProfileSelectionRail key={view} label={view === "add" ? "Cardio method choices" : "Your cardio methods"}>{options.map(option => <SelectionCardHelp key={option.id} label={option.title} help={option.id === "hiit" ? "HIIT means High-Intensity Interval Training: short harder efforts alternating with easier recovery." : undefined}><CompactSelectableCard ariaLabel={`${view === "add" ? "Add" : "Edit"} ${option.title} cardio method`} accent={option.accent} icon={getSelectorCardIcon(option.id)} label={option.title} selected={view === "selected"} tone={preferenceCardTones[option.id] || "purple"} onClick={() => { if (view === "add") onToggle(option.title); else {setActiveEntry(0);setEditing(option.title);} }} /></SelectionCardHelp>)}</ProfileSelectionRail> : <ProfileEmptyState icon="heart-pulse" color="#c4b5fd">{view === "add" ? "All cardio methods have been added." : "Add the cardio methods you enjoy."}</ProfileEmptyState>}
+    {view === "add" && <button type="button" className="mx-auto flex min-h-10 items-center justify-center gap-2 px-3 text-xs font-bold text-violet-100" onPointerDown={event=>event.stopPropagation()} onPointerUp={event=>event.stopPropagation()} onClick={event => {event.stopPropagation();setView("selected");}}><Check className="size-5" aria-hidden="true"/>Done adding</button>}
     {editing && typeof document !== "undefined" && createPortal(<dialog ref={dialogRef} className={`profile-location-dialog ${heroStyles.cardioMethodDialog}`} aria-label={`${editing} cardio details`} onCancel={() => setEditing(null)} onClose={() => setEditing(null)}><div className="space-y-4 p-5" onPointerDown={event => event.stopPropagation()} onPointerUp={event => event.stopPropagation()}>
       <header className="flex items-center justify-between gap-3"><h2 className="text-lg font-bold text-violet-100">{editing}</h2><button type="button" className="min-h-11 px-3 font-bold text-violet-100" onClick={() => setEditing(null)}>Done</button></header>
+      <div className="flex min-w-0 items-center gap-2"><nav aria-label={`${editing} entries`} className="flex min-w-0 flex-1 gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">{entries.map((entry,index)=><button key={entry.id} type="button" aria-pressed={index===activeIndex} onClick={()=>setActiveEntry(index)} className={`min-h-11 shrink-0 border-b-2 px-2 text-sm font-bold ${index===activeIndex?"border-violet-200 text-violet-100":"border-transparent text-slate-400"}`}>{entry.route?.trim() || `${editing} ${index+1}`}</button>)}</nav><button type="button" aria-label={`Add another ${editing} entry`} title="Add another entry" className="grid size-11 shrink-0 place-items-center text-violet-200" onClick={addEntry}><Plus className="size-5" aria-hidden="true"/></button></div>
       <fieldset><legend className="mb-2 text-xs font-bold text-slate-300">Where do you usually do this?</legend><div className="grid grid-cols-3 gap-2">{(["Indoor", "Outdoor", "Either"] as const).map(environment => <CompactSelectableCard key={environment} ariaLabel={`${editing}: ${environment}`} accent="from-violet-300/20 to-transparent" icon={<SelectorIcon name={environment === "Indoor" ? "building" : environment === "Outdoor" ? "trees" : "shuffle"} />} label={environment} selected={detail.environment === environment} onClick={() => patch({environment})} tone="purple" />)}</div></fieldset>
-      <Field label="Route, class or activity (optional)" value={detail.route || ""} placeholder="e.g. Park loop or indoor bike" onChange={route => patch({route: route.slice(0, 160)})} />
+      <Field label={["Walking","Running","Hiking","Cycling"].includes(editing) ? "Route (optional)" : "Activity (optional)"} value={detail.route || ""} placeholder={["Walking","Running","Hiking","Cycling"].includes(editing) ? "e.g. Park loop" : "e.g. Usual session"} onChange={route => patch({route: route.slice(0, 160)})} />
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3"><Field label="Typical distance (optional)" type="number" value={detail.distance || ""} placeholder="e.g. 5" onChange={distance => { if (/^\d{0,4}(\.\d{0,2})?$/.test(distance)) patch({distance, distanceUnit: detail.distanceUnit || defaultUnit}); }} /><div className="flex gap-1 pb-1" role="group" aria-label="Distance units">{(["mi", "km"] as const).map(unit => <button key={unit} type="button" aria-pressed={(detail.distanceUnit || defaultUnit) === unit} onClick={() => patch({distanceUnit: unit})} className="min-h-11 rounded-lg border border-white/10 px-3 text-xs font-bold text-slate-400 aria-pressed:border-violet-200/50 aria-pressed:text-violet-100">{unit}</button>)}</div></div>
-      <TextAreaField label="Extra details (optional)" rows={3} value={detail.notes || ""} placeholder="Preferred terrain, equipment, class, or what makes this enjoyable…" onChange={notes => patch({notes: notes.slice(0, 2000)})} />
-      <button type="button" className="min-h-11 text-sm font-bold text-rose-200" onClick={() => { onToggle(editing); setEditing(null); }}>Remove cardio method</button>
+      <Field label="Typical time to complete (minutes)" type="number" value={detail.durationMinutes || ""} placeholder="e.g. 30" onChange={durationMinutes=>{if(/^\d{0,4}$/.test(durationMinutes) && Number(durationMinutes)<=1440)patch({durationMinutes});}} />
+      <details key={`${editing}-${detail.id}`} className="text-sm text-violet-100"><summary className="cursor-pointer font-bold">Extra details (optional){detail.notes ? " · Added" : ""}</summary><div className="mt-2"><TextAreaField label="Notes" rows={3} value={detail.notes || ""} placeholder="Add any useful details…" onChange={notes => patch({notes: notes.slice(0, 2000)})} /></div></details>
+      <button type="button" aria-label={entries.length>1 ? `Remove ${detail.route || editing} entry` : `Remove ${editing} cardio method`} title={entries.length>1 ? "Remove this entry" : "Remove cardio method"} className="grid size-11 place-items-center text-rose-200" onClick={removeEntry}><Trash2 className="size-5" aria-hidden="true"/></button>
     </div></dialog>, document.body)}
   </section>;
 }
 
-function PreviousCoachingPicker({ selected, notes, onToggle, onNote }: {
-  selected: string[]; notes: Record<string, string>; onToggle: (value: string) => void; onNote: (value: string, note: string) => void;
+const fitnessLocationDomains: Record<string, string> = {
+  "Planet Fitness": "planetfitness.com", "LA Fitness": "lafitness.com", "24 Hour Fitness": "24hourfitness.com",
+  "Anytime Fitness": "anytimefitness.com", "Gold’s Gym": "goldsgym.com", "Crunch Fitness": "crunch.com",
+  YMCA: "ymca.org", "Life Time": "lifetime.life", Equinox: "equinox.com", "Orangetheory Fitness": "orangetheory.com",
+  "F45 Training": "f45training.com", "EōS Fitness": "eosfitness.com", "VASA Fitness": "vasafitness.com", "YouFit Gyms": "youfit.com",
+};
+
+function FitnessLocationIcon({ name }: { name: string }) {
+  const [failed, setFailed] = useState(false);
+  const domain = fitnessLocationDomains[name];
+  const src = name === "LA Fitness" ? "/la-fitness-logo.png" : name === "Sound Fitness" ? "/sound-fitness-logo.png" : domain ? `https://www.google.com/s2/favicons?domain=${domain}&sz=64` : undefined;
+  return <span aria-hidden="true" title={name} className={`inline-flex h-9 ${name === "LA Fitness" ? "w-16 rounded-sm" : "w-9"} shrink-0 items-center justify-center overflow-hidden text-cyan-200`}>
+    {src && !failed ? <img src={src} alt="" className={name === "LA Fitness" ? "h-[72px] w-36 max-w-none shrink-0 object-contain" : "size-9 object-contain"} referrerPolicy="no-referrer" onError={() => setFailed(true)} /> : <span className="text-sm font-black" title={name}>{name.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join("").toUpperCase() || "+"}</span>}
+  </span>;
+}
+
+function LocationNameField({ value, suggestions, onChange, label = "Location name", showIcons = true }: { value: string; suggestions: string[]; onChange: (value: string) => void; label?: string; showIcons?: boolean }) {
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const arrowRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const menu = menuRef.current;
+    if (!open || !menu || !rootRef.current) return;
+    const rect = rootRef.current.getBoundingClientRect();
+    const viewportHeight = window.visualViewport?.height ?? window.innerHeight;
+    const above = viewportHeight - rect.bottom < 220 && rect.top > 220;
+    Object.assign(menu.style, {left: `${rect.left}px`, width: `${rect.width}px`, top: above ? "auto" : `${rect.bottom + 4}px`, bottom: above ? `${window.innerHeight - rect.top + 4}px` : "auto"});
+    menu.showPopover();
+    const close = (event: PointerEvent) => { if (!rootRef.current?.contains(event.target as Node)) setOpen(false); };
+    const escape = (event: KeyboardEvent) => { if (event.key === "Escape") {event.preventDefault(); event.stopPropagation(); setOpen(false); arrowRef.current?.focus();} };
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("keydown", escape, true);
+    return () => { if (menu.matches(":popover-open")) menu.hidePopover(); document.removeEventListener("pointerdown", close); document.removeEventListener("keydown", escape, true); };
+  }, [open]);
+  return <div ref={rootRef} className="relative space-y-1 text-sm text-slate-200">
+    <label className="block">{label}
+      <span className="flex items-center rounded-lg border border-white/15 bg-white/5">
+        {showIcons && value && <span className="pl-3"><FitnessLocationIcon key={value} name={value} /></span>}
+        <input placeholder={showIcons ? "Choose or enter a location" : "Choose or type your own"} autoComplete="off" className="min-w-0 flex-1 bg-transparent py-2 pl-3 pr-11 text-white outline-none" maxLength={160} value={value} onFocus={() => setOpen(false)} onChange={event => onChange(event.target.value)} />
+      </span>
+    </label>
+    <button ref={arrowRef} type="button" aria-label={`Show ${label.toLowerCase()} suggestions`} aria-expanded={open} aria-haspopup="menu" onClick={() => setOpen(current => !current)} className="absolute right-0 top-6 grid size-10 place-items-center text-[rgb(var(--coaching-rgb,103,232,249))]"><ChevronDown className="size-5" aria-hidden="true" /></button>
+    {open && <div ref={menuRef} popover="manual" role="menu" aria-label={`${label} suggestions`} className="fixed m-0 max-h-64 overflow-y-auto rounded-xl border border-white/20 bg-slate-950/95 p-1 text-white shadow-2xl backdrop-blur-xl">
+      {suggestions.map(location => <button key={location} role="menuitem" type="button" aria-label={location} title={location} className="flex min-h-12 w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm hover:bg-white/10 focus:bg-white/10" onClick={() => {onChange(showIcons ? location : Array.from(new Set([...value.split(",").map(item => item.trim()).filter(Boolean), location])).join(", ")); setOpen(false); arrowRef.current?.focus();}}>{showIcons && <FitnessLocationIcon name={location} />}<span className="min-w-0 font-semibold">{location}</span></button>)}
+    </div>}
+  </div>;
+}
+
+type CoachingExperienceEntry = { id: string; location: string; trainer: string; years: string; yearFrom?: string; yearTo?: string; rating?: number; notes: string };
+
+function PreviousCoachingPicker({ selected, notes, experiences, onExperiences, onToggle }: {
+  selected: string[]; notes: Record<string, string>; experiences: Record<string, CoachingExperienceEntry[]>;
+  onExperiences: (type: string, entries: CoachingExperienceEntry[]) => void;
+  onToggle: (value: string) => void; onNote: (value: string, note: string) => void;
 }) {
   const [view, setView] = useState<"add" | "selected">("selected");
   const [editing, setEditing] = useState<string | null>(null);
+  const [activeExperience, setActiveExperience] = useState<string | null>(null);
+  const [expandedNotes, setExpandedNotes] = useState<string[]>([]);
   const dialogRef = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     if (!editing || !dialogRef.current) return;
+    setActiveExperience(null);
     const dialog = dialogRef.current; dialog.showModal();
     return () => { if (dialog.open) dialog.close(); };
   }, [editing]);
+  const displayName = (type: string) => type === "Sports Coach" ? "Athletic Coaching" : type === "Group Fitness" ? "Group Fitness Classes" : type;
   const options = previousCoachingOptions.filter(option => view === "add" ? !selected.includes(option.title) : selected.includes(option.title));
-  return <section className="min-w-0 space-y-3" aria-label="Previous coaching selections">
-    <div className="flex flex-col items-center gap-2">{(["add", "selected"] as const).map(tab => <button key={tab} type="button" aria-expanded={view === tab} onClick={() => setView(tab)} className={view === tab ? "px-3 py-2 text-xs font-black uppercase tracking-wider text-emerald-100" : "rounded-full border border-emerald-200/25 bg-emerald-300/10 px-3 py-2 text-xs font-bold text-slate-300"}>{tab === "add" ? "Add coaching experience" : `Your coaching · ${selected.length}`}</button>)}</div>
-    {options.length ? <ProfileSelectionRail key={view} label={view === "add" ? "Coaching experience choices" : "Your coaching experience"}>{options.map(option => <SelectionCardHelp key={option.id} label={option.title} help={option.id === "coaching-pt" ? "PT here means Physical Therapy. You can share the training approach without adding medical history." : undefined}><CompactSelectableCard ariaLabel={`${view === "add" ? "Add" : "Edit"} ${option.title} experience`} accent={option.accent} icon={getSelectorCardIcon(option.id)} label={selectorCardShortLabels[option.id] || option.title} selected={view === "selected"} tone={option.tone} onClick={() => { if (view === "add") onToggle(option.title); else setEditing(option.title); }} /></SelectionCardHelp>)}</ProfileSelectionRail> : <p className="py-3 text-center text-sm text-slate-400">{view === "add" ? "All coaching experience types have been added." : "Add any previous coaching experience you want to share."}</p>}
-    {view === "add" && <button type="button" className="mx-auto block min-h-10 px-3 text-xs font-bold text-emerald-100" onClick={() => setView("selected")}>Done adding</button>}
-    {editing && typeof document !== "undefined" && createPortal(<dialog ref={dialogRef} className="profile-location-dialog" aria-label={`${editing} experience details`} onCancel={() => setEditing(null)} onClose={() => setEditing(null)}><div className="space-y-4 p-5" onPointerDown={event => event.stopPropagation()} onPointerUp={event => event.stopPropagation()}>
-      <header className="flex items-center justify-between gap-3"><h2 className="text-lg font-bold text-emerald-100">{editing}</h2><button type="button" className="min-h-11 px-3 font-bold text-emerald-100" onClick={() => setEditing(null)}>Done</button></header>
-      <TextAreaField label="Coaching experience details" rows={5} value={notes[editing] || ""} placeholder="Coach or program, when you trained, what helped, or anything you want your coach to know…" onChange={value => onNote(editing, value.slice(0, 4000))} />
-      <button type="button" className="min-h-11 text-sm font-bold text-rose-200" onClick={() => { onToggle(editing); setEditing(null); }}>Remove experience</button>
+  const editingOption = previousCoachingOptions.find(option => option.title === editing);
+  const popupRgb = ({ cyan: "103,232,249", electric: "96,165,250", orange: "253,186,116", green: "110,231,183", purple: "216,180,254" } as Partial<Record<CompactOptionTone, string>>)[editingOption?.tone || "green"] || "110,231,183";
+  const entries = editing ? experiences[editing] ?? [{id: "first", location: "", trainer: "", years: "", notes: notes[editing] || ""}] : [];
+  const activeEntryId = entries.some(entry => entry.id === activeExperience) ? activeExperience : entries[0]?.id;
+  const locationSuggestions = [
+    ...(["Personal Trainer", "Group Fitness"].includes(editing || "") ? ["Sound Fitness"] : []),
+    "YMCA", "Planet Fitness", "LA Fitness", "24 Hour Fitness", "Anytime Fitness",
+    "Gold’s Gym", "Crunch Fitness", "Orangetheory Fitness", "F45 Training", "Life Time", "Equinox",
+  ];
+  const currentYear = new Date().getFullYear();
+  const updateEntry = (id: string, field: keyof Omit<CoachingExperienceEntry, "id" | "rating">, value: string) => {
+    if (editing) onExperiences(editing, entries.map(entry => {
+      if (entry.id !== id) return entry;
+      const legacyYears = entry.years.match(/\b(?:19|20)\d{2}\b/g) || [];
+      const updated = {...entry, yearFrom: entry.yearFrom ?? legacyYears[0] ?? "", yearTo: entry.yearTo ?? legacyYears[1] ?? "", [field]: value};
+      if (field === "yearFrom" && updated.yearTo !== "Present" && Number(updated.yearTo) < Number(value)) updated.yearTo = "";
+      return updated;
+    }));
+  };
+  const addEntry = () => {
+    if (!editing) return;
+    const id = crypto.randomUUID();
+    onExperiences(editing, [...entries, {id, location: "", trainer: "", years: "", notes: ""}]);
+    setActiveExperience(id);
+  };
+  return <section className="min-w-0 space-y-3" aria-label="Previous experience with coaching">
+    <ProfileAddHeader title={`Your coaching · ${previousCoachingOptions.filter(option => selected.includes(option.title)).length}`} label="Add coaching experience" icon="users" color="#6ee7b7" adding={view === "add"} onAdd={() => setView(current => current === "add" ? "selected" : "add")} onSelected={() => setView("selected")} />
+    {options.length ? <ProfileSelectionRail key={view} label={view === "add" ? "Coaching experience choices" : "Your coaching experience"}>{options.map(option => <CompactSelectableCard key={option.id} ariaLabel={`${view === "add" ? "Add" : "Edit"} ${displayName(option.title)} experience`} accent={option.accent} icon={getSelectorCardIcon(option.id)} label={displayName(option.title)} selected={view === "selected"} tone={option.tone} onClick={() => { if (view === "add") { onToggle(option.title); setView("selected"); } if (option.id !== "coaching-none") setEditing(option.title); }} />)}</ProfileSelectionRail> : <ProfileEmptyState icon="users" color="#6ee7b7">{view === "add" ? "All coaching experience types have been added." : "Add your previous coaching experience."}</ProfileEmptyState>}
+    {editing && typeof document !== "undefined" && createPortal(<dialog ref={dialogRef} className="profile-location-dialog profile-coaching-dialog" style={{"--coaching-rgb": popupRgb} as CSSProperties} aria-label={`${displayName(editing)} experience details`} onCancel={() => setEditing(null)} onClose={() => setEditing(null)}><div className="space-y-4 p-5" onPointerDown={event => event.stopPropagation()} onPointerUp={event => event.stopPropagation()}>
+      <header className="flex items-center justify-between gap-3"><h2 className="flex min-w-0 items-center gap-3 text-lg font-bold" style={{color: "rgb(var(--coaching-rgb))"}}><span aria-hidden="true" className="inline-flex size-9 shrink-0 items-center justify-center [&>svg]:size-9">{editingOption && getSelectorCardIcon(editingOption.id)}</span><span>{displayName(editing)}</span></h2><button type="button" className="min-h-11 px-3 font-bold text-[rgb(var(--coaching-rgb))]" onClick={() => setEditing(null)}>Done</button></header>
+      <div className="flex min-w-0 items-center gap-2">
+        <nav aria-label="Coaching experiences" className="flex min-w-0 flex-1 gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {entries.map((entry, index) => <button key={entry.id} type="button" aria-pressed={entry.id === activeEntryId} onClick={() => setActiveExperience(entry.id)} className={`min-h-11 shrink-0 border-b-2 px-2 text-sm font-bold ${entry.id === activeEntryId ? "border-[rgb(var(--coaching-rgb))] text-[rgb(var(--coaching-rgb))]" : "border-transparent text-slate-400"}`}>Experience {index + 1}</button>)}
+        </nav>
+        <button type="button" aria-label="Add another experience" title="Add another experience" className="grid size-11 shrink-0 place-items-center text-[rgb(var(--coaching-rgb))]" onClick={addEntry}><Plus className="size-5" aria-hidden="true" /></button>
+      </div>
+      {entries.map((entry, index) => entry.id !== activeEntryId ? null : <section key={entry.id} className="space-y-3 border-t border-white/15 pt-4" aria-label={`Experience ${index + 1}`}>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <LocationNameField value={entry.location} suggestions={locationSuggestions} onChange={value => updateEntry(entry.id, "location", value)} />
+          <label className="space-y-1 text-sm text-slate-200">Trainer / coach name<input className="block w-full rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-white" maxLength={160} value={entry.trainer} onChange={event => updateEntry(entry.id, "trainer", event.target.value)} /></label>
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          {(["yearFrom", "yearTo"] as const).map(field => {
+            const legacyYears = entry.years.match(/\b(?:19|20)\d{2}\b/g) || [];
+            const value = entry[field] ?? legacyYears[field === "yearFrom" ? 0 : 1] ?? "";
+            return <label key={field} className="space-y-1 text-sm text-slate-200">{field === "yearFrom" ? "From year" : "To year"}<select className="block w-full rounded-lg border border-white/15 bg-slate-900/80 px-3 py-2 text-white" value={value} onChange={event => updateEntry(entry.id, field, event.target.value)}>
+              <option value="">Choose year</option>
+              {field === "yearTo" && <option value="Present">Present</option>}
+              {Array.from({length: 101}, (_, index) => currentYear - index).filter(year => field === "yearFrom" || !(entry.yearFrom || legacyYears[0]) || year >= Number(entry.yearFrom || legacyYears[0])).map(year => <option key={year} value={year}>{year}</option>)}
+            </select></label>;
+          })}
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <button type="button" className="min-h-11 text-sm font-bold text-[rgb(var(--coaching-rgb))]" onClick={() => setExpandedNotes(current => current.includes(entry.id) ? current.filter(id => id !== entry.id) : [...current, entry.id])} aria-expanded={expandedNotes.includes(entry.id) || Boolean(entry.notes)}>+ Add a note</button>
+          <div role="group" aria-label={`Rating for experience ${index + 1}`} className="flex items-center">
+            {[1, 2, 3, 4, 5].map(rating => <button key={rating} type="button" aria-label={`Rate experience ${index + 1}: ${rating} ${rating === 1 ? "star" : "stars"}`} aria-pressed={entry.rating === rating} className="grid min-h-11 w-8 place-items-center text-amber-300" onClick={() => onExperiences(editing, entries.map(item => item.id === entry.id ? {...item, rating: item.rating === rating ? 0 : rating} : item))}><Star className="size-5" fill={(entry.rating || 0) >= rating ? "currentColor" : "none"} aria-hidden="true" /></button>)}
+          </div>
+        </div>
+        {(expandedNotes.includes(entry.id) || entry.notes) && <TextAreaField label="Notes" rows={3} value={entry.notes} placeholder="What would you like to remember?" onChange={value => updateEntry(entry.id, "notes", value.slice(0, 4000))} />}
+        <div className="flex justify-start">{entries.length > 1 && <button type="button" className="grid size-11 place-items-center text-rose-200" aria-label={`Delete experience ${index + 1}`} onClick={() => {onExperiences(editing, entries.filter(item => item.id !== entry.id)); setActiveExperience(entries[index - 1]?.id || entries[index + 1]?.id || null);}}><Trash2 className="size-5" aria-hidden="true" /></button>}</div>
+      </section>)}
+      {entries.length <= 1 && <button type="button" className="grid size-11 place-items-center text-rose-200" aria-label={`Remove ${displayName(editing)} from your coaching experiences`} onClick={() => { onToggle(editing); setEditing(null); }}><Trash2 className="size-5" aria-hidden="true" /></button>}
     </div></dialog>, document.body)}
   </section>;
 }
 
-function LocationEquipmentPicker({ selected, notes, onToggle, onNote }: {
+type EquipmentDetails = { minWeight?: string; maxWeight?: string; singlesOnly?: boolean; paired?: boolean; unit?: "lb" | "kg" };
+
+function LocationEquipmentPicker({ selected, notes, details, onDetails, onToggle, onNote }: {
+  details: Record<string, EquipmentDetails>; onDetails: (equipment: string, value: EquipmentDetails) => void;
   selected: string[]; notes: Record<string, string>; onToggle: (equipment: string) => void; onNote: (equipment: string, note: string) => void;
 }) {
   const [view, setView] = useState<"add" | "selected">("selected");
   const [editing, setEditing] = useState<string | null>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const noteDialogRef = useRef<HTMLDialogElement>(null);
+  const [noteOpen, setNoteOpen] = useState(false);
+  useEffect(() => {
+    const dialog = noteDialogRef.current;
+    if (!noteOpen || !dialog) return;
+    dialog.showModal();
+    return () => {if (dialog.open) dialog.close();};
+  }, [noteOpen]);
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!editing || !dialog) return;
+    dialog.showModal();
+    return () => {if (dialog.open) dialog.close();};
+  }, [editing]);
+  const equipmentDetails = editing ? details[editing] || {} : {};
+  const patchDetails = (patch: Partial<EquipmentDetails>) => {if (editing) onDetails(editing, {...equipmentDetails, ...patch});};
   const options = view === "add" ? compactEquipmentOptions.filter(option => !selected.includes(option.title)) : compactEquipmentOptions.filter(option => selected.includes(option.title));
   return <section className={`${heroStyles.equipmentPicker} min-w-0 space-y-3`} aria-label="Location equipment">
-    <div className="flex flex-wrap justify-center gap-2">{(["add", "selected"] as const).map(tab => <button key={tab} type="button" aria-pressed={view === tab} onClick={() => { setView(tab); setEditing(null); }} className={`rounded-full px-3 py-2 text-xs font-bold ${view === tab ? "bg-cyan-300/15 text-cyan-100" : "border border-white/15 text-slate-300"}`}>{tab === "add" ? "Add equipment" : `Your equipment · ${selected.length}`}</button>)}</div>
-    {options.length ? <ProfileSelectionRail key={view} label={view === "add" ? "Available equipment" : "Selected equipment"}>{options.map(option => <CompactSelectableCard key={option.id} ariaLabel={`${view === "add" ? "Add" : "Edit"} ${option.title} equipment`} accent={option.accent} icon={getSelectorCardIcon(option.id)} label={option.title} selected={view === "selected"} tone={option.tone} onClick={() => { if (view === "add") onToggle(option.title); else setEditing(option.title); }} />)}</ProfileSelectionRail> : <p className="py-2 text-sm text-slate-400">{view === "selected" ? "Add the equipment available at this location." : "All equipment types have been added."}</p>}
-    {editing && selected.includes(editing) && <div className="space-y-2 rounded-xl border border-cyan-200/20 p-3"><TextAreaField label={`${editing} details`} rows={3} value={notes[editing] || ""} placeholder="Brand, quantity, weights, attachments, or other details…" onChange={value => onNote(editing, value.slice(0, 2000))} /><div className="flex justify-between"><button type="button" className="px-2 py-2 text-xs font-bold text-rose-200" onClick={() => { onToggle(editing); setEditing(null); }}>Remove equipment</button><button type="button" className="px-2 py-2 text-xs font-bold text-cyan-100" onClick={() => setEditing(null)}>Done</button></div></div>}
+    <ProfileAddHeader title={`Equipment · ${selected.filter(value => compactEquipmentOptions.some(option => option.title === value)).length}`} label="Add equipment" icon="dumbbell" color="#67e8f9" adding={view === "add"} onAdd={() => { setView(current => current === "add" ? "selected" : "add"); setEditing(null); }} onSelected={() => { setView("selected"); setEditing(null); }} />
+    {options.length ? <ProfileSelectionRail key={view} label={view === "add" ? "Available equipment" : "Selected equipment"}>{options.map(option => <CompactSelectableCard key={option.id} ariaLabel={`${view === "add" ? "Add" : "Edit"} ${option.title} equipment`} accent={option.accent} icon={getSelectorCardIcon(option.id)} label={option.title} selected={false} showSelectionIndicator={false} tone={option.tone} onClick={() => { if (view === "add") {onToggle(option.title); setView("selected");} else setEditing(option.title); }} />)}</ProfileSelectionRail> : <ProfileEmptyState icon="dumbbell" color="#67e8f9">{view === "selected" ? "Add the equipment available at this location." : "All equipment types have been added."}</ProfileEmptyState>}
+    {editing && selected.includes(editing) && typeof document !== "undefined" && createPortal(<dialog ref={dialogRef} className="profile-location-dialog" aria-label={`${editing} details`} onCancel={() => setEditing(null)} onClose={() => setEditing(null)}><div className="space-y-4 p-5" onPointerDown={event => event.stopPropagation()} onPointerUp={event => event.stopPropagation()}>
+      <header className="flex items-center justify-between gap-3"><h3 className="flex items-center gap-2 text-lg font-bold text-cyan-100"><span aria-hidden="true" className="inline-flex size-8 [&>svg]:size-8">{getSelectorCardIcon(compactEquipmentOptions.find(option => option.title === editing)?.id || "")}</span>{editing}</h3><button type="button" className="min-h-11 px-2 text-cyan-100" onClick={() => setEditing(null)}>Done</button></header>
+      {(editing === "Dumbbells" || editing === "Barbell") && <>
+        <div className="flex items-center justify-between gap-3"><p className="text-sm font-bold text-cyan-100">{editing === "Dumbbells" ? "Weight range · per dumbbell" : "Maximum available weight"}</p><label className="text-sm text-slate-200">Unit<select aria-label="Equipment weight unit" className="ml-2 rounded-lg bg-slate-900 px-2 py-2" value={equipmentDetails.unit || "lb"} onChange={event => patchDetails({unit: event.target.value as "lb" | "kg"})}><option value="lb">lb</option><option value="kg">kg</option></select></label></div>
+        <div className={`grid gap-3 ${editing === "Dumbbells" ? "grid-cols-2" : "grid-cols-1"}`}>
+          {(editing === "Dumbbells" ? ["minWeight", "maxWeight"] as const : ["maxWeight"] as const).map(field => <label key={field} className="space-y-1 text-sm text-slate-200">{field === "minWeight" ? "From" : editing === "Dumbbells" ? "To" : "Max weight available"}<input type="number" min="0" max="5000" step="0.5" inputMode="decimal" className="block w-full rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-white" value={equipmentDetails[field] || ""} onChange={event => {const value = event.target.value; if (value === "" || (Number(value) >= 0 && Number(value) <= 5000)) patchDetails({[field]: value});}} /></label>)}
+        </div>
+        {editing === "Dumbbells" && <label className="flex min-h-11 items-center gap-2 text-sm text-cyan-100"><input type="checkbox" className="size-4 accent-cyan-300" checked={equipmentDetails.singlesOnly ?? equipmentDetails.paired === false} onChange={event => patchDetails({singlesOnly: event.target.checked, paired: !event.target.checked})} />I only have singles</label>}
+      </>}
+      <div className="flex min-w-0 items-center gap-2">
+        <button type="button" aria-label={notes[editing] ? "Edit equipment note" : "Add equipment note"} title={notes[editing] ? "Edit note" : "Add note"} aria-haspopup="dialog" className="grid size-11 shrink-0 place-items-center text-cyan-200" onClick={() => setNoteOpen(true)}><NotebookPen className="size-5" aria-hidden="true" /></button>
+        {notes[editing] && <p className="min-w-0 truncate whitespace-nowrap text-sm text-slate-200" title={notes[editing]}>{notes[editing]}</p>}
+      </div>
+      {noteOpen && <dialog ref={noteDialogRef} className="profile-location-dialog" aria-label={`${editing} note`} onCancel={() => setNoteOpen(false)} onClose={() => setNoteOpen(false)}><div className="space-y-4 p-5" onPointerDown={event => event.stopPropagation()} onPointerUp={event => event.stopPropagation()}>
+        <header className="flex items-center justify-between gap-3"><h4 className="flex items-center gap-2 text-lg font-bold text-cyan-100"><NotebookPen className="size-5" aria-hidden="true" />{editing} note</h4><button type="button" className="min-h-11 px-2 text-cyan-100" onClick={() => setNoteOpen(false)}>Done</button></header>
+        <TextAreaField label="Note" rows={5} value={notes[editing] || ""} placeholder="Optional equipment details…" onChange={value => onNote(editing, value.slice(0, 2000))} />
+      </div></dialog>}
+      <button type="button" aria-label={`Remove ${editing}`} className="grid size-11 place-items-center text-rose-200" onClick={() => {onToggle(editing); setEditing(null);}}><Trash2 className="size-5" aria-hidden="true" /></button>
+    </div></dialog>, document.body)}
   </section>;
 }
 
-function TrainingLocationPicker({ selected, names, commuteMinutes, appearances, onAppearance, onAdd, onRemove, onName, onCommute, renderEquipment }: {
-  selected: string[]; names?: Record<string, string>; commuteMinutes?: Record<string, string>; appearances?: Record<string, TrainingLocationAppearance>; onAppearance: (location: string, appearance: TrainingLocationAppearance) => void; onAdd: (location: string) => void; onRemove: (location: string) => void; onName: (location: string, name: string) => void; onCommute: (location: string, minutes: string) => void; renderEquipment: (location: string) => ReactNode;
+function TrainingLocationPicker({ availability, onAvailability, selected, locationTypes, names, commuteMinutes, appearances, onAppearance, onAdd, onRemove, onName, onCommute, renderEquipment }: {
+  availability?:Record<string,string[]>; onAvailability:(location:string,hours:string[])=>void;
+  selected: string[]; locationTypes: Record<string, string>; names?: Record<string, string>; commuteMinutes?: Record<string, string>; appearances?: Record<string, TrainingLocationAppearance>; onAppearance: (location: string, appearance: TrainingLocationAppearance) => void; onAdd: (location: string) => string; onRemove: (location: string) => void; onName: (location: string, name: string) => void; onCommute: (location: string, minutes: string) => void; renderEquipment: (location: string) => ReactNode;
 }) {
+  const [availabilityLocation,setAvailabilityLocation]=useState<string|null>(null);
+  const [availabilityDraft,setAvailabilityDraft]=useState<string[]>([]);
+  const locationLabel = (type: string) => type === "Gym" ? "Commercial Gym" : type;
+  const locationType = (key: string) => locationTypes[key] || key;
   const [editing, setEditing] = useState<string | null>(null);
   const [appearanceOpen, setAppearanceOpen] = useState(false);
-  const editingAppearance = resolveTrainingLocationAppearance(editing ? appearances?.[editing] : undefined);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoError, setPhotoError] = useState("");
+  const appearanceDialogRef = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = appearanceDialogRef.current;
+    if (!appearanceOpen || !dialog) return;
+    dialog.showModal();
+    return () => {if (dialog.open) dialog.close();};
+  }, [appearanceOpen]);
+  const addPhoto = async (file: File) => {
+    const target = editing;
+    if (!target) return;
+    setPhotoBusy(true); setPhotoError("");
+    const source = URL.createObjectURL(file);
+    try {
+      const {data: {user}} = await supabase.auth.getUser();
+      if (!user) throw new Error("Sign in to save a location photo.");
+      const photoUrl = await uploadProfilePhoto(source, user.id, "location");
+      onAppearance(target, {...appearances?.[target], photoUrl});
+    } catch (error) {setPhotoError(error instanceof Error ? error.message : "Your photo could not be saved.");}
+    finally {URL.revokeObjectURL(source); setPhotoBusy(false);}
+  };
+  const editingAppearance = resolveTrainingLocationAppearance(editing ? appearances?.[editing] : undefined, editing ? locationType(editing) : undefined);
   const [locationView, setLocationView] = useState<"add" | "saved">(selected.length ? "saved" : "add");
   const locationRailRef = useRef<HTMLDivElement>(null);
+  const scrollToAdded = useRef(false);
+  useLayoutEffect(() => {
+    if (locationView !== "saved" || !scrollToAdded.current) return;
+    const rail = locationRailRef.current;
+    if (rail) rail.scrollTo({left: rail.scrollWidth, behavior: "instant"});
+    scrollToAdded.current = false;
+  }, [locationView, selected.length]);
   const [visibleLocations, setVisibleLocations] = useState(1);
   useLayoutEffect(() => {
     const rail = locationRailRef.current;
     if (!rail) return;
-    const update = () => setVisibleLocations(Math.max(1, Math.floor((rail.clientWidth - 8 + 8) / ((locationView === "add" ? 104 : 150) + 8))));
+    const update = () => setVisibleLocations(Math.max(1, Math.floor((rail.clientWidth - 8 + 8) / ((locationView === "add" ? 104 : 112) + 8))));
     update();
     const observer = new ResizeObserver(update);
     observer.observe(rail);
@@ -7241,38 +7669,49 @@ function TrainingLocationPicker({ selected, names, commuteMinutes, appearances, 
     return () => { if (dialog.open) dialog.close(); };
   }, [editing]);
   return <div className="min-w-0 space-y-2 pb-3" onPointerDown={event => event.stopPropagation()} onPointerUp={event => event.stopPropagation()} onWheel={event => event.stopPropagation()}>
-    <div className="flex flex-wrap items-center justify-center gap-3" aria-label="Training location lists">
-      {(["add", "saved"] as const).map(view => <button key={view} type="button" aria-expanded={locationView === view} aria-controls="profile-location-active-list" onClick={() => setLocationView(view)} className={locationView === view ? "px-3 py-2 text-xs font-black uppercase tracking-wider text-cyan-100" : "rounded-full border border-cyan-200/25 bg-cyan-300/10 px-3 py-2 text-xs font-bold text-slate-300 hover:text-white"}>{view === "add" ? "Add a location" : `Your locations · ${selected.length}`}</button>)}
-    </div>
+    <ProfileAddHeader title={`Your locations · ${selected.length}`} label="Add a location" icon="building" color="#67e8f9" adding={locationView === "add"} onAdd={() => setLocationView(current => current === "add" ? "saved" : "add")} onSelected={() => setLocationView("saved")} />
     {locationView === "add" ? <div id="profile-location-active-list">
-      <div key="add" ref={locationRailRef} style={locationRailStyle} data-profile-location-choices="true" data-profile-orbiter-scroll-area="true" aria-label="Available training locations" className="grid grid-flow-col gap-2 overflow-x-auto overflow-y-hidden px-1 pb-4 pt-2 [scrollbar-width:none] snap-x snap-mandatory [&>*]:!w-full [&>*]:min-w-0 [&>*]:snap-start">
-        {compactTrainingLocationOptions.map(option => <CompactSelectableCard key={option.id} ariaLabel={`Add ${option.title} location`} className="w-[104px] shrink-0" accent={option.accent} icon={getSelectorCardIcon(option.id)} label={option.title} selected={selected.includes(option.title)} onClick={() => { if (!selected.includes(option.title)) onAdd(option.title); }} tone={option.tone} />)}
+      <div key="add" ref={locationRailRef} style={locationRailStyle} data-profile-location-choices="true" data-location-adder-active="true" data-profile-orbiter-scroll-area="true" aria-label="Available training locations" className="grid grid-flow-col gap-2 overflow-x-auto overflow-y-hidden px-1 pb-4 pt-2 [scrollbar-width:none] snap-x snap-mandatory [&>*]:!w-full [&>*]:min-w-0 [&>*]:snap-start">
+        {compactTrainingLocationOptions.map(option => <CompactSelectableCard key={option.id} ariaLabel={`Add ${locationLabel(option.title)} location`} className="w-[104px] shrink-0" accent={option.accent} icon={getSelectorCardIcon(option.id)} label={locationLabel(option.title)} selected={false} showSelectionIndicator={false} onClick={() => { onAdd(option.title); scrollToAdded.current = true; setLocationView("saved"); }} tone={option.tone} />)}
       </div>
     </div> : <div id="profile-location-active-list">
-      <div key="saved" ref={locationRailRef} style={locationRailStyle} data-profile-orbiter-scroll-area="true" className="grid grid-flow-col items-stretch gap-2 overflow-x-auto overflow-y-hidden px-1 pb-4 pt-2 [scrollbar-width:none] snap-x snap-mandatory [&>*]:!w-full [&>*]:min-w-0 [&>*]:snap-start" aria-label="Selected training locations">
-        {selected.map(location => { const option = compactTrainingLocationOptions.find(item => item.title === location); const appearance = resolveTrainingLocationAppearance(appearances?.[location]); return <button type="button" key={location} style={{borderColor: `${appearance.color}55`, background: `linear-gradient(145deg,${appearance.color}20,#ffffff08 45%,#02061766)`, backdropFilter: "blur(12px)", boxShadow: `inset 0 1px 0 #ffffff33, inset 0 -1px 0 ${appearance.color}22, 0 8px 18px #02061744`}} onClick={() => { setEditing(location); setAppearanceOpen(false); }} aria-label={`Edit ${location} location`} aria-haspopup="dialog" className="group relative isolate flex min-h-36 w-40 shrink-0 flex-col items-center justify-center gap-2 overflow-hidden rounded-2xl border border-cyan-200/25 bg-slate-950/60 p-3 text-center text-white">
-          <span data-location-background-icon="true" aria-hidden="true" style={{color: appearance.color}} className="pointer-events-none absolute -right-3 top-1/2 -z-10 -translate-y-1/2 opacity-25 [&>svg]:h-24 [&>svg]:w-24">{appearance.icon ? <SelectorIcon name={appearance.icon} /> : getSelectorCardIcon(option?.id || "", <SelectorIcon name="building" />)}</span>
-          <span style={{color: appearance.color}} className="text-xs font-black uppercase">{location}</span><Pencil className="absolute right-2 top-2 h-3.5 w-3.5 text-cyan-200" aria-hidden="true" />
-          {names?.[location] && <span className="w-full break-words text-sm font-semibold">{names[location]}</span>}
-          {commuteMinutes?.[location] && <span className="text-[10px] font-semibold text-cyan-200">{commuteMinutes[location]} min one way</span>}
-        </button>; })}
-        {!selected.length && <p className="py-2 text-sm text-slate-400">Choose Add a location to add your first location.</p>}
+      <div key="saved" ref={locationRailRef} style={selected.length ? locationRailStyle : {gridAutoColumns: "100%"}} data-profile-orbiter-scroll-area="true" className="grid grid-flow-col items-stretch gap-2 overflow-x-auto overflow-y-hidden px-1 pb-4 pt-2 [scrollbar-width:none] snap-x snap-mandatory [&>*]:!w-full [&>*]:min-w-0 [&>*]:snap-start" aria-label="Selected training locations">
+        {selected.map(location => { const option = compactTrainingLocationOptions.find(item => item.title === locationType(location)); const appearance = resolveTrainingLocationAppearance(appearances?.[location], locationType(location)); return <div key={location} style={{borderColor: `${appearance.color}55`, background: `linear-gradient(145deg,${appearance.color}20,#ffffff08 45%,#02061766)`, backdropFilter: "blur(12px)", boxShadow: `inset 0 1px 0 #ffffff33, inset 0 -1px 0 ${appearance.color}22, 0 8px 18px #02061744`}} className="group relative isolate flex min-h-28 w-28 shrink-0 flex-col items-center justify-center gap-1.5 overflow-hidden rounded-2xl border border-cyan-200/25 bg-slate-950/60 px-2 pb-11 pt-11 text-center text-white">
+          {appearance.photoUrl && <img src={appearance.photoUrl} alt="" className="pointer-events-none absolute inset-0 -z-10 h-full w-full object-cover" />}
+          {appearance.photoUrl && <span className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-t from-slate-950/95 via-slate-950/55 to-slate-950/25" />}
+          <span data-location-background-icon="true" aria-hidden="true" style={{color: appearance.color}} className="pointer-events-none absolute -right-3 top-1/2 -z-10 -translate-y-1/2 opacity-25 [&>svg]:h-20 [&>svg]:w-20">{appearance.photoUrl ? null : appearance.icon ? <SelectorIcon name={appearance.icon} /> : getSelectorCardIcon(option?.id || "", <SelectorIcon name="building" />)}</span>
+          <div className="absolute inset-x-1 top-1 flex items-center justify-between">
+            <button type="button" aria-label={`Edit ${names?.[location] || locationLabel(locationType(location))} location`} aria-haspopup="dialog" style={{color: appearance.color}} className="grid h-10 w-9 place-items-center" onClick={() => {setEditing(location); setAppearanceOpen(false);}}><Pencil className="size-4" aria-hidden="true" /></button>
+            <button type="button" aria-label={`Delete ${names?.[location] || locationLabel(locationType(location))} location`} className="grid h-10 w-9 place-items-center text-rose-200" onClick={() => onRemove(location)}><Trash2 className="size-4" aria-hidden="true" /></button>
+          </div>
+          <span style={{color: appearance.color}} className={names?.[location] ? "text-[8px] font-extrabold uppercase leading-3 tracking-[.12em] opacity-80" : "text-xs font-black uppercase"}>{locationLabel(locationType(location))}</span>
+          {names?.[location] && <>{!fitnessLocationDomains[names[location]] && names[location] !== "Sound Fitness" && <span className="text-sm font-extrabold leading-tight text-white">{names[location]}</span>}<span role="img" aria-label={names[location]} title={names[location]} className="flex w-full items-center justify-center"><FitnessLocationIcon key={names[location]} name={names[location]} /></span></>}
+          {commuteMinutes?.[location] && <span className="w-full px-1 text-[10px] font-semibold leading-3 text-cyan-200">{commuteMinutes[location]} min one way</span>}
+          <span className="absolute bottom-2 left-2 max-w-[calc(100%-48px)] truncate text-left text-[9px] font-bold leading-4 text-cyan-200" title={availability?.[location]?.join(", ") || "No training availability set"} aria-label={availability?.[location]?.length ? `Training availability: ${new Set(availability[location].map(hour=>hour.split(" ")[0])).size} days, ${availability[location].length} hours per week` : "Training availability not set"}>{availability?.[location]?.length ? `${new Set(availability[location].map(hour=>hour.split(" ")[0])).size} days · ${availability[location].length}h` : "Set hours"}</span>
+          <button type="button" aria-label={`Set training availability at ${names?.[location] || locationLabel(locationType(location))}`} aria-haspopup="dialog" className="absolute bottom-1 right-1 grid size-9 place-items-center" style={{color:appearance.color}} onClick={()=>{setAvailabilityDraft(availability?.[location] || []);setAvailabilityLocation(location);}}><Clock3 className="size-4" aria-hidden="true"/></button>
+        </div>; })}
+        {!selected.length && <ProfileEmptyState icon="building" color="#67e8f9">Add a place you have access to for training.</ProfileEmptyState>}
       </div>
     </div>}
+    {availabilityLocation && createPortal(<dialog className="profile-location-dialog" aria-label="Training location availability" style={{position:"fixed",inset:12,width:"calc(100vw - 24px)",height:"calc(100dvh - 24px)",maxWidth:"none",maxHeight:"none",padding:16}} ref={node=>{if(node&&!node.open)node.showModal();}} onCancel={()=>setAvailabilityLocation(null)} onPointerDown={event=>event.stopPropagation()} onPointerUp={event=>event.stopPropagation()} onClick={event=>event.stopPropagation()}><header className="mb-3 flex items-center justify-between gap-3"><h2 className="text-lg font-bold text-cyan-200">{names?.[availabilityLocation] || locationLabel(locationType(availabilityLocation))} · Availability</h2><button type="button" aria-label="Close availability" onClick={()=>setAvailabilityLocation(null)}><X className="size-6"/></button></header><AvailabilityGrid wide initialHour={5} compactControls label="Times you can train at this location" value={availabilityDraft} onChange={setAvailabilityDraft} trailing={<button type="button" className="min-h-11 px-3 font-bold text-cyan-200" onClick={()=>{onAvailability(availabilityLocation,availabilityDraft);setAvailabilityLocation(null);}}>Done</button>}/></dialog>,document.body)}
     <nav className="flex justify-center gap-6" aria-label={`${locationView === "add" ? "Available" : "Your"} locations scrolling`}>
       <button type="button" className={heroStyles.questionArrow} aria-label="Scroll locations left" onClick={() => locationRailRef.current?.scrollBy({left: -180, behavior: "smooth"})}><span aria-hidden="true" className="text-3xl font-black [text-shadow:0_3px_0_#075985]">‹</span></button>
       <button type="button" className={heroStyles.questionArrow} aria-label="Scroll locations right" onClick={() => locationRailRef.current?.scrollBy({left: 180, behavior: "smooth"})}><span aria-hidden="true" className="text-3xl font-black [text-shadow:0_3px_0_#075985]">›</span></button>
     </nav>
     {editing && typeof document !== "undefined" && createPortal(<dialog ref={dialogRef} className="profile-location-dialog" aria-label={`Edit ${editing} location`} onCancel={() => setEditing(null)} onClose={() => setEditing(null)}>
       <div className="space-y-5 p-5" onPointerDown={event => event.stopPropagation()} onPointerUp={event => event.stopPropagation()} onWheel={event => event.stopPropagation()}>
-        <header className="flex items-center justify-between gap-3"><div className="flex min-w-0 items-center gap-3"><button type="button" aria-label="Choose location icon and color" aria-expanded={appearanceOpen} onClick={() => setAppearanceOpen(open => !open)} style={{color: editingAppearance.color}} className="relative grid h-12 w-12 shrink-0 place-items-center [&>svg]:h-9 [&>svg]:w-9">{editingAppearance.icon ? <SelectorIcon name={editingAppearance.icon} /> : getSelectorCardIcon(compactTrainingLocationOptions.find(option => option.title === editing)?.id || "", <SelectorIcon name="building" />)}<Pencil className="!absolute bottom-0 right-0 !h-3 !w-3" aria-hidden="true" /></button><h2 style={{color: editingAppearance.color}} className="text-xl font-bold">{editing} details</h2></div><button type="button" className="min-h-11 px-3 font-bold text-cyan-100" onClick={() => setEditing(null)}>Done</button></header>
-        {appearanceOpen && <section className="space-y-3 rounded-2xl border border-white/10 bg-white/[0.025] p-3" aria-label="Location appearance">
+        <header className="flex items-center justify-between gap-3"><div className="flex min-w-0 items-center gap-3"><button type="button" aria-label="Choose location photo, icon and color" aria-haspopup="dialog" aria-expanded={appearanceOpen} onClick={() => setAppearanceOpen(open => !open)} style={{color: editingAppearance.color}} className="relative grid h-12 w-12 shrink-0 place-items-center [&>svg]:h-9 [&>svg]:w-9">{editingAppearance.photoUrl ? <img src={editingAppearance.photoUrl} alt="Location" className="size-12 rounded-lg object-cover" /> : editingAppearance.icon ? <SelectorIcon name={editingAppearance.icon} /> : getSelectorCardIcon(compactTrainingLocationOptions.find(option => option.title === locationType(editing))?.id || "", <SelectorIcon name="building" />)}<Pencil className="!absolute bottom-0 right-0 !h-3 !w-3" aria-hidden="true" /></button><h2 style={{color: editingAppearance.color}} className="text-xl font-bold">{locationLabel(locationType(editing))} details</h2></div><button type="button" className="min-h-11 px-3 font-bold text-cyan-100" onClick={() => setEditing(null)}>Done</button></header>
+        {appearanceOpen && <dialog ref={appearanceDialogRef} className="profile-location-dialog" aria-label="Location appearance" onCancel={event => {if (photoBusy) event.preventDefault(); else setAppearanceOpen(false);}} onClose={() => setAppearanceOpen(false)}><section className="space-y-4 p-5">
+          <header className="flex items-center justify-between"><h3 className="text-lg font-bold text-cyan-100">Location appearance</h3><button type="button" disabled={photoBusy} className="min-h-11 px-2 text-cyan-100" onClick={() => setAppearanceOpen(false)}>Done</button></header>
+          <label className="block text-sm font-semibold text-cyan-100">{photoBusy ? "Saving photo…" : "Add a location photo"}<input type="file" accept="image/*" disabled={photoBusy} className="mt-2 block w-full text-sm" onChange={event => {const file = event.target.files?.[0]; if (file) void addPhoto(file); event.target.value = "";}} /></label>
+          {photoError && <p role="alert" className="text-sm text-rose-200">{photoError}</p>}
+          {editingAppearance.photoUrl && <img src={editingAppearance.photoUrl} alt="Location photo preview" className="max-h-40 w-full rounded-xl object-cover" />}
           <p className="text-xs font-bold text-slate-300">Choose an icon</p>
-          <div className="grid grid-cols-6 gap-1">{trainingLocationIconBank.map(icon => <button key={icon.id} type="button" aria-label={`Use ${icon.label} icon`} aria-pressed={editingAppearance.icon === icon.id} title={icon.label} onClick={() => onAppearance(editing, {...appearances?.[editing], icon: icon.id})} style={{color: editingAppearance.color}} className="grid min-h-11 place-items-center rounded-lg aria-pressed:bg-white/10 [&>svg]:h-7 [&>svg]:w-7"><SelectorIcon name={icon.id} /></button>)}</div>
+          <div className="grid grid-cols-6 gap-1">{trainingLocationIconBank.map(icon => <button key={icon.id} type="button" aria-label={`Use ${icon.label} icon`} aria-pressed={editingAppearance.icon === icon.id} title={icon.label} onClick={() => onAppearance(editing, {...appearances?.[editing], icon: icon.id, photoUrl: undefined})} style={{color: editingAppearance.color}} className="grid min-h-11 place-items-center rounded-lg aria-pressed:bg-white/10 [&>svg]:h-7 [&>svg]:w-7"><SelectorIcon name={icon.id} /></button>)}</div>
           <p className="text-xs font-bold text-slate-300">Location color</p>
-          <div className="flex flex-wrap gap-2">{trainingLocationColors.map(color => <button key={color.id} type="button" aria-label={`Use ${color.label} location color`} aria-pressed={(appearances?.[editing]?.color || "cyan") === color.id} title={color.label} onClick={() => onAppearance(editing, {...appearances?.[editing], color: color.id})} className="grid h-10 w-10 place-items-center rounded-full aria-pressed:ring-2 aria-pressed:ring-white"><span style={{background: color.color}} className="h-6 w-6 rounded-full" /></button>)}</div>
-        </section>}
-        <Field label="Location name" value={names?.[editing] || ""} placeholder={editing === "Home" ? "e.g. Home gym" : "Location name"} onChange={value => onName(editing, value.slice(0, 120))} />
+          <div className="flex flex-wrap gap-2">{trainingLocationColors.map(color => <button key={color.id} type="button" aria-label={`Use ${color.label} location color`} aria-pressed={editingAppearance.colorId === color.id} title={color.label} onClick={() => onAppearance(editing, {...appearances?.[editing], color: color.id})} className="grid h-10 w-10 place-items-center rounded-full aria-pressed:ring-2 aria-pressed:ring-white"><span style={{background: color.color}} className="h-6 w-6 rounded-full" /></button>)}</div>
+        </section></dialog>}
+        {locationType(editing) === "Gym" || locationType(editing) === "Commercial Gym" ? <LocationNameField value={names?.[editing] || ""} suggestions={["Planet Fitness", "LA Fitness", "24 Hour Fitness", "Anytime Fitness", "Gold’s Gym", "Crunch Fitness", "YMCA", "Life Time", "Equinox", "Orangetheory Fitness", "F45 Training", "EōS Fitness", "VASA Fitness", "YouFit Gyms"]} onChange={value => onName(editing, value.slice(0, 120))} /> : <Field label="Location name" value={names?.[editing] || ""} placeholder={locationType(editing) === "Home" ? "e.g. Home gym" : "Location name"} onChange={value => onName(editing, value.slice(0, 120))} />}
         <label className="block text-xs font-black uppercase tracking-[0.12em] text-slate-400">
           One-way commute
           <span className="mt-2 flex items-center gap-2">
@@ -7287,13 +7726,13 @@ function TrainingLocationPicker({ selected, names, commuteMinutes, appearances, 
           </span>
         </label>
         {renderEquipment(editing)}
-        <button type="button" className="min-h-11 text-sm font-semibold text-rose-200" onClick={() => { onRemove(editing); setEditing(null); }}>Remove location</button>
+        <button type="button" aria-label="Remove location" title="Remove location" className="grid size-11 place-items-center text-rose-200" onClick={() => { onRemove(editing); setEditing(null); }}><Trash2 className="size-5" aria-hidden="true" /></button>
       </div>
     </dialog>, document.body)}
   </div>;
 }
 
-export type ProfileSupportSection = "bodyScan" | "weight" | "measurements" | "readiness" | "benchmarks" | "fatigue" | "notifications";
+export type ProfileSupportSection = "pain" | "bodyScan" | "weight" | "measurements" | "readiness" | "benchmarks" | "fatigue" | "notifications";
 export default function ProfileExperience({ supportSection, onPendingChange }: { supportSection?: ProfileSupportSection; onPendingChange?: (pending: boolean) => void }) {
   const {
     profile: sharedProfile,
@@ -7301,6 +7740,7 @@ export default function ProfileExperience({ supportSection, onPendingChange }: {
   } = useProfile();
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<ProfileTab>("overview");
+  const [trainingStyleHighlightRequest, setTrainingStyleHighlightRequest] = useState<{index: number}>();
   const tabSliderRef = useRef<HTMLDivElement | null>(null);
   const tabButtonRefs = useRef<Partial<Record<ProfileTab, HTMLButtonElement | null>>>({});
   const [profileSectionOpen, setProfileSectionOpen] =
@@ -7593,7 +8033,7 @@ export default function ProfileExperience({ supportSection, onPendingChange }: {
             : document.getElementById(`profile-orbiter-row-${row}`);
         if (!viewport || !target) return;
 
-        const rowTop = target.offsetTop;
+        const rowTop = target.getBoundingClientRect().top - viewport.getBoundingClientRect().top + viewport.scrollTop;
         const rowHeight = target.offsetHeight;
         const centeredOffset = Math.max(
           0,
@@ -7725,10 +8165,48 @@ export default function ProfileExperience({ supportSection, onPendingChange }: {
   const [message, setMessage] = useState("");
   const [planDirectionMessage, setPlanDirectionMessage] = useState("");
   const [profile, setProfile] = useState<SoundFitnessProfile>(defaultProfile);
+  const [benchmarkHistory,setBenchmarkHistory]=useState<Record<string,RecentLift[]>>({});
+  useEffect(()=>{
+    const refresh=()=>{try {const next=recentBenchmarks(readStatsWorkoutLogs());setBenchmarkHistory(current=>JSON.stringify(current)===JSON.stringify(next)?current:next);}catch {setBenchmarkHistory({});}};
+    refresh();const unsubscribe=subscribePlanning(refresh);window.addEventListener("focus",refresh);
+    const timer=window.setInterval(refresh,60000);
+    return ()=>{unsubscribe();window.removeEventListener("focus",refresh);window.clearInterval(timer);};
+  },[]);
+  useEffect(()=>{
+    setProfile(current=>{
+      let changed=false;
+      const benchmarks=current.benchmarks.map(item=>{
+        const best=applyBenchmarkEdits(withProfileBenchmarks(benchmarkHistory,current as unknown as Record<string,unknown>),current.benchmarkHistoryEdits)[item.id]?.[0];
+        if(!best && item.source!=="rolling-workouts")return item;
+        const next=best?{...item,current:`${Number(best.weight.toFixed(1))} lb`,reps:String(best.reps),dateTested:localDate(new Date(best.date)),source:best.sessionId.startsWith("manual:")?undefined:"rolling-workouts" as const}:{...item,current:"",reps:"",dateTested:""};
+        if(JSON.stringify(next)!==JSON.stringify(item))changed=true;
+        return next;
+      });
+      return changed?{...current,benchmarks,...(Object.keys(benchmarkHistory).length?{noBenchmarks:false}:{})}:current;
+    });
+  },[benchmarkHistory,profile.benchmarks,profile.benchmarkHistoryEdits]);
   const profileLatestRef = useRef(profile);
   profileLatestRef.current = profile;
   const profileSaveBusyRef = useRef(false);
   const [isSavingProfile, setIsSavingProfile] = useState(false);
+  const [adjustingWeight, setAdjustingWeight] = useState(false);
+  const weightLocationRef = useRef("");
+  useEffect(() => {
+    const start = (event: PointerEvent) => {
+      if (event.target instanceof Element && event.target.closest("[data-profile-weight-control]")) setAdjustingWeight(true);
+    };
+    const stop = () => setAdjustingWeight(false);
+    window.addEventListener("pointerdown", start, true);
+    window.addEventListener("pointerup", stop, true);
+    window.addEventListener("pointercancel", stop, true);
+    window.addEventListener("blur", stop);
+    return () => {
+      window.removeEventListener("pointerdown", start, true);
+      window.removeEventListener("pointerup", stop, true);
+      window.removeEventListener("pointercancel", stop, true);
+      window.removeEventListener("blur", stop);
+    };
+  }, []);
   const [savedSnapshot, setSavedSnapshot] = useState(
     JSON.stringify(defaultProfile),
   );
@@ -7743,10 +8221,14 @@ export default function ProfileExperience({ supportSection, onPendingChange }: {
     setSavedSnapshot(JSON.stringify(next));
     setBirthdayDraft(getBirthdayParts(next.birthday));
   }, [loading, savedSnapshot, sharedProfile]);
+  const [weightHistoryOpen, setWeightHistoryOpen] = useState(false);
   const [profilePhotoMenuOpen, setProfilePhotoMenuOpen] = useState(false);
   const [isEditingIdentity, setIsEditingIdentity] = useState(false);
-  const [identityNameDraft, setIdentityNameDraft] = useState("");
+  const [identityFirstNameDraft, setIdentityFirstNameDraft] = useState("");
+  const [identityLastNameDraft, setIdentityLastNameDraft] = useState("");
+  const [identityError, setIdentityError] = useState("");
   const [identityHandleDraft, setIdentityHandleDraft] = useState("");
+  const [birthdayEditorOpen, setBirthdayEditorOpen] = useState(false);
   const [birthdayDraft, setBirthdayDraft] = useState<BirthdayParts>(() =>
     getBirthdayParts(defaultProfile.birthday),
   );
@@ -7951,11 +8433,15 @@ export default function ProfileExperience({ supportSection, onPendingChange }: {
   useEffect(() => {
     if (isEditingIdentity) return;
 
-    setIdentityNameDraft(profile.displayName || "");
+    setIdentityFirstNameDraft(profile.firstName || (profile.fullName || profile.displayName || "").split(/\s+/)[0] || "");
+    setIdentityLastNameDraft(profile.lastName || (profile.fullName || profile.displayName || "").split(/\s+/).slice(1).join(" "));
     setIdentityHandleDraft(profile.username || profile.handle || "");
   }, [
     isEditingIdentity,
     profile.displayName,
+    profile.fullName,
+    profile.firstName,
+    profile.lastName,
     profile.handle,
     profile.username,
   ]);
@@ -7965,7 +8451,7 @@ export default function ProfileExperience({ supportSection, onPendingChange }: {
   }, [profile.birthday]);
 
   const identityDisplayName =
-    readProfileText(profile.displayName, authFallback.displayName) || "Member";
+    readProfileText(`${profile.firstName || ""} ${profile.lastName || ""}`, profile.fullName, profile.displayName, authFallback.displayName) || "Member";
   const identityHandle =
     readProfileText(profile.username, profile.handle) ||
     identityDisplayName
@@ -8728,7 +9214,7 @@ export default function ProfileExperience({ supportSection, onPendingChange }: {
     setProfile(current => {
       const previous = Array.isArray(current.lifestyleConstraints[key]) ? current.lifestyleConstraints[key]! : [];
       const next = updater(previous);
-      return next === previous ? current : { ...current, lifestyleConstraints: { ...current.lifestyleConstraints, [key]: next } };
+      return next === previous ? current : { ...current, ...(key === "childcareHours" && next.length ? {noChildcareObligations:false} : {}), lifestyleConstraints: { ...current.lifestyleConstraints, [key]: next } };
     });
   };
 
@@ -9197,6 +9683,7 @@ export default function ProfileExperience({ supportSection, onPendingChange }: {
 
       return {
         ...current,
+        noSpecialCircumstances: false,
         specialCircumstances: exists
           ? current.specialCircumstances.filter((item) => item.id !== circumstance.id)
           : [
@@ -9357,6 +9844,9 @@ export default function ProfileExperience({ supportSection, onPendingChange }: {
     );
     const bodyScanImports = normalizeBodyScanImports(profile.bodyScanImports);
     const bodyMetricSnapshot = createBodyMetricHistoryPoint(profile, updatedAt);
+    const previousWeight = (JSON.parse(savedSnapshot) as SoundFitnessProfile).currentWeight;
+    const weightChanged = profile.currentWeight !== previousWeight;
+    if (bodyMetricSnapshot && !weightChanged) bodyMetricSnapshot.weight = "";
     const latestBodyMetric = bodyMetricHistory.at(-1);
     const bodyMetricChanged = Boolean(
       bodyMetricSnapshot &&
@@ -9365,11 +9855,11 @@ export default function ProfileExperience({ supportSection, onPendingChange }: {
           bodyMetricSnapshot.muscleMass !== latestBodyMetric.muscleMass ||
           bodyMetricSnapshot.source !== latestBodyMetric.source ||
           bodyMetricSnapshot.waist !== latestBodyMetric.waist ||
-          bodyMetricSnapshot.weight !== latestBodyMetric.weight ||
+          weightChanged ||
           bodyMetricSnapshot.weightTrend !== latestBodyMetric.weightTrend),
     );
     const nextBodyMetricHistory = bodyMetricSnapshot && bodyMetricChanged
-      ? [...bodyMetricHistory, bodyMetricSnapshot]
+      ? upsertDailyWeight(bodyMetricHistory, bodyMetricSnapshot)
       : bodyMetricHistory;
     const nextProfile = {
       ...stored,
@@ -9393,7 +9883,7 @@ export default function ProfileExperience({ supportSection, onPendingChange }: {
       equipment: availableEquipment,
       exerciseConfidence,
       familiarityAreas,
-      fullName: displayName,
+      fullName: readProfileText(`${profile.firstName || ""} ${profile.lastName || ""}`, profile.fullName, stored.fullName, displayName),
       gender,
       mobilityPreference: firstPreferenceValue(
         mobilityPreferences,
@@ -9447,19 +9937,30 @@ export default function ProfileExperience({ supportSection, onPendingChange }: {
   };
 
   useEffect(() => {
-    if (loading || isEditingIdentity || isSavingProfile || saveError || !hasUnsavedChanges) return;
+    if (loading || isEditingIdentity || isSavingProfile || saveError || !hasUnsavedChanges || adjustingWeight) return;
     const saveGeneration = profileGenerationRef.current;
     const saveReview = profileReviewRef.current;
 
+    const weightChanged = profile.currentWeight !== (JSON.parse(savedSnapshot) as SoundFitnessProfile).currentWeight;
     const timeoutId = window.setTimeout(() => {
       if (saveGeneration !== planningAccountGeneration() || saveGeneration !== profileGenerationRef.current || saveReview !== profileReviewRef.current) return;
       saveProfile({ announce: false });
-    }, 450);
+    }, weightChanged ? 2000 : 450);
 
     return () => window.clearTimeout(timeoutId);
     // saveProfile intentionally uses the current render's profile snapshot.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hasUnsavedChanges, isEditingIdentity, isSavingProfile, saveError, loading, profile, supportSection]);
+  }, [hasUnsavedChanges, isEditingIdentity, isSavingProfile, saveError, loading, profile, supportSection, adjustingWeight, savedSnapshot]);
+
+  useEffect(() => {
+    const location = JSON.stringify([activeProfileOrbiterRow, activeProfileOrbiterIndices, activeBodyMetricOrbiterIndex]);
+    const previous = weightLocationRef.current;
+    weightLocationRef.current = location;
+    if (!previous || previous === location || loading || isSavingProfile || isEditingIdentity || saveError) return;
+    if (profile.currentWeight !== (JSON.parse(savedSnapshot) as SoundFitnessProfile).currentWeight) void saveProfile({announce: false});
+    // Navigation commits the current rendered draft, without re-running on draft edits.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeProfileOrbiterRow, activeProfileOrbiterIndices, activeBodyMetricOrbiterIndex]);
 
   useEffect(() => {
     const protectEdits = (event: BeforeUnloadEvent) => {
@@ -9470,18 +9971,21 @@ export default function ProfileExperience({ supportSection, onPendingChange }: {
   }, [hasUnsavedChanges, isSavingProfile]);
 
   const saveIdentity = () => {
-    const displayName =
-      readProfileText(identityNameDraft, profile.displayName, authFallback.displayName) ||
-      "Member";
-    const username = readProfileText(identityHandleDraft)
-      .replace(/^@+/, "")
-      .replace(/\s+/g, "")
-      .toLowerCase();
+    const firstName = identityFirstNameDraft.trim().replace(/\s+/g, " ");
+    const lastName = identityLastNameDraft.trim().replace(/\s+/g, " ");
+    const username = identityHandleDraft.trim().replace(/^@+/, "").replace(/\s+/g, "").toLowerCase();
+    if (!firstName || !lastName || !/^[a-z0-9._]{1,30}$/.test(username)) {
+      setIdentityError("Enter your first and last name, and a display name using up to 30 letters, numbers, dots or underscores.");
+      return;
+    }
+    const displayName = username;
     const updatedAt = new Date().toISOString();
     const nextProfile = {
       ...profile,
       displayName,
-      fullName: displayName,
+      firstName,
+      lastName,
+      fullName: `${firstName} ${lastName}`,
       username,
       handle: username,
       updatedAt,
@@ -9568,7 +10072,7 @@ export default function ProfileExperience({ supportSection, onPendingChange }: {
       <aside className={heroStyles.readiness}>
         <div className={heroStyles.readinessHeader}>
           <div className="min-w-0">
-            <p className="text-[9px] font-black uppercase tracking-[0.16em] text-cyan-100/75">Readiness</p>
+            <SectionEyebrow icon={<HeartPulse aria-hidden="true" />}>Readiness</SectionEyebrow>
           </div>
         </div>
         <ProfileHeroPillRail accent="cyan" label="Readiness signals" singleItem>
@@ -9603,7 +10107,7 @@ export default function ProfileExperience({ supportSection, onPendingChange }: {
 
   const renderHero = (summary?: ReactNode) => (
     <section data-profile-hero="true" className={`${heroStyles.hero} relative overflow-hidden rounded-[34px] border border-white/10 bg-[radial-gradient(circle_at_12%_0%,rgba(34,211,238,0.22),transparent_34%),radial-gradient(circle_at_88%_12%,rgba(251,146,60,0.18),transparent_32%),linear-gradient(135deg,rgba(15,23,42,0.92),rgba(2,6,23,0.94))] shadow-[0_34px_120px_rgba(0,0,0,0.58),inset_0_1px_0_rgba(255,255,255,0.14)]`}>
-      <Link href={ROUTES.dashboard.goals} className={heroStyles.proceedGoals}><SelectorIcon name="compass" className={heroStyles.proceedGoalsIcon} />Proceed to goals <span aria-hidden="true">›</span></Link>
+      <Link href={ROUTES.dashboard.goals} className={heroStyles.proceedGoals}><SelectorIcon name="compass" className={heroStyles.navigationBackdropIcon} /><SelectorIcon name="compass" className={heroStyles.proceedGoalsIcon} />Proceed to goals <span aria-hidden="true">›</span></Link>
 
       <div className="pointer-events-none absolute right-[-10%] top-[-30%] h-72 w-72 rounded-full bg-cyan-300/10 blur-3xl" />
       <div className={`${heroStyles.layout} relative z-10`}>
@@ -9687,7 +10191,7 @@ export default function ProfileExperience({ supportSection, onPendingChange }: {
                     <button type="button" aria-label="Edit profile name" aria-haspopup="dialog"
                       onPointerDown={event => { event.stopPropagation(); profileOrbiterPointerMovedRef.current = false; }}
                       onPointerUp={event => event.stopPropagation()}
-                      onClick={event => { event.stopPropagation(); setIdentityNameDraft(identityDisplayName); setIdentityHandleDraft(identityHandle); setIsEditingIdentity(true); }}
+                      onClick={event => { event.stopPropagation(); setIdentityFirstNameDraft(profile.firstName || identityDisplayName.split(/\s+/)[0] || ""); setIdentityLastNameDraft(profile.lastName || identityDisplayName.split(/\s+/).slice(1).join(" ")); setIdentityError(""); setIdentityHandleDraft(identityHandle); setIsEditingIdentity(true); }}
                       className="inline-grid h-8 w-8 shrink-0 place-items-center border-0 bg-transparent text-cyan-100/75 transition hover:text-cyan-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-200"
                       title="Edit profile name"><Pencil aria-hidden="true" className="pointer-events-none h-4 w-4" /></button>
                   </p>
@@ -9708,18 +10212,20 @@ export default function ProfileExperience({ supportSection, onPendingChange }: {
                 >
                   <div className="grid gap-3 md:grid-cols-[1fr_0.8fr]">
                     <Field
-                      label="Display Name"
-                      onChange={setIdentityNameDraft}
-                      placeholder="Member"
-                      value={identityNameDraft}
+                      label="First name"
+                      onChange={setIdentityFirstNameDraft}
+                      placeholder="First name"
+                      value={identityFirstNameDraft}
                     />
+                    <Field label="Last name" onChange={setIdentityLastNameDraft} placeholder="Last name" value={identityLastNameDraft} />
                     <Field
-                      label="Handle"
+                      label="Display name"
                       onChange={setIdentityHandleDraft}
-                      placeholder="joeybell"
+                      placeholder="@joeybell"
                       value={identityHandleDraft}
                     />
                   </div>
+                  {identityError ? <p role="alert" className="mt-3 text-sm text-rose-200">{identityError}</p> : null}
                   <div className="mt-4 flex flex-wrap gap-2">
                     <button
                       type="button"
@@ -9731,7 +10237,7 @@ export default function ProfileExperience({ supportSection, onPendingChange }: {
                     <button
                       type="button"
                       onClick={() => {
-                        setIdentityNameDraft(identityDisplayName);
+                        setIdentityFirstNameDraft(profile.firstName || identityDisplayName.split(/\s+/)[0] || ""); setIdentityLastNameDraft(profile.lastName || identityDisplayName.split(/\s+/).slice(1).join(" ")); setIdentityError("");
                         setIdentityHandleDraft(identityHandle);
                         setIsEditingIdentity(false);
                       }}
@@ -9745,12 +10251,15 @@ export default function ProfileExperience({ supportSection, onPendingChange }: {
             </div>
           </div>
           <div className={`${heroStyles.plan} text-center`}>
-          <p className={heroStyles.memberBasics} aria-label="Member basics">
+          <MemberStatsRail stacked
+            heightCm={profile.height ? profile.appPersonalization.preferredUnitSystem === "kg" ? Number(getHeightControlValue(profile.height, "cm")) : Number(getHeightControlValue(profile.height, "in")) * 2.54 : null}
+            weightKg={profile.currentWeight ? Number(profile.currentWeight) / (profile.appPersonalization.preferredUnitSystem === "kg" ? 1 : 2.2046226218) : null}
+          >
             <span><Cake aria-hidden="true" />{calculateAgeFromBirthday(profile.birthday) ? `${calculateAgeFromBirthday(profile.birthday)} yrs` : "Age not set"}</span>
             <span className="capitalize"><PersonStanding aria-hidden="true" />{profile.gender || "Gender not set"}</span>
             <span><Ruler aria-hidden="true" />{profile.height ? profile.appPersonalization.preferredUnitSystem === "kg" ? `${getHeightControlValue(profile.height, "cm")} cm` : `${Math.floor(Math.round(Number(getHeightControlValue(profile.height, "in"))) / 12)}′ ${Math.round(Number(getHeightControlValue(profile.height, "in"))) % 12}″` : "Height not set"}</span>
             <span><Scale aria-hidden="true" />{profile.currentWeight ? `${profile.currentWeight} ${profile.appPersonalization.preferredUnitSystem === "kg" ? "kg" : "lb"}` : "Weight not set"}</span>
-          </p>
+          </MemberStatsRail>
 
           </div>
         </div>
@@ -9802,9 +10311,9 @@ export default function ProfileExperience({ supportSection, onPendingChange }: {
             <div className="min-w-0 rounded-[28px] border border-white/10 bg-white/[0.035] p-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="text-[10px] font-black uppercase tracking-[0.18em] text-orange-200">
+                  <SectionEyebrow icon={<CircleGauge aria-hidden="true" />} style={{color:"#fed7aa"}}>
                     Plan Readiness
-                  </p>
+                  </SectionEyebrow>
                   <p className="mt-2 text-2xl font-black text-white">
                     {planReadiness.overall >= 80
                       ? "Ready for smarter plans"
@@ -10315,13 +10824,13 @@ export default function ProfileExperience({ supportSection, onPendingChange }: {
               onSelect={(value) => setProfileField("experienceLevel", value)}
               options={experienceLevelOptions}
               selected={profile.experienceLevel}
-              title="Overall Experience Level"
+              title="Current Experience Level"
             />
             <CompactSingleSelectRow
               helper="Consistency history helps the coach choose realistic ramp rates and recovery assumptions."
               onSelect={(value) => setProfileField("consistencyHistory", value)}
               options={consistencyHistoryOptions}
-              selected={profile.consistencyHistory}
+              selected={profile.consistencyHistory === "Long-Term Lifter" ? "Consistent for 5+ Years" : profile.consistencyHistory === "Consistent for 1+ Years" ? "Consistent for 1–4 Years" : profile.consistencyHistory}
               title="Consistency History"
             />
           </div>
@@ -10388,69 +10897,16 @@ export default function ProfileExperience({ supportSection, onPendingChange }: {
   };
 
   const renderGenderSelector = () => (
-    <div className="relative z-0 flex self-start overflow-visible rounded-[22px] border border-white/10 bg-[radial-gradient(circle_at_14%_0%,rgba(34,211,238,0.10),transparent_34%),rgba(15,23,42,0.56)] p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] transition focus-within:z-50 hover:z-50">
-      <div className="flex w-full flex-col gap-2">
-        <div className="flex items-center gap-2">
-        <p className="text-xs font-black uppercase tracking-[0.16em] text-cyan-100">
-          Gender
-        </p>
-        <InfoBubble label="Gender">
-          Used across app visuals, muscle maps, libraries, and recovery views.
-        </InfoBubble>
-      </div>
-      <div className="inline-flex w-full gap-3">
-        {genderOptions.map((option) => {
+    <div className="flex w-full justify-center py-2">
+      <div className="flex w-fit max-w-full items-center justify-center gap-2">
+        {genderOptions.map(option => {
           const active = normalizeBodyModel(profile.gender || profile.bodyModel) === option.id;
-          const accent =
-            option.id === "male"
-              ? {
-                  active:
-                    "border-cyan-100/55 bg-[radial-gradient(circle_at_50%_0%,rgba(34,211,238,0.38),transparent_48%),rgba(34,211,238,0.16)] shadow-[0_0_34px_rgba(34,211,238,0.26),inset_0_1px_0_rgba(255,255,255,0.12)]",
-                  iconActive:
-                    "border-cyan-100/45 bg-cyan-300/18 text-cyan-50 shadow-[0_0_24px_rgba(34,211,238,0.34)]",
-                  iconIdle:
-                    "border-cyan-200/16 bg-cyan-300/8 text-cyan-200/78 group-hover:border-cyan-200/38 group-hover:text-cyan-100 group-hover:shadow-[0_0_18px_rgba(34,211,238,0.18)]",
-                  idle: "border-transparent bg-transparent hover:border-cyan-200/34 hover:bg-cyan-300/10",
-                  labelActive: "text-cyan-50",
-                  labelIdle: "text-slate-400 group-hover:text-cyan-100",
-                }
-              : {
-                  active:
-                    "border-fuchsia-100/52 bg-[radial-gradient(circle_at_50%_0%,rgba(217,70,239,0.34),transparent_48%),rgba(168,85,247,0.16)] shadow-[0_0_34px_rgba(217,70,239,0.24),inset_0_1px_0_rgba(255,255,255,0.12)]",
-                  iconActive:
-                    "border-fuchsia-100/45 bg-fuchsia-300/18 text-fuchsia-50 shadow-[0_0_24px_rgba(217,70,239,0.30)]",
-                  iconIdle:
-                    "border-fuchsia-200/16 bg-fuchsia-300/8 text-fuchsia-200/78 group-hover:border-fuchsia-200/36 group-hover:text-fuchsia-100 group-hover:shadow-[0_0_18px_rgba(217,70,239,0.16)]",
-                  idle: "border-transparent bg-transparent hover:border-fuchsia-200/32 hover:bg-fuchsia-300/10",
-                  labelActive: "text-fuchsia-50",
-                  labelIdle: "text-slate-400 group-hover:text-fuchsia-100",
-                };
-          return (
-            <button
-              key={option.id}
-              type="button"
-              aria-pressed={active}
-              onClick={() => setGender(option.id)}
-              className={`group flex min-h-[70px] flex-1 flex-col items-center justify-center gap-1.5 rounded-2xl border px-3 py-2 text-[10px] font-black uppercase tracking-[0.12em] transition duration-200 hover:-translate-y-0.5 active:scale-[0.98] sm:min-w-[104px] ${
-                active
-                  ? accent.active
-                  : `border-transparent bg-transparent ${accent.idle}`
-              }`}
-            >
-              <span
-                className={`grid h-11 w-11 place-items-center rounded-2xl border text-[2rem] font-black leading-none transition duration-200 sm:h-12 sm:w-12 sm:text-[2.15rem] ${
-                  active ? accent.iconActive : accent.iconIdle
-                }`}
-              >
-                {option.symbol}
-              </span>
-              <span className={active ? accent.labelActive : accent.labelIdle}>
-                {option.label}
-              </span>
-            </button>
-          );
+          const color = option.id === "male" ? "#67e8f9" : "#f0abfc";
+          return <button key={option.id} type="button" aria-pressed={active} onClick={() => setGender(option.id)} className="flex min-h-28 w-24 flex-none flex-col items-center justify-center gap-2 border-0 bg-transparent p-3 text-center focus-visible:outline-2 focus-visible:outline-offset-2" style={{color: active ? color : "#94a3b8", background: active ? `radial-gradient(ellipse at 50% 48%,${color}40,${color}16 42%,transparent 72%)` : undefined}}>
+            <span aria-hidden="true" className="text-5xl font-bold leading-none" style={{filter: active ? `drop-shadow(0 0 8px ${color}66)` : undefined}}>{option.symbol}</span>
+            <span className="text-xs font-black uppercase tracking-wider">{option.label}</span>
+          </button>;
         })}
-      </div>
       </div>
     </div>
   );
@@ -10654,22 +11110,51 @@ export default function ProfileExperience({ supportSection, onPendingChange }: {
 
   const renderCompactWeightHistory = () => {
     const unit = profile.appPersonalization.preferredUnitSystem === "kg" ? "kg" : "lb";
-    const entries = new Map<string, { date: string; weight: string; timestamp: number }>();
-    for (const entry of normalizeBodyMetricHistory(profile.bodyMetricHistory)) {
-      const date = new Date(entry.savedAt.length === 10 ? `${entry.savedAt}T12:00:00` : entry.savedAt);
-      if (!entry.weight.trim() || !Number.isFinite(date.getTime())) continue;
-      const label = date.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
-      entries.set(`${label}:${entry.weight}`, { date: label, weight: entry.weight, timestamp: date.getTime() });
-    }
-    if (!entries.size) return <p className="mt-1 text-xs text-slate-400">No weigh-ins recorded yet.</p>;
-    return <ul className="mt-1 max-h-32 overflow-y-auto overscroll-contain text-xs" data-dashboard-orbiter-local-scroll="true">
-      {Array.from(entries.entries()).sort(([, first], [, second]) => second.timestamp - first.timestamp).map(([key, entry]) => (
-        <li key={key} className="flex justify-between gap-3 border-b border-white/10 py-1.5">
-          <span className="text-slate-300">{entry.date}</span>
-          <strong className="tabular-nums text-white">{entry.weight} {unit}</strong>
-        </li>
-      ))}
-    </ul>;
+    const saved = JSON.parse(savedSnapshot) as SoundFitnessProfile;
+    const savedWeight = saved.currentWeight;
+    const pendingWeight = profile.currentWeight !== savedWeight && Boolean(profile.currentWeight);
+    const pendingMuscle = profile.muscleMass !== saved.muscleMass && Boolean(profile.muscleMass);
+    const pendingFat = profile.bodyFat !== saved.bodyFat && Boolean(profile.bodyFat);
+    const savedHistory = normalizeBodyMetricHistory(profile.bodyMetricHistory);
+    const snapshot = pendingWeight || pendingMuscle || pendingFat ? createBodyMetricHistoryPoint(profile, new Date().toISOString()) : null;
+    const preview = snapshot ? {...snapshot, weight: pendingWeight ? profile.currentWeight : "", muscleMass: pendingMuscle ? profile.muscleMass : "", bodyFat: pendingFat ? profile.bodyFat : ""} : null;
+    const history = preview ? [...savedHistory, preview] : savedHistory;
+    const entries = history.map((entry, index) => ({
+      ...entry,
+      index,
+      timestamp: Date.parse(entry.savedAt.length === 10 ? `${entry.savedAt}T12:00:00` : entry.savedAt),
+    })).filter(entry => Number.isFinite(entry.timestamp));
+    const weightEntries = entries.filter(entry => entry.weight.trim()).sort((first, second) => second.timestamp - first.timestamp);
+    const removeWeighIn = (index: number) => {
+      if (preview && history[index]?.savedAt === preview.savedAt) {
+        setProfile(current => ({...current, currentWeight: savedWeight}));
+        return;
+      }
+      const removed = savedHistory[index];
+      if (!removed) return;
+      const nextHistory = savedHistory.map((entry, entryIndex) => entryIndex === index ? {...entry, weight: ""} : entry);
+      const latestRemoved = weightEntries[0]?.index === index && removed.weight === profile.currentWeight;
+      const nextWeight = latestRemoved ? weightEntries.find(entry => entry.index !== index)?.weight || "" : profile.currentWeight;
+      const next = {...profile, bodyMetricHistory: nextHistory, currentWeight: nextWeight, weight: nextWeight, updatedAt: new Date().toISOString()};
+      try {
+        updateProfile(next, profileVersionRef.current, profileGenerationRef.current);
+        profileVersionRef.current = planningRecordVersion(planningKeys.profile);
+        setProfile(next);
+        setSavedSnapshot(JSON.stringify(next));
+        setSaveError("");
+      } catch (error) {
+        setSaveError(error instanceof Error ? error.message : "The weigh-in could not be deleted.");
+      }
+    };
+    return weightHistoryOpen ? <ProfileCompositionHistory entries={entries} current={{weight: profile.currentWeight, muscleMass: profile.muscleMass, bodyFat: profile.bodyFat}} unit={unit} pendingAt={preview?.savedAt} error={saveError || undefined} onRemoveWeight={removeWeighIn} onClose={() => setWeightHistoryOpen(false)} /> : null;
+  };
+
+  const renderWeightSaveStatus = () => {
+    const changed = profile.currentWeight !== (JSON.parse(savedSnapshot) as SoundFitnessProfile).currentWeight;
+    return <div className="flex min-h-4 w-full items-center justify-center px-1">
+      {renderCompactWeightHistory()}
+      <p role="status" className="min-h-4 text-xs font-semibold text-cyan-100/75" style={{visibility: changed ? "visible" : "hidden"}}>Changes will be saved</p>
+    </div>;
   };
 
   const renderVitalStatisticsControls = () => {
@@ -10738,74 +11223,24 @@ export default function ProfileExperience({ supportSection, onPendingChange }: {
         data-profile-section="vital-statistics"
       >
         {renderGenderSelector()}
-        <div className="relative z-0 overflow-visible rounded-[24px] border border-blue-200/16 bg-[radial-gradient(circle_at_16%_0%,rgba(96,165,250,0.13),transparent_36%),rgba(15,23,42,0.58)] p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] transition focus-within:z-50 hover:z-50 hover:border-blue-200/26 hover:shadow-[0_0_28px_rgba(96,165,250,0.08),inset_0_1px_0_rgba(255,255,255,0.08)]">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <p className="text-xs font-black uppercase tracking-[0.12em] text-blue-100">
-                Birthday / Age
-              </p>
-              <InfoBubble label="Birthday">
-                Used to personalize recommendations and recovery estimates.
-              </InfoBubble>
+        <div className="flex w-full flex-col items-center justify-center gap-1 py-3">
+          <div data-profile-age-badge="true" className="flex min-w-28 flex-col items-center justify-center pt-3 text-center"><p className="text-[10px] font-black uppercase tracking-wider text-cyan-100/75">Age</p><div className="grid h-20 w-28 place-items-center" style={{background: "radial-gradient(ellipse at center,rgba(103,232,249,.3),rgba(59,130,246,.1) 45%,transparent 72%)"}}><p className="text-4xl font-black leading-none text-cyan-50 drop-shadow-[0_0_12px_#67e8f955]">{calculatedAge || "—"}</p></div></div>
+          <div className="relative mx-auto w-fit max-w-full px-11 text-center">
+            <div className="text-center"><p className="text-[10px] font-black uppercase tracking-wider text-blue-100/75">Birthday</p><p className="mt-1 text-lg font-black text-white">{profile.birthday ? `${birthdayMonthOptions.find(month => month.value === birthdayDraft.month)?.label || ""} ${Number.parseInt(birthdayDraft.day, 10)}, ${birthdayDraft.year}` : "Not set"}</p></div>
+            <button type="button" aria-label="Edit birthday" title="Edit birthday" aria-haspopup="dialog" className="absolute right-0 top-1/2 grid size-11 -translate-y-1/2 place-items-center text-cyan-200" onClick={() => setBirthdayEditorOpen(true)}><Pencil className="size-5" aria-hidden="true" /></button>
+          </div>
+          {birthdayEditorOpen && typeof document !== "undefined" && createPortal(<dialog ref={node => {if (node && !node.open) node.showModal();}} className="profile-location-dialog" aria-label="Edit birthday" onCancel={() => setBirthdayEditorOpen(false)} onClose={() => setBirthdayEditorOpen(false)}><div className="space-y-4 p-5" onPointerDown={event => event.stopPropagation()} onPointerUp={event => event.stopPropagation()}>
+            <header className="flex items-center justify-between gap-3"><h2 className="flex items-center gap-2 text-lg font-bold text-cyan-100"><Cake className="size-6" aria-hidden="true" />Birthday</h2><button type="button" className="min-h-11 px-2 text-cyan-100" onClick={() => setBirthdayEditorOpen(false)}>Done</button></header>
+            <div className="grid grid-cols-[1.05fr_.8fr_1fr] gap-2">
+              {([{key: "month", label: "Month", options: birthdayMonthOptions}, {key: "day", label: "Day", options: birthdayDayOptions}, {key: "year", label: "Year", options: birthdayYearOptions}] as const).map(field => <label key={field.key} className="min-w-0 space-y-1 text-sm text-slate-300">{field.label}<select aria-label={`Birthday ${field.key}`} className="block min-h-11 w-full rounded-lg border border-white/15 bg-slate-900 px-2 text-white" value={birthdayDraft[field.key]} onChange={event => updateBirthdayPart(field.key, event.target.value)}><option value="">{field.label}</option>{field.options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>)}
             </div>
-          </div>
-
-          <div className="mt-3 grid grid-cols-[1.05fr_0.8fr_1fr] gap-2">
-            <PremiumBirthdaySelect
-              ariaLabel="Birthday month"
-              label="Month"
-              onChange={(value) => updateBirthdayPart("month", value)}
-              options={birthdayMonthOptions}
-              placeholder="Month"
-              value={birthdayDraft.month}
-            />
-            <PremiumBirthdaySelect
-              ariaLabel="Birthday day"
-              label="Day"
-              onChange={(value) => updateBirthdayPart("day", value)}
-              options={birthdayDayOptions}
-              placeholder="Day"
-              value={birthdayDraft.day}
-            />
-            <PremiumBirthdaySelect
-              ariaLabel="Birthday year"
-              label="Year"
-              onChange={(value) => updateBirthdayPart("year", value)}
-              options={birthdayYearOptions}
-              placeholder="Year"
-              value={birthdayDraft.year}
-            />
-          </div>
-
-          <div className={profile.birthday && calculatedAge ? "mt-3 w-fit" : "hidden"}>
-            {profile.birthday && calculatedAge ? (
-              <div className="flex w-fit items-center gap-3">
-                <div>
-                  <p className="text-[10px] font-black uppercase tracking-[0.14em] text-blue-100/75">
-                    Birthday
-                  </p>
-                  <p className="mt-1 text-sm font-black text-white">
-                    {birthdayMonthOptions.find(
-                      (month) => month.value === birthdayDraft.month,
-                    )?.label || "Month"}{" "}
-                    {Number.parseInt(birthdayDraft.day, 10) || "--"},{" "}
-                    {birthdayDraft.year || "----"}
-                  </p>
-                </div>
-                <div data-profile-age-badge="true" className="w-fit shrink-0 rounded-2xl border border-cyan-200/18 bg-cyan-300/10 px-4 py-2 text-center">
-                  <p className="text-[10px] font-black uppercase tracking-[0.14em] text-cyan-100/75">
-                    Age
-                  </p>
-                  <p className="text-2xl font-black text-white">{calculatedAge}</p>
-                </div>
-              </div>
-            ) : null}
-          </div>
+          </div></dialog>, document.body)}
         </div>
-        <div className="grid min-w-0 gap-3">
+        <div className="profile-height-weight-controls grid min-w-0 gap-1">
         <MetricControl
           bare
           compact
+          dense
           color="steel"
           defaultValue={heightUnit === "cm" ? 173 : 68}
           helper="Height supports estimates and exercise setup context."
@@ -10818,33 +11253,20 @@ export default function ProfileExperience({ supportSection, onPendingChange }: {
           onChange={(value) => setProfileField("height", value)}
           showArrowControls
           showManualInput={false}
-          showRangeMarkers
           showSteppers={false}
           unit={heightUnit}
           value={getHeightControlValue(profile.height, heightUnit)}
         />
-        <MetricControl
-          bare
-          compact
-          color="cyan"
-          defaultValue={profile.appPersonalization.preferredUnitSystem === "kg" ? 82 : 180}
-          helper="Updates the same weight used by Support Signals."
-          helperMode="tooltip"
-          label="Current weight"
-          showManualInput={false}
-          showArrowControls
-          showSteppers={false}
-          min={profile.appPersonalization.preferredUnitSystem === "kg" ? 35 : 80}
-          max={profile.appPersonalization.preferredUnitSystem === "kg" ? 220 : 480}
+        <ProfileCompositionMetrics
+          key={`${profileGenerationRef.current}:${profile.appPersonalization.preferredUnitSystem}`}
+          currentWeight={profile.currentWeight}
+          muscleMass={profile.muscleMass}
+          bodyFat={profile.bodyFat}
+          gender={profile.gender}
           unit={profile.appPersonalization.preferredUnitSystem === "kg" ? "kg" : "lb"}
-          step={0.5}
-          value={profile.currentWeight}
-          onChange={value => setProfileField("currentWeight", value)}
+          onChange={(field, value) => setProfileField(field, value)}
         />
-        <section aria-label="Weight history" className="px-2">
-          <h3 className="text-sm font-bold text-cyan-100">Weight history</h3>
-          {renderCompactWeightHistory()}
-        </section>
+        {renderWeightSaveStatus()}
         </div>
       </div>
     );
@@ -11570,9 +11992,7 @@ export default function ProfileExperience({ supportSection, onPendingChange }: {
         <div className="relative z-0 overflow-visible rounded-[24px] border border-cyan-200/16 bg-[radial-gradient(circle_at_12%_0%,rgba(34,211,238,0.14),transparent_30%),rgba(15,23,42,0.62)] p-3 shadow-[0_0_44px_rgba(34,211,238,0.08)] md:p-3">
             <div className="grid gap-3 md:grid-cols-2">
               <div className="hidden">
-                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-cyan-100/75">
-                  Body Weight
-                </p>
+                <SectionEyebrow icon={<Scale aria-hidden="true" />}>Body Weight</SectionEyebrow>
                 <p className="mt-2 text-4xl font-black text-white">
                   {profile.currentWeight
                     ? `${getNumberFromProfileValue(profile.currentWeight, 0)} ${weightUnit}`
@@ -11582,7 +12002,7 @@ export default function ProfileExperience({ supportSection, onPendingChange }: {
                   Trend: {profile.bodyStatus.weightTrend}
                 </p>
               </div>
-              <div className="md:col-span-2">{renderBodyMetricOrbiter()}</div>
+              <div className="md:col-span-2">{renderBodyMetricOrbiter()}{bodyMetricOrbiterItems[activeBodyMetricOrbiterIndex]?.id === "currentWeight" && renderWeightSaveStatus()}</div>
             </div>
 
             <div className="mt-3 grid items-stretch gap-3 xl:grid-cols-[minmax(230px,0.78fr)_minmax(0,1.22fr)]">
@@ -12330,15 +12750,28 @@ export default function ProfileExperience({ supportSection, onPendingChange }: {
     );
   };
 
-  const renderTrainingLocationQuestions = () => <TrainingLocationPicker selected={profile.trainingLocations} names={profile.trainingLocationNames} commuteMinutes={profile.trainingLocationCommuteMinutes} appearances={profile.trainingLocationAppearance}
+  const renderTrainingLocationQuestions = () => <TrainingLocationPicker availability={profile.trainingLocationAvailability} onAvailability={(location,hours)=>setProfile(current=>({...current,trainingLocationAvailability:{...current.trainingLocationAvailability,[location]:hours}}))} selected={[...profile.trainingLocations, ...(profile.additionalTrainingLocations || []).map(location => location.id)]} locationTypes={Object.fromEntries((profile.additionalTrainingLocations || []).map(location => [location.id, location.type]))} names={profile.trainingLocationNames} commuteMinutes={profile.trainingLocationCommuteMinutes} appearances={profile.trainingLocationAppearance}
     onAppearance={(location, appearance) => setProfile(current => ({...current, trainingLocationAppearance: {...current.trainingLocationAppearance, [location]: appearance}}))}
-    onAdd={location => togglePreferenceSelection("trainingLocations", "trainingLocation", location)}
-    onRemove={location => togglePreferenceSelection("trainingLocations", "trainingLocation", location)}
+    onAdd={location => {
+      if (!profile.trainingLocations.includes(location)) {
+        setProfile(current => ({...current, trainingLocations: [...current.trainingLocations, location], trainingLocation: current.trainingLocation || location}));
+        return location;
+      }
+      const key = `${location}-${crypto.randomUUID()}`;
+      setProfile(current => ({...current, additionalTrainingLocations: [...(current.additionalTrainingLocations || []), {id: key, type: location}]}));
+      return key;
+    }}
+    onRemove={location => {
+      if ((profile.additionalTrainingLocations || []).some(item => item.id === location)) setProfile(current => ({...current, additionalTrainingLocations: (current.additionalTrainingLocations || []).filter(item => item.id !== location)}));
+      else togglePreferenceSelection("trainingLocations", "trainingLocation", location);
+    }}
     onName={(location, name) => setProfile(current => ({ ...current, trainingLocationNames: { ...current.trainingLocationNames, [location]: name } }))}
     onCommute={(location, minutes) => setProfile(current => ({ ...current, trainingLocationCommuteMinutes: { ...current.trainingLocationCommuteMinutes, [location]: minutes } }))}
     renderEquipment={location => <LocationEquipmentPicker key={location}
       selected={profile.trainingLocationEquipment?.[location] ?? (location === "Home" ? profile.availableEquipment : [])}
       notes={profile.trainingLocationEquipmentNotes?.[location] || {}}
+      details={profile.trainingLocationEquipmentDetails?.[location] || {}}
+      onDetails={(equipment, value) => setProfile(current => ({...current, trainingLocationEquipmentDetails: {...current.trainingLocationEquipmentDetails, [location]: {...current.trainingLocationEquipmentDetails?.[location], [equipment]: value}}}))}
       onToggle={equipment => setProfile(current => {
         const previous = current.trainingLocationEquipment?.[location] ?? (location === "Home" ? current.availableEquipment : []);
         const next = toggleArrayValue(previous, equipment);
@@ -12509,7 +12942,7 @@ export default function ProfileExperience({ supportSection, onPendingChange }: {
                 }
                 options={compactTrainingLocationOptions}
                 selected={profile.trainingLocations}
-                title="Training Locations"
+                title="Training Locations & Availability"
                 variant="bold"
               />
               <CompactMultiSelectGrid
@@ -12544,31 +12977,26 @@ export default function ProfileExperience({ supportSection, onPendingChange }: {
       Athletic: {
         accent: "from-orange-300/34 via-red-500/16 to-slate-950",
         icon: "trophy",
-        label: "Athletic",
+        label: "Sports Performance",
         tone: "orange",
       },
-      "Beginner Friendly": {
-        accent: "from-cyan-300/32 via-blue-500/15 to-slate-950",
-        icon: "sprout",
-        label: "Beginner",
-        tone: "cyan",
-      },
+
       Calisthenics: {
         accent: "from-emerald-300/32 via-cyan-500/15 to-slate-950",
         icon: "calisthenics",
-        label: "Bodyweight",
+        label: "Calisthenics",
         tone: "bodyweight",
       },
       Conditioning: {
         accent: "from-red-300/32 via-orange-500/16 to-slate-950",
         icon: "heart-pulse",
-        label: "Condition",
+        label: "Conditioning",
         tone: "redOrange",
       },
       "Heavy Strength": {
         accent: "from-blue-300/34 via-cyan-500/16 to-slate-950",
         icon: "dumbbell",
-        label: "Strength",
+        label: "Strength Training",
         tone: "electric",
       },
       "Low Impact": {
@@ -12580,15 +13008,23 @@ export default function ProfileExperience({ supportSection, onPendingChange }: {
       "Mobility First": {
         accent: "from-emerald-300/32 via-teal-500/15 to-slate-950",
         icon: "stretch",
-        label: "Mobility",
+        label: "Mobility / Yoga",
         tone: "green",
       },
       "Muscle Building": {
         accent: "from-red-300/32 via-orange-500/16 to-slate-950",
         icon: "muscle",
-        label: "Muscle",
+        label: "Muscle Building",
         tone: "redOrange",
       },
+      "Olympic Lifting": {accent: "from-cyan-200/28 via-slate-300/13 to-slate-950", icon: "medal", label: "Olympic Lifting", tone: "cyanSteel"},
+      Powerlifting: {accent: "from-slate-200/26 via-blue-500/14 to-slate-950", icon: "plates", label: "Powerlifting", tone: "steel"},
+      Running: {accent: "from-lime-300/25 via-emerald-500/13 to-slate-950", icon: "runner", label: "Running", tone: "lime"},
+      "CrossFit/HIIT": {accent: "from-rose-300/28 via-orange-500/14 to-slate-950", icon: "intervals", label: "CrossFit / HIIT", tone: "rose"},
+      "Rehab/Correctives": {accent: "from-teal-300/26 via-violet-500/13 to-slate-950", icon: "bandage", label: "Rehab / Correctives", tone: "tealViolet"},
+      "Circuit Training": {accent: "from-amber-300/25 via-orange-500/13 to-slate-950", icon: "repeat", label: "Circuit Training", tone: "amber"},
+      Cycling: {accent: "from-sky-300/25 via-blue-500/13 to-slate-950", icon: "bicycle", label: "Cycling", tone: "cyan"},
+      Pilates: {accent: "from-violet-300/25 via-purple-500/13 to-slate-950", icon: "leaf", label: "Pilates", tone: "purple"},
     };
 
     return (
@@ -12597,7 +13033,8 @@ export default function ProfileExperience({ supportSection, onPendingChange }: {
         title="How this member likes to train"
         subtitle="Style choices should influence exercise defaults, plan tone, intensity, and substitutions."
       >
-        <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-6 xl:grid-cols-8">
+        <div className="space-y-4">
+        <ProfileSelectionRail label="Preferred Training Style" highlightRequest={trainingStyleHighlightRequest}>
           {trainingStyleOptions.map((style) => {
             const active = profile.trainingStyles.includes(style.id);
             const visual = trainingStyleVisuals[style.id] || {
@@ -12620,6 +13057,18 @@ export default function ProfileExperience({ supportSection, onPendingChange }: {
               />
             );
           })}
+        </ProfileSelectionRail>
+        <ul className="grid w-full justify-center gap-1" style={{gridTemplateColumns: `repeat(${Math.max(1, trainingStyleOptions.filter(style => profile.trainingStyles.includes(style.id)).length)}, minmax(0, 40px))`}} aria-label="Selected training styles">
+          {trainingStyleOptions.filter(style => profile.trainingStyles.includes(style.id)).map(style => {
+            const visual = trainingStyleVisuals[style.id];
+            const color = ({"Heavy Strength": "#60a5fa", "Muscle Building": "#fb7185", Athletic: "#fb923c", Calisthenics: "#34d399", "Mobility First": "#2dd4bf", Conditioning: "#f87171", "Olympic Lifting": "#67e8f9", Powerlifting: "#a5b4fc", Running: "#a3e635", "CrossFit/HIIT": "#fb7185", "Rehab/Correctives": "#c084fc", "Circuit Training": "#fbbf24", Cycling: "#38bdf8", Pilates: "#c4b5fd"} as Record<string, string>)[style.id] || "#67e8f9";
+            return <li key={style.id} className="min-w-0"><button type="button" aria-label={`Show ${style.id} card`} title={style.id} className="grid aspect-square w-full place-items-center rounded-full border focus-visible:outline-2 focus-visible:outline-offset-2" style={{color, borderColor: `${color}99`, background: `radial-gradient(circle at 35% 20%, ${color}55, ${color}18 70%)`, boxShadow: `inset 0 1px 0 #ffffff33, 0 2px 5px #0004, 0 0 10px ${color}20`}} onPointerDown={event => event.stopPropagation()} onPointerUp={event => event.stopPropagation()} onClick={event => {event.stopPropagation(); setTrainingStyleHighlightRequest({index: trainingStyleOptions.findIndex(option => option.id === style.id)});}}><span aria-hidden="true" className="inline-flex aspect-square w-[65%] items-center justify-center [&_svg]:h-full [&_svg]:w-full"><SelectorIcon name={visual?.icon || "activity"} /></span></button></li>;
+          })}
+        </ul>
+        <label className="mx-auto flex w-fit cursor-pointer items-center gap-2.5 text-sm font-semibold text-teal-100">
+          <input type="checkbox" checked={profile.trainingStyles.includes("Low Impact")} onChange={() => toggleProfileArray("trainingStyles", "Low Impact")} className="h-4 w-4 accent-teal-400" />
+          Low impact
+        </label>
         </div>
       </Panel>
     );
@@ -12874,33 +13323,15 @@ export default function ProfileExperience({ supportSection, onPendingChange }: {
   };
 
   const renderSpecialCircumstances = () => <SpecialCircumstancePicker
+    noCircumstances={profile.noSpecialCircumstances || false}
+    onNoCircumstances={value => setProfile(current => ({...current, noSpecialCircumstances: value, ...(value ? {specialCircumstances: []} : {})}))}
+    bodyModel={getBodyModelFromProfile(profile)}
     selected={profile.specialCircumstances}
     onToggle={toggleSpecialCircumstance}
     onUpdate={updateSpecialCircumstance}
   />;
 
-  const renderNutrition = () => (
-    <div className="space-y-4" data-profile-dietary-restrictions="true">
-      <p className="text-sm font-semibold text-slate-300">Do you have any dietary restrictions?</p>
-      <ProfileSelectionRail label="Dietary restrictions">
-        {[
-          { label: "No restrictions", value: "No dietary restrictions", icon: "circle-dot" },
-          { label: "Food allergies", value: "Food allergies", icon: "shield" },
-          { label: "Gluten-free", value: "Gluten-free", icon: "gluten-free" },
-          { label: "Dairy-free", value: "Dairy-free", icon: "dairy-free" },
-          { label: "Vegetarian", value: "Vegetarian", icon: "salad" },
-          { label: "Vegan", value: "Vegan", icon: "leaf" },
-          { label: "Religious / cultural", value: "Religious / cultural", icon: "heart-handshake" },
-          { label: "Other", value: "Other dietary restrictions", icon: "more-horizontal" },
-        ].map(option => <CompactSelectableCard key={option.value} className="w-28 shrink-0" accent="from-emerald-300/25 via-teal-500/10 to-slate-950" icon={<SelectorIcon name={option.icon as SelectorIconName} />} label={option.label} selected={profile.nutritionDirection.dietPreferences.includes(option.value)} onClick={() => {
-          const current = profile.nutritionDirection.dietPreferences;
-          const restrictionValues = ["No dietary restrictions", "Food allergies", "Gluten-free", "Dairy-free", "Vegetarian", "Vegan", "Religious / cultural", "Other dietary restrictions"];
-          const next = current.includes(option.value) ? current.filter(value => value !== option.value) : option.value === "No dietary restrictions" ? [...current.filter(value => !restrictionValues.includes(value)), option.value] : [...current.filter(value => value !== "No dietary restrictions"), option.value];
-          updateNutrition("dietPreferences", next);
-        }} />)}
-      </ProfileSelectionRail>
-    </div>
-  );
+  const renderNutrition = () => <DietaryRestrictionPicker value={profile.nutritionDirection} onChange={nutritionDirection => setProfile(current => ({...current, nutritionDirection}))} />;
 
   const renderFastingPeriods = () => <FastingPeriodPicker value={profile.nutritionDirection} onChange={nutritionDirection => setProfile(current => ({...current, nutritionDirection}))} />;
   const renderLifestyle = () => (
@@ -12914,6 +13345,7 @@ export default function ProfileExperience({ supportSection, onPendingChange }: {
         <ProfileTimeWindow label="Sleep Window" onWeeklyHoursChange={updater => updateWeeklyLifestyleHours("sleepHours", updater)} weeklyHours={profile.lifestyleConstraints.sleepHours} value={profile.lifestyleConstraints.sleepWindow} previousEntry={profile.lifestyleConstraints.sleepWindowNotes} />
         <div className="profile-family-schedules space-y-4">
           <ProfileTimeWindow label="Childcare" value="" weeklyHours={profile.lifestyleConstraints.childcareHours} onWeeklyHoursChange={updater => updateWeeklyLifestyleHours("childcareHours", updater)} />
+          {!profile.lifestyleConstraints.childcareHours?.length && <label className="flex items-center justify-center gap-2 text-sm font-semibold text-cyan-100"><input type="checkbox" checked={profile.noChildcareObligations || false} onChange={event=>setProfileField("noChildcareObligations",event.target.checked)} />No childcare obligations</label>}
         </div>
       </div>
 
@@ -12921,6 +13353,34 @@ export default function ProfileExperience({ supportSection, onPendingChange }: {
     </Panel>
   );
 
+  const renderBenchmarkTargets = () => {
+    const keys:Record<string,string>={benchTarget:"bench-press",squatTarget:"squat",deadliftTarget:"deadlift"};
+    const number=(value:string)=>{
+      const match=value.match(/^\s*(\d+(?:\.\d+)?)/);
+      return match ? String(/\bkg\b/i.test(value)?Math.round(Number(match[1])*2.2046226218*10)/10:Number(match[1])) : "0";
+    };
+    const values:Partial<GoalState>={};
+    for(const [key,id] of Object.entries(keys)) {
+      const item=profile.benchmarks.find(item=>item.id===id);
+      (values as Record<string,unknown>)[key]=number(item?.current || "");
+      (values as Record<string,unknown>)[`${key}Reps`]=item?.reps || "10";
+    }
+    values.additionalTargets=profile.benchmarks.filter(item=>exerciseTargetCatalog.some(def=>def.id===item.id) && Boolean(item.current)).map(item=>({id:item.id,value:number(item.current),reps:item.reps || "10"}));
+    return <div className="w-full"><GoalDailyTargetRail benchmark benchmarkHistory={applyBenchmarkEdits(withProfileBenchmarks(benchmarkHistory,profile as unknown as Record<string,unknown>),profile.benchmarkHistoryEdits)} onBenchmarkEdit={(id,row,edit)=>setProfile(current=>({...current,benchmarkHistoryEdits:{...current.benchmarkHistoryEdits,[`${id}:${row.sessionId}`]:edit}}))} goals={values} onChange={(key,value)=>{
+      const base=String(key).replace(/Reps$/,"");const id=keys[base];if(!id)return;
+      setProfile(current=>({...current,...(Number(value)>0?{noBenchmarks:false}:{}),benchmarks:current.benchmarks.map(item=>item.id===id?{...item,...(String(key).endsWith("Reps")?{reps:value}:{current:`${value} lb`,dateTested:localDate(new Date())})}:item)}));
+    }} onAdditionalChange={targets=>setProfile(current=>{
+      const retained=current.benchmarks.filter(item=>!exerciseTargetCatalog.some(def=>def.id===item.id));
+      const extras=targets.map(target=>{
+        const def=exerciseTargetCatalog.find(item=>item.id===target.id)!;
+        const old=current.benchmarks.find(item=>item.id===target.id);
+        return {...old,id:target.id,label:def.label,current:`${target.value} ${def.unit}`,reps:target.reps || "10",dateTested:localDate(new Date()),goal:old?.goal || "",confidence:old?.confidence || "Low" as const,linkedPattern:old?.linkedPattern || "",recommendedFocus:old?.recommendedFocus || ""};
+      });return {...current,...(targets.some(target=>Number(target.value)>0)?{noBenchmarks:false}:{}),benchmarks:[...retained,...extras]};
+    })}/>{!profile.benchmarks.some(item=>Number.parseFloat(item.current)>0) && <label className="mt-3 flex items-center justify-center gap-2 text-sm font-semibold text-emerald-100"><input type="checkbox" checked={profile.noBenchmarks || false} onChange={event=>{
+      const checked=event.target.checked;
+      setProfile(current=>({...current,noBenchmarks:checked,...(checked?{benchmarks:current.benchmarks.map(item=>({...item,current:"",reps:"",dateTested:""}))}:{})}));
+    }}/>No benchmarks recorded</label>}</div>;
+  };
   const renderBenchmarks = () => {
     const trackedBenchmarks = profile.benchmarks.filter((benchmark) =>
       [benchmark.current, benchmark.goal, benchmark.dateTested].some(
@@ -13997,12 +14457,12 @@ export default function ProfileExperience({ supportSection, onPendingChange }: {
     const overviewQuestions = [
       { id: "gender", label: "Gender", icon: "user", value: profile.gender, content: vitalQuestions[0] },
       { id: "birthday", label: "Birthday / Age", icon: "calendar-clock", value: profile.birthday, content: vitalQuestions[1] },
-      { id: "height", label: "Height & Weight", icon: "ruler", value: profile.height && profile.currentWeight, content: vitalQuestions[2] },
+      { id: "height", label: "Composition", icon: "ruler", value: profile.height && profile.currentWeight, content: vitalQuestions[2] },
       { id: "work", label: "Work + Occupation", icon: "briefcase", value: profile.occupation && (profile.lifestyleConstraints.workHours?.length || profile.lifestyleConstraints.workSchedule) ? "complete" : "", content: <div className="profile-work-combined space-y-5"><Fragment key="occupation">{occupationQuestions[0]}</Fragment><Fragment key="work-schedule">{lifestyleQuestions[0]}</Fragment></div> },
       { id: "sleep", label: "Sleep Window", icon: "moon", value: profile.lifestyleConstraints.sleepHours?.length || profile.lifestyleConstraints.sleepWindow, content: lifestyleQuestions[1] },
-      { id: "family", label: "Children + Family", icon: "baby", value: profile.lifestyleConstraints.childcareHours?.length, content: lifestyleQuestions[2] },
-      { id: "location", label: "Location + Phone", icon: "compass", value: profile.state && profile.city && profile.phone ? "complete" : "", content: <div className="space-y-4"><div className="grid gap-4 sm:grid-cols-2">{locationQuestions}</div>{contactQuestions[1]}</div> },
-      { id: "emergency", label: "Emergency Contact", icon: "heart-handshake", value: profile.emergencyContactName && profile.emergencyContactPhone ? "complete" : "", content: <div className="grid gap-4 sm:grid-cols-2">{contactQuestions[2]}{contactQuestions[3]}</div> },
+      { id: "family", label: "Children + Family", icon: "baby", value: profile.noChildcareObligations || profile.lifestyleConstraints.childcareHours?.length, content: lifestyleQuestions[2] },
+      { id: "location", label: "Location + Phone", icon: "compass", value: profile.preferNotToAnswerContact || profile.state && profile.city && profile.phone ? "complete" : "", content: <div className="space-y-3"><div className="grid min-w-0 grid-cols-2 gap-3">{locationQuestions}</div>{contactQuestions[1]}<label className="flex items-center justify-center gap-2 text-sm font-semibold text-cyan-100"><input type="checkbox" checked={profile.preferNotToAnswerContact || false} onChange={event=>setProfileField("preferNotToAnswerContact",event.target.checked)} />Prefer not to answer</label></div> },
+      { id: "emergency", label: "Emergency Contact", icon: "heart-handshake", value: profile.noEmergencyContact || profile.emergencyContactName && profile.emergencyContactPhone ? "complete" : "", content: <div className="space-y-3"><div className="grid gap-4 sm:grid-cols-2">{contactQuestions[2]}{contactQuestions[3]}</div>{!(profile.emergencyContactName?.trim() || profile.emergencyContactPhone?.trim()) && <label className="flex items-center justify-center gap-2 text-sm font-semibold text-cyan-100"><input type="checkbox" checked={profile.noEmergencyContact || false} onChange={event=>setProfileField("noEmergencyContact",event.target.checked)} />No emergency contact</label>}</div> },
     ];
     const overviewCards: ProfileOrbiterCard[] = overviewQuestions.map(question => ({
       label: question.label, targetId: `overview-question-${question.id}`, tab: "overview", icon: question.icon as SelectorIconName,
@@ -14021,9 +14481,10 @@ export default function ProfileExperience({ supportSection, onPendingChange }: {
       return { id: `field-${index}`, label: props.label || props.title || "Training context", icon: ["progression", "calendar-clock", "medal"][index] || "user", value: props.value ?? props.selected, content };
     });
     readinessQuestions.push(
-      { id: "training-style", label: "Training Style", icon: "dumbbell", value: profile.trainingStyles, content: childNodes(renderTrainingStyle())[0] },
-      { id: "previous-coaching", label: "Previous Coaching", icon: "users", value: profile.previousCoaching, content: <PreviousCoachingPicker selected={profile.previousCoaching} notes={profile.previousCoachingNotes || {}} onToggle={value => toggleProfileArray("previousCoaching", value)} onNote={(value, note) => setProfile(current => ({...current, previousCoachingNotes: {...current.previousCoachingNotes, [value]: note}}))} /> },
-      { id: "training-locations", label: "Training Locations", icon: "building", value: profile.trainingLocations.length && profile.trainingLocations.every(location => profile.trainingLocationNames?.[location]?.trim()) ? "complete" : "", content: renderTrainingLocationQuestions() },
+      { id: "training-style", label: "Preferred Training Style", icon: "dumbbell", value: profile.trainingStyles, content: childNodes(renderTrainingStyle())[0] },
+      { id: "previous-coaching", label: "Previous Experience with Coaching", icon: "users", value: profile.previousCoaching.filter(value => previousCoachingOptions.some(option => option.title === value)), content: <PreviousCoachingPicker selected={profile.previousCoaching} notes={profile.previousCoachingNotes || {}} experiences={profile.previousCoachingExperiences || {}} onExperiences={(type, entries) => setProfile(current => ({...current, previousCoachingExperiences: {...current.previousCoachingExperiences, [type]: entries}}))} onToggle={value => setProfile(current => ({...current, previousCoaching: value === "No previous coaching" ? current.previousCoaching.includes(value) ? [] : [value] : toggleArrayValue(current.previousCoaching.filter(item => item !== "No previous coaching"), value)}))} onNote={(value, note) => setProfile(current => ({...current, previousCoachingNotes: {...current.previousCoachingNotes, [value]: note}}))} /> },
+      { id: "benchmarks", label: "Benchmarks", icon: "dumbbell", value: profile.noBenchmarks || profile.benchmarks.some(item=>Number.parseFloat(item.current)>0), content: renderBenchmarkTargets() },
+      { id: "training-locations", label: "Training Locations & Availability", icon: "building", value: [...profile.trainingLocations, ...(profile.additionalTrainingLocations || []).map(location => location.id)], content: renderTrainingLocationQuestions() },
       { id: "regressions", label: "Areas to go easy on", icon: "shield", value: profile.trainingRegressions?.noAreasOfConcern ? ["No areas of concern"] : profile.trainingRegressions?.areas || [], content: <TrainingRegressionsPicker bodyModel={getBodyModelFromProfile(profile)} value={profile.trainingRegressions || {areas: [], movements: [], adjustments: []}} onChange={value => setProfileField("trainingRegressions", value)} /> },
       { id: "avoid-movements", label: "Movements to avoid", icon: "calisthenics", value: profile.trainingRegressions?.movements || [], content: <TrainingAdjustmentChoices kind="movements" selected={profile.trainingRegressions?.movements || []} onChange={movements => setProfile(current => ({...current, trainingRegressions: {...(current.trainingRegressions || {areas: [], movements: [], adjustments: []}), movements}}))} /> },
       { id: "preferred-adjustments", label: "Preferred adjustments", icon: "settings", value: profile.trainingRegressions?.adjustments || [], content: <TrainingAdjustmentChoices kind="adjustments" selected={profile.trainingRegressions?.adjustments || []} onChange={adjustments => setProfile(current => ({...current, trainingRegressions: {...(current.trainingRegressions || {areas: [], movements: [], adjustments: []}), adjustments}}))} /> },
@@ -14055,17 +14516,21 @@ export default function ProfileExperience({ supportSection, onPendingChange }: {
         "Strict plan": "clipboard-list", "Flexible plan": "shuffle", "Auto-adjust missed days": "calendar-clock", "Coach decides": "users",
         lbs: "scale", kg: "scale",
       };
+      const selectedValue = label === "Exercise Variety" && props.value === "Keep main lifts stable" ? "Low variety" : props.value;
+      const choiceOptions = label === "Exercise Variety" ? props.options?.filter(option => option !== "Keep main lifts stable") : props.options;
+      const explanation = coachingPreferenceAnswers[label]?.[String(selectedValue)];
       const answer = label === "Preferred Cardio Methods" ? <CardioMethodPicker selected={profile.cardioPreferences} details={profile.cardioMethodDetails || {}} defaultUnit={profile.appPersonalization.preferredUnitSystem === "kg" ? "km" : "mi"} onToggle={value => togglePreferenceSelection("cardioPreferences", "cardioPreference", value)} onDetail={(method, detail) => setProfile(current => ({...current, cardioMethodDetails: {...current.cardioMethodDetails, [method]: detail}}))} /> : props.options && props.onChange ? (
         <div className="space-y-3" data-profile-coach-choices="true">
           <p className="text-xs font-black uppercase tracking-wide text-violet-100">{label}</p>
-          {props.helper && <p className="text-sm leading-relaxed text-slate-300">{props.helper}</p>}
+          {props.helper && !coachingPreferenceAnswers[label] && <p className="text-sm leading-relaxed text-slate-300">{props.helper}</p>}
           <ProfileSelectionRail label={label}>
-            {props.options.map(option => <CompactSelectableCard key={option} ariaLabel={`${label}: ${option}`} accent="from-violet-300/25 via-indigo-500/10 to-slate-950" tone="purple" icon={<SelectorIcon name={choiceIcons[option] || "clipboard-list"} />} label={option} selected={props.value === option} onClick={() => props.onChange?.(option)} />)}
+            {choiceOptions?.map(option => <CompactSelectableCard key={option} ariaLabel={`${label}: ${option}`} accent="from-violet-300/25 via-indigo-500/10 to-slate-950" tone="purple" icon={<SelectorIcon name={choiceIcons[option] || "clipboard-list"} />} label={option} selected={selectedValue === option} onClick={() => props.onChange?.(option)} />)}
           </ProfileSelectionRail>
+          {explanation && <p aria-live="polite" className="mx-auto max-w-xl px-2 text-center text-sm font-bold leading-relaxed text-violet-100"><strong className="mb-1 block font-black text-violet-300 underline underline-offset-4">{String(selectedValue)}</strong><span className="block">{explanation}</span></p>}
         </div>
       ) : content;
       return { id: `coach-question-${index}`, label, content: answer, value: props.value ?? props.selected ?? props["aria-pressed"] };
-    }).filter(question => ["Intensity Preference", "Coaching Tone", "Exercise Variety", "Strict vs Flexible", "Cardio Priority", "Mobility Priority", "Preferred Split", "Preferred Cardio Methods", "Preferred Unit System"].includes(question.label));
+    }).filter(question => ["Intensity Preference", "Coaching Tone", "Exercise Variety", "Cardio Priority", "Mobility Priority", "Preferred Cardio Methods"].includes(question.label));
     const coachQuestionIcons: Record<string, SelectorIconName> = {
       "Intensity Preference": "intensity", "Coaching Tone": "heart-handshake",
       "Exercise Variety": "shuffle", "Strict vs Flexible": "clipboard-list",
@@ -14079,12 +14544,15 @@ export default function ProfileExperience({ supportSection, onPendingChange }: {
       helper: "Your coaching and app preferences", references: [], stat: isProfileFieldComplete(question.value) ? "Completed" : "Not completed",
       tone: "border-violet-200/24 bg-violet-300/10 text-violet-100",
     }));
+    const questionCompletion = new Map(Object.values(profileQuestionRows(profile)).flat().map(question => [question.label, question.complete]));
     const profileCardRows = tabs
       .map((tab, index) => {
         const cards = (tab.id === "overview" ? overviewCards : tab.id === "readiness" ? readinessCards : tab.id === "coachApp" ? coachCards : profileOrbitCards)
           .filter((card) => card.tab === tab.id && !["my-body", "measurements", "readiness-section", "benchmarks", "occupation-activity"].includes(card.targetId))
           .map((card) => ({
             ...card,
+            completion: questionCompletion.has(card.label) ? (questionCompletion.get(card.label) ? 100 : 0) : card.completion,
+            stat: questionCompletion.has(card.label) ? (questionCompletion.get(card.label) ? "Completed" : "Not completed") : card.stat,
             expandsToFullCard: true,
             tone: profileRowToneByTab[tab.id] || card.tone,
           }));
@@ -15326,9 +15794,7 @@ export default function ProfileExperience({ supportSection, onPendingChange }: {
                             src={profileAvatar}
                           />
                           <div className="min-w-0">
-                            <p className="text-[10px] font-black uppercase tracking-[0.22em] text-amber-100">
-                              Profile Reward Hub
-                            </p>
+                            <SectionEyebrow icon={<Medal aria-hidden="true" />}>Profile Reward Hub</SectionEyebrow>
                             <p className="mt-1 truncate text-xl font-black text-white">
                               {identityDisplayName}
                             </p>
@@ -15838,7 +16304,7 @@ export default function ProfileExperience({ supportSection, onPendingChange }: {
             expanded
               ? `w-[min(92vw,980px)] gap-2 border-cyan-100/24 px-4 ${showCardIndicator ? indicator?.tabId === "overview" ? "pb-20 pt-3" : "pb-11 pt-3" : "py-3"} sm:grid-cols-[minmax(0,1fr)_minmax(0,28rem)_minmax(0,1fr)] sm:items-center sm:gap-4`
               : "w-[min(76vw,280px)] border-white/12 px-4 py-2.5 opacity-80"
-          } ${lifted ? "-translate-y-3" : ""} ${className}`}
+          } ${lifted && !activeIndicatorCard ? "-translate-y-3" : ""} ${className}`}
         >
           <span
             aria-hidden="true"
@@ -15871,18 +16337,21 @@ export default function ProfileExperience({ supportSection, onPendingChange }: {
           >
             {activeIndicatorCard ? (
               <>
-                <p
-                  className="mx-auto w-full max-w-[calc(100%-7rem)] whitespace-normal text-[9px] font-black uppercase leading-3 tracking-[0.14em] sm:max-w-none sm:whitespace-nowrap sm:tracking-[0.18em]"
+                <SectionEyebrow
+                  className={heroStyles.questionEyebrow}
+                  icon={<SelectorIcon name={activeIndicatorCard.icon} />}
                   style={{ color: `rgba(${activeCardAccent.rgb}, 0.78)` }}
                 >
                   {meta.title}
-                </p>
+                </SectionEyebrow>
                 <h2
-                  className="mt-0.5 text-xl font-black leading-tight drop-shadow-[0_0_14px_rgba(103,232,249,0.22)] sm:text-2xl"
-                  style={{ "--profile-title-accent": activeCardAccent.color } as CSSProperties}
+                  className="relative mt-0.5 w-full px-9 text-xl font-black leading-tight drop-shadow-[0_0_14px_rgba(103,232,249,0.22)] sm:text-2xl"
+                  style={{ "--profile-title-accent": activeCardAccent.color, ...(activeIndicatorCard.label === "Previous Experience with Coaching" ? {fontSize:"clamp(16px,3.8vw,21px)",lineHeight:1.12} : {}) } as CSSProperties}
                 >
                   {activeIndicatorCard.label}
+                  {activeIndicatorCard.label === "Composition" && <button type="button" className={heroStyles.compositionTitleInfo} aria-label="Composition information and histories" aria-haspopup="dialog" onClick={() => setWeightHistoryOpen(true)}><Info size={18} aria-hidden="true" /></button>}
                 </h2>
+                {questionInfoHelp[activeIndicatorCard.label] && <span className={heroStyles.questionTitleInfo}><FloatingInfoBubble label={`${activeIndicatorCard.label} information`}>{questionInfoHelp[activeIndicatorCard.label].content}</FloatingInfoBubble></span>}
               </>
             ) : (
               <p
@@ -16053,7 +16522,7 @@ export default function ProfileExperience({ supportSection, onPendingChange }: {
                 <div className="grid gap-2" aria-label="Your profile overview">
                   {profileCardRows.map(row => <button key={row.tab.id} type="button" onClick={() => setProfileOrbiterRow(row.rowIndex)} className="group relative isolate flex min-h-16 min-w-0 items-center overflow-hidden rounded-xl border border-white/10 bg-white/[0.04] px-3 py-3 text-left hover:bg-white/10 focus-visible:outline focus-visible:outline-cyan-200">
                     <span aria-hidden="true" className="pointer-events-none absolute -right-2 top-1/2 -z-10 -translate-y-1/2 text-cyan-200 opacity-20 transition-opacity group-hover:opacity-30"><SelectorIcon name={profileRowIconByTab[row.tab.id] || "circle-dot"} className="h-20 w-20" /></span>
-                    <span className="min-w-0 flex-1 pr-2"><span className="block text-[10px] font-black leading-tight text-slate-100">{row.title}</span><span className="mt-1 block text-[9px] leading-tight text-cyan-100">{["overview", "readiness"].includes(row.tab.id) ? `${row.cards.filter(card => card.completion === 100).length} of ${row.cards.length} answered` : row.cards.slice(0, 2).map(card => card.stat).join(" · ")}</span></span><span aria-hidden="true" className="shrink-0 text-cyan-200">›</span>
+                    <span className="min-w-0 flex-1 pr-2"><span className="block text-[10px] font-black leading-tight text-slate-100">{row.title}</span><span className="mt-1 block text-[9px] leading-tight text-cyan-100">{`${row.cards.filter(card => card.completion === 100).length} of ${row.cards.length} answered`}</span></span><span aria-hidden="true" className="shrink-0 text-cyan-200">›</span>
                   </button>)}
                 </div>
               )}
@@ -16087,6 +16556,20 @@ export default function ProfileExperience({ supportSection, onPendingChange }: {
                 (activeCardIndex - 1 + cardRow.cards.length) % cardRow.cards.length;
               const nextQuestionIndex =
                 (activeCardIndex + 1) % cardRow.cards.length;
+              const previousQuestionRow = [...profileCardRows].reverse().find(row => row.rowIndex < cardRow.rowIndex && row.cards.length > 0);
+              const continuesToPreviousRow = activeCardIndex === 0 && Boolean(previousQuestionRow);
+              const showPreviousQuestion = () => {
+                if (continuesToPreviousRow && previousQuestionRow) openProfileOrbiterFullCard(previousQuestionRow.tab.id, previousQuestionRow.cards.length - 1);
+                else openProfileOrbiterFullCard(cardRow.tab.id, previousQuestionIndex);
+              };
+              const nextQuestionRow = profileCardRows.find(row => row.rowIndex > cardRow.rowIndex && row.cards.length > 0);
+              const continuesToNextRow = activeCardIndex === cardRow.cards.length - 1 && Boolean(nextQuestionRow);
+              const continuesToGoals = activeCardIndex === cardRow.cards.length - 1 && !nextQuestionRow;
+              const showNextQuestion = () => {
+                if (continuesToGoals) setProfileOrbiterRow(goalsProceedRow);
+                else if (continuesToNextRow && nextQuestionRow) openProfileOrbiterFullCard(nextQuestionRow.tab.id, 0);
+                else openProfileOrbiterFullCard(cardRow.tab.id, nextQuestionIndex);
+              };
 
               return (
                 <section
@@ -16113,14 +16596,9 @@ export default function ProfileExperience({ supportSection, onPendingChange }: {
                     >
                       <button
                         type="button"
-                        aria-label={`Show previous ${cardRow.title} question`}
-                        hidden={cardRow.cards.length <= 1}
-                        onClick={() =>
-                          openProfileOrbiterFullCard(
-                            cardRow.tab.id,
-                            previousQuestionIndex,
-                          )
-                        }
+                        aria-label={continuesToPreviousRow ? `Return to ${previousQuestionRow?.title}, question ${previousQuestionRow?.cards.length}` : `Show previous ${cardRow.title} question`}
+                        hidden={cardRow.cards.length <= 1 && !continuesToPreviousRow}
+                        onClick={showPreviousQuestion}
                         className={heroStyles.questionArrow}
                       >
                         <svg aria-hidden="true" viewBox="0 0 32 32"><path d="M18 5 6 16l12 11v-7h9v-8h-9Z" transform="translate(0 3)" fill="#075985"/><path d="M18 5 6 16l12 11v-7h9v-8h-9Z" fill="currentColor" stroke="#e0f2fe" strokeWidth="0.7"/></svg>
@@ -16130,11 +16608,9 @@ export default function ProfileExperience({ supportSection, onPendingChange }: {
                       </p>
                       <button
                         type="button"
-                        aria-label={`Show next ${cardRow.title} question`}
-                        hidden={cardRow.cards.length <= 1}
-                        onClick={() =>
-                          openProfileOrbiterFullCard(cardRow.tab.id, nextQuestionIndex)
-                        }
+                        aria-label={continuesToGoals ? "Continue to Proceed to goals" : continuesToNextRow ? `Continue to ${nextQuestionRow?.title}, question 1` : `Show next ${cardRow.title} question`}
+                        hidden={cardRow.cards.length <= 1 && !continuesToNextRow && !continuesToGoals}
+                        onClick={showNextQuestion}
                         className={heroStyles.questionArrow}
                       >
                         <svg aria-hidden="true" viewBox="0 0 32 32" style={{ transform: "scaleX(-1)" }}><path d="M18 5 6 16l12 11v-7h9v-8h-9Z" transform="translate(0 3)" fill="#075985"/><path d="M18 5 6 16l12 11v-7h9v-8h-9Z" fill="currentColor" stroke="#e0f2fe" strokeWidth="0.7"/></svg>
@@ -16149,13 +16625,13 @@ export default function ProfileExperience({ supportSection, onPendingChange }: {
                         event.stopPropagation();
                         if (Date.now() - overviewWheelAt.current < 300) return;
                         overviewWheelAt.current = Date.now();
-                        openProfileOrbiterFullCard(cardRow.tab.id, event.deltaX > 0 ? nextQuestionIndex : previousQuestionIndex);
+                        if (event.deltaX > 0) showNextQuestion(); else showPreviousQuestion();
                       }}
                       onKeyDown={event => {
                         if (!["overview", "readiness", "coachApp"].includes(cardRow.tab.id) || (event.target as HTMLElement).closest("input,textarea,select,button,[role='slider']")) return;
                         if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
                         event.preventDefault(); event.stopPropagation();
-                        openProfileOrbiterFullCard(cardRow.tab.id, event.key === "ArrowRight" ? nextQuestionIndex : previousQuestionIndex);
+                        if (event.key === "ArrowRight") showNextQuestion(); else showPreviousQuestion();
                       }}
                       onPointerDown={event => {
                         if (!["overview", "readiness", "coachApp"].includes(cardRow.tab.id) || (event.target as HTMLElement).closest("button,input,select,textarea,label,a,[role='slider']")) return;
@@ -16166,7 +16642,7 @@ export default function ProfileExperience({ supportSection, onPendingChange }: {
                         overviewSwipeStart.current = null;
                         if (!start || !["overview", "readiness", "coachApp"].includes(cardRow.tab.id)) return;
                         const dx = event.clientX - start.x, dy = event.clientY - start.y;
-                        if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) openProfileOrbiterFullCard(cardRow.tab.id, dx < 0 ? nextQuestionIndex : previousQuestionIndex);
+                        if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) {if (dx < 0) showNextQuestion(); else showPreviousQuestion();}
                       }}
                       onPointerCancel={() => { overviewSwipeStart.current = null; }}
                       className={`${heroStyles.answerArticle} relative w-full max-w-[980px] p-0 text-left outline-none`}
@@ -16443,7 +16919,7 @@ export default function ProfileExperience({ supportSection, onPendingChange }: {
               <SelectorIcon name="compass" className={heroStyles.goalsProceedIcon} />
               <h2 className="mt-4 text-2xl font-black text-amber-100 drop-shadow-[0_3px_1px_#78350f]">Your next step: goals</h2>
               <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-slate-300">Choose what you want to work toward. You can return to update your profile anytime.</p>
-              <Link href={ROUTES.dashboard.goals} className={heroStyles.goalsProceedAction}>Proceed to goals <span aria-hidden="true">›</span></Link>
+              <Link href={ROUTES.dashboard.goals} className={heroStyles.goalsProceedAction}><SelectorIcon name="compass" className={heroStyles.navigationBackdropIcon} />Proceed to goals <span aria-hidden="true">›</span></Link>
             </div>
           </section>
           </div>
@@ -16945,7 +17421,7 @@ export default function ProfileExperience({ supportSection, onPendingChange }: {
   };
 
   if (supportSection) {
-    const forms = { notifications: () => <SelectField label="Reminder Style" onChange={value => updateLifestyle("preferredReminderStyle", value)} options={["Simple reminder", "Detailed plan reminder", "Coach-style nudge", "Minimal", "No reminders"]} value={profile.lifestyleConstraints.preferredReminderStyle} />, fatigue: renderWorkFatigueContext, weight: () => renderBodyMetrics({ embedded: true }), bodyScan: () => renderBodyMetrics({ scanOnly: true }), measurements: () => <div className="space-y-3">
+    const forms = { pain: () => <TrainingRegressionsPicker bodyModel={getBodyModelFromProfile(profile)} value={profile.trainingRegressions || {areas: [], movements: [], adjustments: []}} onChange={value => setProfileField("trainingRegressions", value)} />, notifications: () => <SelectField label="Reminder Style" onChange={value => updateLifestyle("preferredReminderStyle", value)} options={["Simple reminder", "Detailed plan reminder", "Coach-style nudge", "Minimal", "No reminders"]} value={profile.lifestyleConstraints.preferredReminderStyle} />, fatigue: renderWorkFatigueContext, weight: () => renderBodyMetrics({ embedded: true }), bodyScan: () => renderBodyMetrics({ scanOnly: true }), measurements: () => <div className="space-y-3">
       <details className="group" open>
         <summary className="cursor-pointer py-2 text-sm font-bold text-teal-100">Body composition results · enter or upload</summary>
         <p className="mb-2 text-xs text-slate-300">InBody, bioelectrical impedance, and other body measurement reports.</p>
@@ -16957,7 +17433,7 @@ export default function ProfileExperience({ supportSection, onPendingChange }: {
       </details>
     </div>, readiness: renderReadinessSection, benchmarks: renderBenchmarks };
     return <div className="min-w-0 space-y-4" data-profile-support-section={supportSection}>
-      <ProfileCloudStatus hasUnsavedChanges={!loading && (hasUnsavedChanges || isSavingProfile)} />
+      <ProfileCloudStatus quietRoutine={supportSection === "weight" || (!supportSection && activeProfileOrbiterRow === profileOrbiterCardStartRow && (activeProfileOrbiterIndices["sections-overview"] || 0) === 2)} hasUnsavedChanges={!loading && (hasUnsavedChanges || isSavingProfile)} />
       {saveError && <div role="alert" className="text-sm text-rose-200">{saveError}<button type="button" className="ml-2 underline" onClick={() => { void saveProfile(); }}>Retry save</button><button type="button" className="ml-3 underline" onClick={() => {
         const saved = mergeProfile(readSoundFitnessProfile() as Partial<SoundFitnessProfile>);
         profileGenerationRef.current = planningAccountGeneration(); profileReviewRef.current += 1;
@@ -16971,7 +17447,7 @@ export default function ProfileExperience({ supportSection, onPendingChange }: {
   return (
     <DashboardExperience headerOnly headerOnlyViewport>
       <section className="mx-auto w-full max-w-[1440px] overflow-x-clip px-4 pb-0 pt-0 sm:px-6 lg:px-8">
-        <ProfileCloudStatus hasUnsavedChanges={!loading && (hasUnsavedChanges || isSavingProfile)} />
+        <ProfileCloudStatus quietRoutine={supportSection === "weight" || (!supportSection && activeProfileOrbiterRow === profileOrbiterCardStartRow && (activeProfileOrbiterIndices["sections-overview"] || 0) === 2)} hasUnsavedChanges={!loading && (hasUnsavedChanges || isSavingProfile)} />
         {saveError && <div role="alert" className="my-3 rounded-xl border border-rose-300/30 bg-slate-950 p-3 text-sm text-rose-100"><p>{saveError}</p><p>Your edits are still here.</p><button type="button" className="mt-2 mr-2 rounded-lg border border-cyan-200/40 px-3 py-2" disabled={isSavingProfile} onClick={() => { void saveProfile(); }}>Retry online save</button><button type="button" className="mt-2 rounded-lg border border-white/20 px-3 py-2" onClick={() => {
           const saved = mergeProfile(readSoundFitnessProfile() as Partial<SoundFitnessProfile>);
           profileGenerationRef.current = planningAccountGeneration(); profileReviewRef.current += 1;

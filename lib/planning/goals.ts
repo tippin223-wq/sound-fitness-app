@@ -1,11 +1,15 @@
+import { validExerciseTargets, type AddedExerciseTarget } from "./exerciseTargetCatalog";
+import { validCompositionReference, type CompositionReference } from "../compositionReference";
+import { sixMonthGoalEnd } from "./goalDirectionLimits";
 import { planningKeys, planningOwner, planningAccountGeneration, planningRecordVersion, readPlanning, writePlanningValues } from "./store";
 import { activityTimestamp, localDate, validDateOnly } from "./dates";
 import { validateGoalTargets } from "./goalNumbers";
-import { mergeGoalBank, validGoalBank, type GoalBankEntry } from "./goalBank";
+import { hasUnpublishedActiveGoal, publishedGoalsView, mergeGoalBank, validGoalBank, type GoalBankEntry } from "./goalBank";
 
 export const goalIds = ["Build Muscle", "Lose Fat", "Maintain", "Strength", "General Health", "Mobility", "Conditioning", "Recovery", "Performance"] as const;
 export type GoalId = typeof goalIds[number];
 export type GoalState = {
+  bodyCompositionReference?: CompositionReference;
   planDirections: GoalId[]; primaryGoal: GoalId; secondaryGoal: GoalId | "";
   constraintGoal: string; goalDeadline: string; goalMilestones: string; goalPriorityRanking: string;
   currentWeight: string; goalWeight: string; targetWeeklySessions: string; targetWeeklySets: string;
@@ -14,14 +18,28 @@ export type GoalState = {
   benchmarkGoal: string; goalMode: string; motivationFocus: string; planDirectionNotes: string;
   completedMilestones?: string[]; updatedAt?: string;
   goalBank?: GoalBankEntry[];
+  activeGoalId?: string;
+  goalSavedAt?: string;
   goalTitle?: string;
+  goalStartDate?: string;
+  priorityAreas?: string[];
+  additionalTargets?: AddedExerciseTarget[];
+  nutritionCustomTargets?: string[];
+  wholeBodyPriority?: boolean;
   goalCheckInFrequency?: string;
 sessionMinutes?: string;
+trainingScheduleSource?: "recommended" | "custom";
+trainingScheduleContext?: string;
 muscleGain?: string;
 fatLoss?: string;
 strengthGain?: string;
 mobilityGain?: string;
 conditioningGain?: string;
+nutritionDefaultsVersion?: string;
+strengthTargetsVersion?: string;
+benchTargetReps?: string;
+squatTargetReps?: string;
+deadliftTargetReps?: string;
 benchTarget?: string;
 squatTarget?: string;
 deadliftTarget?: string;
@@ -32,9 +50,9 @@ const goalTextFields = [
   "currentWeight", "goalWeight", "targetWeeklySessions", "targetWeeklySets", "targetProtein", "targetSteps",
   "stepsGoal", "targetSleep", "waterGoal", "benchmarkGoal", "goalMode", "motivationFocus", "planDirectionNotes", "updatedAt",
   "targetCalories", "targetCarbs", "targetFat", "targetFiber",
-  "goalTitle", "goalCheckInFrequency", "sessionMinutes", "muscleGain", "fatLoss", "strengthGain", "mobilityGain", "conditioningGain", "benchTarget", "squatTarget", "deadliftTarget", "pullupTarget",
+  "goalSavedAt", "goalStartDate", "activeGoalId", "goalTitle", "goalCheckInFrequency", "sessionMinutes", "trainingScheduleSource", "trainingScheduleContext", "muscleGain", "fatLoss", "strengthGain", "mobilityGain", "conditioningGain", "benchTarget", "squatTarget", "deadliftTarget", "pullupTarget", "benchTargetReps", "squatTargetReps", "deadliftTargetReps", "strengthTargetsVersion", "nutritionDefaultsVersion",
 ] as const satisfies readonly (keyof GoalState)[];
-const goalFields = new Set<string>([...goalTextFields, "planDirections", "completedMilestones", "goalBank"]);
+const goalFields = new Set<string>([...goalTextFields, "planDirections", "completedMilestones", "goalBank", "priorityAreas", "wholeBodyPriority", "additionalTargets", "nutritionCustomTargets", "bodyCompositionReference"]);
 const goalAliases: Record<string, GoalId> = { Bulk: "Build Muscle", Cut: "Lose Fat", "Build Strength": "Strength", "Improve Mobility": "Mobility", "Athletic Performance": "Performance", "Return to Training": "Recovery" };
 export function normalizeGoalId(value: unknown): GoalId | undefined {
   if (typeof value !== "string") return;
@@ -52,8 +70,17 @@ function directionError(input: Partial<GoalState>): string | null {
   return null;
 }
 function metadataError(input: Partial<GoalState>): string | null {
+  if (input.bodyCompositionReference != null && !validCompositionReference(input.bodyCompositionReference)) return "Review the saved body-composition reference.";
+  if(input.nutritionCustomTargets != null && (!Array.isArray(input.nutritionCustomTargets) || input.nutritionCustomTargets.some(key=>!["targetCalories","targetProtein","targetCarbs","targetFat","targetFiber","waterGoal"].includes(key))))return "Review your nutrition target choices.";
+  for (const key of ["benchTargetReps","squatTargetReps","deadliftTargetReps"] as const) {
+    if (input[key] != null && (!/^\d+$/.test(input[key]!) || Number(input[key]) < 1 || Number(input[key]) > 30)) return "Choose a rep target between 1 and 30.";
+  }
+  if (input.additionalTargets != null && !validExerciseTargets(input.additionalTargets)) return "Review your added exercise targets.";
+  if (input.priorityAreas != null && (!Array.isArray(input.priorityAreas) || input.priorityAreas.some(area => typeof area !== "string" || !["Neck","Shoulders","Back","Glutes","Chest","Arms","Forearms","Core","Thighs","Calves / shins"].includes(area)))) return "Choose supported body areas to prioritize.";
+  if (input.wholeBodyPriority != null && typeof input.wholeBodyPriority !== "boolean") return "Review your whole-body training choice.";
+  if (input.wholeBodyPriority && input.priorityAreas?.length) return "Choose whole-body training or specific priority areas.";
   if (input.goalCheckInFrequency != null && !["", "weekly", "fortnightly", "monthly"].includes(input.goalCheckInFrequency)) return "Choose a supported goal check-in frequency.";
-  const fields = ["goalTitle", "constraintGoal", "goalDeadline", "goalMilestones", "goalPriorityRanking", "benchmarkGoal", "motivationFocus", "planDirectionNotes"] as const;
+  const fields = ["goalSavedAt", "goalStartDate", "activeGoalId", "goalTitle", "constraintGoal", "goalDeadline", "goalMilestones", "goalPriorityRanking", "benchmarkGoal", "motivationFocus", "planDirectionNotes"] as const;
   if (fields.some(field => input[field] != null && typeof input[field] !== "string")) return "Review your goal notes, timeline, and milestones: these values must be text.";
   if (input.completedMilestones != null && (!Array.isArray(input.completedMilestones) || input.completedMilestones.some(value => typeof value !== "string" || !value.trim()) || new Set(input.completedMilestones).size !== input.completedMilestones.length)) return "Review completed goal milestones: use distinct, nonempty text values.";
   return null;
@@ -72,13 +99,15 @@ export function normalizeGoals(input: Partial<GoalState>): Partial<GoalState> {
     : selectedPrimary ? [...new Set([selectedPrimary, normalizeGoalId(input.secondaryGoal)].filter((id): id is GoalId => Boolean(id)))] : [];
   const primaryGoal = directions[0] || normalizeGoalId(input.primaryGoal) || "General Health";
   const secondaryGoal = directions[1] || "";
-  return { ...input, planDirections: directions, primaryGoal, secondaryGoal, goalMode: primaryGoal,
+  return { ...input, activeGoalId: input.activeGoalId ?? (validGoalBank(input.goalBank) ? input.goalBank.find(entry => !entry.completedAt)?.id || "" : ""), planDirections: directions, primaryGoal, secondaryGoal, goalMode: primaryGoal,
     stepsGoal: input.stepsGoal || input.targetSteps || "", targetSteps: input.stepsGoal || input.targetSteps || "" };
 }
 export function readGoals(): Partial<GoalState> {
-  return normalizeGoals(readPlanning<Partial<GoalState>>(planningKeys.goals, {}));
+  const stored = readPlanning<Partial<GoalState>>(planningKeys.goals, {});
+  return hasUnpublishedActiveGoal(stored) ? {} : normalizeGoals(stored);
 }
 export function savedGoalsIssue(input: Partial<GoalState>, now = new Date()): string | null {
+  if (hasUnpublishedActiveGoal(input)) return "Save your goal before using it for planning.";
   const directionsError = directionError(input) || metadataError(input);
   if (directionsError) return directionsError;
   const goals = normalizeGoals(input);
@@ -116,6 +145,9 @@ export function validateGoals(goals: GoalState, today = localDate()): string | n
   if (!goals.planDirections.length) return "Choose a primary plan direction before saving.";
   const error = validateGoalTargets(goals);
   if (error) return error;
+  if (goals.goalStartDate && !validDateOnly(goals.goalStartDate)) return "Choose a valid goal start date.";
+  if (goals.goalDeadline && goals.goalDeadline > sixMonthGoalEnd(goals.goalStartDate || today)) return "Choose a target date within six months of your start date.";
+  if (goals.goalStartDate && goals.goalDeadline && goals.goalDeadline < goals.goalStartDate) return "Choose a target date on or after your start date.";
   if (goals.goalDeadline && (!validDateOnly(goals.goalDeadline) || goals.goalDeadline < today)) return "Choose a valid goal deadline today or later.";
   return null;
 }
@@ -136,7 +168,10 @@ export function saveGoalsRecord(goals: GoalState, projectedProfile?: Record<stri
   const annotations = original && typeof original === "object" && !Array.isArray(original)
     ? Object.fromEntries(Object.entries(original).filter(([key]) => !goalFields.has(key))) : {};
   const updatedAt = new Date().toISOString();
-  const next = { ...annotations, ...normalized, goalBank: mergeGoalBank(bank, normalized, updatedAt), updatedAt };
+  const mergedBank = mergeGoalBank(bank, {...normalized,goalSavedAt:updatedAt}, updatedAt);
+  const selectedGoal = mergedBank.find(entry => entry.id === normalized.activeGoalId && !entry.completedAt)
+    || (!normalized.activeGoalId ? mergedBank.find(entry => !entry.completedAt) : undefined);
+  const next = { ...annotations, ...normalized, goalBank: mergedBank, activeGoalId: selectedGoal?.id || "", goalSavedAt:updatedAt, updatedAt };
   writePlanningValues(structuredClone({ [planningKeys.goals]: next, ...(projectedProfile ? { [planningKeys.profile]: projectedProfile } : {}) }));
   return next;
 }
