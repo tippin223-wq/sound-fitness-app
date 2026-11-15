@@ -2,7 +2,8 @@ const test=require('node:test'), assert=require('node:assert/strict'), fs=requir
 function load(file, deps={}) {const api={};vm.runInNewContext(ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText,{exports:api,require:n=>deps[n]});return api;}
 const directionLimits=load('lib/planning/goalDirectionLimits.ts');
 const limits=load('lib/planning/strengthTargetLimits.ts');
-const numbers=load('lib/planning/goalNumbers.ts',{'./strengthTargetLimits':limits,'./goalDirectionLimits':directionLimits});
+const nutritionLimits=load('lib/planning/nutritionTargetLimits.ts');
+const numbers=load('lib/planning/goalNumbers.ts',{'./strengthTargetLimits':limits,'./goalDirectionLimits':directionLimits,'./nutritionTargetLimits':nutritionLimits});
 const base={targetWeeklySessions:'3',targetWeeklySets:'20'};
 test('each raw record is accepted and over-record values are rejected',()=>{
  for(const [key,record] of Object.entries(limits.strengthTargetRecords)) {

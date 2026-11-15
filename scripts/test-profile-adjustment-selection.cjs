@@ -12,6 +12,9 @@ for(const kind of ['movements','adjustments'])test(kind+': None clears choices a
  assert.deepEqual(selected,['None']);
  nodes=render();nodes.find(node=>node.type===Card).props.onClick();
  assert.equal(selected.includes('None'),false);assert.equal(selected.length,1);
+ nodes=render();assert.equal(nodes.some(node=>node.type==='input'),false,'None is hidden while a specific adjustment is selected');
+ nodes.find(node=>node.type===Card && node.props.selected).props.onClick();
+ assert.deepEqual(selected,[]);
  nodes=render();nodes.find(node=>node.type==='input').props.onChange({target:{checked:true}});
  nodes=render();nodes.find(node=>node.type==='input').props.onChange({target:{checked:false}});
  assert.deepEqual(selected,[]);
