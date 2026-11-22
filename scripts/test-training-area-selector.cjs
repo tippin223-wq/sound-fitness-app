@@ -32,7 +32,7 @@ function render(selected, extraProps = {}) {
   const PainDial = () => null;
   const jsx = (type, props) => ({type, props});
   const output = ts.transpileModule(fs.readFileSync('components/anatomy/TrainingAreaSelector.tsx', 'utf8'), {compilerOptions: {jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.CommonJS}}).outputText;
-  vm.runInNewContext(output, {exports, require: name => name === 'react/jsx-runtime' ? {jsx, jsxs: jsx} : name === '@/lib/trainingAreaCare' ? {painLevelColor: level => level === undefined ? '#64748b' : level >= 7 ? '#f87171' : level >= 4 ? '#fbbf24' : '#67e8f9'} : name === './AreaPainDial' ? {default: PainDial} : name === 'react' ? {useRef: value => ({current: value})} : name === 'react-muscle-highlighter' ? {default: Body} : {default: {}}});
+  vm.runInNewContext(output, {exports, require: name => name === 'react/jsx-runtime' ? {jsx, jsxs: jsx} : name === '@/lib/trainingAreaCare' ? {painLevelColor: level => level === undefined ? '#64748b' : level >= 7 ? '#f87171' : level >= 4 ? '#fbbf24' : '#67e8f9'} : name === './AreaPainDial' ? {default: PainDial} : name === 'react' ? {useRef: value => ({current: value}), useState: value => [typeof value === "function" ? value() : value, () => {}], useEffect: () => {}, useCallback: value => value} : name === 'react-muscle-highlighter' ? {default: Body} : {default: {}}});
   const tree = exports.default({selected, bodyModel: 'female', onChange: value => changes.push(Array.from(value)), ...extraProps});
   const walk = node => node && typeof node === 'object' ? [node, ...[node.props?.children].flat(Infinity).flatMap(walk)] : [];
   const nodes = walk(tree);
