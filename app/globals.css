@@ -13654,6 +13654,16 @@ html.dashboard-page--page-analog-active.dashboard-page--page-analog-active
     transform 180ms ease;
 }
 
+/* Page identity stays colored even on the small, unselected header planets. */
+.dashboard-header-vortex-shell .dashboard-header-nav-icon--goals {
+  color: #fbbf24 !important;
+  filter: drop-shadow(0 0 4px #fbbf2455);
+}
+.dashboard-header-vortex-shell .dashboard-header-nav-icon--plans {
+  color: #e879f9 !important;
+  filter: drop-shadow(0 0 4px #d946ef55);
+}
+
 .dashboard-header-page-orbit-node:hover .dashboard-header-page-orbit-node__icon,
 .dashboard-header-page-orbit-node:focus-visible
   .dashboard-header-page-orbit-node__icon {

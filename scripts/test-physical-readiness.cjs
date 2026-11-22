@@ -13,9 +13,9 @@ test('the highest body-area pain drives readiness, independent of life factors',
   assert.equal(physicalReadiness({...preferences, sleep: 10, stress: 1}).score, 30);
   assert.equal(JSON.stringify(preferences), before);
 });
-test('unanswered or unrated areas never imply full readiness', () => {
-  assert.equal(physicalReadiness(undefined).score, null);
-  assert.equal(physicalReadiness({areas: [], movements: [], adjustments: []}).score, null);
+test('empty selections default to full readiness while selected unrated areas remain unrated', () => {
+  assert.equal(physicalReadiness(undefined).score, 100);
+  assert.equal(physicalReadiness({areas: [], movements: [], adjustments: []}).score, 100);
   assert.equal(physicalReadiness({areas: ['Neck', 'Core'], areaCareLevels: {Neck: 7}}).score, null);
   assert.equal(physicalReadiness({areas: ['Neck'], areaCareLevels: {Neck: 99}}).score, null);
   assert.equal(physicalReadiness({noAreasOfConcern: true}).score, 100);

@@ -6322,7 +6322,7 @@ function CircularProfileRating({ label, helper, min, max, value, onChange }: {
         <SelectorIcon name={icon} className="h-10 w-10" /><span className="text-3xl font-black tabular-nums">{safeValue}<span className="text-sm opacity-65">/{max}</span></span><span className="text-xs font-bold uppercase tracking-wider">{level}</span>
       </div>
     </div>
-    {label !== "Intensity Preference" && helper && <p className="mx-auto max-w-xs text-xs leading-5 text-slate-400">{helper}</p>}
+    {helper && <p className="mx-auto max-w-xs text-xs leading-5 text-slate-400">{helper}</p>}
   </div>;
 }
 
@@ -7288,7 +7288,7 @@ function DietaryRestrictionPicker({value, onChange}: {value: NutritionDirection;
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const selected = dietaryRestrictionOptions.filter(option => value.dietPreferences.includes(option.value));
+  const selected = dietaryRestrictionOptions.filter(option => option.value !== "No dietary restrictions" && value.dietPreferences.includes(option.value));
   const editingOption = dietaryRestrictionOptions.find(option => option.value === editing);
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -7299,11 +7299,12 @@ function DietaryRestrictionPicker({value, onChange}: {value: NutritionDirection;
   const remove = (key: string) => onChange({...value, dietPreferences: value.dietPreferences.filter(item => item !== key)});
   return <div className="space-y-3" data-profile-dietary-restrictions="true">
     <ProfileAddHeader title={`Dietary restrictions · ${selected.length}`} label="Add dietary restriction" icon="salad" color="#6ee7b7" adding={adding} onAdd={() => setAdding(current => !current)} onSelected={() => setAdding(false)} />
-    {adding ? <ProfileSelectionRail label="Available dietary restrictions">{dietaryRestrictionOptions.filter(option => !value.dietPreferences.includes(option.value)).map(option => <CompactSelectableCard key={option.value} accent="from-emerald-300/25 via-teal-500/10 to-slate-950" tone="green" icon={<SelectorIcon name={option.icon} />} label={option.label} selected={false} showSelectionIndicator={false} onClick={() => {
+    {adding ? <ProfileSelectionRail label="Available dietary restrictions">{dietaryRestrictionOptions.filter(option => option.value !== "No dietary restrictions" && !value.dietPreferences.includes(option.value)).map(option => <CompactSelectableCard key={option.value} accent="from-emerald-300/25 via-teal-500/10 to-slate-950" tone="green" icon={<SelectorIcon name={option.icon} />} label={option.label} selected={false} showSelectionIndicator={false} onClick={() => {
       const restrictionValues = dietaryRestrictionOptions.map(item => item.value);
       const next = option.value === "No dietary restrictions" ? [...value.dietPreferences.filter(item => !restrictionValues.includes(item)), option.value] : [...value.dietPreferences.filter(item => item !== "No dietary restrictions"), option.value];
       onChange({...value, dietPreferences: next}); setAdding(false);
-    }} />)}</ProfileSelectionRail> : selected.length ? <ProfileSelectionRail label="Selected dietary restrictions">{selected.map(option => <SelectedPreferenceCard key={option.value} label={option.label} icon={<SelectorIcon name={option.icon} />} note={option.value === "Food allergies" ? value.foodAllergies || value.dietaryRestrictionNotes?.[option.value] : value.dietaryRestrictionNotes?.[option.value]} onEdit={() => setEditing(option.value)} onRemove={() => remove(option.value)} />)}</ProfileSelectionRail> : <ProfileEmptyState icon="salad" color="#6ee7b7">Add dietary restrictions, or choose No restrictions.</ProfileEmptyState>}
+    }} />)}</ProfileSelectionRail> : selected.length ? <ProfileSelectionRail label="Selected dietary restrictions">{selected.map(option => <SelectedPreferenceCard key={option.value} label={option.label} icon={<SelectorIcon name={option.icon} />} note={option.value === "Food allergies" ? value.foodAllergies || value.dietaryRestrictionNotes?.[option.value] : value.dietaryRestrictionNotes?.[option.value]} onEdit={() => setEditing(option.value)} onRemove={() => remove(option.value)} />)}</ProfileSelectionRail> : <ProfileEmptyState icon="salad" color="#6ee7b7">Add dietary restrictions, or confirm none below.</ProfileEmptyState>}
+    {!selected.length && <label className="mx-auto flex min-h-11 w-fit items-center justify-center gap-2 text-sm font-semibold text-emerald-100"><input type="checkbox" className="size-4 accent-emerald-300" checked={value.dietPreferences.includes("No dietary restrictions")} onChange={event=>onChange({...value,dietPreferences:event.target.checked?[...value.dietPreferences.filter(item=>!dietaryRestrictionOptions.some(option=>option.value===item)),"No dietary restrictions"]:value.dietPreferences.filter(item=>item!=="No dietary restrictions")})}/>No dietary restrictions</label>}
     {editing && editingOption && typeof document !== "undefined" && createPortal(<dialog ref={dialogRef} className="profile-location-dialog profile-coaching-dialog" aria-label={`${editingOption.label} notes`} onCancel={() => setEditing(null)} onClose={() => setEditing(null)}><div className="space-y-4 p-5" onPointerDown={event => event.stopPropagation()} onPointerUp={event => event.stopPropagation()}>
       <header className="flex items-center justify-between gap-3"><h2 className="flex items-center gap-2 text-lg font-bold text-emerald-100"><SelectorIcon name={editingOption.icon} className="size-8" />{editingOption.label}</h2><button type="button" className="min-h-11 px-2 text-emerald-100" onClick={() => setEditing(null)}>Done</button></header>
       {editing === "Food allergies" && <LocationNameField label="Food allergies" showIcons={false} value={value.foodAllergies || ""} suggestions={["Milk", "Eggs", "Peanuts", "Tree nuts", "Wheat", "Soy", "Fish", "Shellfish", "Sesame"]} onChange={foodAllergies => onChange({...value, foodAllergies: foodAllergies.slice(0, 1000)})} />}
@@ -7334,11 +7335,11 @@ function FastingPeriodPicker({value, onChange}: {value: NutritionDirection; onCh
           onChange(updateFastingPeriods(value, [...periods, {id: crypto.randomUUID(), kind, start: "", end: "", notes: ""}]));
           setAdding(false);
         }} />)}
-        <CompactSelectableCard compactLabel tone="green" accent="from-emerald-300/25 via-teal-500/10 to-slate-950" icon={<SelectorIcon name="utensils" />} label="No fasting" selected={value.fastingStatus === "No"} onClick={() => {onChange(updateFastingPeriods(value, [], true)); setAdding(false);}} />
       </ProfileSelectionRail>
     </> : <>
       {periods.length ? <ProfileSelectionRail label="Your fasting periods" alwaysShowArrows>{periods.map(period => <SelectedPreferenceCard key={period.id} label={`${period.kind} fasting`} icon={<SelectorIcon name={period.kind === "Regular" ? "clock" : "calendar-clock"} />} note={period.notes} onEdit={() => setEditingId(period.id)} onRemove={() => onChange(updateFastingPeriods(value, periods.filter(item => item.id !== period.id)))} />)}</ProfileSelectionRail> : <ProfileEmptyState icon="clock" color="#6ee7b7">{value.fastingStatus === "No" ? "No fasting periods" : "Add your regular or occasional fasting periods."}</ProfileEmptyState>}
     </>}
+    {!periods.length && <label className="mx-auto flex min-h-11 w-fit items-center justify-center gap-2 text-sm font-semibold text-emerald-100"><input type="checkbox" className="size-4 accent-emerald-300" checked={value.fastingStatus==="No"} onChange={event=>{onChange(updateFastingPeriods(value,[],event.target.checked));setAdding(false);}}/>No fasting periods</label>}
     {editing && typeof document !== "undefined" && createPortal(<dialog ref={dialogRef} className="profile-location-dialog profile-coaching-dialog" aria-label={`${editing.kind} fasting details`} onCancel={() => setEditingId(null)} onClose={() => setEditingId(null)}><div className="space-y-4 p-5" onPointerDown={event => event.stopPropagation()} onPointerUp={event => event.stopPropagation()}>
       <h2 className="flex items-center gap-2 text-lg font-bold text-emerald-100"><SelectorIcon name={editing.kind === "Regular" ? "clock" : "calendar-clock"} className="size-8" />{editing.kind} fasting</h2>
       <div className="grid grid-cols-2 gap-3"><Field label="Fasting start (optional)" type="time" value={editing.start} onChange={start => patch({start})} /><Field label="Fasting end (optional)" type="time" value={editing.end} onChange={end => patch({end})} /></div>
@@ -7490,7 +7491,7 @@ function PreviousCoachingPicker({ selected, notes, experiences, onExperiences, o
     return () => { if (dialog.open) dialog.close(); };
   }, [editing]);
   const displayName = (type: string) => type === "Sports Coach" ? "Athletic Coaching" : type === "Group Fitness" ? "Group Fitness Classes" : type;
-  const options = previousCoachingOptions.filter(option => view === "add" ? !selected.includes(option.title) : selected.includes(option.title));
+  const options = previousCoachingOptions.filter(option=>option.id!=="coaching-none").filter(option => view === "add" ? !selected.includes(option.title) : selected.includes(option.title));
   const editingOption = previousCoachingOptions.find(option => option.title === editing);
   const popupRgb = ({ cyan: "103,232,249", electric: "96,165,250", orange: "253,186,116", green: "110,231,183", purple: "216,180,254" } as Partial<Record<CompactOptionTone, string>>)[editingOption?.tone || "green"] || "110,231,183";
   const entries = editing ? experiences[editing] ?? [{id: "first", location: "", trainer: "", years: "", notes: notes[editing] || ""}] : [];
@@ -7519,6 +7520,7 @@ function PreviousCoachingPicker({ selected, notes, experiences, onExperiences, o
   return <section className="min-w-0 space-y-3" aria-label="Previous experience with coaching">
     <ProfileAddHeader title={`Your coaching · ${previousCoachingOptions.filter(option => selected.includes(option.title)).length}`} label="Add coaching experience" icon="users" color="#6ee7b7" adding={view === "add"} onAdd={() => setView(current => current === "add" ? "selected" : "add")} onSelected={() => setView("selected")} />
     {options.length ? <ProfileSelectionRail key={view} label={view === "add" ? "Coaching experience choices" : "Your coaching experience"}>{options.map(option => <CompactSelectableCard key={option.id} ariaLabel={`${view === "add" ? "Add" : "Edit"} ${displayName(option.title)} experience`} accent={option.accent} icon={getSelectorCardIcon(option.id)} label={displayName(option.title)} selected={view === "selected"} tone={option.tone} onClick={() => { if (view === "add") { onToggle(option.title); setView("selected"); } if (option.id !== "coaching-none") setEditing(option.title); }} />)}</ProfileSelectionRail> : <ProfileEmptyState icon="users" color="#6ee7b7">{view === "add" ? "All coaching experience types have been added." : "Add your previous coaching experience."}</ProfileEmptyState>}
+    {!selected.some(item=>item!=="No previous coaching") && <label className="mx-auto flex min-h-11 w-fit items-center justify-center gap-2 text-sm font-semibold text-emerald-100"><input type="checkbox" className="size-4 accent-emerald-300" checked={selected.includes("No previous coaching")} onChange={()=>onToggle("No previous coaching")}/>No previous coaching</label>}
     {editing && typeof document !== "undefined" && createPortal(<dialog ref={dialogRef} className="profile-location-dialog profile-coaching-dialog" style={{"--coaching-rgb": popupRgb} as CSSProperties} aria-label={`${displayName(editing)} experience details`} onCancel={() => setEditing(null)} onClose={() => setEditing(null)}><div className="space-y-4 p-5" onPointerDown={event => event.stopPropagation()} onPointerUp={event => event.stopPropagation()}>
       <header className="flex items-center justify-between gap-3"><h2 className="flex min-w-0 items-center gap-3 text-lg font-bold" style={{color: "rgb(var(--coaching-rgb))"}}><span aria-hidden="true" className="inline-flex size-9 shrink-0 items-center justify-center [&>svg]:size-9">{editingOption && getSelectorCardIcon(editingOption.id)}</span><span>{displayName(editing)}</span></h2><button type="button" className="min-h-11 px-3 font-bold text-[rgb(var(--coaching-rgb))]" onClick={() => setEditing(null)}>Done</button></header>
       <div className="flex min-w-0 items-center gap-2">
@@ -16520,13 +16522,15 @@ export default function ProfileExperience({ supportSection, onPendingChange }: {
             <div className={`${heroStyles.rowContent} mx-auto flex w-full max-w-[1180px] flex-col justify-center`}>
               {renderHero(
                 <div className="grid gap-2" aria-label="Your profile overview">
-                  {profileCardRows.map(row => <button key={row.tab.id} type="button" onClick={() => setProfileOrbiterRow(row.rowIndex)} className="group relative isolate flex min-h-16 min-w-0 items-center overflow-hidden rounded-xl border border-white/10 bg-white/[0.04] px-3 py-3 text-left hover:bg-white/10 focus-visible:outline focus-visible:outline-cyan-200">
-                    <span aria-hidden="true" className="pointer-events-none absolute -right-2 top-1/2 -z-10 -translate-y-1/2 text-cyan-200 opacity-20 transition-opacity group-hover:opacity-30"><SelectorIcon name={profileRowIconByTab[row.tab.id] || "circle-dot"} className="h-20 w-20" /></span>
-                    <span className="min-w-0 flex-1 pr-2"><span className="block text-[10px] font-black leading-tight text-slate-100">{row.title}</span><span className="mt-1 block text-[9px] leading-tight text-cyan-100">{`${row.cards.filter(card => card.completion === 100).length} of ${row.cards.length} answered`}</span></span><span aria-hidden="true" className="shrink-0 text-cyan-200">›</span>
+                  {profileCardRows.map(row => <button key={row.tab.id} type="button" data-liquid-visible={clampedActiveProfileOrbiterRow===0} onClick={() => setProfileOrbiterRow(row.rowIndex)} className={`${heroStyles.heroLiquidSummaryCard} group relative isolate flex min-h-16 min-w-0 items-center overflow-hidden rounded-xl border border-white/10 bg-white/[0.04] px-3 py-3 text-left hover:bg-white/10 focus-visible:outline focus-visible:outline-cyan-200`}>
+                    {renderProfileCardLiquidGlass(row.completion,profileRowToneByTab[row.tab.id] || "cyan",true)}
+                    <span aria-hidden="true" className="pointer-events-none absolute -right-2 top-1/2 z-[1] -translate-y-1/2 text-cyan-200 opacity-20 transition-opacity group-hover:opacity-30"><SelectorIcon name={profileRowIconByTab[row.tab.id] || "circle-dot"} className="h-20 w-20" /></span>
+                    <span className="relative z-10 min-w-0 flex-1 pr-2"><span className={heroStyles.heroSummaryTitleRow}><span className="min-w-0 text-[10px] font-black leading-tight text-slate-100">{row.title}</span><span className={heroStyles.heroSummaryPercent}>{row.completion}%</span></span><span className={heroStyles.heroSummaryCompleted}>{`${row.cards.filter(card => card.completion === 100).length} of ${row.cards.length} completed`}</span></span><span aria-hidden="true" className="relative z-10 shrink-0 text-cyan-200">›</span>
                   </button>)}
                 </div>
               )}
               {renderProfileHeroSummaryCards()}
+
             </div>
           </section>
 

@@ -4,11 +4,13 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 const original=JSON.parse(await readFile(new URL('../lib/programs/catalog.v1.json',import.meta.url),'utf8'));
 const expansion=JSON.parse(await readFile(new URL('../lib/programs/catalog.expansion.json',import.meta.url),'utf8'));
-const catalog=[...original,...expansion];
+const endurance=JSON.parse(await readFile(new URL('../lib/programs/catalog.endurance.json',import.meta.url),'utf8'));
+const catalog=[...original,...expansion,...endurance];
 test('catalog budgets, all scheduled signals, fixed currency amounts and unique milestone identities',()=>{
   assert.equal(original.length,20);
   assert.equal(expansion.length,120);
-  assert.equal(catalog.length,140);
+  assert.equal(endurance.length,8);
+  assert.equal(catalog.length,148);
   const cosmetics=new Set();
   for(const p of catalog){
     assert.equal(p.activities.reduce((s,a)=>s+a.points,0),p.totalLevels*100);

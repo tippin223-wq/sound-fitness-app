@@ -9,7 +9,9 @@ import { sixMonthGoalEnd } from "@/lib/planning/goalDirectionLimits";
 import { goalDateMilestones } from "@/lib/planning/goalDateMilestones";
 import styles from "@/app/dashboard/goals/goals.module.css";
 
-export default function GoalDateDots({value, onChange, today, mode = "target", startDate}: {value: string; onChange: (date: string) => void; today: Date; mode?: "start" | "target"; startDate?: string}) {
+import GoalPromptEffect from "./GoalPromptEffect";
+
+export default function GoalDateDots({value, onChange, today, mode = "target", startDate,attention,compact=false}: {value: string; onChange: (date: string) => void; today: Date; mode?: "start" | "target"; startDate?: string;attention?:boolean;compact?:boolean}) {
   const latestTarget = mode === "target" ? sixMonthGoalEnd(startDate || localDate(today)) : "";
   const dateLabel = mode === "start" ? "start" : "target";
   const milestoneBase = startDate ? new Date(`${startDate}T12:00:00`) : today;
@@ -58,14 +60,15 @@ export default function GoalDateDots({value, onChange, today, mode = "target", s
     trigger.current?.focus();
   }
 
-  return <section className={styles.goalDatePicker} aria-label={`Goal ${dateLabel} date`} onKeyDown={event => {
+  return <section className={`${styles.goalDatePicker} ${compact?styles.compactGoalDate:""}`} aria-label={`Goal ${dateLabel} date`} onKeyDown={event => {
     if (event.key !== "Escape" || !open) return;
     event.stopPropagation();
     setOpen(false);
     trigger.current?.focus();
   }}>
-    <h3><CalendarDays aria-hidden="true" />{mode === "start" ? "Set your start date" : "Set your target date"}</h3>
+    {!compact && <h3><CalendarDays aria-hidden="true" /><GoalPromptEffect active={attention}>{mode === "start" ? "Set your start date" : "Set your target date"}</GoalPromptEffect></h3>}
     <button ref={trigger} type="button" className={styles.goalDateTrigger} aria-expanded={open} aria-controls={calendarId} aria-haspopup="dialog" onClick={() => { setMonthIndex(todayMonthIndex); setOpen(true); }}>
+      {compact ? <span className={styles.compactDateReadout} aria-live="polite"><small>{mode==="start"?"Start date":"Target date"}</small><strong>{target?target.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}):"Choose date"}</strong><span>{target?daysAway===0?"Today":`${Math.abs(daysAway)} ${dayUnit} ${daysAway>0?"away":"ago"}`:"Please choose"}</span></span> : <>
       <span className={styles.goalDateReadout} aria-live="polite">
         <span className={styles.goalDateReadoutItem}>
           <small>{mode === "start" ? "Start date" : "Target date"}</small>
@@ -76,6 +79,7 @@ export default function GoalDateDots({value, onChange, today, mode = "target", s
           <strong>{target ? daysAway === 0 ? "Today" : Math.abs(daysAway) : "—"}</strong>
         </span>
       </span>
+      </>}
       <ChevronDown aria-hidden="true" />
     </button>
     {open && createPortal(<dialog id={calendarId} aria-labelledby={`${calendarId}-title`} className={styles.goalDateDialog}

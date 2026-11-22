@@ -11,3 +11,5 @@
   color: #58a9cf !important;
   text-shadow: inherit;
 }
+.headingCopy {display:block;min-width:0;white-space:normal;}
+.headingCopy > .name {display:inline;margin:0;padding:0;}

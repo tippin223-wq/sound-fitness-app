@@ -10,3 +10,6 @@
 .horizontal svg { height:22px;width:22px; }
 .horizontal button[aria-pressed=true] { color:#a5f3fc;filter:drop-shadow(0 0 6px #22d3ee88);border-bottom:2px solid #67e8f9; }
 .root button:focus-visible { outline:2px solid #a5f3fc;outline-offset:3px; }
+:global(main):has(:global(.dashboard-header-vortex-shell[data-header-focus='header']:not(.dashboard-header-vortex-shell--timed-out))) .root,
+:global(main.dashboard-page--meter-menu-open) .root,
+:global(main.dashboard-page--level-meter-open) .root {visibility:hidden;pointer-events:none;}

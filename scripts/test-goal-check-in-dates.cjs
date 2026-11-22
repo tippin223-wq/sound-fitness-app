@@ -16,3 +16,16 @@ test('invalid timelines and unsupported frequencies produce no scheduled dates',
 test("short goals still get a final check-in",()=>{assert.deepEqual(dates("2026-11-13","2026-11-14","weekly"),["2026-11-14"]);});
 
 test("same-day goals have one final check-in",()=>{assert.deepEqual(dates("2026-11-13","2026-11-13","weekly"),["2026-11-13"]);});
+
+test('two-month choices require at least four complete calendar months',()=>{
+ for(const [start,end,eligible] of [['2026-11-19','2027-03-18',false],['2026-11-19','2027-03-19',true],['2026-11-19','2027-05-19',true],['2027-01-31','2027-05-30',false],['2027-01-31','2027-05-31',true],['2027-10-31','2028-02-29',true],['','2027-05-19',false]]){
+  assert.equal(api.allowsTwoMonthCheckIns(start,end),eligible);
+  assert.equal(Array.from(api.goalCheckInOptions(start,end)).some(option=>option.value==='twoMonths'),eligible);
+ }
+ assert.deepEqual(Array.from(api.goalCheckInOptions('2026-11-19','2026-12-03')).map(option=>option.value),['weekly','fortnightly']);
+});
+test('two-month reviews follow the start day across month ends and include the final check-in once',()=>{
+ assert.deepEqual(dates('2026-11-19','2027-05-19','twoMonths'),['2027-01-19','2027-03-19','2027-05-19']);
+ assert.deepEqual(dates('2027-10-31','2028-04-30','twoMonths'),['2027-12-31','2028-02-29','2028-04-30']);
+ assert.deepEqual(dates('2026-11-19','2027-03-18','twoMonths'),[]);
+});

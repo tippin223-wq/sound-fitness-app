@@ -1,4 +1,5 @@
 "use client";
+import {activePriorityAreas} from "@/lib/planning/goalPriorityDistribution";
 
 import Link from "next/link";
 import {recommendLocationSchedule,parseLocationSchedule} from "@/lib/planning/locationTrainingSchedule";
@@ -10,6 +11,7 @@ import { inspectWorkoutPlans, saveWorkoutPlanConfiguration, capturePlanEditor, e
 import { readWorkoutBuilderTemplates } from "@/lib/localData/workoutBuilderData";
 import { readPlanDraftArchives, exportPlanDraftArchive, planDraftArchiveReviewJson, type PlanDraftArchiveEditor } from "@/lib/planning/planDraftArchives";
 import TrainingPlanGoalSelector from "./TrainingPlanGoalSelector";
+import {parseProgramExerciseChoices} from "@/lib/programs/exerciseChoices";
 import ProgramWorkoutReview from "./ProgramWorkoutReview";
 import type {SharedProgram} from "@/lib/programs/types";
 import SharedProgramCatalog from "./SharedProgramCatalog";
@@ -123,7 +125,9 @@ const dayNames = [
     );
   }
 
-export default function StrengthPlanBuilder({embedded=false}:{embedded?:boolean}) {
+export default function StrengthPlanBuilder({embedded=false,programType="Strength"}:{embedded?:boolean;programType?:"Strength"|"Cardio"|"Nutrition"|"Recovery"}) {
+  const [returnToPrograms,setReturnToPrograms]=useState(false);
+  const [catalogCategories,setCatalogCategories]=useState<string[]|undefined>(undefined);
   useSyncExternalStore(subscribePlanning, planningSnapshot, planningSnapshot);
   const goalsIssue = savedGoalsIssue(readPlanning(planningKeys.goals, {}));
   const planRecovery = inspectWorkoutPlans();
@@ -155,6 +159,7 @@ export default function StrengthPlanBuilder({embedded=false}:{embedded?:boolean}
     catalogProgramVersion:"",
     linkedGoalId:"",
     locationSchedule:"",
+    exerciseChoices:"",
     createdBy: "You",
     goal: "Strength",
     phase: "Foundation",
@@ -228,7 +233,7 @@ export default function StrengthPlanBuilder({embedded=false}:{embedded?:boolean}
     }
     if (existing) {
       setSavedId(existing.id); setWeekStart(existing.weekStartDate);
-      setPlan(current => ({ ...current, ...existing.settings, catalogProgramId:existing.settings?.catalogProgramId || "",catalogProgramVersion:existing.settings?.catalogProgramVersion || "",planPreset:existing.settings?.planPreset || "",linkedGoalId:existing.settings?.linkedGoalId || "",locationSchedule:existing.settings?.locationSchedule || "", planName: existing.title, goal: existing.goal }));
+      setPlan(current => ({ ...current, ...existing.settings, catalogProgramId:existing.settings?.catalogProgramId || "",catalogProgramVersion:existing.settings?.catalogProgramVersion || "",planPreset:existing.settings?.planPreset || "",linkedGoalId:existing.settings?.linkedGoalId || "",locationSchedule:existing.settings?.locationSchedule || "",exerciseChoices:existing.settings?.exerciseChoices || "", planName: existing.title, goal: existing.goal }));
       const existingSlots = [...existing.days.filter(day => day.kind !== "rest"), ...existing.days.filter(day => day.kind === "rest")].map(day => ({ day: day.dayOfWeek || dayNames[(new Date(`${day.date}T12:00:00`).getDay() + 6) % 7], title: day.title ?? day.focus, focus: day.focus, notes: day.notes }));
       setTrainingDays([...existingSlots, ...dayNames.filter(day => !existingSlots.some(slot => slot.day === day)).map(day => ({ day, title: "", focus: existing.settings?.primaryFocus || "Strength", notes: "" }))]);
     } else if (goals?.primaryGoal) {
@@ -251,7 +256,7 @@ export default function StrengthPlanBuilder({embedded=false}:{embedded?:boolean}
         planId: savedId, title: plan.planName, goal: plan.goal, weekStartDate: weekStart,
         editor: editorRef.current, assignMatches,
         ...recommendationInputsRef.current,
-        settings: { catalogProgramId:plan.catalogProgramId,catalogProgramVersion:plan.catalogProgramVersion,planPreset:plan.planPreset, locationSchedule:plan.locationSchedule, linkedGoalId:plan.linkedGoalId, createdBy: plan.createdBy, split: plan.split, weeklyTarget: plan.weeklyTarget, primaryFocus: plan.primaryFocus, secondaryFocus: plan.secondaryFocus, progression: plan.progression, phase: plan.phase, notes: plan.notes },
+        settings: { programType, catalogProgramId:plan.catalogProgramId,catalogProgramVersion:plan.catalogProgramVersion,planPreset:plan.planPreset, locationSchedule:plan.locationSchedule,exerciseChoices:plan.exerciseChoices, linkedGoalId:plan.linkedGoalId, createdBy: plan.createdBy, split: plan.split, weeklyTarget: plan.weeklyTarget, primaryFocus: plan.primaryFocus, secondaryFocus: plan.secondaryFocus, progression: plan.progression, phase: plan.phase, notes: plan.notes },
         trainingDays: visibleTrainingDays,
       });
       setSavedId(result.plan.id); setWeekStart(result.plan.weekStartDate);
@@ -285,7 +290,7 @@ export default function StrengthPlanBuilder({embedded=false}:{embedded?:boolean}
       } else if (action === "restore") {
         const draft = restorePlanDraft(draftEditorRef.current);
         const form = draft.form;
-        setPlan({...form.plan,linkedGoalId:form.plan.linkedGoalId || "",locationSchedule:form.plan.locationSchedule || "",planPreset:form.plan.planPreset || "",catalogProgramId:form.plan.catalogProgramId || "",catalogProgramVersion:form.plan.catalogProgramVersion || ""}); setTrainingDays(form.trainingDays); setSavedId(form.savedPlanId); setWeekStart(form.weekStartDate);
+        setPlan({...form.plan,linkedGoalId:form.plan.linkedGoalId || "",locationSchedule:form.plan.locationSchedule || "",exerciseChoices:form.plan.exerciseChoices || "",planPreset:form.plan.planPreset || "",catalogProgramId:form.plan.catalogProgramId || "",catalogProgramVersion:form.plan.catalogProgramVersion || ""}); setTrainingDays(form.trainingDays); setSavedId(form.savedPlanId); setWeekStart(form.weekStartDate);
         setAssignMatches(form.assignMatches); setStep(form.step); editorRef.current = draft.editor;
         setSaved(false); setSaveSummary(null); setError("");
         setDraftExportStatus("Saved draft restored into the form. Review your choices, then Save Plan when ready.");
@@ -376,7 +381,7 @@ export default function StrengthPlanBuilder({embedded=false}:{embedded?:boolean}
     try {
       if (!importPreview) return;
       const form = confirmPlanDraftImport(importPreview, openForm());
-      setPlan({...form.plan,linkedGoalId:form.plan.linkedGoalId || "",locationSchedule:form.plan.locationSchedule || "",planPreset:form.plan.planPreset || "",catalogProgramId:form.plan.catalogProgramId || "",catalogProgramVersion:form.plan.catalogProgramVersion || ""}); setTrainingDays(form.trainingDays); setSavedId(null); setWeekStart(form.weekStartDate);
+      setPlan({...form.plan,linkedGoalId:form.plan.linkedGoalId || "",locationSchedule:form.plan.locationSchedule || "",exerciseChoices:form.plan.exerciseChoices || "",planPreset:form.plan.planPreset || "",catalogProgramId:form.plan.catalogProgramId || "",catalogProgramVersion:form.plan.catalogProgramVersion || ""}); setTrainingDays(form.trainingDays); setSavedId(null); setWeekStart(form.weekStartDate);
       setAssignMatches(false); setStep(form.step); editorRef.current = { ...importPreview.editor, displayedPlan: undefined };
       setSaved(false); setSaveSummary(null); setError(""); setImportPreview(null);
       setDraftExportStatus("Draft loaded as a new plan. Review current Goals, dates, workouts and workload before Save Plan. Matching workouts is off until you choose it.");
@@ -421,7 +426,7 @@ export default function StrengthPlanBuilder({embedded=false}:{embedded?:boolean}
 
   return (
     <main data-embedded={embedded || undefined} className={`${embedded ? modalStyles.embedded : ""} min-h-screen bg-[radial-gradient(circle_at_top,_rgba(56,189,248,0.16),_transparent_30%),linear-gradient(180deg,#020617_0%,#0f172a_100%)] text-white`}>
-      {embedded && <nav className={modalStyles.stepNav} aria-label="Strength plan questions"><button type="button" aria-label="Previous plan question" disabled={step === "choose-plan"} onClick={()=>setStep((["choose-plan","review-plan","identity","structure","focus","execution","rules"] as Step[])[Math.max(0,["choose-plan","review-plan","identity","structure","focus","execution","rules"].indexOf(step)-1)])}><ChevronLeft/></button><span className={modalStyles.stepStatus} aria-live="polite"><strong>{({"choose-plan":"Choose your plan","review-plan":"Review your plan",identity:"Timing & availability",structure:"Weekly structure",focus:"Training focus",execution:"Training week",rules:"Progression rules"})[step]}</strong><small>Question {["choose-plan","review-plan","identity","structure","focus","execution","rules"].indexOf(step)+1} of 7</small></span><button type="button" aria-label="Next plan question" disabled={step === "rules" || step === "choose-plan" && (!(plan.planPreset || plan.linkedGoalId) || !plan.planName.trim())} onClick={()=>{setCompletedSteps(current=>current.includes(step)?current:[...current,step]);setStep((["choose-plan","review-plan","identity","structure","focus","execution","rules"] as Step[])[Math.min(6,["choose-plan","review-plan","identity","structure","focus","execution","rules"].indexOf(step)+1)]);}}><ChevronRight/></button></nav>}
+      {embedded && <nav className={modalStyles.stepNav} aria-label="Strength plan questions"><button type="button" aria-label="Previous plan question" disabled={step === "choose-plan"} onClick={()=>setStep((["choose-plan","review-plan","identity","structure","focus","execution","rules"] as Step[])[Math.max(0,["choose-plan","review-plan","identity","structure","focus","execution","rules"].indexOf(step)-1)])}><ChevronLeft/></button><span className={modalStyles.stepStatus} aria-live="polite"><strong>{({"choose-plan":"Choose your plan","review-plan":"Review your plan",identity:"Timing & availability",structure:"Weekly structure",focus:"Training focus",execution:"Training week",rules:"Progression rules"})[step]}</strong><small>Question {["choose-plan","review-plan","identity","structure","focus","execution","rules"].indexOf(step)+1} of 7</small></span><button type="button" aria-label="Next plan question" disabled={step === "rules" || step === "choose-plan" && !(plan.catalogProgramId || plan.planPreset || plan.linkedGoalId)} onClick={()=>{setCompletedSteps(current=>current.includes(step)?current:[...current,step]);setStep((["choose-plan","review-plan","identity","structure","focus","execution","rules"] as Step[])[Math.min(6,["choose-plan","review-plan","identity","structure","focus","execution","rules"].indexOf(step)+1)]);}}><ChevronRight/></button></nav>}
       {planRecovery.issue && <aside role="alert" className="rounded-2xl border border-amber-300/30 p-4 text-amber-200">
         <p>{planRecovery.issue}</p><p className="mt-2">Save Plan is paused. Copy or export your unfinished form before leaving; original plan weeks remain saved.</p>
         <Link href="/dashboard/calendar" className="mt-3 block underline">Review and export original plans in Calendar</Link>
@@ -475,9 +480,9 @@ export default function StrengthPlanBuilder({embedded=false}:{embedded?:boolean}
           </section>
 
           <section data-builder-question="true" data-plan-step={step} key={step} className="rounded-[36px] border border-white/10 bg-white/[0.05] p-6 shadow-2xl">
-            {step === "choose-plan" && <div className="space-y-3">            <div className={`${modalStyles.planIdentityRow} ${modalStyles.firstQuestionIdentity}`}><div className={modalStyles.linkedGoalTimelineRow}><TrainingPlanGoalSelector goals={readGoals().goalBank || []} activeGoalId={readGoals().activeGoalId} value={plan.linkedGoalId} onChange={id=>{const goal=readGoals().goalBank?.find(entry=>entry.id===id);setPlan(current=>({...current,linkedGoalId:id,catalogProgramId:"",catalogProgramVersion:"",...(goal?.snapshot?.planDirections?.[0]?{goal:goal.snapshot.planDirections[0]}:{})}));setSaved(false);}}/>{plan.linkedGoalId && validLinkedGoalDays !== undefined && linkedGoalStart && linkedGoalEnd && <span className={modalStyles.linkedGoalTimeline}><span className={modalStyles.goalTimelineLabel}>Goal timeline</span><strong>{formatGoalDate(linkedGoalStart)} – {formatGoalDate(linkedGoalEnd)}</strong><small>{validLinkedGoalDays} days · ≈{Number((validLinkedGoalDays/7).toFixed(1))} weeks</small></span>}</div><label className={modalStyles.planNameAboveIndicators}><span>Plan name</span><textarea rows={1} aria-label="Plan name" placeholder="Name your plan" value={plan.planName} onChange={event=>update("planName",event.target.value)}/></label></div>            <section aria-label="Programs matching your goals"><SharedProgramCatalog onReview={program=>{setReviewProgram(program);setPlan(current=>({...current,catalogProgramId:program.id,catalogProgramVersion:String(program.version),planName:program.title,weeklyTarget:`${Math.max(1,Math.min(7,program.sessionsPerWeek))} workouts`}));setCompletedSteps(current=>current.includes("choose-plan")?current:[...current,"choose-plan"]);setStep("review-plan");setSaved(false);}} targetDays={validLinkedGoalDays} directions={plan.linkedGoalId ? readGoals().goalBank?.find(entry=>entry.id===plan.linkedGoalId)?.snapshot?.planDirections || [] : []} onFiltersChange={filters=>{if(!plan.linkedGoalId)setPlan(current=>({...current,planPreset:filters[0] || "",goal:filters[0] && choices.goal.includes(filters[0] as typeof choices.goal[number]) ? filters[0] : current.goal}));}} onChoose={program=>{setPlan(current=>({...current,catalogProgramId:program.id,catalogProgramVersion:String(program.version),planName:program.title,weeklyTarget:`${Math.max(1,Math.min(7,program.sessionsPerWeek))} workouts`}));setSaved(false);}}/>{plan.catalogProgramId && <p className="text-xs text-cyan-200">Program selected. Continue to adapt your schedule.</p>}</section>
+            {step === "choose-plan" && <div className="space-y-3">            <div className={`${modalStyles.planIdentityRow} ${modalStyles.firstQuestionIdentity}`}><div className={modalStyles.linkedGoalTimelineRow}><TrainingPlanGoalSelector goals={readGoals().goalBank || []} activeGoalId={readGoals().activeGoalId} value={plan.linkedGoalId} onChange={id=>{const goal=readGoals().goalBank?.find(entry=>entry.id===id);setPlan(current=>({...current,linkedGoalId:id,catalogProgramId:"",catalogProgramVersion:"",...(goal?.snapshot?.planDirections?.[0]?{goal:goal.snapshot.planDirections[0]}:{})}));setSaved(false);}}/>{plan.linkedGoalId && validLinkedGoalDays !== undefined && linkedGoalStart && linkedGoalEnd && <span className={modalStyles.linkedGoalTimeline}><span className={modalStyles.goalTimelineLabel}>Goal timeline</span><strong>{formatGoalDate(linkedGoalStart)} – {formatGoalDate(linkedGoalEnd)}</strong><small>{validLinkedGoalDays} days · ≈{Number((validLinkedGoalDays/7).toFixed(1))} weeks</small></span>}</div></div>            <section aria-label="Programs matching your goals"><SharedProgramCatalog preferredWeeklySessions={plan.linkedGoalId ? Number(readGoals().goalBank?.find(entry=>entry.id===plan.linkedGoalId)?.snapshot?.targetWeeklySessions) || undefined : undefined} priorityAreas={plan.linkedGoalId ? (()=>{const snapshot=readGoals().goalBank?.find(entry=>entry.id===plan.linkedGoalId)?.snapshot;return activePriorityAreas(snapshot||{});})() : []} programType={programType} startInResults={returnToPrograms} initialCategories={catalogCategories} onReview={program=>{setReviewProgram(program);setPlan(current=>({...current,catalogProgramId:program.id,catalogProgramVersion:String(program.version),exerciseChoices:current.catalogProgramId===program.id?current.exerciseChoices:"",planName:program.title,weeklyTarget:`${Math.max(1,Math.min(7,program.sessionsPerWeek))} workouts`}));setCompletedSteps(current=>current.includes("choose-plan")?current:[...current,"choose-plan"]);setStep("review-plan");setSaved(false);}} targetDays={validLinkedGoalDays} directions={plan.linkedGoalId ? readGoals().goalBank?.find(entry=>entry.id===plan.linkedGoalId)?.snapshot?.planDirections || [] : []} onFiltersChange={filters=>{setCatalogCategories(filters);if(!plan.linkedGoalId)setPlan(current=>({...current,planPreset:filters[0] || "",goal:filters[0] && choices.goal.includes(filters[0] as typeof choices.goal[number]) ? filters[0] : current.goal}));}} onChoose={program=>{setPlan(current=>({...current,catalogProgramId:program.id,catalogProgramVersion:String(program.version),exerciseChoices:current.catalogProgramId===program.id?current.exerciseChoices:"",planName:program.title,weeklyTarget:`${Math.max(1,Math.min(7,program.sessionsPerWeek))} workouts`}));setSaved(false);}}/>{plan.catalogProgramId && <p className="text-xs text-cyan-200">Program selected. Continue to adapt your schedule.</p>}</section>
             </div>}
-            {step === "review-plan" && <ProgramWorkoutReview initialProgram={reviewProgram} programId={plan.catalogProgramId} version={Number(plan.catalogProgramVersion)} onLoad={setReviewProgram}/>}
+            {step === "review-plan" && <ProgramWorkoutReview exerciseChoices={parseProgramExerciseChoices(plan.exerciseChoices)} onExerciseChoice={(name,choice)=>{setPlan(current=>{const choices=parseProgramExerciseChoices(current.exerciseChoices);if(choice)choices[name]=choice;else delete choices[name];return {...current,exerciseChoices:JSON.stringify(choices)};});setSaved(false);}} onBack={()=>{setReturnToPrograms(true);setStep("choose-plan");}} initialProgram={reviewProgram} programId={plan.catalogProgramId} version={Number(plan.catalogProgramVersion)} onLoad={setReviewProgram}/>}
             {step === "identity" && <div/>}
 
             {step === "structure" && (
@@ -665,6 +670,7 @@ export default function StrengthPlanBuilder({embedded=false}:{embedded?:boolean}
 
             {step === "rules" && (
               <div className="space-y-6">
+                <label className={modalStyles.planNameAboveIndicators}><span>Plan name</span><textarea rows={1} aria-label="Plan name" placeholder="Name your plan" value={plan.planName} onChange={event=>update("planName",event.target.value)}/></label>
                 <p className="text-[11px] font-black uppercase tracking-[0.24em] text-rose-300">
                   Rules + Progression
                 </p>
@@ -834,3 +840,4 @@ export default function StrengthPlanBuilder({embedded=false}:{embedded?:boolean}
     </main>
   );
 }
+

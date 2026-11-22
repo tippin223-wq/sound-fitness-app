@@ -74,3 +74,16 @@
 .figureHalf > svg { width: 100% !important; height: 100% !important; max-width: none !important; max-height: none !important; }
 
 .emptySelection { margin: 2px 0; text-align: center; color: #94a3b8; font-size: 11px; line-height: 1.4; }
+
+.root[data-mode='priority'] .figureColumn { width:min(38%,clamp(60px,11dvh,90px)); }.root[data-mode='priority'] .selected{align-items:flex-start;padding-top:2px;gap:10px;}
+
+.root[data-mode='priority'] .selected { padding-bottom:20px; }
+
+.root[data-mode='priority'] .figureColumn { width:min(38%,clamp(56px,10dvh,82px)); }.root[data-mode='priority'] .hint { margin-bottom:2px; }
+
+.root[data-mode='priority'] .selected { padding-bottom:6px;scrollbar-width:none; }
+.root[data-mode='priority'] .selected::-webkit-scrollbar { display:none;height:0; }
+.prioritySelectionArrows { display:flex;align-items:center;justify-content:center;gap:24px;height:25px; }
+.prioritySelectionArrows button { display:grid;place-items:center;width:30px;height:25px;padding:0;border:0;background:none;color:#fde68a;cursor:pointer; }
+.prioritySelectionArrows svg { width:23px;height:23px;filter:drop-shadow(0 2px #78350f) drop-shadow(0 1px 3px #0008); }
+.prioritySelectionArrows button:disabled { opacity:.25;cursor:default; }.prioritySelectionArrows button:focus-visible{outline:2px solid currentColor;outline-offset:2px;}

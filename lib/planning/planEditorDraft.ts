@@ -8,7 +8,7 @@ export { PLAN_DRAFT_ARCHIVE_PREFIX } from "./planDraftArchives";
 export const PLAN_EDITOR_DRAFT_KEY = "soundFitnessPlanEditorDraft";
 export type PlanFormDraft = {
   savedPlanId: string | null; weekStartDate: string;
-  plan: { catalogProgramId?:string;catalogProgramVersion?:string;planPreset?:string; locationSchedule?:string; linkedGoalId?:string; planName: string; createdBy: string; goal: string; phase: string; split: string; weeklyTarget: string; primaryFocus: string; secondaryFocus: string; progression: string; notes: string };
+  plan: { exerciseChoices?:string;catalogProgramId?:string;catalogProgramVersion?:string;planPreset?:string; locationSchedule?:string; linkedGoalId?:string; planName: string; createdBy: string; goal: string; phase: string; split: string; weeklyTarget: string; primaryFocus: string; secondaryFocus: string; progression: string; notes: string };
   trainingDays: Array<{ day: string; title: string; focus: string; notes: string }>;
   assignMatches: boolean; step: "choose-plan" | "review-plan" | "identity" | "structure" | "focus" | "execution" | "rules";
 };
@@ -94,7 +94,7 @@ export function previewPlanDraftImport(json: string, openForm: PlanFormDraft, ed
   if (!validDraft({ schemaVersion: 1, form: payload.draft, editor, templatesVersion: draftEditor.templatesVersion })) throw new Error("The exported draft fields need review. Your open form is preserved.");
   const form = payload.draft as PlanFormDraft;
   if (Object.keys(form).some(key => !["savedPlanId", "weekStartDate", "plan", "trainingDays", "assignMatches", "step"].includes(key))
-    || Object.keys(form.plan).some(key => !["catalogProgramId", "catalogProgramVersion", "planPreset", "locationSchedule", "linkedGoalId", "planName", "createdBy", "goal", "phase", "split", "weeklyTarget", "primaryFocus", "secondaryFocus", "progression", "notes"].includes(key))
+    || Object.keys(form.plan).some(key => !["exerciseChoices", "catalogProgramId", "catalogProgramVersion", "planPreset", "locationSchedule", "linkedGoalId", "planName", "createdBy", "goal", "phase", "split", "weeklyTarget", "primaryFocus", "secondaryFocus", "progression", "notes"].includes(key))
     || form.trainingDays.some(day => Object.keys(day).some(key => !["day", "title", "focus", "notes"].includes(key)))) throw new Error("The exported draft contains unsupported fields. Your open form is preserved.");
   return JSON.parse(JSON.stringify({ form: { ...form, savedPlanId: null, assignMatches: false }, openFormVersion: JSON.stringify(openForm), editor, draftEditor, ...(archiveSource ? { archiveSource } : {}) })) as DraftImportPreview;
 }

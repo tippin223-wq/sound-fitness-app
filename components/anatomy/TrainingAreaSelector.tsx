@@ -1,11 +1,12 @@
 "use client";
 
 import Body, { type ExtendedBodyPart, type Slug } from "react-muscle-highlighter";
-import { useRef } from "react";
+import { useRef, useState, useEffect, useCallback, type ReactNode } from "react";
 import type { BodyModel } from "@/lib/anatomy/bodyModel";
 import styles from "./TrainingAreaSelector.module.css";
 import { painLevelColor } from "@/lib/trainingAreaCare";
 import AreaPainDial from "./AreaPainDial";
+import {ChevronLeft,ChevronRight} from "lucide-react";
 
 const regions: {label: string; slugs: Slug[]}[] = [
   {label: "Neck", slugs: ["neck"]},
@@ -41,13 +42,20 @@ function selectedAreaLabel(value: string) {
 }
 
 /** Controlled training preferences on the same 2D figures as the exercise library. */
-export default function TrainingAreaSelector({selected, onChange, bodyModel, careLevels = {}, onCareChange, noConcerns = false, onNoConcernsChange, allowNoConcerns = true, mode = "care"}: {
+export default function TrainingAreaSelector({selected, onChange, bodyModel, careLevels = {}, onCareChange, noConcerns = false, onNoConcernsChange, allowNoConcerns = true, mode = "care", priorityControls}: {
   selected: string[]; onChange: (areas: string[]) => void; bodyModel: BodyModel;
   careLevels?: Record<string, number>; onCareChange?: (area: string, level: number) => void;
-  allowNoConcerns?: boolean; mode?: "care" | "priority";
+  allowNoConcerns?: boolean; mode?: "care" | "priority"; priorityControls?:ReactNode;
   noConcerns?: boolean; onNoConcernsChange?: (checked: boolean) => void;
 }) {
   const availableRegions = mode === "priority" ? regions.filter(region => !["Elbows","Hands","Knees","Ankles / feet"].includes(region.label)).map(region => region.label === "Hips" ? {...region,label:"Glutes",slugs:["gluteal"] as Slug[]} : region) : regions;
+  const selectedRail=useRef<HTMLDivElement>(null);
+  const [scrollEdges,setScrollEdges]=useState({left:false,right:false});
+  const showPriorityControls=mode==="priority"&&Boolean(priorityControls);
+  const selectionKey=selected.join("|");
+  const updateScrollEdges=useCallback(()=>{const rail=selectedRail.current;if(!rail)return;const next={left:rail.scrollLeft>1,right:rail.scrollLeft+rail.clientWidth<rail.scrollWidth-1};setScrollEdges(current=>current.left===next.left&&current.right===next.right?current:next);},[]);
+  useEffect(()=>{const rail=selectedRail.current;if(!rail||!showPriorityControls)return;const observer=new ResizeObserver(updateScrollEdges);observer.observe(rail);for(const child of rail.children)observer.observe(child);updateScrollEdges();return()=>observer.disconnect();},[selectionKey,showPriorityControls,updateScrollEdges]);
+  const scrollPriorityLoaders=(direction:number)=>{const rail=selectedRail.current;if(!rail)return;const width=rail.firstElementChild?.getBoundingClientRect().width||90;rail.scrollBy({left:direction*(width+10),behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});};
   const sideDialog = useRef<HTMLDialogElement>(null);
   const namePopup = useRef<HTMLDivElement>(null);
   const selectionDrag = useRef<{ pointerId: number; startX: number; scrollLeft: number; dragging: boolean } | null>(null);
@@ -82,7 +90,7 @@ export default function TrainingAreaSelector({selected, onChange, bodyModel, car
     const color = mode === "priority" ? "#fbbf24" : painLevelColor(Number.isInteger(rating) && rating >= 1 && rating <= 10 ? rating : undefined);
     return region.slugs.map(slug => ({slug, styles: {fill: active ? color : "#1e3448", stroke: active ? "#fef3c7" : "#94a3b844", strokeWidth: active ? 2 : 1}}));
   });
-  return <div className={styles.root}>
+  return <div className={styles.root} data-mode={mode}>
 
     <div className={styles.figures}>
       {(["front","back"] as const).map(side => <div key={side} className={styles.figureColumn}>
@@ -114,7 +122,7 @@ export default function TrainingAreaSelector({selected, onChange, bodyModel, car
     {!selected.length && allowNoConcerns && <div className={styles.noConcernsRow}>
       <label><input type="checkbox" checked={noConcerns} onChange={event => onNoConcernsChange?.(event.target.checked)} />No areas of concern</label>
     </div>}
-    <div className={styles.selected} hidden={!selected.length} aria-live="polite" aria-label={mode === "priority" ? "Selected priority areas" : "Selected areas to go easy on"}
+    <div ref={selectedRail} onScroll={updateScrollEdges} className={styles.selected} hidden={!selected.length&&!priorityControls} aria-live="polite" aria-label={mode === "priority" ? "Selected priority areas" : "Selected areas to go easy on"}
       onPointerDown={event => {
         if ((event.target as HTMLElement).closest("input,button,[role=slider]")) { event.stopPropagation(); return; }
         if (event.pointerType !== "mouse" || event.button !== 0) return;
@@ -157,7 +165,7 @@ export default function TrainingAreaSelector({selected, onChange, bodyModel, car
         event.stopPropagation();
         suppressSelectionClick.current = false;
       }}>
-      {selected.length ? selected.map(label => {
+      {mode === "priority" && priorityControls ? priorityControls : selected.length ? selected.map(label => {
         const raw = careLevels[label];
         const level = Number.isInteger(raw) && raw >= 1 && raw <= 10 ? raw : undefined;
         return mode === "priority" ? <button key={label} type="button" onClick={() => toggle(label)} aria-label={`Remove ${selectedAreaLabel(label)} priority`}>{selectedAreaLabel(label)} <span aria-hidden="true">×</span></button> : <div key={label} className={styles.careControl}>
@@ -166,6 +174,11 @@ export default function TrainingAreaSelector({selected, onChange, bodyModel, car
         </div>;
       }) : null}
     </div>
+
+    {showPriorityControls&&(scrollEdges.left||scrollEdges.right)&&<nav className={styles.prioritySelectionArrows} aria-label="Browse priority loaders">
+      <button type="button" aria-label="Previous priority loaders" disabled={!scrollEdges.left} onClick={()=>scrollPriorityLoaders(-1)}><ChevronLeft aria-hidden="true"/></button>
+      <button type="button" aria-label="Next priority loaders" disabled={!scrollEdges.right} onClick={()=>scrollPriorityLoaders(1)}><ChevronRight aria-hidden="true"/></button>
+    </nav>}
 
     <dialog ref={sideDialog} className={styles.sideDialog} aria-label="Choose body side" onClick={event => {if (event.target === event.currentTarget) event.currentTarget.close();}}>
       <div><h3>Choose an area</h3><p>Which side? Left and right refer to your body.</p>

@@ -8,9 +8,11 @@ import styles from "./SessionsCardNavigation.module.css";
 
 type Direction = "up" | "down" | "left" | "right";
 type Row = { title: string; icon?: string; cards: { title: string; icon: string }[] };
-export default function SessionsCardNavigation({ rows, row, card, onNavigate, onRow, onCard, labelPrefix = "session", showTitle = true, showHorizontalIndicators = true, disabled = false, accentColor }: {
+export default function SessionsCardNavigation({ rows, row, card, onNavigate, onRow, onCard, labelPrefix = "session", showTitle = true, showHorizontalIndicators = true, disabled = false, accentColor, canNavigate, horizontalNavigation = true }: {
   labelPrefix?: string; showTitle?: boolean; showHorizontalIndicators?: boolean; disabled?: boolean;
   accentColor?: string;
+  canNavigate?: (direction:Direction)=>boolean;
+  horizontalNavigation?: boolean;
   rows: Row[]; row: number; card: number; onNavigate: (direction: Direction) => void;
   onRow: (row: number) => void; onCard: (card: number) => void;
 }) {
@@ -35,8 +37,8 @@ export default function SessionsCardNavigation({ rows, row, card, onNavigate, on
     else if(previous.current.card!==card)reveal('horizontal');
     previous.current={row,card};
   },[row,card,reveal]);
-  const available = (direction:Direction) => !disabled && (direction==='up'?row>0:direction==='down'?row<rows.length-1:rows[row].cards.length>1);
-  const navigate = (direction:Direction)=>{reveal(direction==='up'||direction==='down'?'vertical':'horizontal');if(available(direction))onNavigate(direction);};
+  const available = (direction:Direction) => !disabled && (horizontalNavigation || (direction!=="left" && direction!=="right")) && (canNavigate ? canNavigate(direction) : direction==='up'?row>0:direction==='down'?row<rows.length-1:direction==='left'?card>0:card<(rows[row]?.cards.length || 0)-1);
+  const navigate = (direction:Direction)=>{if(!available(direction))return;reveal(direction==='up'||direction==='down'?'vertical':'horizontal');onNavigate(direction);};
   const title = rows[row].cards[card]?.title || rows[row].title;
   const glyph: DashboardScrollButtonGlyph = /plan/i.test(title)?'calendar':/builder/i.test(title)?'tools':/achieve/i.test(title)?'achievements':/profile|goal/i.test(title)?'challenges':/library/i.test(title)?'favorites':/history|stats/i.test(title)?'constellation':'body';
   const color = accentColor || (row===2?'#fbbf24':/plan/i.test(title)?'#6ee7b7':'#67e8f9');
@@ -56,7 +58,7 @@ export default function SessionsCardNavigation({ rows, row, card, onNavigate, on
         onWheel={event=>{event.stopPropagation();const horizontal=Math.abs(event.deltaX)>Math.abs(event.deltaY)||event.shiftKey;const delta=horizontal&&event.deltaX?event.deltaX:event.deltaY;if(Math.abs(delta)<8)return;const now=Date.now();if(now-wheelTime.current<200)return;wheelTime.current=now;navigate(horizontal?delta>0?'right':'left':delta>0?'down':'up');}}>
         <DashboardScrollButton3D knobOnly glyph={glyph} glyphColor={color} active={dragging} className="dashboard-card-joystick-scene" paused={!dragging} dragOffsetRef={offset} tone="cyan" />
       </button>
-      {(['up','right','down','left'] as const).map(direction=>{const Arrow=direction==='up'?ChevronUp:direction==='down'?ChevronDown:direction==='left'?ChevronLeft:ChevronRight;return <button key={direction} type="button" data-card-joystick-arrow={direction} disabled={!available(direction)} aria-label={`Navigate ${labelPrefix} cards ${direction}`} onClick={event=>{event.stopPropagation();navigate(direction);}}><Arrow aria-hidden="true"/></button>;})}
+      {(['up','right','down','left'] as const).map(direction=>{if(!horizontalNavigation && (direction==='left'||direction==='right'))return null;const Arrow=direction==='up'?ChevronUp:direction==='down'?ChevronDown:direction==='left'?ChevronLeft:ChevronRight;return <button key={direction} type="button" data-card-joystick-arrow={direction} disabled={!available(direction)} aria-label={`Navigate ${labelPrefix} cards ${direction}`} onClick={event=>{event.stopPropagation();navigate(direction);}}><Arrow aria-hidden="true"/></button>;})}
     </>}>
       <nav className={styles.vertical} aria-label={`${labelPrefix} rows`}>{rows.map((item,index)=><button type="button" key={item.title} aria-current={index===row?'true':undefined} onClick={()=>{onRow(index);reveal('vertical');}}><DashboardTabIcon name={item.icon || (index===0?'Workout':index===1?'Plan':'Settings')} label={item.title}/><span>{item.title}</span></button>)}</nav>
     </DashboardRowMenu>

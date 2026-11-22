@@ -1,0 +1,6 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),ts=require('typescript');
+const m={exports:{}};new Function('exports','module',ts.transpileModule(fs.readFileSync('lib/planning/calendarHolidays.ts','utf8'),{compilerOptions:{module:1,target:7}}).outputText)(m.exports,m);
+const {usFederalHolidays,monthFederalHolidays}=m.exports;
+test('2026 moving and fixed holidays match federal schedule',()=>{const days=usFederalHolidays(2026);for(const [date,name] of [['2026-01-19','Martin Luther'],['2026-02-16','Washington'],['2026-05-25','Memorial'],['2026-09-07','Labor'],['2026-11-26','Thanksgiving']])assert.ok(days.some(day=>day.date===date&&day.name.includes(name)));assert.equal(days.filter(day=>!day.observed).length,11);});
+test('weekend holidays retain actual and observed dates',()=>{const days=usFederalHolidays(2026);assert.ok(days.some(day=>day.date==='2026-07-03'&&day.observed));assert.ok(days.some(day=>day.date==='2026-07-04'&&!day.observed));assert.ok(usFederalHolidays(2027).some(day=>day.date==='2027-07-05'&&day.observed));});
+test('December includes next year New Year observed date',()=>{const days=monthFederalHolidays(new Date(2027,11,1));assert.ok(days.some(day=>day.date==='2027-12-31'&&day.name.includes('New Year')&&day.observed));assert.ok(days.every(day=>day.date.startsWith('2027-12')));});

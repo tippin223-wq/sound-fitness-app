@@ -1,0 +1,6 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),ts=require('typescript');const m={exports:{}};new Function('exports','module',ts.transpileModule(fs.readFileSync('lib/planning/goalRecapPages.ts','utf8'),{compilerOptions:{module:1,target:7}}).outputText)(m.exports,m);const {goalRecapPages:pages}=m.exports;
+test('objectives begin on a new page even when there is room beside or below earlier content',()=>{assert.deepEqual(pages([100,100,100,100],500,1,2),[[[0,1]],[[2,3]]]);assert.deepEqual(pages([100,100,100],120,2,1),[[[0]],[[1],[2]]]);});
+test('all sections appear exactly once and oversized sections retain their own column',()=>{const result=pages([80,700,90,100,110],300,2,3);assert.deepEqual(result.flat(2),[0,1,2,3,4]);assert.deepEqual(result[0],[[0],[1]]);assert.deepEqual(result.at(-1),[[3,4]]);});
+test('missing objective boundary preserves normal packing',()=>{assert.deepEqual(pages([100,100,100],250,1,-1),[[[0,1]],[[2]]]);assert.deepEqual(pages([],250,1,-1),[]);});
+test('each direction can force a separate page on wide screens',()=>{const result=pages([80,80,80,80,80,80],200,2,[2,4]);assert.deepEqual(result,[[[0,1]],[[2,3]],[[4,5]]]);});
+test('continuation pages reserve room for the repeated direction title',()=>{assert.deepEqual(pages([80,100,100,100],250,1,[1],16,68),[[[0]],[[1]],[[2]],[[3]]]);});

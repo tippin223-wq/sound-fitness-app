@@ -1,0 +1,23 @@
+import {Flag,Target,Dumbbell,BicepsFlexed,Flame,HeartPulse,Activity,Mountain,Bike,Footprints,PersonStanding,Trophy,Medal,Star,Sparkles,Leaf,Sun,Shield,Scale,Zap,Goal,Crown,Rocket,Gem,Award,BadgeCheck,TrendingUp,Repeat2,Layers,Weight,Grip,MoveUp,Timer,Route,MapPin,Compass,Waves,Wind,Moon,BedDouble,Flower2,Sprout,Sunrise,CloudSun,HeartHandshake,Brain,UserRound,Ruler,Accessibility,Bone,Hand,Fingerprint,ScanFace,CalendarDays,CalendarCheck,Clock,NotebookPen,BookOpen,Apple,GlassWater,Coffee,Smile,Bell} from "lucide-react";
+import type {LucideIcon} from "lucide-react";
+const group=(title:string,color:string,items:[string,string,LucideIcon][])=>({title,color,items:items.map(([id,label,Icon])=>({id,label,Icon,color}))});
+export const goalIconPages=[
+ group("Goals & milestones","#fbbf24",[["flag","Flag",Flag],["target","Target",Target],["goal","Bullseye",Goal],["trophy","Trophy",Trophy],["medal","Medal",Medal],["star","Star",Star],["sparkles","Sparkles",Sparkles],["crown","Crown",Crown],["rocket","Rocket",Rocket],["gem","Gem",Gem]]),
+ group("Strength & progress","#c084fc",[["dumbbell","Strength",Dumbbell],["muscle","Muscle",BicepsFlexed],["weight","Weights",Weight],["grip","Grip",Grip],["rise","Progress",TrendingUp],["repeat","Consistency",Repeat2],["layers","Build",Layers],["move-up","Lift",MoveUp],["award","Achievement",Award],["badge","Milestone",BadgeCheck]]),
+ group("Cardio & adventure","#fb923c",[["activity","Conditioning",Activity],["bike","Cycling",Bike],["steps","Walking",Footprints],["mountain","Mountain",Mountain],["movement","Movement",PersonStanding],["bolt","Energy",Zap],["timer","Endurance",Timer],["route","Route",Route],["waves","Swimming",Waves],["wind","Speed",Wind]]),
+ group("Health & recovery","#6ee7b7",[["flame","Flame",Flame],["heart","Health",HeartPulse],["leaf","Growth",Leaf],["sun","Sun",Sun],["moon","Rest",Moon],["bed","Sleep",BedDouble],["flower","Wellbeing",Flower2],["sprout","Fresh start",Sprout],["sunrise","New day",Sunrise],["care","Care",HeartHandshake],["shield","Resilience",Shield]]),
+ group("Body & balance","#67e8f9",[["scale","Balance",Scale],["person","Body",UserRound],["ruler","Measurements",Ruler],["accessibility","Mobility",Accessibility],["bone","Foundation",Bone],["hand","Hand",Hand],["fingerprint","Personal",Fingerprint],["face","Confidence",ScanFace],["brain","Focus",Brain],["cloud-sun","Outlook",CloudSun]]),
+ group("Routine & lifestyle","#f0abfc",[["calendar","Schedule",CalendarDays],["check-in","Check-in",CalendarCheck],["clock","Time",Clock],["notes","Journal",NotebookPen],["book","Learning",BookOpen],["apple","Nutrition",Apple],["water","Hydration",GlassWater],["coffee","Morning",Coffee],["smile","Feel good",Smile],["bell","Habit",Bell]])
+];
+export const goalIconBank=goalIconPages.flatMap(page=>page.items);
+export function suggestedGoalIcon(name:string){
+ const specific:Record<string,string>={"Build stronger glutes":"weight","Build my legs":"steps","Build my chest":"dumbbell","Build my back":"shield","Build my shoulders":"move-up","Build my arms":"muscle","Build my calves":"movement","Strengthen my core":"target","My next muscle-building chapter":"book","My next strength milestone":"medal","Build stronger legs":"weight","Strengthen my upper body":"dumbbell","Build a stronger back":"shield","Improve my chest strength":"muscle","Build stronger shoulders":"move-up","Improve my grip strength":"grip","Build strength with consistency":"repeat","Go farther with confidence":"mountain","Build my endurance":"timer","Prepare for my next challenge":"flag","Take my performance further":"rocket","Make movement a habit":"calendar","Build a healthier routine":"heart","Return to training confidently":"leaf","Build a comfortable training routine":"sunrise"};
+ if(specific[name])return specific[name];
+ const text=name.toLowerCase();
+ const id=/mobility|freedom/.test(text)?"accessibility":/fat|leaner/.test(text)?"flame":/glute|legs|calves/.test(text)?"weight":/muscle|arms|chest|shoulders|upper body/.test(text)?"muscle":/grip/.test(text)?"grip":/core|back/.test(text)?"shield":/mobility|freedom/.test(text)?"accessibility":/endurance|farther/.test(text)?"route":/recovery|return|comfortable/.test(text)?"leaf":/health/.test(text)?"heart":/habit|consistency/.test(text)?"repeat":/challenge|performance/.test(text)?"trophy":"dumbbell";
+ return id;
+}
+export default function GoalIdentityIcon({name,className}:{name?:string;className?:string}){
+ const entry=goalIconBank.find(item=>item.id===name)||goalIconBank[0],Icon=entry.Icon;
+ return <Icon aria-hidden="true" className={className} style={{color:entry.color}}/>;
+}

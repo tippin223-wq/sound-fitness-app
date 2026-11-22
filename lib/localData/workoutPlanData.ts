@@ -59,7 +59,7 @@ export type LocalPlanDay = {
 };
 
 export type LocalWeeklyPlan = {
-  settings?: { catalogProgramId?:string;catalogProgramVersion?:string;planPreset?:string; locationSchedule?:string; linkedGoalId?:string; createdBy?: string; split: string; weeklyTarget: string; primaryFocus: string; secondaryFocus: string; progression: string; phase: string; notes: string };
+  settings?: { programType?:string; objectiveChecks?:string;exerciseChoices?:string;catalogProgramId?:string;catalogProgramVersion?:string;planPreset?:string; locationSchedule?:string; linkedGoalId?:string; createdBy?: string; split: string; weeklyTarget: string; primaryFocus: string; secondaryFocus: string; progression: string; phase: string; notes: string };
   goalsUpdatedAt?: string;
   goalsVersion?: string;
   id: string;
@@ -797,3 +797,4 @@ export function updatePlanAssignment(planId: string, dayId: string, assignmentId
   if (validatePlanningImport({ [planningKeys.plans]: nextPlans })) throw new Error("Review the plan's saved dates and assignments before editing. The original weeks are preserved.");
   writeWorkoutPlans(nextPlans);
 }
+

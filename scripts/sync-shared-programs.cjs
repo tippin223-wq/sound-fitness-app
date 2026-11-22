@@ -10,7 +10,7 @@ async function main(){
   const postgres=require(modulePath);
   const sql=postgres(process.env.DATABASE_URL,{max:1,connect_timeout:15,ssl:'require',onnotice:()=>{}});
   try{
-    const catalog=['catalog.v1.json','catalog.expansion.json'].flatMap(file=>JSON.parse(fs.readFileSync(path.resolve(__dirname,'../lib/programs',file),'utf8')));
+    const catalog=['catalog.v1.json','catalog.expansion.json','catalog.endurance.json'].flatMap(file=>JSON.parse(fs.readFileSync(path.resolve(__dirname,'../lib/programs',file),'utf8')));
     const prerequisite=await sql`select to_regclass('public.profiles') is not null as ready`;
     if(!prerequisite[0].ready)throw Error('Unexpected database: profiles missing');
     const exists=await sql`select to_regclass('public.fitness_program_versions') is not null as ready`;

@@ -1,3 +1,6 @@
+import {allowsTwoMonthCheckIns} from "./goalCheckInDates";
+import {validPriorityDistribution,type GoalPriorityDistribution} from "./goalPriorityDistribution";
+import {weeklyTimeIssue,weeklyScheduleBudgetIssue,type GoalWeeklyTimePlan} from "./goalWeeklyTime";
 import { validExerciseTargets, type AddedExerciseTarget } from "./exerciseTargetCatalog";
 import { validCompositionReference, type CompositionReference } from "../compositionReference";
 import { sixMonthGoalEnd } from "./goalDirectionLimits";
@@ -9,6 +12,7 @@ import { hasUnpublishedActiveGoal, publishedGoalsView, mergeGoalBank, validGoalB
 export const goalIds = ["Build Muscle", "Lose Fat", "Maintain", "Strength", "General Health", "Mobility", "Conditioning", "Recovery", "Performance"] as const;
 export type GoalId = typeof goalIds[number];
 export type GoalState = {
+  weeklyTimePlan?:GoalWeeklyTimePlan;
   bodyCompositionReference?: CompositionReference;
   planDirections: GoalId[]; primaryGoal: GoalId; secondaryGoal: GoalId | "";
   constraintGoal: string; goalDeadline: string; goalMilestones: string; goalPriorityRanking: string;
@@ -21,8 +25,10 @@ export type GoalState = {
   activeGoalId?: string;
   goalSavedAt?: string;
   goalTitle?: string;
+  goalIcon?: string;
   goalStartDate?: string;
   priorityAreas?: string[];
+  priorityDistribution?:GoalPriorityDistribution;
   additionalTargets?: AddedExerciseTarget[];
   nutritionCustomTargets?: string[];
   wholeBodyPriority?: boolean;
@@ -50,9 +56,9 @@ const goalTextFields = [
   "currentWeight", "goalWeight", "targetWeeklySessions", "targetWeeklySets", "targetProtein", "targetSteps",
   "stepsGoal", "targetSleep", "waterGoal", "benchmarkGoal", "goalMode", "motivationFocus", "planDirectionNotes", "updatedAt",
   "targetCalories", "targetCarbs", "targetFat", "targetFiber",
-  "goalSavedAt", "goalStartDate", "activeGoalId", "goalTitle", "goalCheckInFrequency", "sessionMinutes", "trainingScheduleSource", "trainingScheduleContext", "muscleGain", "fatLoss", "strengthGain", "mobilityGain", "conditioningGain", "benchTarget", "squatTarget", "deadliftTarget", "pullupTarget", "benchTargetReps", "squatTargetReps", "deadliftTargetReps", "strengthTargetsVersion", "nutritionDefaultsVersion",
+  "goalSavedAt", "goalStartDate", "activeGoalId", "goalTitle", "goalIcon", "goalCheckInFrequency", "sessionMinutes", "trainingScheduleSource", "trainingScheduleContext", "muscleGain", "fatLoss", "strengthGain", "mobilityGain", "conditioningGain", "benchTarget", "squatTarget", "deadliftTarget", "pullupTarget", "benchTargetReps", "squatTargetReps", "deadliftTargetReps", "strengthTargetsVersion", "nutritionDefaultsVersion",
 ] as const satisfies readonly (keyof GoalState)[];
-const goalFields = new Set<string>([...goalTextFields, "planDirections", "completedMilestones", "goalBank", "priorityAreas", "wholeBodyPriority", "additionalTargets", "nutritionCustomTargets", "bodyCompositionReference"]);
+const goalFields = new Set<string>([...goalTextFields, "planDirections", "completedMilestones", "goalBank", "priorityAreas", "wholeBodyPriority", "additionalTargets", "nutritionCustomTargets", "bodyCompositionReference", "weeklyTimePlan", "priorityDistribution"]);
 const goalAliases: Record<string, GoalId> = { Bulk: "Build Muscle", Cut: "Lose Fat", "Build Strength": "Strength", "Improve Mobility": "Mobility", "Athletic Performance": "Performance", "Return to Training": "Recovery" };
 export function normalizeGoalId(value: unknown): GoalId | undefined {
   if (typeof value !== "string") return;
@@ -75,12 +81,15 @@ function metadataError(input: Partial<GoalState>): string | null {
   for (const key of ["benchTargetReps","squatTargetReps","deadliftTargetReps"] as const) {
     if (input[key] != null && (!/^\d+$/.test(input[key]!) || Number(input[key]) < 1 || Number(input[key]) > 30)) return "Choose a rep target between 1 and 30.";
   }
+  if(input.weeklyTimePlan!=null){const issue=weeklyTimeIssue(input.weeklyTimePlan,input.planDirections||[])||weeklyScheduleBudgetIssue(input);if(issue)return issue;}
   if (input.additionalTargets != null && !validExerciseTargets(input.additionalTargets)) return "Review your added exercise targets.";
   if (input.priorityAreas != null && (!Array.isArray(input.priorityAreas) || input.priorityAreas.some(area => typeof area !== "string" || !["Neck","Shoulders","Back","Glutes","Chest","Arms","Forearms","Core","Thighs","Calves / shins"].includes(area)))) return "Choose supported body areas to prioritize.";
+  if(input.priorityDistribution!=null&&!validPriorityDistribution(input.priorityDistribution,input.priorityAreas||[]))return "Review training priority percentages: whole body and selected areas must total 100%.";
   if (input.wholeBodyPriority != null && typeof input.wholeBodyPriority !== "boolean") return "Review your whole-body training choice.";
   if (input.wholeBodyPriority && input.priorityAreas?.length) return "Choose whole-body training or specific priority areas.";
-  if (input.goalCheckInFrequency != null && !["", "weekly", "fortnightly", "monthly"].includes(input.goalCheckInFrequency)) return "Choose a supported goal check-in frequency.";
-  const fields = ["goalSavedAt", "goalStartDate", "activeGoalId", "goalTitle", "constraintGoal", "goalDeadline", "goalMilestones", "goalPriorityRanking", "benchmarkGoal", "motivationFocus", "planDirectionNotes"] as const;
+  if (input.goalCheckInFrequency != null && !["", "weekly", "fortnightly", "monthly", "twoMonths"].includes(input.goalCheckInFrequency)) return "Choose a supported goal check-in frequency.";
+  if(input.goalCheckInFrequency==="twoMonths"&&!allowsTwoMonthCheckIns(input.goalStartDate||"",input.goalDeadline||""))return "Every two months requires a goal lasting at least four calendar months.";
+  const fields = ["goalSavedAt", "goalStartDate", "activeGoalId", "goalTitle", "goalIcon", "constraintGoal", "goalDeadline", "goalMilestones", "goalPriorityRanking", "benchmarkGoal", "motivationFocus", "planDirectionNotes"] as const;
   if (fields.some(field => input[field] != null && typeof input[field] !== "string")) return "Review your goal notes, timeline, and milestones: these values must be text.";
   if (input.completedMilestones != null && (!Array.isArray(input.completedMilestones) || input.completedMilestones.some(value => typeof value !== "string" || !value.trim()) || new Set(input.completedMilestones).size !== input.completedMilestones.length)) return "Review completed goal milestones: use distinct, nonempty text values.";
   return null;

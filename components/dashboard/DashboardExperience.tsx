@@ -1,5 +1,6 @@
 "use client";
 
+import HeroGoalSelector from "./HeroGoalSelector";
 import MomentumPageOrbit from "./MomentumPageOrbit";
 
 import BestLiftMetricReadout from "./BestLiftMetricReadout";
@@ -27845,6 +27846,7 @@ export default function DashboardExperience({
     step: DashboardJourneyStep,
     stepIndex = 0,
   ): DashboardCardTone => {
+    if (step.href === ROUTES.dashboard.trainingPlans) return "fuchsia";
     const key = `${step.icon} ${step.label}`.toLowerCase();
 
     if (key.includes("dashboard") || key.includes("overview")) {
@@ -28248,6 +28250,7 @@ export default function DashboardExperience({
     step: DashboardJourneyStep,
     className: string,
   ) => {
+    const persistentAccent = step.href === ROUTES.dashboard.goals ? "dashboard-header-nav-icon--goals" : step.href === ROUTES.dashboard.trainingPlans ? "dashboard-header-nav-icon--plans" : "";
     if (isDashboardProfileRailStep(step)) {
       return (
         <span
@@ -28269,7 +28272,7 @@ export default function DashboardExperience({
 
     return (
       <DashboardTabIcon
-        className={className}
+        className={`${className} ${persistentAccent}`}
         label={step.label}
         name={step.icon}
       />
@@ -34524,19 +34527,19 @@ export default function DashboardExperience({
     const renderDashboardCommandCenterSummaryPanel = () => (
       <div className="relative min-w-0">
         <div className="relative z-10 grid min-w-0 gap-2">
-          <h3 data-card-joystick-title="true" className={`${welcomeStyles.heading} min-w-0 py-1 text-[clamp(1rem,3.5vw,1.6rem)] font-black uppercase leading-tight`}><span>Welcome back,</span> <span className={welcomeStyles.name}>{firstName}</span></h3>
+          <h3 data-card-joystick-title="true" className={`${welcomeStyles.heading} min-w-0 py-1 text-[clamp(1rem,3.5vw,1.6rem)] font-black uppercase leading-tight`}><span className={welcomeStyles.headingCopy}>Welcome back, <span className={welcomeStyles.name}>{firstName}</span></span></h3>
           {/* Both mobile panes share the three-line Position footprint so
               changing the visible pane cannot resize the avatar stage. */}
-          <div className="dashboard-hero-active-profile flex h-[62px] w-full max-w-[44rem] shrink-0 flex-nowrap items-center gap-x-2 border-t border-white/10 pt-2 min-[520px]:h-auto">
+          <div data-summary-pane={dashboardSummaryPane} className="dashboard-hero-active-profile flex h-[62px] w-full max-w-[44rem] shrink-0 flex-nowrap items-center gap-x-2 border-t border-white/10 pt-2 min-[520px]:h-auto">
             <button
               aria-label={
                 dashboardSummaryPane === "goal"
                   ? "Show position"
-                  : "Show goal focus"
+                  : "Show saved goals"
               }
               className="grid h-6 w-6 shrink-0 place-items-center self-center bg-transparent text-cyan-100 drop-shadow-[0_0_8px_rgba(34,211,238,0.7)] transition hover:text-white active:scale-90 min-[520px]:hidden"
               data-dashboard-tooltip={
-                dashboardSummaryPane === "goal" ? "Position" : "Goal focus"
+                dashboardSummaryPane === "goal" ? "Position" : "Your goals"
               }
               onClick={(event) => {
                 event.stopPropagation();
@@ -34552,33 +34555,7 @@ export default function DashboardExperience({
             >
               <ChevronRight aria-hidden="true" className="h-4 w-4" strokeWidth={2.8} />
             </button>
-            <Link
-              className={`group min-w-0 flex-1 items-start gap-2 text-left transition hover:translate-x-0.5 min-[520px]:flex ${
-                dashboardSummaryPane === "goal" ? "flex" : "hidden"
-              }`}
-              href={ROUTES.dashboard.goals}
-              data-hero-profile-tone="gold"
-            >
-              <span
-                aria-hidden="true"
-                className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center text-amber-100 drop-shadow-[0_0_8px_rgba(251,191,36,0.5)]"
-              >
-                <Target className="h-5 w-5" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="flex min-w-0 items-center justify-between gap-2">
-                  <span className="truncate text-[9px] font-black uppercase tracking-[0.15em] text-slate-100">
-                    Goal Focus
-                  </span>
-                  <span className="shrink-0 text-[9px] font-black uppercase tracking-[0.12em] text-amber-100">
-                    {dashboardFoundationProgress.goalsCompletion}% goal setup
-                  </span>
-                </span>
-                <span className="mt-1 block truncate text-[12px] font-black text-white group-hover:text-cyan-100 min-[520px]:text-sm">
-                  {dashboardActiveProfileGoalFocus}
-                </span>
-              </span>
-            </Link>
+            <HeroGoalSelector className={`min-w-0 flex-1 min-[520px]:flex ${dashboardSummaryPane === "goal" ? "flex" : "hidden"}`} />
 
             <Link
               className={`group min-w-0 flex-1 items-start gap-2 text-left transition hover:translate-x-0.5 min-[520px]:flex min-[520px]:border-l min-[520px]:border-white/10 min-[520px]:pl-2 ${

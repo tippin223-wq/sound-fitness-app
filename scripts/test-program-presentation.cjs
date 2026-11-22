@@ -19,3 +19,5 @@ test('duration descriptions express the actual difference in weeks or days',()=>
  assert.equal(api.programTimelineNote(6,40),'2 days longer than your goal');
  assert.equal(api.programTimelineNote(6),'');
 });
+
+test('compact timeline offsets use signed weeks without an extra text row',()=>{assert.equal(api.programTimelineOffset(8,14),'+6');assert.equal(api.programTimelineOffset(4,42),'−2');assert.equal(api.programTimelineOffset(6,42),'0');assert.equal(api.programTimelineOffset(6), '');});

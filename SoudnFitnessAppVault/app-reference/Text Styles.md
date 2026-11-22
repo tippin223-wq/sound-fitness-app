@@ -66,3 +66,8 @@ For heading edits, check the live route in the browser:
 - Fallback/2D mode still fits inside the canvas.
 - Eyebrow labels stay visibly smaller than the title.
 - The title does not push body copy, cards, or CTAs into collisions.
+
+## Profile and Goals eyebrows — 2026-11-13
+
+- Section eyebrows should be readable at 11–12px, with a subdued topic icon centered behind the label. Use SectionEyebrow for Profile section/question headings; Goals retains goalRowEyebrow with its background icon.
+- Reserve a separate header line so larger eyebrow text and its decorative icon do not overlap the main title or question navigation. Keep the text above the icon in stacking order.

@@ -1021,6 +1021,190 @@ export const exerciseLibrary: Exercise[] = [
   }),
 ];
 
+// Shared program movements: reference photos reuse the existing licensed asset bank.
+exerciseLibrary.push(...[
+  {
+    "id": "walking",
+    "name": "Walking",
+    "body": "Full Body",
+    "muscles": "Legs \u2022 Heart",
+    "pattern": "Conditioning",
+    "goal": "Conditioning",
+    "equipment": "Walking route",
+    "level": "Beginner",
+    "image": "/news/articles/editorial-2026-11-07-community-walking-friend.jpg",
+    "cue": "Use the prescribed variation and a comfortable, controlled effort. Record your time or repetitions and adjust to your available space and equipment."
+  },
+  {
+    "id": "incline-walking",
+    "name": "Incline Walking",
+    "body": "Full Body",
+    "muscles": "Legs \u2022 Heart",
+    "pattern": "Conditioning",
+    "goal": "Conditioning",
+    "equipment": "Treadmill or hill",
+    "level": "Beginner",
+    "image": "/onboarding-location-outdoors-travel.jpg",
+    "cue": "Use the prescribed variation and a comfortable, controlled effort. Record your time or repetitions and adjust to your available space and equipment."
+  },
+  {
+    "id": "hiking",
+    "name": "Hiking",
+    "body": "Full Body",
+    "muscles": "Legs \u2022 Heart",
+    "pattern": "Conditioning",
+    "goal": "Conditioning",
+    "equipment": "Trail",
+    "level": "Beginner",
+    "image": "/news/articles/editorial-2026-11-07-community-group.jpg",
+    "cue": "Use the prescribed variation and a comfortable, controlled effort. Record your time or repetitions and adjust to your available space and equipment."
+  },
+  {
+    "id": "easy-running",
+    "name": "Running",
+    "body": "Full Body",
+    "muscles": "Legs \u2022 Heart",
+    "pattern": "Conditioning",
+    "goal": "Conditioning",
+    "equipment": "Running route",
+    "level": "Beginner",
+    "image": "/news/articles/editorial-2026-11-07-community-restart.jpg",
+    "cue": "Use the prescribed variation and a comfortable, controlled effort. Record your time or repetitions and adjust to your available space and equipment."
+  },
+  {
+    "id": "run-walk",
+    "name": "Run / Walk",
+    "body": "Full Body",
+    "muscles": "Legs \u2022 Heart",
+    "pattern": "Conditioning",
+    "goal": "Conditioning",
+    "equipment": "Running route",
+    "level": "Beginner",
+    "image": "/news/articles/editorial-2026-11-07-community-restart.jpg",
+    "cue": "Use the prescribed variation and a comfortable, controlled effort. Record your time or repetitions and adjust to your available space and equipment."
+  },
+  {
+    "id": "cycling",
+    "name": "Cycling",
+    "body": "Full Body",
+    "muscles": "Legs \u2022 Heart",
+    "pattern": "Conditioning",
+    "goal": "Conditioning",
+    "equipment": "Bicycle",
+    "level": "Beginner",
+    "image": "/news/cycling.jpg",
+    "cue": "Use the prescribed variation and a comfortable, controlled effort. Record your time or repetitions and adjust to your available space and equipment."
+  },
+  {
+    "id": "stationary-cycling",
+    "name": "Stationary Cycling",
+    "body": "Full Body",
+    "muscles": "Legs \u2022 Heart",
+    "pattern": "Conditioning",
+    "goal": "Conditioning",
+    "equipment": "Stationary bike",
+    "level": "Beginner",
+    "image": "/onboarding-equipment-cardio.jpg",
+    "cue": "Use the prescribed variation and a comfortable, controlled effort. Record your time or repetitions and adjust to your available space and equipment."
+  },
+  {
+    "id": "indoor-rowing",
+    "name": "Indoor Rowing",
+    "body": "Full Body",
+    "muscles": "Legs \u2022 Back \u2022 Heart",
+    "pattern": "Conditioning",
+    "goal": "Conditioning",
+    "equipment": "Rowing machine",
+    "level": "Beginner",
+    "image": "/programs/rowing-machines.jpg",
+    "cue": "Use the prescribed variation and a comfortable, controlled effort. Record your time or repetitions and adjust to your available space and equipment."
+  },
+  {
+    "id": "swimming",
+    "name": "Swimming",
+    "body": "Full Body",
+    "muscles": "Full body \u2022 Heart",
+    "pattern": "Conditioning",
+    "goal": "Conditioning",
+    "equipment": "Pool",
+    "level": "Beginner",
+    "image": "/news/swimming.jpg",
+    "cue": "Use the prescribed variation and a comfortable, controlled effort. Record your time or repetitions and adjust to your available space and equipment."
+  },
+  {
+    "id": "pool-walking",
+    "name": "Pool Walking",
+    "body": "Full Body",
+    "muscles": "Legs \u2022 Heart",
+    "pattern": "Conditioning",
+    "goal": "Conditioning",
+    "equipment": "Pool",
+    "level": "Beginner",
+    "image": "/news/swimming.jpg",
+    "cue": "Use the prescribed variation and a comfortable, controlled effort. Record your time or repetitions and adjust to your available space and equipment."
+  },
+  {
+    "id": "elliptical",
+    "name": "Elliptical",
+    "body": "Full Body",
+    "muscles": "Legs \u2022 Heart",
+    "pattern": "Conditioning",
+    "goal": "Conditioning",
+    "equipment": "Elliptical machine",
+    "level": "Beginner",
+    "image": "/onboarding-equipment-cardio.jpg",
+    "cue": "Use the prescribed variation and a comfortable, controlled effort. Record your time or repetitions and adjust to your available space and equipment."
+  },
+  {
+    "id": "marching",
+    "name": "Marching in Place",
+    "body": "Full Body",
+    "muscles": "Legs \u2022 Heart",
+    "pattern": "Conditioning",
+    "goal": "Conditioning",
+    "equipment": "Bodyweight",
+    "level": "Beginner",
+    "image": "/news/articles/editorial-2026-11-07-community-restart.jpg",
+    "cue": "Use the prescribed variation and a comfortable, controlled effort. Record your time or repetitions and adjust to your available space and equipment."
+  },
+  {
+    "id": "lateral-shuffle",
+    "name": "Lateral Shuffle",
+    "body": "Full Body",
+    "muscles": "Legs \u2022 Heart",
+    "pattern": "Conditioning",
+    "goal": "Conditioning",
+    "equipment": "Clear exercise space",
+    "level": "Beginner",
+    "image": "/news/sports-court.jpg",
+    "cue": "Use the prescribed variation and a comfortable, controlled effort. Record your time or repetitions and adjust to your available space and equipment."
+  },
+  {
+    "id": "single-leg-balance",
+    "name": "Single-Leg Balance",
+    "body": "Full Body",
+    "muscles": "Legs \u2022 Core",
+    "pattern": "Stability",
+    "goal": "Stability",
+    "equipment": "Stable support",
+    "level": "Beginner",
+    "image": "/onboarding-workout-focus-photo.jpg",
+    "cue": "Use the prescribed variation and a comfortable, controlled effort. Record your time or repetitions and adjust to your available space and equipment."
+  },
+  {
+    "id": "bird-dog",
+    "name": "Bird Dog",
+    "body": "Core",
+    "muscles": "Core \u2022 Back",
+    "pattern": "Stability",
+    "goal": "Stability",
+    "equipment": "Exercise mat",
+    "level": "Beginner",
+    "image": "/onboarding-workout-focus-photo.jpg",
+    "cue": "Use the prescribed variation and a comfortable, controlled effort. Record your time or repetitions and adjust to your available space and equipment."
+  }
+]);
+
 export const exerciseBodyParts = [
   "All",
   ...Array.from(

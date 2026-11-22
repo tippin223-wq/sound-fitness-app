@@ -1,3 +1,4 @@
+import {priorityDistributionSummary} from "./goalPriorityDistribution";
 import { exerciseTargetCatalog } from "./exerciseTargetCatalog";
 import type { GoalState } from "./goals";
 import { compositionGoalRows, validCompositionReference } from "../compositionReference";
@@ -11,7 +12,7 @@ export type GoalBankEntry = {
 export function mergeGoalBank(entries: GoalBankEntry[], goals: Partial<GoalState>, now: string): GoalBankEntry[] {
   if (!goals.planDirections?.length) return entries.map(entry => ({...entry}));
   const targets: Array<[string, string, string, string]> = [
-    ["priorityAreas", "Priority areas", goals.wholeBodyPriority ? "Whole body" : goals.priorityAreas?.join(", ") || "", ""],
+    ["priorityAreas", "Priority areas", goals.priorityDistribution ? priorityDistributionSummary(goals) : goals.wholeBodyPriority ? "Whole body" : goals.priorityAreas?.join(", ") || "", ""],
     ["direction", "Training direction", goals.planDirections?.join(" + ") || "", ""],
     ["goalWeight", "Body weight", goals.goalWeight || "", "lb"],
     ["targetWeeklySessions", "Weekly sessions", goals.targetWeeklySessions || "", "sessions / week"],
@@ -27,6 +28,11 @@ export function mergeGoalBank(entries: GoalBankEntry[], goals: Partial<GoalState
     ["benchmarkGoal", "Performance benchmark", goals.benchmarkGoal || "", ""],
     ["goalMilestones", "Milestones", goals.goalMilestones || "", ""],
   ];
+  if(goals.weeklyTimePlan){
+    targets.push(["weeklyTimePlan","Total weekly fitness time",goals.weeklyTimePlan.totalMinutes,"min / week"]);
+    for(const direction of goals.planDirections||[])targets.push([`weeklyTime:${direction}`,direction,goals.weeklyTimePlan.goals[direction]||"","min / week"]);
+    if(Number(goals.weeklyTimePlan.strengthMinutes)>0)targets.push(["weeklyStrengthFoundation","Strength foundation",goals.weeklyTimePlan.strengthMinutes,"min / week"]);
+  }
   if (validCompositionReference(goals.bodyCompositionReference)) {
     for (const [label, value] of compositionGoalRows(goals.bodyCompositionReference, goals.planDirections.includes("Build Muscle") ? Number(goals.muscleGain) || 0 : 0, goals.planDirections.includes("Lose Fat") ? Number(goals.fatLoss) || 0 : 0)) {
       targets.push([`composition:${label}`, label, value, ""]);
@@ -40,7 +46,7 @@ export function mergeGoalBank(entries: GoalBankEntry[], goals: Partial<GoalState
     const definition=exerciseTargetCatalog.find(item=>item.id === added.id);
     if(definition && Number(added.value)>0) targets.push([added.id,definition.label,added.value,definition.unit.startsWith("lb") ? `${definition.unit} × ${added.reps || defaultReps} reps` : definition.unit]);
   }
-  const {goalBank: _bank, activeGoalId: _active, goalSavedAt: _savedAt, updatedAt: _updated, ...snapshot} = goals;
+  const {goalBank: _bank, activeGoalId: _active, goalSavedAt: _savedAt, updatedAt: _updated, editorDraft:_draft,editorDrafts:_drafts, ...snapshot} = goals as Partial<GoalState> & {editorDraft?:unknown;editorDrafts?:unknown};
   if (snapshot.bodyCompositionReference) snapshot.bodyCompositionReference = {...snapshot.bodyCompositionReference};
   snapshot.benchTargetReps ||= defaultReps;
   snapshot.squatTargetReps ||= defaultReps;
@@ -59,6 +65,7 @@ export function mergeGoalBank(entries: GoalBankEntry[], goals: Partial<GoalState
     Object.assign(active, {title, target, reviewDate, snapshot, updatedAt: now, ...(goals.goalSavedAt ? {savedAt:goals.goalSavedAt} : {})});
     if (legacy.length) active.legacyEntries = [...(active.legacyEntries || []), ...legacy];
   } else if (!bank.some(entry => entry.title === title && entry.target === target && entry.reviewDate === reviewDate)) {
+    if(bank.filter(entry=>!entry.completedAt).length>=10)throw new Error("You can work towards up to ten goals at a time. Complete an existing goal before adding another.");
     bank.push({id: `overall-goal:${now}`, key: "overall-goal", title, target, unit: "", reviewDate, snapshot, ...(goals.goalSavedAt ? {savedAt:goals.goalSavedAt} : {}), createdAt: legacy[0]?.createdAt || now, updatedAt: now, ...(legacy.length ? {legacyEntries: legacy} : {})});
   }
   return bank;
