@@ -1,6 +1,7 @@
 "use client";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
+import ViewportPortal from "./ViewportPortal";
 import loadingStyles from "./DashboardLoading.module.css";
 import { syncPreloaderAura } from "./preloaderAura";
 import { useEffect, useState, type ReactNode } from "react";
@@ -103,11 +104,11 @@ export default function PlanningProvider({ children }: { children: ReactNode }) 
     window.addEventListener("beforeunload", protectPendingProfile);
     return () => window.removeEventListener("beforeunload", protectPendingProfile);
   }, []);
-  if (!ready) return <div ref={syncPreloaderAura} className={loadingStyles.page}>
+  if (!ready) return <ViewportPortal><div ref={syncPreloaderAura} className={loadingStyles.page}>
     <Image src="/sound-crest-avatar.png" alt="Sound Fitness" width={160} height={160} priority unoptimized className={loadingStyles.crest} />
     <p role="status" className={loadingStyles.label}>{startupError || "Getting your dashboard ready"}</p>
     {startupError && <button type="button" className="rounded-lg border border-cyan-200/40 px-4 py-2 text-sm" onClick={() => window.location.reload()}>Retry loading account</button>}
-  </div>;
+  </div></ViewportPortal>;
   return <>
     <div key={account}>{children}</div>
     {pathname !== "/dashboard/profile" && planningOnlineSaveState().deviceCacheFull && planningOnlineSaveState().pending && <div role="alert" className="fixed inset-x-3 bottom-3 z-[9999] rounded-xl bg-slate-950 p-3 text-sm text-amber-100">

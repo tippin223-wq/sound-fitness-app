@@ -1,4 +1,5 @@
 import type { ExerciseCatalogItem } from "@/types";
+import {mobilityLibrary} from "./sessionPreparation";
 
 export type Exercise = ExerciseCatalogItem;
 
@@ -1204,6 +1205,19 @@ exerciseLibrary.push(...[
     "cue": "Use the prescribed variation and a comfortable, controlled effort. Record your time or repetitions and adjust to your available space and equipment."
   }
 ]);
+
+exerciseLibrary.push({id:'low-landing-practice',name:'Low landing practice',librarySection:'Strength',body:'Lower Body',muscles:'Legs • Glutes • Core',pattern:'Athletic',goal:'Power',equipment:'Bodyweight',level:'Beginner',image:'',cue:'From standing, rise slightly onto your toes, then settle into a shallow athletic stance. Land softly with knees tracking over the feet and pause to regain balance. Keep the movement low and controlled; reset fully between repetitions.'});
+
+// Shared mobility and recovery entries are available in the library and program pickers.
+// No demonstration image is claimed until a matching asset is available.
+exerciseLibrary.push(...mobilityLibrary.filter(item=>!exerciseLibrary.some(existing=>existing.name.toLowerCase()===item.name.toLowerCase())).map(item=>({id:item.id,name:item.name,librarySection:'Mobility' as const,body:'Mobility',muscles:item.areas.join(' • '),pattern:'Mobility',goal:'Mobility',equipment:'Bodyweight',level:'Beginner',image:'',cue:item.instructions.join(' ')})));
+exerciseLibrary.push(...[
+ ['recovery-calf-roll','Calf foam rolling','Calves','Sit with the roller beneath the calf and support your weight with your hands. Roll slowly over the muscle, avoiding the back of the knee and ankle.'],
+ ['recovery-quad-roll','Quadriceps foam rolling','Thighs','Support yourself on your forearms with the roller beneath the front of one thigh. Use light pressure and roll slowly, avoiding the knee and hip bones.'],
+ ['recovery-glute-roll','Glute foam rolling','Glutes','Sit on the roller with your hands supporting you. Shift slightly onto one glute and make small, gentle passes over the muscle.'],
+ ['recovery-upper-back-roll','Upper-back foam rolling','Upper back','Support your head and gently roll the upper back with your hips supported. Avoid rolling the neck or lower back.'],
+ ['recovery-breathing','Relaxed breathing','Full body','Sit or lie comfortably. Breathe slowly without holding your breath; allow your shoulders to relax.']
+].map(([id,name,muscles,cue])=>({id,name,librarySection:'Recovery' as const,body:'Recovery',muscles,pattern:'Recovery',goal:'Recovery',equipment:id==='recovery-breathing'?'None':'Foam roller',level:'Beginner',image:'',cue:cue+' Keep pressure comfortable and stop if painful.'})));
 
 export const exerciseBodyParts = [
   "All",

@@ -623,7 +623,16 @@ const stageRectKey = (rect: DOMRect) =>
 let stageLastDrawKey = "";
 let stageFrameCounter = 0;
 
-function runStageFrame(time: number) {
+// Header FLIP writes must reach the shared canvas in the same browser frame.
+// Merely boosting its independent rAF leaves it reading the previous position
+// whenever its callback runs before the header's callback (including closing).
+export function syncDashboardStageToLayout(time = stageNow()): void {
+  if (typeof window === "undefined" || !stageRenderer) return;
+  window.cancelAnimationFrame(stageRafId);
+  runStageFrame(time, true);
+}
+
+function runStageFrame(time: number, layoutChanged = false) {
   stageRafId = window.requestAnimationFrame(runStageFrame);
 
   const renderer = stageRenderer;
@@ -645,7 +654,7 @@ function runStageFrame(time: number) {
   // with the boost deadline directly.
   const stageBoosted = time < stageBoostUntilMs;
   if (
-    time - stageLastDrawTime <
+    !layoutChanged && time - stageLastDrawTime <
     (stageBoosted
       ? isStageSoftwareRenderer()
         ? 1000 / 30
@@ -662,7 +671,7 @@ function runStageFrame(time: number) {
   // transition is in flight and every anchor is moving, so the layout sampling
   // this skips is exactly the work that has to happen.
   if (
-    !stageBoosted &&
+    !layoutChanged && !stageBoosted &&
     stageIdleFrameStreak >= DASHBOARD_STAGE_SLEEP_AFTER_IDLE_FRAMES &&
     !stageNeedsRedraw &&
     (stageTickCounter & 3) !== 0

@@ -1,0 +1,38 @@
+import {resolveTrainingLocationAppearance,trainingLocationColors,type TrainingLocationAppearance} from "../trainingLocationAppearance";
+import type {SharedProgram} from "../programs/types";
+export const trainingWeekDays=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+export type WeeklyWorkoutSlot={id?:string;day:string;workoutId:string;time:string;location:string;durationMinutes:number};
+export function parseWeeklyWorkoutSchedule(value?:string):WeeklyWorkoutSlot[]{
+ try {const rows=JSON.parse(value||"[]");if(!Array.isArray(rows))return [];const ids=new Set<string>();return rows.flatMap((slot:WeeklyWorkoutSlot,index:number)=>{if(!slot||!trainingWeekDays.includes(slot.day)||typeof slot.workoutId!=="string"||!slot.workoutId||typeof slot.location!=="string"||!/^([01]\d|2[0-3]):[0-5]\d$/.test(slot.time)||!Number.isFinite(slot.durationMinutes)||slot.durationMinutes<5||slot.durationMinutes>150)return [];const id=typeof slot.id==="string"&&slot.id?slot.id:`legacy-${slot.workoutId}-${slot.day}-${slot.time}-${index}`;if(ids.has(id))return [];ids.add(id);return [{...slot,id}];});}catch{return [];}
+}
+/** Each confirmation creates a booking; only an explicit instance ID updates a booking. */
+export function assignWeeklyWorkout(schedule:WeeklyWorkoutSlot[],slot:WeeklyWorkoutSlot){
+ const normalized=parseWeeklyWorkoutSchedule(JSON.stringify(schedule));
+ const id=slot.id||`booking-${crypto.randomUUID()}`;
+ return [...normalized.filter(item=>item.id!==id),{...slot,id}].sort((a,b)=>trainingWeekDays.indexOf(a.day)-trainingWeekDays.indexOf(b.day)||a.time.localeCompare(b.time));
+}
+export function trainingAvailability(profile:Record<string,unknown>,day:string,location?:string):number[]{
+ const hours=profile.trainingLocationAvailability;if(!hours||typeof hours!=="object")return [];
+ const selected=[...(Array.isArray(profile.trainingLocations)?profile.trainingLocations:[]),...(Array.isArray(profile.additionalTrainingLocations)?profile.additionalTrainingLocations.map((item:{id:string})=>item?.id):[])].filter(key=>typeof key==="string");
+ return [...new Set(Object.entries(hours).flatMap(([key,values])=>{if(location&&key!==location||selected.length&&!selected.includes(key)||!Array.isArray(values))return [];return values.flatMap(value=>{if(typeof value!=="string")return [];const match=value.match(/^([A-Za-z]+) (\d{1,2}):00 (AM|PM)$/);if(!match||match[1]!==day||Number(match[2])<1||Number(match[2])>12)return [];return [Number(match[2])%12+(match[3]==="PM"?12:0)];});}))].sort((a,b)=>a-b);
+}
+export function weeklyWorkoutScheduleReady(schedule:WeeklyWorkoutSlot[],program:SharedProgram|null){
+ if(!program)return false;const workouts=program.activities.filter(a=>a.kind==="workout"&&a.week===1);
+ return workouts.length>0&&schedule.length>=workouts.length&&workouts.every(a=>schedule.some(slot=>slot.workoutId===a.id))&&schedule.every(s=>{const [h,m]=s.time.split(":").map(Number);return h*60+m+s.durationMinutes<=1440;});
+}
+
+export function trainingLocationLegend(profile:Record<string,unknown>){
+ const extra=Array.isArray(profile.additionalTrainingLocations)?profile.additionalTrainingLocations as Array<{id:string;type?:string;name?:string}>:[];
+ const selected=[...(Array.isArray(profile.trainingLocations)?profile.trainingLocations:[]),...extra.map(item=>item.id)].filter((id):id is string=>typeof id==="string");
+ const hours=profile.trainingLocationAvailability&&typeof profile.trainingLocationAvailability==="object"?Object.keys(profile.trainingLocationAvailability):[];
+ const ids=[...new Set(selected.length?selected:hours)];
+ const names=(profile.trainingLocationNames||{}) as Record<string,string>,appearances=(profile.trainingLocationAppearance||{}) as Record<string,TrainingLocationAppearance>;
+ const used=new Set<string>();
+ return ids.map((id,index)=>{const additional=extra.find(item=>item.id===id),appearance=resolveTrainingLocationAppearance(appearances[id],additional?.type||id);let color=appearance.color;if(!appearances[id]?.color&&used.has(color))color=trainingLocationColors.find(item=>!used.has(item.color))?.color||trainingLocationColors[index%trainingLocationColors.length].color;used.add(color);return {id,name:names[id]||additional?.name||id,color,icon:appearance.icon||(/home/i.test(additional?.type||id)?"home":/outdoor/i.test(additional?.type||id)?"trees":/sport|club/i.test(additional?.type||id)?"trophy":"building")};});
+}
+
+/** Prefer the earliest routine with no bookings; repeats stay available afterward. */
+export function nextWorkoutToSchedule<T extends {id:string}>(workouts:T[],schedule:WeeklyWorkoutSlot[]):T|undefined {
+ const booked=new Set(schedule.map(slot=>slot.workoutId));
+ return workouts.find(workout=>!booked.has(workout.id))||workouts[0];
+}

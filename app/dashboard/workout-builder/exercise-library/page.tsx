@@ -1,4 +1,7 @@
 "use client";
+import IntegratedExerciseComposer from "@/components/dashboard/IntegratedExerciseComposer";
+import ExerciseLibrarySections,{ExerciseLibrarySectionTabs} from "@/components/dashboard/ExerciseLibrarySections";
+import {type ExerciseLibrarySection as LibraryDomain} from "@/lib/training/exerciseLibrarySections";
 import { usePublishedEntry } from "@/lib/usePublishedContent";
 import { exerciseAnatomyRegionVisuals } from "@/lib/anatomy/exerciseAnatomyColors";
 import { libraryPoundDisplayEntries, libraryLoadLabel, libraryBestLoadEntry, libraryLoadPounds, libraryEstimatedOneRepMax } from "@/lib/planning/libraryLoadUnits";
@@ -103,7 +106,7 @@ import {
 import { createExerciseVariation } from "@/lib/training/movementGeneration";
 import { ROUTES } from "@/lib/routes";
 import { useProfile } from "@/components/profile/ProfileProvider";
-import DashboardOrbitalHeader from "@/components/dashboard/DashboardOrbitalHeader";
+import DashboardExperience from "@/components/dashboard/DashboardExperience";
 import type { MuscleSlug } from "@/components/anatomy/exerciseMuscleMap";
 import {
   getBodyModelFromProfile,
@@ -20670,12 +20673,13 @@ function WorkoutBuilderPreviewOverlay({
 const EMPTY_LIBRARY_ACTIVITY_SNAPSHOT = "";
 
 export default function ExerciseLibraryPage() {
+  const [section,setSection]=useState<LibraryDomain>("Strength");
   useSyncExternalStore(subscribePlanning, libraryActivityRecoverySnapshot, () => EMPTY_LIBRARY_ACTIVITY_SNAPSHOT);
   const review = captureLibraryActivityRecovery();
-  return review.issues.length ? <LibraryActivityRecoveryView review={review} /> : <ExerciseLibraryContent />;
+  return <div className="exercise-library-current-shell"><DashboardExperience headerOnly>{review.issues.length ? <LibraryActivityRecoveryView review={review} /> : section==="Strength"?<ExerciseLibraryContent onSectionChange={setSection}/>:<div className="min-h-screen bg-slate-950 text-white"><ExerciseLibrarySectionTabs value={section} onChange={setSection}/><ExerciseLibrarySections key={section} section={section}/></div>}</DashboardExperience></div>;
 }
 
-function ExerciseLibraryContent() {
+function ExerciseLibraryContent({onSectionChange}:{onSectionChange:(section:LibraryDomain)=>void}) {
   const router = useRouter();
   const [search, setSearch] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
@@ -25835,13 +25839,13 @@ function ExerciseLibraryContent() {
     profileSummary.displayName.trim().charAt(0).toUpperCase() || "A";
 
   return (
-    <main
+    <div
       data-ui-theme={uiThemeId}
       className={`exercise-library-page-theme exercise-library-page-theme--${uiThemeId} relative isolate min-h-screen bg-[radial-gradient(circle_at_top,_rgba(56,189,248,0.16),_transparent_30%),linear-gradient(180deg,#020617_0%,#0f172a_100%)] text-white`}
     >
       <section className="exercise-library-slider-shelf relative z-0 space-y-5 overflow-visible pb-0 pt-0 sm:space-y-4 sm:pb-0 sm:pt-0">
         <div className="exercise-library-column-orbit exercise-library-column-orbit--full-width exercise-library-column-orbit--screen-edge exercise-library-column-orbit--page-stack exercise-library-column-orbit--page-corner-fill relative overflow-visible rounded-[30px] border border-cyan-100/14 bg-[radial-gradient(circle_at_14%_0%,rgba(34,211,238,0.13),transparent_34%),radial-gradient(circle_at_88%_10%,rgba(250,204,21,0.10),transparent_28%),linear-gradient(135deg,rgba(15,23,42,0.78),rgba(2,6,23,0.72))] px-3 pb-3 pt-0 shadow-[0_22px_72px_rgba(0,0,0,0.36),inset_0_1px_0_rgba(255,255,255,0.12)] sm:px-4 sm:pb-4 sm:pt-0">
-          <DashboardOrbitalHeader className="dashboard-orbital-header--page-frame mb-2" />
+          <ExerciseLibrarySectionTabs value="Strength" onChange={onSectionChange}/>
           <div
             ref={exerciseLibraryPageSectionOrbitRef}
             className="exercise-library-page-section-orbit"
@@ -27203,6 +27207,7 @@ function ExerciseLibraryContent() {
                           );
                         })
                       )}
+                      {section.label==="Integrated"&&<div className="exercise-library-column-orbit__card" data-card-key="integrated-composer"><IntegratedExerciseComposer onCreate={exercise=>setCustomExercises(current=>[exercise,...current])}/></div>}
                     </div>
                   </section>
                 );
@@ -27483,6 +27488,6 @@ function ExerciseLibraryContent() {
           onRemove={removeDraftWorkoutItem}
         />
       ) : null}
-    </main>
+    </div>
   );
 }

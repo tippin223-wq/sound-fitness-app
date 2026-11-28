@@ -31,6 +31,7 @@ export type ExerciseLevel = "beginner" | "intermediate" | "advanced";
 export type ExerciseSource = "system" | "custom" | "coach" | "imported";
 
 export type ExerciseCatalogItem = {
+  librarySection?: 'Strength' | 'Cardio' | 'Mobility' | 'Recovery';
   id: ExerciseId;
   name: string;
   body: string;

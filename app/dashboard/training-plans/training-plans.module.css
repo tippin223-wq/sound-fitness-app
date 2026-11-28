@@ -155,3 +155,68 @@ button.programAdd { border:0; background:none; cursor:pointer; width:100%; }
 .reviewGoalsButton:focus-visible {outline:2px solid #fbbf24;outline-offset:3px;}
 
 .heroSummary > div:first-child > small {color:#fbbf24;}
+
+.heroIdentityRow {display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:14px;}
+.heroIdentityRow .memberIdentity {min-width:0;gap:8px;}
+.heroIdentityRow .memberIdentity > div {min-width:0;}
+.heroIdentityRow .memberIdentity h2 {font-size:clamp(17px,3vw,26px);line-height:1.15;overflow-wrap:anywhere;}
+.heroIdentityRow .memberPhoto {width:42px;height:42px;}
+.heroActiveGoal {display:grid;gap:4px;min-width:0;position:relative;isolation:isolate;}
+.heroActiveGoal > small {font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:#fbbf24;font-weight:800;}
+.heroActiveGoal .activeGoalTitle {position:relative;font-size:clamp(12px,2.4vw,16px);line-height:1.3;color:#fde68a;overflow-wrap:anywhere;text-shadow:0 2px #78350f;}
+.heroSummary .activeTrainingPlan {padding:8px 4px;justify-items:center;text-align:center;}
+.heroSummary > .activeTrainingPlan:first-child > small {color:#e879f9;}
+.heroSummary > .activeTrainingPlan > svg {top:50%;right:auto;transform:translate(-50%,-50%);}
+.planDetails {display:grid;justify-items:center;gap:8px;padding-top:10px;border-top:1px solid #e879f922;text-align:center;color:#cbd5e1;font-size:11px;}
+.planDetails > span,.planDetails a,.planDetails button {display:flex;align-items:center;justify-content:center;gap:5px;}
+.planDetails svg {width:15px;height:15px;flex-shrink:0;color:#e879f9;}
+.planDetails a,.planDetails button {padding:4px 0;border:0;background:none;color:#f0abfc;font-weight:800;cursor:pointer;}
+@media(max-height:700px) {.heroIdentityRow {gap:10px;}.planDetails {padding-top:6px;gap:3px;}}
+
+.programSaved {width:100%;box-sizing:border-box;padding:12px;margin:4px 0 10px;border:1px solid color-mix(in srgb,var(--program-color) 25%,transparent);border-radius:8px;background:radial-gradient(ellipse at left,color-mix(in srgb,var(--program-color) 9%,transparent),transparent);gap:9px;}
+.savedPlanIdentity {display:flex;align-items:center;gap:9px;min-width:0;}.savedPlanIdentity > svg{width:24px;height:24px;flex:none;color:var(--program-color);}.savedPlanIdentity > div{display:grid;gap:2px;min-width:0;flex:1;}.savedPlanIdentity strong{font-size:16px;line-height:1.25;overflow-wrap:anywhere;}.savedPlanIdentity > svg:last-child{width:17px;height:17px;}
+.savedPlanFacts {display:flex;flex-wrap:wrap;gap:6px 18px;}.savedPlanFacts span{display:flex;align-items:center;gap:4px;font-size:11px;color:#a8b6c8;}.savedPlanFacts svg{width:13px;height:13px;color:var(--program-color);}.savedPlanFacts b{font-weight:850;color:#f8fafc;}
+.savedPlanGoal {display:grid;gap:3px;padding-top:6px;border-top:1px solid #ffffff0a;}.savedPlanGoal strong{font-size:13px;color:#fde68a;}.savedPlanGoal span,.goalTargetLine{font-size:10px;line-height:1.4;color:#cbd5e1;}.goalTargetLine{display:block;margin-top:3px;}
+
+.programSaved {padding:9px 10px;margin:3px 0 0;gap:7px;border-radius:8px 8px 0 0;text-align:left;cursor:pointer;}
+.savedPlanIdentity strong {font-size:14px;line-height:18px;}
+.savedPlanIdentity > svg {width:20px;height:20px;}
+.savedPlanFacts {gap:4px 14px;}
+.savedPlanFacts span {font-size:10px;}
+button.programAdd {margin-top:0;min-height:35px;border:1px solid color-mix(in srgb,var(--program-color) 25%,transparent);border-radius:7px;background:color-mix(in srgb,var(--program-color) 5%,transparent);}
+.programSaved + button.programAdd {border-top:0;border-radius:0 0 8px 8px;}
+.programAdd svg {width:18px;height:18px;}
+.planDetailsDialog {position:fixed;inset:auto;top:50%;left:50%;transform:translate(-50%,-50%);margin:0;width:min(620px,calc(100vw - 28px));box-sizing:border-box;max-height:calc(100dvh - 32px);overflow:auto;padding:26px 22px 20px;border:1px solid #e879f955;border-radius:13px;background:linear-gradient(140deg,#262039f5,#0b1424fa);backdrop-filter:blur(24px);color:#e2e8f0;}
+.planDetailsDialog::backdrop {background:#020617a8;backdrop-filter:blur(5px);}
+.planDetailsClose {position:absolute;top:8px;right:10px;padding:0 4px;border:0;background:none;color:#cbd5e1;font-size:23px;cursor:pointer;}
+.planDetailsDialog > small {display:block;text-align:center;font-size:10px;text-transform:uppercase;color:#f0abfc;}
+.planDetailsDialog h2 {margin:7px 16px 17px;text-align:center;font-size:21px;line-height:1.3;font-weight:850;}
+.planDetailFacts {display:flex;flex-wrap:wrap;justify-content:center;gap:7px 18px;font-size:11px;color:#94a3b8;}.planDetailFacts b {color:#e2e8f0;}
+.planDetailsDialog ul {display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;list-style:none;padding:0;margin:18px 0;}
+.planDetailsDialog li {display:grid;gap:5px;align-content:start;padding-top:7px;border-top:1px solid #ffffff15;}
+.planDetailsDialog li > strong {color:#f0abfc;font-size:12px;}.planDetailsDialog li span {display:flex;gap:8px;font-size:11px;line-height:1.5;}.planDetailsDialog time {flex:none;color:#94a3b8;}
+.planDetailsDialog > p {font-size:12px;line-height:1.5;color:#94a3b8;}
+.planDetailsDialog > a {display:flex;align-items:center;justify-content:center;gap:5px;color:#f0abfc;font-size:12px;font-weight:800;}.planDetailsDialog > a svg{width:17px;height:17px;}
+
+.viewPastPlans {display:flex;align-items:center;justify-content:center;gap:5px;align-self:center;padding:8px 5px;border:0;background:none;color:#94a3b8;font-size:10px;font-weight:650;cursor:pointer;}
+.viewPastPlans:hover {color:var(--program-color);}.viewPastPlans svg {width:13px;height:13px;}
+.pastPlanList {display:grid;gap:5px;}.pastPlanList button {position:relative;display:grid;gap:4px;padding:11px 28px 11px 7px;text-align:left;border:0;border-bottom:1px solid #ffffff12;background:none;cursor:pointer;}.pastPlanList strong {font-size:13px;color:#e2e8f0;}.pastPlanList span {font-size:10px;color:#94a3b8;}.pastPlanList svg {position:absolute;right:5px;top:50%;transform:translateY(-50%);width:17px;height:17px;color:#f0abfc;}.planDetailsDialog > small > svg {width:24px;height:24px;margin:auto;}
+
+.sessionsRemaining {display:grid;justify-items:center;align-content:center;gap:1px;flex:0 0 58px;padding-right:8px;border-right:1px solid color-mix(in srgb,var(--program-color) 20%,transparent);text-align:center;}
+.sessionsRemaining b {font-size:21px;line-height:23px;font-weight:900;color:var(--program-color);}
+.programSaved .sessionsRemaining small {font-size:8px;line-height:10px;text-transform:none;color:#94a3b8;}
+
+.heroActiveGoal {gap:2px;}
+.heroActiveGoal .activeGoalTitle {min-height:0;padding-bottom:0;}
+.heroActiveGoal .goalTargetLine {margin-top:0;}
+
+.programSavedTop {display:flex;align-items:center;gap:9px;min-width:0;}
+.programSavedMain {display:grid;gap:7px;flex:1;min-width:0;padding:0;border:0;background:none;text-align:left;cursor:pointer;}
+.sessionsRemaining > span {display:flex;align-items:center;gap:2px;}
+.sessionsLedgerInfo {display:grid;place-items:center;width:16px;height:18px;min-width:16px;padding:1px;border:0;background:none;color:var(--program-color);cursor:pointer;}
+.sessionsLedgerInfo svg {width:12px;height:12px;}
+.planLedgerDialog {width:min(760px,calc(100vw - 28px));}
+.fullLedgerRows {display:grid;gap:0;margin-top:12px;}
+.fullLedgerRows > div {display:grid;grid-template-columns:45px 110px 45px minmax(0,1fr) 60px;align-items:center;gap:7px;padding:9px 0;border-bottom:1px solid #ffffff0d;font-size:11px;}
+.fullLedgerRows strong {font-weight:750;color:#e2e8f0;}.fullLedgerRows small{font-size:9px;color:#94a3b8;}.fullLedgerRows small[data-completed='true']{color:#6ee7b7;}
+@media(max-width:500px){.fullLedgerRows > div{grid-template-columns:35px 92px 37px minmax(0,1fr);gap:5px;font-size:10px;}.fullLedgerRows > div > small:last-child{grid-column:4;}}

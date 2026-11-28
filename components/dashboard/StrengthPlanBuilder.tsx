@@ -1,30 +1,48 @@
 "use client";
+import {readCustomExercises} from "@/lib/localData/workoutData";
+import type {ExerciseCatalogItem} from "@/types";
 import {activePriorityAreas} from "@/lib/planning/goalPriorityDistribution";
 
 import Link from "next/link";
+import {createPortal} from "react-dom";
 import {recommendLocationSchedule,parseLocationSchedule} from "@/lib/planning/locationTrainingSchedule";
-import { ChevronLeft,ChevronRight,UserRound,CalendarDays,Target,Dumbbell,ClipboardList,SlidersHorizontal,BicepsFlexed,Flame,Scale,HeartPulse,PersonStanding,Activity,HeartHandshake,TrendingUp } from "lucide-react";
+import { ShieldCheck,Save,Plus,Info,X,LayoutGrid,Sparkles,BookOpen,Repeat2,Trophy,Footprints,Bike,Waves,Apple,Wind,BedDouble,StretchHorizontal,Timer,Droplets,ShoppingBasket,ChevronLeft,ChevronRight,UserRound,CalendarDays,Target,Dumbbell,ClipboardList,Layers,ArrowUpDown,Split,Shuffle,SlidersHorizontal,BicepsFlexed,Flame,Scale,HeartPulse,PersonStanding,Activity,HeartHandshake,TrendingUp } from "lucide-react";
 import modalStyles from "./StrengthPlanBuilder.module.css";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { type CSSProperties, useMemo, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { inspectWorkoutPlans, saveWorkoutPlanConfiguration, capturePlanEditor, exportPlanConfigurationDraft, type PlanEditor } from "@/lib/localData/workoutPlanData";
 import { readWorkoutBuilderTemplates } from "@/lib/localData/workoutBuilderData";
 import { readPlanDraftArchives, exportPlanDraftArchive, planDraftArchiveReviewJson, type PlanDraftArchiveEditor } from "@/lib/planning/planDraftArchives";
 import TrainingPlanGoalSelector from "./TrainingPlanGoalSelector";
+import {parseSessionExercises} from "@/lib/programs/sessionExercises";
 import {parseProgramExerciseChoices} from "@/lib/programs/exerciseChoices";
 import ProgramWorkoutReview from "./ProgramWorkoutReview";
+import {programCategory,programCategoryColor,programSplitMetadata,matchesProgramCategory,matchesProgramDetails,type CatalogProgram} from "@/lib/programs/programTaxonomy";
+import {planBuilderSteps,canNavigatePlanStep,restoredPlanBuilderStep} from "@/lib/programs/planBuilderSteps";
+import {applyWorkoutChanges,parseWorkoutChanges,workoutChangesBetween} from "@/lib/programs/workoutSlots";
+import {createCustomProgram,parseCustomProgram} from "@/lib/programs/customProgram";
 import type {SharedProgram} from "@/lib/programs/types";
+import ProgramWeekScheduler from "./ProgramWeekScheduler";
+import {parseWeeklyWorkoutSchedule,weeklyWorkoutScheduleReady} from "@/lib/planning/weeklyWorkoutSchedule";
+import {withCardioProgramming} from "@/lib/programs/cardioProgramming";
+import TrainingPlanSavedDialog from "./TrainingPlanSavedDialog";
+import PlanRuleInfo from "./PlanRuleInfo";
+import {progressionExplanations,progressionStatus,guardrailExplanations,guardrailStatus} from "@/lib/programs/planRuleExplanations";
+import {planGuardrails,parsePlanGuardrails} from "@/lib/programs/planGuardrails";
+import {workoutVariations} from "@/lib/programs/workoutVariations";
+import ProgramDurationFilters from "./ProgramDurationFilters";
+import {recommendProgramPreferences} from "@/lib/programs/programPreferences";
 import SharedProgramCatalog from "./SharedProgramCatalog";
-import PlanRecommendationCard from "@/components/dashboard/PlanRecommendationCard";
+
 import { readSoundFitnessProfileRecord } from "@/lib/profile-storage";
-import { recommendPlan, type RecommendationProfile } from "@/lib/planning/recommendation";
+import { recommendPlan, profileTrainingExperience, type RecommendationProfile } from "@/lib/planning/recommendation";
 import { readGoals, goalIds, savedGoalsIssue } from "@/lib/planning/goals";
 import { planningKeys, planningRecordVersion, planningSnapshot, readPlanning, subscribePlanning } from "@/lib/planning/store";
 import { ROUTES } from "@/lib/routes";
 import { capturePlanDraftEditor, keepPlanDraft, restorePlanDraft, exportSavedPlanDraft, discardPlanDraft, planDraftPresent, previewPlanDraftImport, confirmPlanDraftImport, type PlanDraftEditor, type PlanFormDraft } from "@/lib/planning/planEditorDraft";
 import { createPlanDraftAutosave } from "@/lib/planning/planDraftAutosave";
 
-type Step = "choose-plan" | "review-plan" | "identity" | "structure" | "focus" | "execution" | "rules";
+type Step = typeof planBuilderSteps[number];
 
 const choices = {
   goal: [...goalIds],
@@ -33,8 +51,8 @@ const choices = {
     "Full Body",
     "Upper / Lower",
     "Push / Pull / Legs",
-    "Strength + Mobility",
-    "Flexible",
+    "Mixed Split",
+    "Any split",
   ],
   weeklyTarget: [
     "1 workout",
@@ -44,6 +62,7 @@ const choices = {
     "5 workouts",
     "6 workouts",
     "7 workouts",
+    "Any",
   ],
   progression: [
     "Add Reps First",
@@ -53,6 +72,14 @@ const choices = {
   ],
 };
 
+const splitDescriptions:Record<string,string>={
+  "Full Body":"Each session trains the major muscle groups together. Workouts can vary while keeping whole-body coverage across the week.",
+  "Upper / Lower":"Separate upper-body and lower-body sessions. Upper days cover the chest, back, shoulders and arms; lower days cover the legs and glutes.",
+  "Push / Pull / Legs":"Push days train the chest, shoulders and triceps. Pull days train the back and biceps. Leg days train the lower body. The sequence can repeat across weeks.",
+  "Mixed Split":"Combines different session structures in one program—for example, upper body, lower body and a full-body day. Check the program preview for its exact arrangement.",
+  "Any split":"Includes programs using any split. Your chosen categories and days per week still filter the results; this does not rearrange the program’s workouts.",
+};
+const splitLabel=(value:string)=>value==="Flexible"?"Any split":value==="Strength + Mobility"?"Mixed Split":value;
 const suggestedFocusByGoal: Record<string, string[]> = {
   "Strength": ["Strength", "Technique", "Power", "Core"],
   "Build Muscle": ["Hypertrophy", "Strength", "Volume", "Upper Body"],
@@ -125,8 +152,9 @@ const dayNames = [
     );
   }
 
-export default function StrengthPlanBuilder({embedded=false,programType="Strength"}:{embedded?:boolean;programType?:"Strength"|"Cardio"|"Nutrition"|"Recovery"}) {
-  const [returnToPrograms,setReturnToPrograms]=useState(false);
+export default function StrengthPlanBuilder({embedded=false,programType="Strength",onReturnToMenu}:{onReturnToMenu?:()=>void;embedded?:boolean;programType?:"Strength"|"Cardio"|"Nutrition"|"Recovery"}) {
+  const [availablePrograms,setAvailablePrograms]=useState<Array<CatalogProgram & {sessionsPerWeek?:number;weeks?:number;difficulty?:number}>|null>(null);
+  const [splitInfo,setSplitInfo]=useState<string|null>(null);
   const [catalogCategories,setCatalogCategories]=useState<string[]|undefined>(undefined);
   useSyncExternalStore(subscribePlanning, planningSnapshot, planningSnapshot);
   const goalsIssue = savedGoalsIssue(readPlanning(planningKeys.goals, {}));
@@ -135,6 +163,7 @@ export default function StrengthPlanBuilder({embedded=false,programType="Strengt
   const [reviewProgram,setReviewProgram]=useState<SharedProgram|null>(null);
   const [completedSteps,setCompletedSteps]=useState<Step[]>([]);
   const [saved, setSaved] = useState(false);
+  const [celebrationTitle,setCelebrationTitle]=useState<string|null>(null);
   const [saveSummary, setSaveSummary] = useState<ReturnType<typeof saveWorkoutPlanConfiguration>["assignmentSummary"] | null>(null);
   const [savedId, setSavedId] = useState<string | null>(null);
   const [weekStart, setWeekStart] = useState("");
@@ -144,6 +173,8 @@ export default function StrengthPlanBuilder({embedded=false,programType="Strengt
   const [assignMatches, setAssignMatches] = useState(false);
   const [importPreview, setImportPreview] = useState<ReturnType<typeof previewPlanDraftImport> | null>(null);
   const importRequestRef = useRef(0);
+  const saveInFlight=useRef(false);
+  const [isSaving,setIsSaving]=useState(false);
   const [autosaveEnabled, setAutosaveEnabled] = useState(false);
   const [autosaveStatus, setAutosaveStatus] = useState("Draft autosave is off.");
   const [lastAutosavedForm, setLastAutosavedForm] = useState("");
@@ -155,30 +186,43 @@ export default function StrengthPlanBuilder({embedded=false,programType="Strengt
   const [plan, setPlan] = useState({
     planName: "",
     planPreset:"",
+    planGuardrails:"[]",
+    weeklyWorkoutSchedule:"",
+    programWeeks:"",
+    programDifficulty:"",
+    workoutChanges:"",
+    customProgram:"",
     catalogProgramId:"",
     catalogProgramVersion:"",
     linkedGoalId:"",
     locationSchedule:"",
     exerciseChoices:"",
+    sessionExercises:"",
     createdBy: "You",
     goal: "Strength",
     phase: "Foundation",
-    split: "Flexible",
-    weeklyTarget: "4 workouts",
+    split: "",
+    weeklyTarget: "",
     primaryFocus: "Strength",
     secondaryFocus: "Core Stability",
-    progression: "Double Progression",
-    notes:
-      "Prioritize clean reps, consistency, and recovery before adding intensity.",
+    progression: "",
+    notes: "",
   });
 
+  const initialPlanRef=useRef({...plan});
   const linkedBankGoal=readGoals().goalBank?.find(entry=>entry.id===plan.linkedGoalId);
   const linkedGoalStart=linkedBankGoal?.snapshot?.goalStartDate || linkedBankGoal?.createdAt?.slice(0,10);
   const linkedGoalEnd=linkedBankGoal?.reviewDate || linkedBankGoal?.snapshot?.goalDeadline;
   const linkedGoalDays=linkedGoalStart&&linkedGoalEnd ? Math.round((Date.parse(linkedGoalEnd)-Date.parse(linkedGoalStart))/86400000) : undefined;
   const validLinkedGoalDays=linkedGoalDays !== undefined && Number.isFinite(linkedGoalDays) && linkedGoalDays>=0 ? linkedGoalDays : undefined;
   const formatGoalDate=(date:string)=>new Date(`${date}T12:00:00`).toLocaleDateString(undefined,{month:"short",day:"numeric"});
-  const weeklyWorkoutCount = Number(plan.weeklyTarget.split(" ")[0]) || 4;
+  const weeklyWorkoutCount = Number(plan.weeklyTarget.split(" ")[0]) || 0;
+  const recommendationGoal = linkedBankGoal?.snapshot;
+  const selectedDirection = goalIds.find(goal => catalogCategories?.includes(goal)) || goalIds.find(goal => goal === plan.goal) || "General Health";
+  const structureRecommendation = recommendPlan(readSoundFitnessProfileRecord() as RecommendationProfile,
+    recommendationGoal || {primaryGoal:selectedDirection,planDirections:[selectedDirection]});
+  const splitColors = ["#38bdf8","#a78bfa","#fb7185","#34d399","#fbbf24"];
+
 
   const [trainingDays, setTrainingDays] = useState(
     dayNames.map((day, index) => ({
@@ -197,6 +241,8 @@ export default function StrengthPlanBuilder({embedded=false,programType="Strengt
   );
 
   const draftFormJson = JSON.stringify({ savedPlanId: savedId, weekStartDate: weekStart, plan, trainingDays, assignMatches, step });
+  const latestSaveForm=useRef(draftFormJson);
+  latestSaveForm.current=draftFormJson;
   useEffect(() => {
     if (!autosaveEnabled || !autosaveRef.current || !editorRef.current) return;
     autosaveRef.current.queue(JSON.parse(draftFormJson) as PlanFormDraft, editorRef.current);
@@ -233,42 +279,60 @@ export default function StrengthPlanBuilder({embedded=false,programType="Strengt
     }
     if (existing) {
       setSavedId(existing.id); setWeekStart(existing.weekStartDate);
-      setPlan(current => ({ ...current, ...existing.settings, catalogProgramId:existing.settings?.catalogProgramId || "",catalogProgramVersion:existing.settings?.catalogProgramVersion || "",planPreset:existing.settings?.planPreset || "",linkedGoalId:existing.settings?.linkedGoalId || "",locationSchedule:existing.settings?.locationSchedule || "",exerciseChoices:existing.settings?.exerciseChoices || "", planName: existing.title, goal: existing.goal }));
+      setPlan(current => ({ ...current, ...existing.settings, planGuardrails:existing.settings?.planGuardrails || "[]",weeklyWorkoutSchedule:existing.settings?.weeklyWorkoutSchedule || "",programWeeks:existing.settings?.programWeeks || "",programDifficulty:existing.settings?.programDifficulty || "",workoutChanges:existing.settings?.workoutChanges || "",customProgram:existing.settings?.customProgram || "",catalogProgramId:existing.settings?.catalogProgramId || "",catalogProgramVersion:existing.settings?.catalogProgramVersion || "",planPreset:existing.settings?.planPreset || "",linkedGoalId:existing.settings?.linkedGoalId || "",locationSchedule:existing.settings?.locationSchedule || "",exerciseChoices:existing.settings?.exerciseChoices || "",sessionExercises:existing.settings?.sessionExercises || "", planName: existing.title, goal: existing.goal }));
       const existingSlots = [...existing.days.filter(day => day.kind !== "rest"), ...existing.days.filter(day => day.kind === "rest")].map(day => ({ day: day.dayOfWeek || dayNames[(new Date(`${day.date}T12:00:00`).getDay() + 6) % 7], title: day.title ?? day.focus, focus: day.focus, notes: day.notes }));
       setTrainingDays([...existingSlots, ...dayNames.filter(day => !existingSlots.some(slot => slot.day === day)).map(day => ({ day, title: "", focus: existing.settings?.primaryFocus || "Strength", notes: "" }))]);
     } else if (goals?.primaryGoal) {
       const rec = recommendPlan(readSoundFitnessProfileRecord() as RecommendationProfile, goals);
       const timed=recommendLocationSchedule(readSoundFitnessProfileRecord() as Record<string,unknown>,rec.sessions,Number(goals.sessionMinutes)||45);
       if (embedded || new URLSearchParams(window.location.search).get("recommended") === "1") {
-        setPlan(current => ({ ...current, locationSchedule:JSON.stringify(timed), goal: goals.primaryGoal!, split: rec.split, phase: rec.phase, primaryFocus: rec.primaryFocus, secondaryFocus: rec.secondaryFocus, progression: rec.progression, notes: rec.notes, weeklyTarget: (timed.length || rec.sessions) + " workouts" }));
+        setPlan(current => ({ ...current, locationSchedule:JSON.stringify(timed), goal: goals.primaryGoal!, phase: rec.phase, primaryFocus: rec.primaryFocus, secondaryFocus: rec.secondaryFocus }));
         setTrainingDays(timed.length ? [...timed.map((slot,index)=>({day:slot.day,title:rec.days.filter(day=>day.training)[index]?.focus || rec.primaryFocus,focus:rec.days.filter(day=>day.training)[index]?.focus || rec.primaryFocus,notes:""})),...dayNames.filter(day=>!timed.some(slot=>slot.day===day)).map(day=>({day,title:"",focus:rec.primaryFocus,notes:""}))] : [...rec.days.filter(day => day.training), ...rec.days.filter(day => !day.training)].map(day => ({ day: day.day, title: day.focus, focus: day.focus, notes: day.notes })));
-      } else setPlan(current => ({ ...current, goal: goals.primaryGoal!, weeklyTarget: (goals.targetWeeklySessions || "4") + " workouts" }));
+      } else setPlan(current => ({ ...current, goal: goals.primaryGoal! }));
     }
     return () => { importRequestRef.current += 1; };
   }, []);
 
-  function savePlan() {
+  async function savePlan() {
+    if(saveInFlight.current)return;
+    saveInFlight.current=true;
+    setIsSaving(true);
+    const savingForm=latestSaveForm.current;
     pauseDraftAutosave();
     setImportPreview(null); importRequestRef.current += 1;
     try {
       if (!editorRef.current || !recommendationInputsRef.current) throw new Error("Wait for your saved planning data to load before saving.");
+      if(loadedProgram&&!finalRulesReady)throw new Error("Choose a progression style and guardrail reminders, or None, before saving.");
+      if(loadedProgram&&!weeklyWorkoutScheduleReady(parseWeeklyWorkoutSchedule(plan.weeklyWorkoutSchedule),loadedProgram))throw new Error("Assign each workout to a day and start time before saving.");
+      const scheduledSlots=loadedProgram?parseWeeklyWorkoutSchedule(plan.weeklyWorkoutSchedule):[];
+      const configuredDays=loadedProgram?[...new Set(scheduledSlots.map(slot=>slot.day))].map(day=>({day,title:scheduledSlots.filter(slot=>slot.day===day).map(slot=>`Workout ${workoutVariations(loadedProgram)[slot.workoutId]}`).join(" + "),focus:plan.primaryFocus,notes:trainingDays.find(item=>item.day===day)?.notes||""})):visibleTrainingDays;
+      let scheduledWorkouts:Parameters<typeof saveWorkoutPlanConfiguration>[0]["scheduledWorkouts"];
+      if(loadedProgram){
+        const [catalog,references,materializer]=await Promise.all([import("@/lib/training/exercisePickerCatalog").then(module=>module.loadExercisePickerCatalog(undefined,readCustomExercises<ExerciseCatalogItem>())),import("@/lib/programs/exerciseReferences"),import("@/lib/programs/materializeProgramSchedule")]);
+        scheduledWorkouts=materializer.materializeProgramSchedule(loadedProgram,parseWeeklyWorkoutSchedule(plan.weeklyWorkoutSchedule),parseSessionExercises(plan.sessionExercises),parseProgramExerciseChoices(plan.exerciseChoices),catalog.items,references.resolveProgramExercise,()=>crypto.randomUUID(),new Date().toISOString(),planGuardrails.filter(option=>parsePlanGuardrails(plan.planGuardrails).includes(option.id)).map(option=>option.description));
+      }
+      if(savingForm!==latestSaveForm.current)throw new Error("The plan changed while preparing workouts. Review your latest choices and save again.");
       const result = saveWorkoutPlanConfiguration({
-        planId: savedId, title: plan.planName, goal: plan.goal, weekStartDate: weekStart,
+        scheduledWorkouts,
+        planId: savedId, title: plan.planName.trim()||loadedProgram?.title||"Your training plan", goal: plan.goal, weekStartDate: weekStart,
         editor: editorRef.current, assignMatches,
         ...recommendationInputsRef.current,
-        settings: { programType, catalogProgramId:plan.catalogProgramId,catalogProgramVersion:plan.catalogProgramVersion,planPreset:plan.planPreset, locationSchedule:plan.locationSchedule,exerciseChoices:plan.exerciseChoices, linkedGoalId:plan.linkedGoalId, createdBy: plan.createdBy, split: plan.split, weeklyTarget: plan.weeklyTarget, primaryFocus: plan.primaryFocus, secondaryFocus: plan.secondaryFocus, progression: plan.progression, phase: plan.phase, notes: plan.notes },
-        trainingDays: visibleTrainingDays,
+        settings: { ...(loadedProgram?{programDurationWeeks:loadedProgram.weeks}:{}),programType, planGuardrails:plan.planGuardrails,weeklyWorkoutSchedule:plan.weeklyWorkoutSchedule,programWeeks:plan.programWeeks,programDifficulty:plan.programDifficulty,workoutChanges:plan.workoutChanges,customProgram:plan.customProgram,catalogProgramId:plan.catalogProgramId,catalogProgramVersion:plan.catalogProgramVersion,planPreset:plan.planPreset, locationSchedule:plan.locationSchedule,exerciseChoices:plan.exerciseChoices,sessionExercises:plan.sessionExercises, linkedGoalId:plan.linkedGoalId, createdBy: plan.createdBy, split: plan.split, weeklyTarget: loadedProgram?`${scheduledSlots.length} workouts`:plan.weeklyTarget, primaryFocus: plan.primaryFocus, secondaryFocus: plan.secondaryFocus, progression: plan.progression, phase: plan.phase, notes: plan.notes },
+        trainingDays: configuredDays,
       });
-      setSavedId(result.plan.id); setWeekStart(result.plan.weekStartDate);
+      setSavedId(result.plan.id); setWeekStart(result.plan.weekStartDate);setPlan(current=>({...current,planName:result.plan.title}));
       editorRef.current = capturePlanEditor(result.plan);
       setSaveSummary(result.assignmentSummary);
-      setSaved(true); setError("");
-    } catch (cause) { setSaved(false); setError(cause instanceof Error ? cause.message : "Plan could not be saved."); }
+      setSaved(true); setError("");setCelebrationTitle(result.plan.title);
+    } catch (cause) { setSaved(false); setError(cause instanceof Error ? cause.message : "Plan could not be saved."); } finally {saveInFlight.current=false;setIsSaving(false);}
   }
 
-  const suggestedPrimaryFocus =
-    suggestedFocusByGoal[plan.goal] || suggestedFocusByGoal["Strength"];
-
+  function createAnotherTrainingPlan(){
+    pauseDraftAutosave();setCelebrationTitle(null);setPlan({...initialPlanRef.current});setSavedId(null);setWeekStart("");setSaved(false);setSaveSummary(null);setError("");setCatalogCategories(undefined);setReviewProgram(null);setCompletedSteps([]);setStep("choose-plan");setAssignMatches(false);setImportPreview(null);setSplitInfo(null);
+    setTrainingDays(dayNames.map(day=>({day,title:"",focus:"Strength",notes:""})));
+    editorRef.current=capturePlanEditor();draftEditorRef.current=capturePlanDraftEditor();
+    recommendationInputsRef.current={templates:readWorkoutBuilderTemplates(),profile:readSoundFitnessProfileRecord() as RecommendationProfile};
+  }
   const visibleTrainingDays = trainingDays.slice(0, weeklyWorkoutCount);
 
   function downloadDraft(json: string) {
@@ -290,8 +354,8 @@ export default function StrengthPlanBuilder({embedded=false,programType="Strengt
       } else if (action === "restore") {
         const draft = restorePlanDraft(draftEditorRef.current);
         const form = draft.form;
-        setPlan({...form.plan,linkedGoalId:form.plan.linkedGoalId || "",locationSchedule:form.plan.locationSchedule || "",exerciseChoices:form.plan.exerciseChoices || "",planPreset:form.plan.planPreset || "",catalogProgramId:form.plan.catalogProgramId || "",catalogProgramVersion:form.plan.catalogProgramVersion || ""}); setTrainingDays(form.trainingDays); setSavedId(form.savedPlanId); setWeekStart(form.weekStartDate);
-        setAssignMatches(form.assignMatches); setStep(form.step); editorRef.current = draft.editor;
+        setPlan({...form.plan,planGuardrails:form.plan.planGuardrails || "[]",weeklyWorkoutSchedule:form.plan.weeklyWorkoutSchedule || "",programWeeks:form.plan.programWeeks || "",programDifficulty:form.plan.programDifficulty || "",workoutChanges:form.plan.workoutChanges || "",customProgram:form.plan.customProgram || "",linkedGoalId:form.plan.linkedGoalId || "",locationSchedule:form.plan.locationSchedule || "",exerciseChoices:form.plan.exerciseChoices || "",sessionExercises:form.plan.sessionExercises || "",planPreset:form.plan.planPreset || "",catalogProgramId:form.plan.catalogProgramId || "",catalogProgramVersion:form.plan.catalogProgramVersion || ""}); setTrainingDays(form.trainingDays); setSavedId(form.savedPlanId); setWeekStart(form.weekStartDate);
+        setAssignMatches(form.assignMatches); setStep(restoredPlanBuilderStep(form.step));setCompletedSteps(planBuilderSteps.slice(0,planBuilderSteps.indexOf(restoredPlanBuilderStep(form.step)))); editorRef.current = draft.editor;
         setSaved(false); setSaveSummary(null); setError("");
         setDraftExportStatus("Saved draft restored into the form. Review your choices, then Save Plan when ready.");
       } else if (action === "discard") {
@@ -381,8 +445,8 @@ export default function StrengthPlanBuilder({embedded=false,programType="Strengt
     try {
       if (!importPreview) return;
       const form = confirmPlanDraftImport(importPreview, openForm());
-      setPlan({...form.plan,linkedGoalId:form.plan.linkedGoalId || "",locationSchedule:form.plan.locationSchedule || "",exerciseChoices:form.plan.exerciseChoices || "",planPreset:form.plan.planPreset || "",catalogProgramId:form.plan.catalogProgramId || "",catalogProgramVersion:form.plan.catalogProgramVersion || ""}); setTrainingDays(form.trainingDays); setSavedId(null); setWeekStart(form.weekStartDate);
-      setAssignMatches(false); setStep(form.step); editorRef.current = { ...importPreview.editor, displayedPlan: undefined };
+      setPlan({...form.plan,planGuardrails:form.plan.planGuardrails || "[]",weeklyWorkoutSchedule:form.plan.weeklyWorkoutSchedule || "",programWeeks:form.plan.programWeeks || "",programDifficulty:form.plan.programDifficulty || "",workoutChanges:form.plan.workoutChanges || "",customProgram:form.plan.customProgram || "",linkedGoalId:form.plan.linkedGoalId || "",locationSchedule:form.plan.locationSchedule || "",exerciseChoices:form.plan.exerciseChoices || "",sessionExercises:form.plan.sessionExercises || "",planPreset:form.plan.planPreset || "",catalogProgramId:form.plan.catalogProgramId || "",catalogProgramVersion:form.plan.catalogProgramVersion || ""}); setTrainingDays(form.trainingDays); setSavedId(null); setWeekStart(form.weekStartDate);
+      setAssignMatches(false); setStep(restoredPlanBuilderStep(form.step));setCompletedSteps(planBuilderSteps.slice(0,planBuilderSteps.indexOf(restoredPlanBuilderStep(form.step)))); editorRef.current = { ...importPreview.editor, displayedPlan: undefined };
       setSaved(false); setSaveSummary(null); setError(""); setImportPreview(null);
       setDraftExportStatus("Draft loaded as a new plan. Review current Goals, dates, workouts and workload before Save Plan. Matching workouts is off until you choose it.");
     } catch (cause) { setDraftExportStatus(cause instanceof Error ? cause.message : "Draft could not be loaded. Your open form is preserved."); }
@@ -420,20 +484,45 @@ export default function StrengthPlanBuilder({embedded=false,programType="Strengt
     );
   }
 
+  const [structureFilters,setStructureFilters]=useState({split:"all",frequency:"all"});
+  useEffect(()=>{setStep(current=>restoredPlanBuilderStep(current));},[]);
+  useEffect(()=>{if(step!=="structure")return;setStructureFilters({split:!plan.split?"all":programType!=="Strength"?"all":["Flexible","Any split"].includes(plan.split)?"all":plan.split==="Full Body"?"Full body":["Strength + Mobility","Mixed Split"].includes(plan.split)?"Mixed split":plan.split,frequency:programType==="Nutrition"?"all":weeklyWorkoutCount?String(weeklyWorkoutCount):"all"});},[step,plan.split,weeklyWorkoutCount,programType]);
+  const customProgram=useMemo(()=>parseCustomProgram(plan.customProgram),[plan.customProgram]);
+  const hasChosenProgram=Boolean(plan.catalogProgramId||customProgram);
+  const baseLoadedProgram=customProgram || (reviewProgram?.id===plan.catalogProgramId&&String(reviewProgram.version)===plan.catalogProgramVersion?reviewProgram:null);
+  const loadedProgram=useMemo(()=>baseLoadedProgram?applyWorkoutChanges(withCardioProgramming(baseLoadedProgram),parseWorkoutChanges(plan.workoutChanges)):null,[baseLoadedProgram,plan.workoutChanges]);
+  const dayProgramCount=(days?:number)=>availablePrograms?.filter(program=>matchesProgramCategory(program,programType,catalogCategories||[])&&matchesProgramDetails(program,{split:!plan.split||programType!=="Strength"||splitLabel(plan.split)==="Any split"?"all":plan.split==="Full Body"?"Full body":splitLabel(plan.split)==="Mixed Split"?"Mixed split":plan.split})&&(!days||program.sessionsPerWeek===days)).length;
+  const splitProgramCount=(value:string)=>availablePrograms?.filter(program=>matchesProgramCategory(program,programType,catalogCategories||[])&&matchesProgramDetails(program,{split:programType!=="Strength"||value==="Any split"?"all":value==="Full Body"?"Full body":value==="Mixed Split"?"Mixed split":value})).length;
+  const availableProgramCount=availablePrograms?.filter(program=>matchesProgramCategory(program,programType,catalogCategories||[])&&matchesProgramDetails(program,{split:structureFilters.split})).length;
+  const preferenceCandidates=availablePrograms?.filter(program=>matchesProgramCategory(program,programType,catalogCategories||[])&&matchesProgramDetails(program,{split:structureFilters.split}))||[];
+  const preferenceRecommendation=recommendProgramPreferences(preferenceCandidates,validLinkedGoalDays,profileTrainingExperience(readSoundFitnessProfileRecord() as RecommendationProfile).level||undefined,recommendationGoal?.planDirections||[selectedDirection]);
+  useEffect(()=>{if(step!=="preferences")return;setPlan(current=>Number(current.programWeeks)>16?{...current,programWeeks:"16"}:current.programWeeks&&current.programWeeks!=="any"&&current.programWeeks!=="all"?current:{...current,programWeeks:String(preferenceRecommendation.weeks)});},[step,preferenceRecommendation.weeks]);
+  const structureMatches=Boolean(loadedProgram&&Boolean(catalogCategories?.length)&&matchesProgramCategory(loadedProgram,programType,catalogCategories||[])&&(programType!=="Strength"||structureFilters.split==="all"||programSplitMetadata(loadedProgram).split?.toLowerCase()===structureFilters.split.toLowerCase()));
+  const finalRulesReady=Boolean(plan.progression&&plan.progression!=="Coach Controlled"&&parsePlanGuardrails(plan.planGuardrails).length);
+  const canSaveTrainingPlan=Boolean(finalRulesReady&&loadedProgram&&weeklyWorkoutScheduleReady(parseWeeklyWorkoutSchedule(plan.weeklyWorkoutSchedule),loadedProgram)&&!goalsIssue&&!planRecovery.issue&&!isSaving);
+  const currentStepReady=({"choose-plan":Boolean(catalogCategories?.length),structure:Boolean(catalogCategories?.length)&&(programType!=="Strength"||Boolean(plan.split))&&(plan.weeklyTarget==="Any"||weeklyWorkoutCount>=1&&weeklyWorkoutCount<=7),preferences:Boolean(plan.programWeeks),"select-program":hasChosenProgram&&structureMatches,"review-plan":hasChosenProgram&&Boolean(loadedProgram?.activities.length)&&(!customProgram||loadedProgram!.activities.filter(activity=>activity.kind==="workout").every(activity=>Boolean(parseSessionExercises(plan.sessionExercises)[activity.id]?.added.length))),focus:hasChosenProgram&&Boolean(plan.primaryFocus),execution:hasChosenProgram&&weeklyWorkoutScheduleReady(parseWeeklyWorkoutSchedule(plan.weeklyWorkoutSchedule),loadedProgram),rules:hasChosenProgram&&Boolean((plan.planName.trim()||loadedProgram?.title)&&finalRulesReady)})[step];
+  const unlockedSteps=savedId&&!completedSteps.length?planBuilderSteps:completedSteps;
+  const canVisitStep=(target:Step)=>!embedded||canNavigatePlanStep(target,step,unlockedSteps,hasChosenProgram,currentStepReady);
+  const visitStep=(target:Step)=>{if(!canVisitStep(target))return;if(planBuilderSteps.indexOf(target)===planBuilderSteps.indexOf(step)+1&&currentStepReady)setCompletedSteps(current=>current.includes(step)?current:[...current,step]);setStep(target);};
+  const chosenCategory=loadedProgram?programCategory(loadedProgram).label:"";
+  const chosenIcons:Record<string,typeof BookOpen>={"Build Muscle":BicepsFlexed,"Build Strength":Dumbbell,"General Fitness":HeartPulse,"Muscular Endurance":Repeat2,Powerlifting:Trophy,"Walking & Hiking":Footprints,Running:Activity,Cycling:Bike,Swimming:Waves,Rowing:Activity,"Mixed Cardio":HeartPulse,"Speed & Agility":TrendingUp,"Athletic Training":Activity,Mobility:PersonStanding,Flexibility:StretchHorizontal,"Active Recovery":HeartHandshake,"Warm-ups & Cooldowns":Timer,"Balance & Stability":PersonStanding,"Relaxation & Breathing":Wind,"Sleep & Rest":BedDouble,"Nutrition Foundations":Apple,"Fat Loss":Flame,"Muscle Gain":BicepsFlexed,"Weight Maintenance":Scale,"Training Fuel & Performance":Activity,"Meal Planning & Preparation":ShoppingBasket,Hydration:Droplets};
+  const ReviewIcon=chosenIcons[chosenCategory] || BookOpen;
   const archivedDrafts = readPlanDraftArchives();
   const inputClass =
     "mt-2 w-full rounded-2xl border border-white/10 bg-slate-950/70 px-4 py-3 text-sm text-white outline-none focus:border-emerald-400";
 
   return (
     <main data-embedded={embedded || undefined} className={`${embedded ? modalStyles.embedded : ""} min-h-screen bg-[radial-gradient(circle_at_top,_rgba(56,189,248,0.16),_transparent_30%),linear-gradient(180deg,#020617_0%,#0f172a_100%)] text-white`}>
-      {embedded && <nav className={modalStyles.stepNav} aria-label="Strength plan questions"><button type="button" aria-label="Previous plan question" disabled={step === "choose-plan"} onClick={()=>setStep((["choose-plan","review-plan","identity","structure","focus","execution","rules"] as Step[])[Math.max(0,["choose-plan","review-plan","identity","structure","focus","execution","rules"].indexOf(step)-1)])}><ChevronLeft/></button><span className={modalStyles.stepStatus} aria-live="polite"><strong>{({"choose-plan":"Choose your plan","review-plan":"Review your plan",identity:"Timing & availability",structure:"Weekly structure",focus:"Training focus",execution:"Training week",rules:"Progression rules"})[step]}</strong><small>Question {["choose-plan","review-plan","identity","structure","focus","execution","rules"].indexOf(step)+1} of 7</small></span><button type="button" aria-label="Next plan question" disabled={step === "rules" || step === "choose-plan" && !(plan.catalogProgramId || plan.planPreset || plan.linkedGoalId)} onClick={()=>{setCompletedSteps(current=>current.includes(step)?current:[...current,step]);setStep((["choose-plan","review-plan","identity","structure","focus","execution","rules"] as Step[])[Math.min(6,["choose-plan","review-plan","identity","structure","focus","execution","rules"].indexOf(step)+1)]);}}><ChevronRight/></button></nav>}
+      {celebrationTitle&&<TrainingPlanSavedDialog title={celebrationTitle} onClose={()=>setCelebrationTitle(null)} onCreateAnother={createAnotherTrainingPlan} onReturn={()=>{setCelebrationTitle(null);if(onReturnToMenu)onReturnToMenu();else window.location.assign("/dashboard/training-plans");}}/>}
+      {splitInfo && createPortal(<dialog className={modalStyles.splitInfoDialog} aria-label={`About ${splitInfo}`} ref={node=>{if(node&&!node.open)node.showModal();}} onCancel={()=>setSplitInfo(null)} onClick={event=>{if(event.target===event.currentTarget)setSplitInfo(null);}}><button type="button" className={modalStyles.splitInfoClose} aria-label="Close split explanation" onClick={()=>setSplitInfo(null)}><X/></button><h2>{(()=>{const Icon=[PersonStanding,ArrowUpDown,Split,StretchHorizontal,LayoutGrid][choices.split.indexOf(splitInfo)] || LayoutGrid;return <Icon aria-hidden="true"/>;})()}<span>{splitInfo}</span></h2><p>{splitDescriptions[splitInfo]}</p></dialog>,document.body)}
+      {embedded && <nav className={modalStyles.stepNav} aria-label="Strength plan questions"><button type="button" aria-label="Previous plan question" disabled={step === "choose-plan"} onClick={()=>setStep((planBuilderSteps)[Math.max(0,planBuilderSteps.indexOf(step)-1)])}><ChevronLeft/></button><span className={modalStyles.stepStatus} aria-live="polite"><strong>{({"choose-plan":"Choose your categories","select-program":"Choose your program","review-plan":customProgram?"Build your program":"Review your plan",structure:"Weekly structure",preferences:"Duration & difficulty",focus:"Training focus",execution:"Schedule workouts",rules:"Progression rules"})[step]}</strong><small>Question {planBuilderSteps.indexOf(step)+1} of {planBuilderSteps.length}</small></span><button type="button" aria-label="Next plan question" disabled={step === "rules" || !currentStepReady} onClick={()=>{setCompletedSteps(current=>current.includes(step)?current:[...current,step]);setStep((planBuilderSteps)[Math.min(planBuilderSteps.length-1,planBuilderSteps.indexOf(step)+1)]);}}><ChevronRight/></button></nav>}
       {planRecovery.issue && <aside role="alert" className="rounded-2xl border border-amber-300/30 p-4 text-amber-200">
         <p>{planRecovery.issue}</p><p className="mt-2">Save Plan is paused. Copy or export your unfinished form before leaving; original plan weeks remain saved.</p>
         <Link href="/dashboard/calendar" className="mt-3 block underline">Review and export original plans in Calendar</Link>
       </aside>}
       <section className="mx-auto grid w-full max-w-[1120px] gap-6 px-4 py-8 lg:grid-cols-[1fr_340px]">
         <div className="space-y-6">
-          {step !== "choose-plan" && step !== "review-plan" && <PlanRecommendationCard schedule={parseLocationSchedule(plan.locationSchedule)} onScheduleChange={schedule=>{setPlan(current=>({...current,locationSchedule:JSON.stringify(schedule)}));setSaved(false);}} currentPlan={plan} onUseRecommended={()=>{const goals=readGoals(),rec=recommendPlan(readSoundFitnessProfileRecord() as RecommendationProfile,goals),timed=recommendLocationSchedule(readSoundFitnessProfileRecord() as Record<string,unknown>,rec.sessions,Number(goals.sessionMinutes)||45);setPlan(current=>({...current,locationSchedule:JSON.stringify(timed),goal:goals.primaryGoal || current.goal,split:rec.split,phase:rec.phase,primaryFocus:rec.primaryFocus,secondaryFocus:rec.secondaryFocus,progression:rec.progression,notes:rec.notes,weeklyTarget:`${timed.length || rec.sessions} workouts`}));setTrainingDays(timed.length ? [...timed.map((slot,index)=>({day:slot.day,title:rec.days.filter(day=>day.training)[index]?.focus || rec.primaryFocus,focus:rec.days.filter(day=>day.training)[index]?.focus || rec.primaryFocus,notes:""})),...dayNames.filter(day=>!timed.some(slot=>slot.day===day)).map(day=>({day,title:"",focus:rec.primaryFocus,notes:""}))] : [...rec.days.filter(day=>day.training),...rec.days.filter(day=>!day.training)].map(day=>({day:day.day,title:day.focus,focus:day.focus,notes:day.notes})));setSaved(false);}} planId={savedId} selectedDays={visibleTrainingDays.map(day=>day.day)} onDaysChange={days=>{setTrainingDays(current=>[...days.map(day=>current.find(item=>item.day===day) || {day,title:"Strength workout",focus:plan.primaryFocus || "Strength",notes:""}),...current.filter(item=>!days.includes(item.day))]);setPlan(current=>({...current,weeklyTarget:`${days.length} workouts`}));setSaved(false);}}/>}
+
           <section data-builder-intro="true" className="rounded-[40px] border border-white/10 bg-[radial-gradient(circle_at_18%_8%,rgba(52,211,153,0.18),transparent_32%),linear-gradient(135deg,rgba(15,23,42,0.96),rgba(2,6,23,0.98))] p-6 shadow-2xl lg:p-8">
             <p className="text-[11px] font-black uppercase tracking-[0.3em] text-emerald-300">
               Create Plan
@@ -451,21 +540,23 @@ export default function StrengthPlanBuilder({embedded=false,programType="Strengt
 
             <div className="mt-6 flex flex-wrap gap-2">
               {[
-                ["choose-plan", "1. Choose plan"],
-                ["review-plan", "2. Review plan"],
-                ["identity", "3. Timing"],
-                ["structure", "4. Structure"],
-                ["focus", "5. Focus"],
-                ["execution", "6. Training Week"],
+                ["choose-plan", "1. Categories"],
+                ["structure", "2. Structure"],
+                ["preferences", "3. Duration & difficulty"],
+                ["select-program", "4. Program"],
+                ["review-plan", "5. Review plan"],
+                ["execution", "6. Schedule workouts"],
                 ["rules", "7. Rules"],
               ].map(([key, label]) => (
                 <button
                   key={key}
                   type="button"
-                  onClick={() => setStep(key as Step)}
+                  onClick={() => visitStep(key as Step)}
+                  disabled={!canVisitStep(key as Step)}
                   aria-label={label}
                   aria-pressed={step === key}
-                  data-complete={completedSteps.includes(key as Step)}
+                  data-complete={unlockedSteps.includes(key as Step)}
+                  style={key==="review-plan"&&loadedProgram?{"--step-icon-color":programCategoryColor(loadedProgram)} as import("react").CSSProperties:undefined}
                   title={label}
                   className={embedded ? modalStyles.stepIndicator : `rounded-2xl px-4 py-2 text-xs font-black uppercase tracking-[0.13em] transition ${
                     step === key
@@ -473,226 +564,35 @@ export default function StrengthPlanBuilder({embedded=false,programType="Strengt
                       : "border border-white/10 bg-white/[0.04] text-slate-300 hover:border-cyan-300/40"
                   }`}
                 >
-                  {embedded ? (()=>{const Icon=({"choose-plan":ClipboardList,"review-plan":ClipboardList,identity:UserRound,structure:CalendarDays,focus:Target,execution:Dumbbell,rules:SlidersHorizontal})[key as Step];return <Icon aria-hidden="true"/>;})() : label}
+                  {embedded && step===key && <span className={modalStyles.stepParticles} aria-hidden="true"><i/><i/><i/></span>}
+                  {embedded ? (()=>{const Icon=({"choose-plan":ClipboardList,"select-program":BookOpen,"review-plan":ReviewIcon,structure:CalendarDays,preferences:Timer,focus:Target,execution:Dumbbell,rules:SlidersHorizontal})[key as Step];return <Icon aria-hidden="true"/>;})() : label}
                 </button>
               ))}
             </div>
           </section>
 
           <section data-builder-question="true" data-plan-step={step} key={step} className="rounded-[36px] border border-white/10 bg-white/[0.05] p-6 shadow-2xl">
-            {step === "choose-plan" && <div className="space-y-3">            <div className={`${modalStyles.planIdentityRow} ${modalStyles.firstQuestionIdentity}`}><div className={modalStyles.linkedGoalTimelineRow}><TrainingPlanGoalSelector goals={readGoals().goalBank || []} activeGoalId={readGoals().activeGoalId} value={plan.linkedGoalId} onChange={id=>{const goal=readGoals().goalBank?.find(entry=>entry.id===id);setPlan(current=>({...current,linkedGoalId:id,catalogProgramId:"",catalogProgramVersion:"",...(goal?.snapshot?.planDirections?.[0]?{goal:goal.snapshot.planDirections[0]}:{})}));setSaved(false);}}/>{plan.linkedGoalId && validLinkedGoalDays !== undefined && linkedGoalStart && linkedGoalEnd && <span className={modalStyles.linkedGoalTimeline}><span className={modalStyles.goalTimelineLabel}>Goal timeline</span><strong>{formatGoalDate(linkedGoalStart)} – {formatGoalDate(linkedGoalEnd)}</strong><small>{validLinkedGoalDays} days · ≈{Number((validLinkedGoalDays/7).toFixed(1))} weeks</small></span>}</div></div>            <section aria-label="Programs matching your goals"><SharedProgramCatalog preferredWeeklySessions={plan.linkedGoalId ? Number(readGoals().goalBank?.find(entry=>entry.id===plan.linkedGoalId)?.snapshot?.targetWeeklySessions) || undefined : undefined} priorityAreas={plan.linkedGoalId ? (()=>{const snapshot=readGoals().goalBank?.find(entry=>entry.id===plan.linkedGoalId)?.snapshot;return activePriorityAreas(snapshot||{});})() : []} programType={programType} startInResults={returnToPrograms} initialCategories={catalogCategories} onReview={program=>{setReviewProgram(program);setPlan(current=>({...current,catalogProgramId:program.id,catalogProgramVersion:String(program.version),exerciseChoices:current.catalogProgramId===program.id?current.exerciseChoices:"",planName:program.title,weeklyTarget:`${Math.max(1,Math.min(7,program.sessionsPerWeek))} workouts`}));setCompletedSteps(current=>current.includes("choose-plan")?current:[...current,"choose-plan"]);setStep("review-plan");setSaved(false);}} targetDays={validLinkedGoalDays} directions={plan.linkedGoalId ? readGoals().goalBank?.find(entry=>entry.id===plan.linkedGoalId)?.snapshot?.planDirections || [] : []} onFiltersChange={filters=>{setCatalogCategories(filters);if(!plan.linkedGoalId)setPlan(current=>({...current,planPreset:filters[0] || "",goal:filters[0] && choices.goal.includes(filters[0] as typeof choices.goal[number]) ? filters[0] : current.goal}));}} onChoose={program=>{setPlan(current=>({...current,catalogProgramId:program.id,catalogProgramVersion:String(program.version),exerciseChoices:current.catalogProgramId===program.id?current.exerciseChoices:"",planName:program.title,weeklyTarget:`${Math.max(1,Math.min(7,program.sessionsPerWeek))} workouts`}));setSaved(false);}}/>{plan.catalogProgramId && <p className="text-xs text-cyan-200">Program selected. Continue to adapt your schedule.</p>}</section>
+            {(step === "choose-plan"||step === "select-program") && <div className="space-y-3">            <div className={`${modalStyles.planIdentityRow} ${modalStyles.firstQuestionIdentity}`}><div className={modalStyles.linkedGoalTimelineRow}><TrainingPlanGoalSelector goals={readGoals().goalBank || []} activeGoalId={readGoals().activeGoalId} value={plan.linkedGoalId} onChange={id=>{setCompletedSteps([]);setReviewProgram(null);const goal=readGoals().goalBank?.find(entry=>entry.id===id);setPlan(current=>({...current,linkedGoalId:id,weeklyWorkoutSchedule:"",workoutChanges:"",customProgram:"",catalogProgramId:"",catalogProgramVersion:"",sessionExercises:"",...(goal?.snapshot?.planDirections?.[0]?{goal:goal.snapshot.planDirections[0]}:{})}));setSaved(false);}}/>{plan.linkedGoalId && validLinkedGoalDays !== undefined && linkedGoalStart && linkedGoalEnd && <span className={modalStyles.linkedGoalTimeline}><span className={modalStyles.goalTimelineLabel}>Goal timeline</span><strong>{formatGoalDate(linkedGoalStart)} – {formatGoalDate(linkedGoalEnd)}</strong><small>{validLinkedGoalDays} days · ≈{Number((validLinkedGoalDays/7).toFixed(1))} weeks</small></span>}</div></div>            <section aria-label="Programs matching your goals"><SharedProgramCatalog onCatalogLoaded={setAvailablePrograms} key={step} onCategoriesContinue={step==="choose-plan"?filters=>{setCatalogCategories(filters);setCompletedSteps(current=>current.includes("choose-plan")?current:[...current,"choose-plan"]);setStep("structure");}:undefined} onBackToCategories={()=>setStep("choose-plan")} structureFilters={{...structureFilters,weeks:plan.programWeeks,difficulty:plan.programDifficulty}} preferredWeeklySessions={plan.linkedGoalId ? Number(readGoals().goalBank?.find(entry=>entry.id===plan.linkedGoalId)?.snapshot?.targetWeeklySessions) || undefined : undefined} priorityAreas={plan.linkedGoalId ? (()=>{const snapshot=readGoals().goalBank?.find(entry=>entry.id===plan.linkedGoalId)?.snapshot;return activePriorityAreas(snapshot||{});})() : []} programType={programType} startInResults={step==="select-program"} initialCategories={catalogCategories} onReview={program=>{setReviewProgram(program);setPlan(current=>({...current,weeklyWorkoutSchedule:"",locationSchedule:"",workoutChanges:"",customProgram:"",catalogProgramId:program.id,catalogProgramVersion:String(program.version),exerciseChoices:current.catalogProgramId===program.id?current.exerciseChoices:"",sessionExercises:current.catalogProgramId===program.id?current.sessionExercises:"",planName:program.title,weeklyTarget:`${Math.max(1,Math.min(7,program.sessionsPerWeek))} workouts`}));setCompletedSteps(current=>program.id===plan.catalogProgramId&&String(program.version)===plan.catalogProgramVersion?[...new Set([...current,"choose-plan","structure","preferences","select-program"] as Step[])]:["choose-plan","structure","preferences","select-program"]);setStep("review-plan");setSaved(false);}} targetDays={validLinkedGoalDays} directions={plan.linkedGoalId ? readGoals().goalBank?.find(entry=>entry.id===plan.linkedGoalId)?.snapshot?.planDirections || [] : []} onFiltersChange={filters=>{setCatalogCategories(filters);if(!plan.linkedGoalId)setPlan(current=>({...current,planPreset:filters[0] || "",goal:filters[0] && choices.goal.includes(filters[0] as typeof choices.goal[number]) ? filters[0] : current.goal}));}} onChoose={program=>{setPlan(current=>({...current,weeklyWorkoutSchedule:"",locationSchedule:"",workoutChanges:"",customProgram:"",catalogProgramId:program.id,catalogProgramVersion:String(program.version),exerciseChoices:current.catalogProgramId===program.id?current.exerciseChoices:"",sessionExercises:current.catalogProgramId===program.id?current.sessionExercises:"",planName:program.title,weeklyTarget:`${Math.max(1,Math.min(7,program.sessionsPerWeek))} workouts`}));setSaved(false);}}/></section>
             </div>}
-            {step === "review-plan" && <ProgramWorkoutReview exerciseChoices={parseProgramExerciseChoices(plan.exerciseChoices)} onExerciseChoice={(name,choice)=>{setPlan(current=>{const choices=parseProgramExerciseChoices(current.exerciseChoices);if(choice)choices[name]=choice;else delete choices[name];return {...current,exerciseChoices:JSON.stringify(choices)};});setSaved(false);}} onBack={()=>{setReturnToPrograms(true);setStep("choose-plan");}} initialProgram={reviewProgram} programId={plan.catalogProgramId} version={Number(plan.catalogProgramVersion)} onLoad={setReviewProgram}/>}
-            {step === "identity" && <div/>}
+            {step === "review-plan" && <ProgramWorkoutReview hasProgramChanges={Boolean(parseWorkoutChanges(plan.workoutChanges).removed.length||parseWorkoutChanges(plan.workoutChanges).added.length||parseWorkoutChanges(plan.workoutChanges).weekLayout||Object.keys(parseSessionExercises(plan.sessionExercises)).length||Object.keys(parseProgramExerciseChoices(plan.exerciseChoices)).length)} onResetProgram={()=>{setPlan(current=>({...current,workoutChanges:"",sessionExercises:"",exerciseChoices:"",weeklyWorkoutSchedule:"",locationSchedule:"",weeklyTarget:`${baseLoadedProgram?.sessionsPerWeek||1} workouts`}));setCompletedSteps(current=>current.filter(step=>step!=="execution"&&step!=="rules"));setSaved(false);}} onProgramChange={program=>{if(!baseLoadedProgram)return;setPlan(current=>({...current,workoutChanges:JSON.stringify(workoutChangesBetween(baseLoadedProgram,program)),weeklyTarget:`${program.sessionsPerWeek} workouts`}));const sessions=program.activities.filter(activity=>activity.kind==="workout"&&activity.week===1).sort((a,b)=>a.day-b.day);setTrainingDays([...sessions.map(activity=>({day:dayNames[activity.day-1],title:activity.title,focus:plan.primaryFocus,notes:""})),...dayNames.filter(day=>!sessions.some(activity=>dayNames[activity.day-1]===day)).map(day=>({day,title:"",focus:plan.primaryFocus,notes:""}))]);setSaved(false);}} onProceed={embedded?()=>visitStep("execution"):undefined} proceedDisabled={!currentStepReady} sessionExercises={parseSessionExercises(plan.sessionExercises)} onSessionExercises={(id,edit)=>{setPlan(current=>{const edits=parseSessionExercises(current.sessionExercises);if(!edit.removed.length&&!edit.added.length&&!edit.order?.length)delete edits[id];else edits[id]=edit;return {...current,sessionExercises:JSON.stringify(edits)};});setSaved(false);}} exerciseChoices={parseProgramExerciseChoices(plan.exerciseChoices)} onExerciseChoice={(name,choice)=>{setPlan(current=>{const choices=parseProgramExerciseChoices(current.exerciseChoices);if(choice)choices[name]=choice;else delete choices[name];return {...current,exerciseChoices:JSON.stringify(choices)};});setSaved(false);}} onBack={()=>setStep("select-program")} key={customProgram?.id||plan.catalogProgramId} initialProgram={loadedProgram} programId={customProgram?.id||plan.catalogProgramId} version={customProgram?.version||Number(plan.catalogProgramVersion)} onLoad={setReviewProgram}/>}
 
-            {step === "structure" && (
-              <div className="space-y-6">
-                <p className="text-[11px] font-black uppercase tracking-[0.24em] text-emerald-300">
-                  Weekly Structure
-                </p>
 
-                <div>
-                  <p className="mb-3 text-sm font-bold text-slate-300">
-                    Training Split
-                  </p>
-                  <ChoiceGrid value={plan.split} onSelect={value => update("split", value)} items={choices.split} />
-                </div>
+            {step === "structure" && <div className={modalStyles.structureChoices}>
+              <div className={modalStyles.structureRecommendation}><small className={modalStyles.recommendationGoalName}>{linkedBankGoal?.title || recommendationGoal?.planDirections?.join(" + ") || selectedDirection}</small><strong><Sparkles aria-hidden="true"/>Goal-based recommendation</strong><span>{programType==="Strength"?`${splitLabel(structureRecommendation.split)} · `:""}{structureRecommendation.sessions} days per week</span><small>A suggested starting point. Choose {programType==="Strength"?"your split and ":""}days below.</small></div>
+              {programType==="Strength"&&<section><h3>Training split</h3><div className={modalStyles.structureFilterContext}>{Boolean(catalogCategories?.length)&&<p className={modalStyles.structureProgramReference}><span>Chosen categories:</span> <strong>{catalogCategories!.join(" · ")}</strong></p>}{Boolean(plan.catalogProgramId&&plan.planName)&&<p className={modalStyles.structureProgramReference}><span>Program:</span> {plan.planName}</p>}</div>
+              <div className={modalStyles.structureIconCards}>{choices.split.map((value,index)=>{const Icon=[PersonStanding,ArrowUpDown,Split,StretchHorizontal,LayoutGrid][index];const count=splitProgramCount(value);return <div key={value} className={modalStyles.splitCardWrap} data-any={value==="Any split"} style={{"--split-color":splitColors[index]} as CSSProperties}><button type="button" disabled={count===undefined||count===0} data-recommended={splitLabel(structureRecommendation.split)===value} aria-label={`${value}${splitLabel(structureRecommendation.split)===value?", recommended":""}`} aria-pressed={splitLabel(plan.split)===value} onClick={()=>{const next=splitLabel(plan.split)===value?"":value;update("split",next);setStructureFilters(current=>({...current,split:!next||next==="Any split"?"all":next==="Full Body"?"Full body":next==="Mixed Split"?"Mixed split":next}));}}><Icon aria-hidden="true"/><span className={modalStyles.splitCardTitle}>{value}</span><small className={modalStyles.splitProgramCount}>({count??"…"} {count===1?"program":"programs"})</small>{splitLabel(structureRecommendation.split)===value&&<small className={modalStyles.recommendedLabel}><Sparkles aria-hidden="true"/>Recommended</small>}</button><button type="button" className={modalStyles.splitInfoButton} aria-label={`About ${value}`} aria-haspopup="dialog" onClick={()=>setSplitInfo(value)}><Info aria-hidden="true"/></button></div>;})}</div></section>}
+              <section><h3>Days per week</h3><div className={modalStyles.structureDayCards}>{choices.weeklyTarget.map((value,index)=>{const any=value==="Any";return <button type="button" key={value} style={{"--day-color":["#38bdf8","#2dd4bf","#4ade80","#facc15","#fb923c","#fb7185","#ef4444","#c4b5fd"][index]} as CSSProperties} data-recommended={!any&&structureRecommendation.sessions===index+1} aria-label={any?"Any days per week":`${index+1} training days per week${structureRecommendation.sessions===index+1?", recommended":""}`} aria-pressed={plan.weeklyTarget===value} onClick={()=>{const next=plan.weeklyTarget===value?"":value;update("weeklyTarget",next);setStructureFilters(current=>({...current,frequency:next&&!any?String(index+1):"all"}));}}>{!any&&structureRecommendation.sessions===index+1&&<small className={modalStyles.recommendedLabel} aria-hidden="true"><Sparkles/></small>}<CalendarDays aria-hidden="true"/><b>{any?"Any":index+1}</b><small>{any?"days":index===0?"day":"days"}</small><small className={modalStyles.dayProgramCount} aria-label={`${dayProgramCount(any?undefined:index+1)??'Loading'} programs ${any?'in the selected split':'with this weekly schedule'}`}>({dayProgramCount(any?undefined:index+1)??'…'})</small></button>;})}</div></section>
+              <div className={modalStyles.programPathChoices}>
+              <div className={modalStyles.browseStructureGroup}><button type="button" className={modalStyles.browseStructureMatches} disabled={!currentStepReady} onClick={()=>visitStep("preferences")}>Continue<ChevronRight aria-hidden="true"/></button><small aria-live="polite">{availableProgramCount===undefined?"(Loading matching programs…)":`(${availableProgramCount} ${availableProgramCount===1?"program":"programs"} available)`}</small></div></div>
 
-                <div>
-                  <p className="mb-3 text-sm font-bold text-slate-300">
-                    Workouts Per Week
-                  </p>
-                  <ChoiceGrid
-                    value={plan.weeklyTarget} onSelect={value => update("weeklyTarget", value)}
-                    items={choices.weeklyTarget}
-                  />
-                </div>
-              </div>
-            )}
+            </div>}
 
-            {step === "focus" && (
-              <div className="space-y-6">
-                <p className="text-[11px] font-black uppercase tracking-[0.24em] text-amber-300">
-                  Training Focus
-                </p>
+            {step === "preferences" && <div className={modalStyles.durationStep}><ProgramDurationFilters weeks={plan.programWeeks} difficulty={plan.programDifficulty} recommendation={preferenceRecommendation} goal={linkedBankGoal?.title||recommendationGoal?.planDirections?.join(" + ")||selectedDirection} onWeeks={value=>update("programWeeks",value)} onDifficulty={value=>update("programDifficulty",value)}/><div className={modalStyles.programPathChoices}><div className={modalStyles.browseStructureGroup}><button type="button" className={modalStyles.browseStructureMatches} disabled={!currentStepReady} onClick={()=>visitStep("select-program")}>Browse available programs<ChevronRight aria-hidden="true"/></button><small aria-live="polite">({availableProgramCount??"…"} programs available)</small></div><span className={modalStyles.programPathOr}>or</span><button type="button" className={modalStyles.buildCustomProgram} disabled={programType==="Strength"&&!plan.split} onClick={()=>{const program=createCustomProgram(`custom-${crypto.randomUUID()}`,splitLabel(plan.split),weeklyWorkoutCount||structureRecommendation.sessions,plan.goal,catalogCategories?.[0]||programType);setReviewProgram(program);setTrainingDays([...program.activities.map(activity=>({day:dayNames[activity.day-1],title:activity.title,focus:plan.primaryFocus,notes:""})),...dayNames.filter(day=>!program.activities.some(activity=>dayNames[activity.day-1]===day)).map(day=>({day,title:"",focus:plan.primaryFocus,notes:""}))]);setPlan(current=>({...current,weeklyTarget:`${program.sessionsPerWeek} workouts`,weeklyWorkoutSchedule:"",locationSchedule:"",workoutChanges:"",customProgram:JSON.stringify(program),catalogProgramId:"",catalogProgramVersion:"",exerciseChoices:"",sessionExercises:"",planName:program.title}));setCompletedSteps(["choose-plan","structure","preferences","select-program"]);setStep("review-plan");setSaved(false);}}><Plus aria-hidden="true"/><span>Build your own program</span></button></div></div>}
 
-                <div className="rounded-[28px] border border-cyan-300/15 bg-cyan-400/10 p-5">
-                  <p className="text-xs font-black uppercase tracking-[0.18em] text-cyan-300">
-                    Goal-Based Suggestions
-                  </p>
-                  <p className="mt-2 text-sm leading-6 text-slate-300">
-                    Because the goal is{" "}
-                    <span className="font-black text-white">{plan.goal}</span>,
-                    these are the best focus options to start with.
-                  </p>
-                </div>
+            {step === "execution" && loadedProgram && <ProgramWeekScheduler savedPlanId={savedId} weekStart={weekStart} exerciseChoices={parseProgramExerciseChoices(plan.exerciseChoices)} sessionExercises={parseSessionExercises(plan.sessionExercises)} onProceed={()=>visitStep("rules")} program={loadedProgram} profile={readSoundFitnessProfileRecord() as Record<string,unknown>} schedule={parseWeeklyWorkoutSchedule(plan.weeklyWorkoutSchedule)} defaultMinutes={Number(linkedBankGoal?.snapshot?.sessionMinutes)||45} onChange={slots=>{const letters=workoutVariations(loadedProgram);setPlan(current=>({...current,weeklyWorkoutSchedule:JSON.stringify(slots),locationSchedule:JSON.stringify(slots.map(slot=>({day:slot.day,time:slot.time,location:slot.location,durationMinutes:slot.durationMinutes,kind:current.primaryFocus})))}));setTrainingDays([...slots.map(slot=>({day:slot.day,title:`Workout ${letters[slot.workoutId]} · ${loadedProgram.activities.find(a=>a.id===slot.workoutId)?.title||""}`,focus:plan.primaryFocus,notes:""})),...dayNames.filter(day=>!slots.some(slot=>slot.day===day)).map(day=>({day,title:"",focus:plan.primaryFocus,notes:""}))]);setSaved(false);}}/>}
 
-                <div>
-                  <p className="mb-3 text-sm font-bold text-slate-300">
-                    Suggested Primary Focus
-                  </p>
+            {step === "rules" && <div className={modalStyles.rulesStep}><header className={modalStyles.rulesPlanTitle}><Dumbbell aria-hidden="true"/><h2>{plan.planName.trim()||loadedProgram?.title||"Your training plan"}</h2></header><section><div className={modalStyles.rulesSectionHeading}><h3 className={modalStyles.rulesSectionTitle}>Progression style</h3><PlanRuleInfo title="Progression style" description="Choose whether your plan should prioritize repetitions, weight, both in sequence, or coach-directed changes." status={progressionStatus}/></div><div className={modalStyles.rulesIconCards} role="group" aria-label="Progression style">{choices.progression.map((value,index)=>{const Icon=[Repeat2,Dumbbell,TrendingUp,UserRound][index];return <div className={modalStyles.rulesCard} style={{"--rule-color":["#38bdf8","#fbbf24","#c084fc","#34d399"][index]} as CSSProperties} key={value}><button type="button" disabled={value==="Coach Controlled"} title={value==="Coach Controlled"?"Paid coaching credits required · not available yet":undefined} aria-pressed={value!=="Coach Controlled"&&plan.progression===value} onClick={()=>update("progression",plan.progression===value?"":value)}><>{value==="Double Progression"?<span className={modalStyles.progressionDualIcons}><Repeat2 aria-hidden="true"/><Plus className={modalStyles.progressionSeparator} aria-hidden="true"/><Dumbbell aria-hidden="true"/></span>:<Icon aria-hidden="true"/>}</><span>{value}</span></button><PlanRuleInfo title={value} description={progressionExplanations[value]} status={progressionStatus}/></div>;})}</div></section><section><div className={`${modalStyles.rulesSectionHeading} ${modalStyles.guardrailHeading}`}><h3 className={modalStyles.rulesSectionTitle}>Guardrail reminders</h3><label className={modalStyles.noGuardrailReminders}><input type="checkbox" checked={parsePlanGuardrails(plan.planGuardrails).includes("none")} onChange={event=>update("planGuardrails",event.target.checked?JSON.stringify(["none"]):"[]")}/>None</label><PlanRuleInfo title="Guardrail reminders" description="Optional reminders for how you want to approach your workouts. These cards add instructions rather than automatically changing exercise selection, loads, sets or range of motion." status={guardrailStatus}/></div><div className={modalStyles.rulesIconCards} role="group" aria-label="Plan guardrail reminders">{planGuardrails.map((option,index)=>{const Icon=[ShieldCheck,StretchHorizontal,HeartHandshake,BedDouble][index],selected=parsePlanGuardrails(plan.planGuardrails);return <div className={modalStyles.rulesCard} style={{"--rule-color":["#60a5fa","#2dd4bf","#fb7185","#a78bfa"][index]} as CSSProperties} key={option.id}><button type="button" aria-pressed={selected.includes(option.id)} title={option.description} onClick={()=>update("planGuardrails",JSON.stringify(selected.includes(option.id)?selected.filter(id=>id!==option.id):[...selected.filter(id=>id!=="none"),option.id]))}><Icon aria-hidden="true"/><span>{option.label}</span></button><PlanRuleInfo title={option.label} description={guardrailExplanations[option.id]} status={guardrailStatus}/></div>;})}</div></section><label className={modalStyles.planNotes}><span>Notes</span><textarea aria-label="Plan notes" value={plan.notes} onChange={event=>update("notes",event.target.value)} rows={3} placeholder="e.g. Keep Friday sessions short."/></label><button type="button" className={modalStyles.saveTrainingPlan} disabled={!canSaveTrainingPlan} onClick={savePlan}><Save aria-hidden="true"/>{isSaving?"Saving…":saved?"Training plan saved":"Save training plan"}</button>{error&&<p role="alert" className={modalStyles.rulesSaveError}>{error}</p>}{saved&&<p role="status" className={modalStyles.rulesSaved}>Your training plan has been saved.</p>}</div>}
 
-                  <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                    {suggestedPrimaryFocus.map((item) => {
-                      const active = plan.primaryFocus === item;
-
-                      return (
-                        <button
-                          key={item}
-                          type="button"
-                          onClick={() => update("primaryFocus", item)}
-                          className={`rounded-2xl border p-4 text-left transition ${
-                            active
-                              ? "border-emerald-300 bg-emerald-400/15 shadow-[0_0_28px_rgba(52,211,153,0.18)]"
-                              : "border-white/10 bg-slate-950/60 hover:border-cyan-300/40 hover:bg-white/[0.06]"
-                          }`}
-                        >
-                          <p className="font-black text-white">{item}</p>
-                          <p className="mt-2 text-xs leading-5 text-slate-400">
-                            {active ? "Selected" : "Suggested"}
-                          </p>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <label className="block text-sm font-bold text-slate-300">
-                  Secondary Focus
-                  <input
-                    value={plan.secondaryFocus}
-                    onChange={(e) => update("secondaryFocus", e.target.value)}
-                    className={inputClass}
-                    placeholder="Example: core stability, mobility, conditioning"
-                  />
-                </label>
-              </div>
-            )}
-
-            {step === "execution" && (
-              <div className="space-y-6">
-                <div>
-                  <p className="text-[11px] font-black uppercase tracking-[0.24em] text-sky-300">
-                    Training Week
-                  </p>
-                  <h2 className="mt-3 text-2xl font-black">
-                    {weeklyWorkoutCount} workouts per week
-                  </h2>
-                  <p className="mt-2 text-sm text-slate-400">
-                    Change the workout count in Structure. This section will
-                    automatically show the right number of training days.
-                  </p>
-                </div>
-
-                <div className="space-y-4">
-                  {visibleTrainingDays.map((item, index) => (
-                    <section
-                      key={index}
-                      className="rounded-[28px] border border-white/10 bg-slate-950/60 p-5"
-                    >
-                      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-                        <div>
-                          <p className="text-xs font-black uppercase tracking-[0.18em] text-cyan-300">
-                            Workout Day {index + 1}
-                          </p>
-                          <h3 className="mt-2 text-xl font-black">
-                            {item.title || "Untitled Workout"}
-                          </h3>
-                        </div>
-
-                        <select
-                          value={item.day}
-                          onChange={(e) =>
-                            updateTrainingDay(index, "day", e.target.value)
-                          }
-                          className="rounded-2xl border border-white/10 bg-slate-950/80 px-4 py-3 text-sm font-bold text-white outline-none focus:border-cyan-300"
-                        >
-                          {dayNames.map((day) => (
-                            <option key={day}>{day}</option>
-                          ))}
-                        </select>
-                      </div>
-
-                      <label className="mt-4 block text-sm font-bold text-slate-300">
-                        Workout Name
-                        <input
-                          value={item.title}
-                          onChange={(e) =>
-                            updateTrainingDay(index, "title", e.target.value)
-                          }
-                          placeholder="Example: Lower Body Strength"
-                          className={inputClass}
-                        />
-                      </label>
-
-                      <div className="mt-4">
-                        <p className="mb-3 text-sm font-bold text-slate-300">
-                          Workout Focus
-                        </p>
-
-                        <div className="flex flex-wrap gap-2">
-                          {workoutFocusOptions.map((focus) => (
-                            <button
-                              key={focus}
-                              type="button"
-                              onClick={() =>
-                                updateTrainingDay(index, "focus", focus)
-                              }
-                              className={`rounded-full border px-4 py-2 text-xs font-black uppercase tracking-[0.12em] transition ${
-                                item.focus === focus
-                                  ? "border-emerald-300 bg-emerald-400/20 text-emerald-200"
-                                  : "border-white/10 bg-white/[0.04] text-slate-400 hover:border-cyan-300/40"
-                              }`}
-                            >
-                              {focus}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-
-                      <label className="mt-4 block text-sm font-bold text-slate-300">
-                        Day Notes
-                        <textarea
-                          value={item.notes}
-                          onChange={(e) =>
-                            updateTrainingDay(index, "notes", e.target.value)
-                          }
-                          rows={3}
-                          placeholder="Example: Keep RPE moderate. Focus on tempo."
-                          className={inputClass}
-                        />
-                      </label>
-                    </section>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {step === "rules" && (
-              <div className="space-y-6">
-                <label className={modalStyles.planNameAboveIndicators}><span>Plan name</span><textarea rows={1} aria-label="Plan name" placeholder="Name your plan" value={plan.planName} onChange={event=>update("planName",event.target.value)}/></label>
-                <p className="text-[11px] font-black uppercase tracking-[0.24em] text-rose-300">
-                  Rules + Progression
-                </p>
-
-                <div>
-                  <p className="mb-3 text-sm font-bold text-slate-300">
-                    Progression Style
-                  </p>
-                  <ChoiceGrid value={plan.progression} onSelect={value => update("progression", value)} items={choices.progression} />
-                </div>
-
-                <label className="block text-sm font-bold text-slate-300">
-                  Notes / Guardrails
-                  <textarea
-                    value={plan.notes}
-                    onChange={(e) => update("notes", e.target.value)}
-                    rows={5}
-                    className={inputClass}
-                  />
-                </label>
-              </div>
-            )}
           </section>
         </div>
 
@@ -742,7 +642,7 @@ export default function StrengthPlanBuilder({embedded=false,programType="Strengt
 
             <button
               type="button"
-              disabled={Boolean(goalsIssue || planRecovery.issue)}
+              disabled={Boolean(goalsIssue || planRecovery.issue || isSaving || loadedProgram&&!canSaveTrainingPlan)}
               aria-describedby={goalsIssue ? "plan-goals-issue" : undefined}
               onClick={savePlan}
               className="mt-5 w-full rounded-2xl bg-emerald-400 px-5 py-3 text-sm font-black text-slate-950 hover:bg-emerald-300"

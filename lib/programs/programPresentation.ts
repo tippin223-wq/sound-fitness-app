@@ -14,7 +14,7 @@ export function programPhoto(program:ProgramSummary){
  if(/basketball/.test(title))return {src:"/news/sports-court.jpg",alt:"Basketball court"};
  if(/band/.test(title))return {src:article("training-bands"),alt:"Woman exercising with a resistance band"};
  if(/dumbbell/.test(title))return {src:article("training-progression"),alt:"Hand holding a dumbbell in a gym"};
- if(/barbell|squat|three-lift|paused lift/.test(title))return {src:article("training-strength-days"),alt:"Athlete performing a barbell squat"};
+ if(/barbell|squat|three-lift|paused lift|powerlifting/.test(title))return {src:article("training-strength-days"),alt:"Athlete performing a barbell squat"};
  if(/mobility|range|thoracic rotation|hip rotation|reach|ankle|desk-break|mat|wind-down|breathing/.test(title)||category==="mobility"||category==="recovery")return {src:article("training-movement-break"),alt:"Woman doing a gentle stretch beside a desk"};
  if(/bodyweight|hotel|home movement/.test(title))return {src:article("training-whole-body"),alt:"Athlete performing a bodyweight exercise"};
  if(/elliptical|indoor cardio/.test(title))return {src:"/onboarding-equipment-cardio.jpg",alt:"Cardio machines including ellipticals and treadmills"};
@@ -647,6 +647,9 @@ export function programTimelineNote(weeks:number,targetDays?:number){
 
 export function programTimelineOffset(weeks:number,targetDays?:number){
  if(targetDays===undefined||!Number.isFinite(targetDays)||!Number.isFinite(weeks)||weeks<=0)return "";
- const difference=Number(((weeks*7-targetDays)/7).toFixed(1));
- return `${difference>0?"+":difference<0?"−":""}${Math.abs(difference)}`;
+ const difference=weeks*7-targetDays;
+ if(difference===0)return "Matches goal timeline";
+ const amount=Math.round(Math.abs(difference)/7);
+ if(amount===0)return "Same length as goal";
+ return `≈${amount} week${amount===1?"":"s"} ${difference>0?"longer":"shorter"} than goal`;
 }

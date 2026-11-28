@@ -20,4 +20,6 @@ test('duration descriptions express the actual difference in weeks or days',()=>
  assert.equal(api.programTimelineNote(6),'');
 });
 
-test('compact timeline offsets use signed weeks without an extra text row',()=>{assert.equal(api.programTimelineOffset(8,14),'+6');assert.equal(api.programTimelineOffset(4,42),'−2');assert.equal(api.programTimelineOffset(6,42),'0');assert.equal(api.programTimelineOffset(6), '');});
+test('timeline comparisons explicitly name weeks and direction',()=>{assert.equal(api.programTimelineOffset(8,14),'≈6 weeks longer than goal');assert.equal(api.programTimelineOffset(4,42),'≈2 weeks shorter than goal');assert.equal(api.programTimelineOffset(6,42),'Matches goal timeline');assert.equal(api.programTimelineOffset(6), '');});
+
+test('partial weeks round to whole-week comparisons',()=>{assert.equal(api.programTimelineOffset(8,61),'≈1 week shorter than goal');assert.equal(api.programTimelineOffset(12,61),'≈3 weeks longer than goal');assert.equal(api.programTimelineOffset(8,58),'Same length as goal');});

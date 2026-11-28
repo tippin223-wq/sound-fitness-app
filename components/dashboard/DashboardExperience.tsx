@@ -142,6 +142,7 @@ import {
   setDashboardHeaderWidgetsFrozen,
   setDashboardStageIdleHidden,
   setDashboardStageVisibleScope,
+  syncDashboardStageToLayout,
 } from "@/components/dashboard/dashboardWebGlStage";
 import type { DashboardTornadoGemTone } from "@/components/dashboard/DashboardTornadoEmeralds3D";
 
@@ -1026,14 +1027,22 @@ const runDashboardHeaderFocusFlip = (applyStateChange: () => void) => {
       chyron.style.setProperty("transform", `translateY(${-8*(1-opacity)}px)`, "important");
     }
   };
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { finish(); return; }
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    finish();
+    syncDashboardStageToLayout();
+    return;
+  }
   paint(0);
+  syncDashboardStageToLayout();
   let started: number | null = null;
   const tick = (time: number) => {
     if (started === null) started = time;
     const progress = Math.min(1, (time-started)/DASHBOARD_HEADER_FOCUS_DURATION_MS);
     paint(progress);
     if (progress === 1) finish(); else frame = requestAnimationFrame(tick);
+    // Read the freshly painted anchor rects, never the previous rAF's layout.
+    // Include final cleanup so the last 3D frame uses the resting geometry.
+    syncDashboardStageToLayout(time);
   };
   frame = requestAnimationFrame(tick);
 };

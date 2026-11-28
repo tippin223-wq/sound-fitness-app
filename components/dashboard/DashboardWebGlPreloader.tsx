@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import ViewportPortal from "./ViewportPortal";
 import loadingStyles from "./DashboardLoading.module.css";
 import { syncPreloaderAura } from "./preloaderAura";
 import { preloadDashboardWebGlRuntime } from "./dashboardWebGlRenderer";
@@ -137,9 +138,9 @@ export default function DashboardWebGlPreloader() {
     };
   }, []);
 
-  return <div ref={syncPreloaderAura} className={`${loadingStyles.page} ${loading ? "" : loadingStyles.complete}`}
+  return <ViewportPortal><div ref={syncPreloaderAura} className={`${loadingStyles.page} ${loading ? "" : loadingStyles.complete}`}
     role={loading ? "status" : undefined} aria-live="polite" aria-hidden={!loading}>
     <Image src="/sound-crest-avatar.png" alt="Sound Fitness" width={160} height={160} priority unoptimized className={loadingStyles.crest} />
     <span className={loadingStyles.label}>Getting your dashboard ready</span>
-  </div>;
+  </div></ViewportPortal>;
 }

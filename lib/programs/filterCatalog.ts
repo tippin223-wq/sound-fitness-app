@@ -1,8 +1,9 @@
+import {programPreferenceDistance} from "./programPreferences";
 import {programIntensity} from "./programPresentation";
 import {programMatchesTimeline,programTimelineDistance} from "./matchesGoals";
 
-export type CatalogFilters={duration:string;frequency:string;search:string;sort:string};
-type Summary={title:string;weeks:number;sessionsPerWeek?:number;status:string;intensity?:number;bodyFocus?:string[]};
+export type CatalogFilters={duration:string;frequency:string;search:string;sort:string;weeks?:string;difficulty?:string};
+type Summary={title:string;weeks:number;sessionsPerWeek?:number;status:string;difficulty?:number;intensity?:number;bodyFocus?:string[]};
 export function filterCatalog<T extends Summary>(programs:T[],filters:CatalogFilters,targetDays?:number,preferredIntensity?:number|null,priorityAreas:string[]=[],preferredWeeklySessions?:number):T[]{
  const query=filters.search.trim().toLowerCase();
  return programs.filter(program=>{
@@ -13,12 +14,15 @@ export function filterCatalog<T extends Summary>(programs:T[],filters:CatalogFil
   if(duration==="medium"&&!(weeks>4&&weeks<=8))return false;
   if(duration==="long"&&!(weeks>8&&weeks<=12))return false;
   if(duration==="extended"&&!(weeks>12))return false;
-  if(filters.frequency!=="all"&&(sessions===undefined||!Number.isFinite(sessions)||(filters.frequency==="4+"?sessions<4:sessions!==Number(filters.frequency))))return false;
   return (!query||program.title.toLowerCase().includes(query));
  }).sort((a,b)=>{
   const duration=(value:number)=>Number.isFinite(Number(value))&&Number(value)>0?Number(value):Infinity;
   let comparison=0;
-  if(filters.sort==="recommended"){
+  if(filters.sort==="preferences"){
+   const preference=programPreferenceDistance(a,filters.weeks,filters.difficulty,filters.frequency)-programPreferenceDistance(b,filters.weeks,filters.difficulty,filters.frequency);
+   if(preference)return preference;
+  }
+  if(filters.sort==="recommended"||filters.sort==="preferences"){
    const normalize=(value:string)=>value.toLowerCase().replace(/left|right|bilateral|both/g,"").replace(/[^a-z]/g,"");
    const aliases:Record<string,string>={glute:"glutes",buttocks:"glutes",biceps:"arms",triceps:"arms",upperarms:"arms",abdominals:"core",abs:"core",quadriceps:"legs",quads:"legs",hamstrings:"legs",calves:"legs",pectorals:"chest",deltoids:"shoulders",lats:"back"};
    const canonical=(value:string)=>aliases[normalize(value)] || normalize(value);

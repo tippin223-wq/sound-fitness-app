@@ -3,7 +3,7 @@ import {useEffect,useLayoutEffect,useRef,useState} from "react";
 import {createPortal} from "react-dom";
 import {Check,ChevronDown} from "lucide-react";
 import styles from "./ProgramFilterSelect.module.css";
-type Option={value:string;label:string};
+type Option={value:string;label:string;selectedLabel?:string};
 export default function ProgramFilterSelect({label,value,options,onChange,color="#67e8f9"}:{label:string;value:string;options:Option[];onChange:(value:string)=>void;color?:string}){
  const [open,setOpen]=useState(false),[position,setPosition]=useState({top:0,left:0,width:240,maxHeight:260});
  const trigger=useRef<HTMLButtonElement>(null),menu=useRef<HTMLDivElement>(null);
@@ -17,7 +17,7 @@ export default function ProgramFilterSelect({label,value,options,onChange,color=
  useLayoutEffect(()=>{if(open)menu.current?.querySelector<HTMLButtonElement>(`[role="option"][aria-selected="true"]`)?.focus();},[open]);
  useEffect(()=>{if(!open)return;const outside=(event:PointerEvent)=>{const target=event.target as Node;if(!menu.current?.contains(target)&&!trigger.current?.contains(target))setOpen(false);};document.addEventListener("pointerdown",outside,true);return()=>document.removeEventListener("pointerdown",outside,true);},[open]);
  const choose=(next:string)=>{onChange(next);setOpen(false);trigger.current?.focus();};
- return <><button ref={trigger} type="button" className={styles.trigger} style={{"--filter-accent":color} as import("react").CSSProperties} aria-label={label} aria-haspopup="listbox" aria-expanded={open} onClick={()=>setOpen(value=>!value)} onKeyDown={event=>{if(event.key==="ArrowDown"||event.key==="ArrowUp"){event.preventDefault();setOpen(true);}}}><span>{selected?.label || "Choose"}</span><ChevronDown aria-hidden="true"/></button>
+ return <><button ref={trigger} type="button" className={styles.trigger} style={{"--filter-accent":color} as import("react").CSSProperties} aria-label={label} aria-haspopup="listbox" aria-expanded={open} onClick={()=>setOpen(value=>!value)} onKeyDown={event=>{if(event.key==="ArrowDown"||event.key==="ArrowUp"){event.preventDefault();setOpen(true);}}}><span>{selected?.selectedLabel || selected?.label || "Choose"}</span><ChevronDown aria-hidden="true"/></button>
  {open&&createPortal(<div ref={menu} role="listbox" aria-label={label} data-program-filter-options className={styles.menu} style={{...position,"--filter-accent":color} as import("react").CSSProperties} onKeyDown={event=>{
   const buttons=[...menu.current!.querySelectorAll<HTMLButtonElement>('[role="option"]')],index=buttons.indexOf(document.activeElement as HTMLButtonElement);
   if(event.key==="Escape"){event.preventDefault();event.stopPropagation();setOpen(false);trigger.current?.focus();}

@@ -1,0 +1,325 @@
+.scheduler {display:grid;gap:9px;}
+.legend {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px;font-size:9px;color:#cbd5e1;margin:0;}
+.legend > span {width:7px;height:7px;background:#34d399;border-radius:50%;box-shadow:0 0 5px #34d39950;}
+.legend small {font-size:9px;color:#a5f3fc;}
+.days {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 5px;justify-content:center;}
+.day {min-width:0;display:grid;justify-items:center;align-content:start;gap:3px;}
+.day:nth-child(5) {grid-column:1;}
+.dayHeading {display:flex;align-items:center;justify-content:center;gap:4px;color:#e2e8f0;background:none;border:0;padding:0;font-size:11px;cursor:pointer;}
+.dayHeading svg {width:10px;height:10px;color:#c084fc;}
+.dayTime {font-size:8px;line-height:12px;color:#94a3b8;}
+.day[data-assigned='true'] .dayTime {color:#e9d5ff;}
+.day > div {width:100%;max-width:100px;}
+.dayWorkout {border:0;background:none;color:#a5f3fc;font-size:9px;line-height:14px;cursor:pointer;padding:0;}
+.dayWorkout b {color:#fbbf24;}
+.remaining {display:flex;justify-content:center;gap:6px;flex-wrap:wrap;}
+.remaining span {display:flex;align-items:center;gap:3px;padding:3px 5px;color:#94a3b8;font-size:10px;}
+.remaining span[data-assigned='true'] {color:#6ee7b7;}
+.remaining svg {width:12px;height:12px;}
+.dialog {position:fixed;inset:0;margin:auto;width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 30px);overflow:auto;box-sizing:border-box;padding:25px 18px 16px;border:1px solid #c084fc55;border-radius:14px;background:linear-gradient(140deg,#172339f7,#160f29fa);color:#e2e8f0;backdrop-filter:blur(24px);box-shadow:0 0 35px #c084fc20,inset 0 1px #ffffff18;}
+.dialog::backdrop {background:#02061799;backdrop-filter:blur(4px);}
+.dialog h2 {display:flex;justify-content:center;align-items:center;gap:6px;font-size:18px;font-weight:850;margin:0 0 14px;}
+.dialog h2 svg {width:22px;height:22px;color:#c084fc;}
+.close {position:absolute;top:8px;right:8px;border:0;background:none;color:#cbd5e1;cursor:pointer;}
+.close svg {width:18px;height:18px;}
+.workoutChoices {display:flex;justify-content:center;flex-wrap:wrap;gap:7px;margin-bottom:12px;}
+.workoutChoices button {display:grid;justify-items:center;gap:2px;min-width:53px;padding:7px;border:1px solid #ffffff20;border-radius:6px;background:#ffffff03;color:#cbd5e1;cursor:pointer;}
+.workoutChoices button[aria-pressed='true'] {border-color:#c084fc;background:#c084fc18;color:#e9d5ff;box-shadow:0 0 12px #c084fc22;}
+.workoutChoices svg {width:21px;height:21px;color:#c084fc;}
+.workoutChoices b {font-size:17px;}
+.workoutChoices small {font-size:8px;}
+.fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+.fields label {display:grid;gap:3px;font-size:10px;color:#c4b5fd;min-width:0;}
+.fields input,.fields select {box-sizing:border-box;min-width:0;width:100%;padding:7px;border:1px solid #ffffff20;border-radius:5px;background:#0b1526;color:#e2e8f0;color-scheme:dark;font-size:12px;}
+.available {margin-top:10px;}
+.available > small {font-size:9px;color:#94a3b8;}
+.available > div {display:flex;overflow-x:auto;gap:5px;margin-top:5px;padding-bottom:4px;scrollbar-width:thin;}
+.available button {flex:0 0 auto;border:1px solid #34d39930;border-radius:4px;background:#34d3990a;color:#6ee7b7;font-size:10px;padding:5px;cursor:pointer;}
+.warning {display:block;color:#fbbf24;font-size:10px;margin-top:6px;}
+.dialog footer {display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;}
+.dialog footer button {display:flex;align-items:center;gap:5px;border:0;background:none;color:#d8b4fe;font-size:12px;font-weight:800;cursor:pointer;}
+.dialog footer button:first-child:not(:last-child) {color:#fb7185;}
+.dialog footer button:last-child {margin-left:auto;}
+.dialog footer button:disabled {opacity:.3;cursor:default;}
+.dialog footer svg {width:18px;height:18px;}
+@media(min-width:760px) {.days {grid-template-columns:repeat(7,minmax(0,1fr));}.day:nth-child(5){grid-column:auto;}}
+@media(max-height:700px) {.days {gap:8px 5px;}.day > div {max-width:84px;}}
+
+.day > div {transform:none;margin:0;padding-bottom:16px;}
+.day > div > svg {width:100%;height:auto;cursor:pointer;}
+.day > div > span {top:26%;}
+
+.day[data-assigned='true'] .dayTime,.dayWorkout b {color:var(--workout-color);}
+.remaining span,.remaining span[data-assigned='true'] {color:var(--workout-color);}
+.remaining span[data-assigned='true'] {filter:drop-shadow(0 0 4px color-mix(in srgb,var(--workout-color) 30%,transparent));}
+.workoutChoices button svg,.workoutChoices button b {color:var(--workout-color);}
+.workoutChoices button[aria-pressed='true'] {border-color:var(--workout-color);background:color-mix(in srgb,var(--workout-color) 12%,transparent);box-shadow:0 0 12px color-mix(in srgb,var(--workout-color) 15%,transparent);}
+
+.locationLegend {position:relative;z-index:4;justify-self:center;max-width:100%;}
+.locationLegend > button {display:flex;align-items:center;gap:5px;max-width:100%;padding:2px 5px;border:0;background:none;color:#e2e8f0;font-size:11px;font-weight:750;cursor:pointer;}
+.locationLegend > button > svg:first-child {width:15px;height:15px;filter:drop-shadow(0 0 4px currentColor);}
+.locationLegend > button > svg:last-child {width:14px;height:14px;color:#c4b5fd;}
+.locationLegend span {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.locationMenu {position:absolute;top:calc(100% + 5px);left:50%;transform:translateX(-50%);width:220px;max-width:calc(100vw - 40px);max-height:35dvh;overflow:auto;padding:6px;border:1px solid #c084fc40;border-radius:8px;background:#111c2ff5;backdrop-filter:blur(24px);box-shadow:0 10px 25px #0008;}
+.locationMenu button {display:flex;align-items:center;gap:7px;width:100%;padding:8px;border:0;border-radius:4px;background:none;color:#e2e8f0;font-size:11px;text-align:left;cursor:pointer;}
+.locationMenu button[aria-pressed='true'] {background:#c084fc12;}
+.locationMenu svg {width:17px;height:17px;flex-shrink:0;}
+.scheduleFooter {display:grid;justify-items:center;gap:6px;padding-top:2px;}
+.scheduleFooter > small {font-size:10px;color:#94a3b8;}
+.scheduleFooter > button {display:flex;align-items:center;gap:5px;padding:4px 10px;border:0;background:radial-gradient(ellipse,#c084fc20,transparent 75%);color:#e9d5ff;font-size:12px;font-weight:850;cursor:pointer;text-shadow:0 0 9px #c084fc80;animation:scheduleProceed 2.5s ease-in-out infinite;}
+.scheduleFooter > button svg {width:20px;height:20px;filter:drop-shadow(0 2px #4c1d95);}
+@keyframes scheduleProceed {50% {filter:drop-shadow(0 0 7px #c084fc80);}}
+@media(prefers-reduced-motion:reduce){.scheduleFooter > button{animation:none;}}
+
+.locationSection {margin:0 0 14px;}
+.locationSection h3 {display:flex;justify-content:center;align-items:center;gap:5px;color:#e2e8f0;font-size:11px;font-weight:800;margin:0 0 7px;}
+.locationSection h3 svg {width:13px;height:13px;color:var(--location-color);}
+.locationCards {display:flex;justify-content:center;flex-wrap:wrap;gap:7px;}
+.locationCards button {position:relative;display:grid;justify-items:center;align-content:center;gap:4px;min-width:83px;max-width:128px;min-height:72px;padding:9px 11px;border:1px solid color-mix(in srgb,var(--card-color) 25%,transparent);border-radius:7px;background:linear-gradient(140deg,#ffffff09,#ffffff02);color:#cbd5e1;cursor:pointer;box-shadow:inset 0 1px #ffffff12,0 3px 7px #0002;}
+.locationCards button svg {width:29px;height:29px;color:var(--card-color);opacity:.6;}
+.locationCards button span {font-size:10px;line-height:13px;font-weight:750;text-align:center;}
+.locationCards button[aria-pressed='true'] {border-color:var(--card-color);background:radial-gradient(ellipse,color-mix(in srgb,var(--card-color) 16%,transparent),transparent);box-shadow:inset 0 1px #ffffff18,0 0 15px color-mix(in srgb,var(--card-color) 18%,transparent);}
+.locationCards button[aria-pressed='true'] svg {opacity:1;filter:drop-shadow(1px 2px #020617) drop-shadow(0 0 5px color-mix(in srgb,var(--card-color) 40%,transparent));}
+.fields {gap:12px;align-items:start;}
+.timeField > span,.durationField > label {display:flex;align-items:center;justify-content:center;gap:4px;color:#ddd6fe;font-size:10px;line-height:15px;font-weight:800;margin-bottom:4px;}
+.timeField > span svg,.durationField > label svg {width:13px;height:13px;color:var(--location-color);}
+.fields .timeField {gap:0;}
+.fields .timeField input {height:48px;padding:9px 8px;border:1px solid color-mix(in srgb,var(--location-color) 35%,transparent);border-radius:8px;background:linear-gradient(135deg,#ffffff0b,#0b152644);font-size:20px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;box-shadow:inset 0 1px #ffffff16,0 3px 7px #0002;}
+.fields input:focus-visible {outline:1px solid var(--location-color);outline-offset:2px;}
+.minuteControl {display:grid;grid-template-columns:27px minmax(0,1fr) 27px;align-items:center;height:48px;padding-inline:3px;border:1px solid color-mix(in srgb,var(--location-color) 35%,transparent);border-radius:8px;background:linear-gradient(135deg,#ffffff0b,#0b152644);box-shadow:inset 0 1px #ffffff16,0 3px 7px #0002;box-sizing:border-box;}
+.minuteControl > button {display:grid;place-items:center;width:27px;height:30px;border:0;background:none;color:#fb7185;cursor:pointer;}
+.minuteControl > button:last-child {color:#fbbf24;}
+.minuteControl > button svg {width:18px;height:18px;stroke-width:2.6;filter:drop-shadow(0 2px #020617);}
+.minuteControl > button:disabled {opacity:.25;cursor:default;}
+.minuteControl > div {display:flex;justify-content:center;align-items:baseline;min-width:0;gap:2px;}
+.fields .minuteControl input {width:3ch;min-width:0;padding:0;border:0;border-radius:0;background:none;font-size:21px;line-height:28px;font-weight:850;text-align:center;appearance:textfield;}
+.minuteControl input::-webkit-inner-spin-button,.minuteControl input::-webkit-outer-spin-button {appearance:none;-webkit-appearance:none;margin:0;}
+.minuteControl small {font-size:9px;color:#94a3b8;}
+.available button {border-color:color-mix(in srgb,var(--location-color) 28%,transparent);background:color-mix(in srgb,var(--location-color) 7%,transparent);color:var(--location-color);}
+
+.overflowCards {display:grid;grid-template-columns:minmax(0,1fr);align-items:center;gap:3px;min-width:0;width:100%;}
+.overflowCards[data-overflow='true'] {grid-template-columns:19px minmax(0,1fr) 19px;}
+.overflowRail.workoutChoices,.overflowRail.locationCards {display:flex;flex-wrap:nowrap;justify-content:flex-start;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;scroll-behavior:smooth;overscroll-behavior-x:contain;padding:6px 4px;margin:0;}
+.overflowRail::-webkit-scrollbar {display:none;}
+.overflowCards[data-overflow='false'] .overflowRail {justify-content:center;}
+.overflowRail > * {flex:0 0 auto;}
+.cardArrow {display:grid;place-items:center;width:19px;height:29px;padding:0;border:0;background:none;color:var(--location-color,#c084fc);cursor:pointer;}
+.cardArrow svg {width:21px;height:21px;filter:drop-shadow(0 2px #020617);}
+.cardArrow:disabled {opacity:.2;cursor:default;}
+.workoutChoiceWrap {position:relative;}
+.workoutChoiceWrap > button:first-child {min-width:78px;}
+.workoutChoices .workoutInfo {position:absolute;right:5px;top:9px;box-sizing:border-box;min-height:18px;display:grid;place-items:center;min-width:0;width:18px;height:18px;padding:0;gap:0;border:1px solid #ffffff25;border-radius:50%;background:linear-gradient(135deg,#ffffff24,#ffffff03);color:#c4b5fd;box-shadow:inset 0 1px #ffffff20;}
+.workoutChoices .workoutInfo svg {width:10px;height:10px;opacity:1;}
+.workoutRecap {position:fixed;inset:0;margin:auto;box-sizing:border-box;display:flex;flex-direction:column;width:min(390px,calc(100vw - 28px));max-height:calc(100dvh - 40px);padding:23px 18px 16px;border:1px solid color-mix(in srgb,var(--recap-color) 45%,transparent);border-radius:13px;background:linear-gradient(140deg,#182139f7,#0e172afa);backdrop-filter:blur(24px);color:#e2e8f0;box-shadow:0 0 30px color-mix(in srgb,var(--recap-color) 15%,transparent);}
+.workoutRecap::backdrop {background:#02061799;backdrop-filter:blur(4px);}
+.workoutRecap h2 {display:flex;align-items:center;justify-content:center;gap:6px;flex-shrink:0;font-size:20px;font-weight:850;color:var(--recap-color);margin:0 0 12px;}
+.workoutRecap h2 svg {width:25px;height:25px;}
+.recapExercises {overflow-y:auto;min-height:0;scrollbar-width:thin;}
+.recapExercises h3 {font-size:10px;font-weight:800;text-transform:uppercase;color:var(--recap-color);letter-spacing:.06em;margin:10px 0 5px;}
+.recapExercises ol {list-style:decimal;padding-left:19px;margin:0;}
+.recapExercises li {padding:5px 0;border-bottom:1px solid #ffffff09;}
+.recapExercises li strong {display:block;font-size:12px;font-weight:750;}
+.recapExercises li small,.recapExercises p {font-size:10px;color:#94a3b8;}
+
+.timePickerTrigger {display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:48px;box-sizing:border-box;padding:7px;border:1px solid color-mix(in srgb,var(--location-color) 35%,transparent);border-radius:8px;background:linear-gradient(135deg,#ffffff0d,#0b152644);color:#e2e8f0;box-shadow:inset 0 1px #ffffff20,0 3px 7px #0003;cursor:pointer;}
+.timePickerTrigger > svg:first-child {width:18px;height:18px;color:var(--location-color);opacity:.65;}
+.timePickerTrigger b {font-size:21px;font-weight:850;line-height:26px;font-variant-numeric:tabular-nums;}
+.timePickerTrigger > svg:last-child {width:12px;height:12px;color:#c4b5fd;}
+.timePickerDialog {position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(320px,calc(100vw - 30px));max-height:calc(100dvh - 36px);overflow:auto;padding:24px 21px 17px;border:1px solid color-mix(in srgb,var(--time-color) 40%,transparent);border-radius:16px;color:#e2e8f0;background:linear-gradient(140deg,#1b2740f2,#100f24f5);backdrop-filter:blur(25px);box-shadow:inset 0 1px #ffffff25,0 0 40px color-mix(in srgb,var(--time-color) 15%,transparent);}
+.timePickerDialog::backdrop {background:#02061788;backdrop-filter:blur(5px);}
+.timePickerDialog h2 {position:relative;display:flex;align-items:center;justify-content:center;min-height:27px;margin:0 0 12px;font-size:17px;font-weight:850;text-align:center;}
+.timePickerDialog h2 > svg {position:absolute;top:-7px;width:38px;height:38px;color:var(--time-color);opacity:.2;filter:drop-shadow(0 0 7px currentColor);}
+.timePickerDialog h2 > span {position:relative;}
+.timePickerPreview {display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;font-size:34px;line-height:40px;font-weight:900;color:var(--time-color);font-variant-numeric:tabular-nums;text-shadow:0 2px #020617,0 0 14px color-mix(in srgb,var(--time-color) 20%,transparent);}
+.timePickerPreview > span {color:#94a3b8;font-size:24px;}
+.timePickerPreview > small {flex:0 0 100%;text-align:center;font-size:9px;line-height:12px;font-weight:600;color:#94a3b8;letter-spacing:.08em;margin-bottom:12px;}
+.timePickerColumns {display:grid;grid-template-columns:1fr 1fr;gap:15px;}
+.timePickerColumns h3 {margin:0 0 6px;text-align:center;font-size:10px;font-weight:800;color:#cbd5e1;}
+.timePickerColumns [role='listbox'] {position:relative;height:185px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--time-color) 40%,transparent) transparent;padding:3px 5px;border:1px solid #ffffff12;border-radius:9px;background:#02061735;}
+.timePickerColumns [role='option'] {display:block;width:100%;padding:8px 5px;border:0;border-bottom:1px solid #ffffff05;border-radius:5px;background:none;color:#94a3b8;font-size:19px;line-height:22px;font-weight:750;cursor:pointer;font-variant-numeric:tabular-nums;}
+.timePickerColumns [aria-selected='true'] {background:linear-gradient(135deg,color-mix(in srgb,var(--time-color) 16%,transparent),transparent);box-shadow:inset 0 -2px var(--time-color);color:var(--time-color);text-shadow:0 0 8px color-mix(in srgb,var(--time-color) 20%,transparent);}
+.timePickerColumns [role='listbox']:focus-visible {outline:1px solid var(--time-color);outline-offset:2px;}
+.timePickerDone {display:flex;align-items:center;justify-content:center;gap:6px;margin:15px auto 0;padding:7px 20px;border:0;background:radial-gradient(ellipse,color-mix(in srgb,var(--time-color) 20%,transparent),transparent 75%);color:var(--time-color);font-size:13px;font-weight:850;cursor:pointer;text-shadow:0 0 9px color-mix(in srgb,var(--time-color) 25%,transparent);}
+.timePickerDone svg {width:21px;height:21px;filter:drop-shadow(0 2px #020617);}
+@media(max-height:650px){.timePickerColumns [role='listbox']{height:145px;}.timePickerDialog{padding-top:20px;}.timePickerPreview{font-size:28px;line-height:32px;}}
+
+.timePickerColumns [role='listbox'] {--time-list-height:185px;height:var(--time-list-height);box-sizing:border-box;padding-block:calc((var(--time-list-height) - 40px)/2);}
+.timePickerColumns [role='option'] {height:40px;box-sizing:border-box;}
+@media(max-height:650px){.timePickerColumns [role='listbox']{--time-list-height:145px;}}
+
+.timePickerAnchor {position:relative;width:100%;z-index:6;}
+.timePickerTrigger b {font-size:18px;white-space:nowrap;}
+.dialog:has(.timePickerPopover) {overflow:visible;}
+.timePickerPopover {position:absolute;inset:auto;top:calc(100% + 7px);left:0;margin:0;width:270px;max-width:calc(100vw - 44px);max-height:min(360px,calc(100dvh - 30px));padding:16px 14px 10px;z-index:15;border-radius:11px;}
+.timePickerPopover[data-above='true'] {top:auto;bottom:calc(100% + 7px);}
+.timePickerPopover .timePickerPreview {font-size:27px;line-height:32px;gap:4px;margin:0 0 8px;}
+.timePeriod {display:flex;gap:2px;margin-left:7px;}
+.timePeriod button {padding:4px;border:0;border-radius:4px;background:none;color:#64748b;font-size:10px;font-weight:800;cursor:pointer;}
+.timePeriod button[aria-pressed='true'] {color:var(--time-color);background:color-mix(in srgb,var(--time-color) 12%,transparent);box-shadow:inset 0 -1px var(--time-color);}
+.timePickerPopover .timePickerColumns {gap:12px;}
+.timePickerPopover .timePickerColumns h3 {margin-bottom:1px;font-size:9px;}
+.timePickerPopover .timePickerColumns [role='listbox'] {--time-list-height:116px;border-radius:6px;}
+.timeStepArrow {display:grid;place-items:center;width:100%;height:22px;padding:0;border:0;background:none;color:var(--time-color);cursor:pointer;}
+.timeStepArrow svg {width:20px;height:20px;filter:drop-shadow(0 2px #020617);}
+.timePickerPopover .timePickerDone {margin-top:5px;padding:4px 15px;font-size:11px;}
+.timePickerPopover .close {top:5px;right:5px;}
+.timePickerPopover .close svg {width:14px;height:14px;}
+
+.workoutChoices .workoutScheduledCount {font-size:8px;line-height:11px;color:#94a3b8;margin-top:2px;}
+.workoutChoices .workoutScheduledCount[data-scheduled='true'] {color:var(--workout-color);}
+
+.timePickerColumns [role='listbox'] {scrollbar-width:none;}
+.timePickerColumns [role='listbox']::-webkit-scrollbar {display:none;width:0;height:0;}
+
+.workoutChoices .workoutScheduledCount strong {font-size:13px;line-height:14px;font-weight:950;color:#fb7185;font-variant-numeric:tabular-nums;text-shadow:0 0 6px #fb718530;}
+.workoutChoices .workoutScheduledCount[data-scheduled='true'] strong {color:var(--workout-color);text-shadow:0 0 6px color-mix(in srgb,var(--workout-color) 25%,transparent);}
+
+.locationSection h3 .editLocations {display:inline-grid;place-items:center;margin-left:5px;padding:3px;color:var(--location-color,#c4b5fd);filter:drop-shadow(0 2px 1px #020617);}
+.locationSection h3 .editLocations svg {width:15px;height:15px;}
+
+.available {margin:8px 0 10px;}
+.appointmentLedger {margin-top:12px;padding-top:10px;border-top:1px solid #ffffff16;}
+.appointmentLedger h3 {display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin:0 0 7px;font-size:12px;font-weight:850;color:#e9d5ff;}
+.appointmentLedger h3 svg {width:14px;height:14px;}
+.appointmentLedger h3 small {margin-left:auto;font-size:9px;font-weight:500;color:#94a3b8;}
+.ledgerRows {max-height:150px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#c084fc55 transparent;}
+.ledgerRows > div {display:grid;grid-template-columns:42px 1fr auto;gap:3px 6px;padding:7px 2px;border-bottom:1px solid #ffffff0a;font-size:10px;align-items:center;}
+.ledgerRows strong {color:var(--workout-color);font-weight:850;}
+.ledgerRows > div > span:first-child {color:#94a3b8;font-size:9px;}
+.ledgerRows > div > span:nth-of-type(2) {grid-column:2;color:#cbd5e1;}
+.ledgerRows small {text-align:right;font-size:9px;color:#94a3b8;}
+.ledgerNote,.appointmentLedger p {display:block;margin-top:6px;font-size:9px;line-height:1.5;color:#94a3b8;}
+
+.workoutLetterHeading {display:flex;align-items:center;justify-content:center;gap:5px;padding-right:18px;}
+.workoutChoices .workoutLetterHeading svg {width:18px;height:18px;}
+.workoutChoices .workoutLetterHeading b {font-size:17px;line-height:21px;}
+.appointmentLedger .clearDates {display:inline-flex;align-items:center;gap:3px;border:0;background:none;color:#fb7185;font-size:10px;font-weight:750;padding:3px;cursor:pointer;}
+.appointmentLedger .clearDates svg {width:12px;height:12px;}
+
+.locationSection {margin-bottom:2px;}
+.locationSection + .available {margin-top:0;margin-bottom:8px;}
+.fields {grid-template-columns:minmax(0,1fr) minmax(0,1fr) 30px;gap:8px;align-items:end;}
+.confirmTime {display:grid;place-items:center;align-self:end;width:30px;height:44px;padding:3px;border:0;background:radial-gradient(ellipse,#34d39928,transparent 70%);color:#6ee7b7;cursor:pointer;filter:drop-shadow(0 2px 1px #064e3b);}
+.confirmTime svg {width:25px;height:25px;}
+.confirmTime:disabled {opacity:.25;cursor:default;filter:none;}
+
+.available .overflowCards {margin-top:3px;padding-bottom:0;}
+.available .availableTimes {display:flex;flex-wrap:nowrap;gap:5px;overflow-x:auto;scrollbar-width:none;padding:2px 0;}
+.available .availableTimes::-webkit-scrollbar {display:none;}
+.available .availableTimes button {flex:none;}
+.available .availableTimes button[aria-pressed='true'] {border-color:#6ee7b7;background:#34d39925;color:#d1fae5;}
+.available .cardArrow {border:0;background:none;color:#6ee7b7;padding:2px;}
+
+.available > .overflowCards {display:grid;overflow:visible;}
+
+.available > .headingRail {display:grid;grid-template-columns:25px minmax(0,1fr) 25px;gap:2px 6px;overflow:visible;}
+.headingRail .railHeading {grid-column:2;grid-row:1;text-align:center;font-size:10px;line-height:24px;font-weight:800;color:#c4b5fd;}
+.headingRail > .cardArrow:first-child {grid-column:1;grid-row:1;}
+.headingRail > .cardArrow:last-child {grid-column:3;grid-row:1;}
+.headingRail > .overflowRail {grid-column:1/-1;grid-row:2;min-width:0;width:100%;box-sizing:border-box;}
+.available .headingRail .cardArrow {width:25px;height:24px;color:#6ee7b7;}
+.available .headingRail .cardArrow:disabled {opacity:.3;}
+
+/* Contain the time rail inside the dialog without clipping its header arrows. */
+.available {min-width:0;max-width:100%;box-sizing:border-box;}
+.available > .headingRail {min-width:0;max-width:100%;box-sizing:border-box;}
+.available .headingRail > .availableTimes {min-width:0;max-width:100%;width:100%;box-sizing:border-box;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;contain:inline-size;}
+.available .headingRail[data-overflow='true'] > .availableTimes {justify-content:flex-start;}
+.available .availableTimes button {box-sizing:border-box;max-width:100%;}
+
+.ledgerPageRail {min-width:0;width:100%;overflow:hidden;}
+.ledgerPageTrack {display:flex;width:100%;transition:transform 240ms ease;align-items:flex-start;}
+.ledgerDatePage {flex:0 0 100%;min-width:0;box-sizing:border-box;}
+.ledgerDatePage .ledgerRows {max-height:none;overflow:visible;}
+.ledgerPagination {display:flex;justify-content:center;align-items:center;gap:16px;margin-top:5px;}
+.ledgerPagination button {display:grid;place-items:center;border:0;background:none;color:#c4b5fd;padding:3px;cursor:pointer;}
+.ledgerPagination button svg {width:20px;height:20px;}
+.ledgerPagination button:disabled {opacity:.25;cursor:default;}
+.ledgerPagination small {font-size:10px;color:#94a3b8;font-variant-numeric:tabular-nums;}
+@media(prefers-reduced-motion:reduce){.ledgerPageTrack{transition:none;}}
+
+.locationLegend > button > svg:first-child {width:15px;height:15px;flex:none;}
+.locationLegend button small {font-size:10px;line-height:1.3;font-weight:650;color:#94a3b8;white-space:nowrap;}
+
+.available > .availableTimePages {display:block;width:100%;max-width:100%;min-width:0;overflow:visible;box-sizing:border-box;}
+.availableTimeHeading {display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px;}
+.availableTimeHeading strong {font-size:10px;color:#c4b5fd;}
+.available .availableTimeHeading button {display:grid;place-items:center;width:25px;height:24px;padding:2px;border:0;background:none;}
+.availableTimeHeading svg {width:21px;height:21px;}
+.availableTimeHeading button:disabled {opacity:.3;cursor:default;}
+.availableTimeGrid {display:grid;gap:5px;width:100%;min-width:0;box-sizing:border-box;}
+.available .availableTimeGrid button {min-width:0;width:100%;padding:5px 2px;box-sizing:border-box;white-space:nowrap;font-size:10px;}
+.available .availableTimeGrid button[aria-pressed='true'] {border-color:#6ee7b7;background:#34d39925;color:#d1fae5;}
+
+/* Compact time chips stay fully visible rather than stretching to fill a page. */
+.availableTimeGrid {justify-content:center;padding:2px;}
+.fields .timePickerTrigger,.fields .minuteControl {height:32px;min-height:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;}
+.fields .timePickerTrigger {gap:5px;}
+.fields .minuteControl {display:flex;align-items:center;justify-content:center;}
+.fields .confirmTime {height:32px;}
+
+.availableTimeSlider {position:relative;display:flex;justify-content:flex-start;gap:5px;width:100%;min-width:0;box-sizing:border-box;overflow-x:auto;overflow-y:hidden;padding:3px;scroll-padding-inline:3px;scrollbar-width:none;overscroll-behavior-x:contain;}
+.availableTimeSlider::-webkit-scrollbar {display:none;}
+.available .availableTimeSlider button {flex:0 0 61px;min-width:61px;box-sizing:border-box;padding:5px 2px;white-space:nowrap;}
+.available .availableTimeSlider button[aria-pressed='true'] {border-color:#6ee7b7;background:#34d39925;color:#d1fae5;}
+@media(prefers-reduced-motion:reduce){.availableTimeSlider{scroll-behavior:auto;}}
+
+.fields .timePickerTrigger,.fields .minuteControl {height:34px;padding:1px 5px;border:1px solid #ffffff12;border-radius:5px;background:linear-gradient(135deg,#ffffff06,#ffffff02);box-shadow:inset 0 1px #ffffff08;}
+.fields .confirmTime {height:34px;}
+
+/* Fit whole compact chips across the entire rail; move continuously one chip at a time. */
+.available .availableTimeSlider button {flex:0 0 calc((100% - (var(--visible-times,5) - 1)*5px)/var(--visible-times,5));min-width:0;scroll-snap-align:start;}
+.availableTimeSlider {scroll-snap-type:x mandatory;}
+
+.scheduleWarningDot {display:inline-grid;place-items:center;vertical-align:middle;width:19px;height:19px;padding:3px;margin-left:3px;border:0;background:none;cursor:pointer;}
+.scheduleWarningDot span {width:7px;height:7px;border-radius:50%;background:#fb7185;box-shadow:0 0 6px #f43f5e80;}
+
+.timePickerTrigger[aria-label='Choose start time'] b {font-size:12px;font-weight:650;color:#94a3b8;}
+
+.daySessionDropdown {position:relative;width:100%;min-width:0;text-align:center;}
+.daySessionDropdown summary {display:flex;align-items:center;justify-content:center;gap:3px;list-style:none;cursor:pointer;font-size:9px;line-height:16px;color:#cbd5e1;}
+.daySessionDropdown summary::-webkit-details-marker {display:none;}
+.daySessionDropdown summary svg {width:11px;height:11px;}
+.daySessionDropdown[open] {z-index:15;}
+.daySessionDropdown > div {position:absolute;top:100%;left:50%;transform:translateX(-50%);width:165px;max-width:calc(100vw - 32px);padding:6px;border:1px solid #c084fc40;border-radius:7px;background:#101b2bf5;backdrop-filter:blur(18px);box-shadow:0 8px 24px #0008;}
+.daySessionDropdown button {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px;width:100%;border:0;background:none;padding:6px 3px;color:var(--session-color,#c4b5fd);cursor:pointer;font-size:10px;}
+.daySessionDropdown button svg {width:13px;height:13px;}
+.daySessionDropdown button strong {font-weight:850;color:var(--session-color);}
+.daySessionDropdown button small {width:100%;font-size:9px;color:#94a3b8;}
+
+.day:first-child .daySessionDropdown > div {left:0;transform:none;}
+.day:last-child .daySessionDropdown > div {left:auto;right:0;transform:none;}
+
+.day > div {padding-bottom:0;}
+.daySessionDropdown {margin-top:-2px;}
+
+/* Reserve the ledger before the first session, keeping the day dialog stable. */
+.dialog[open] {display:flex;flex-direction:column;height:min(760px,calc(100dvh - 30px));overflow:hidden;}
+.dialog > :not(.appointmentLedger) {flex-shrink:0;}
+.dialog .appointmentLedger {display:flex;flex-direction:column;flex:1 1 auto;min-height:90px;}
+.ledgerContent {display:flex;flex-direction:column;flex:1 1 auto;min-height:0;}
+.ledgerContent .ledgerPageRail {flex:1 1 auto;min-height:0;}
+.ledgerPagination {flex:0 0 27px;}
+.ledgerRows > div {height:48px;box-sizing:border-box;}
+.appointmentLedger h3,.ledgerNote {flex-shrink:0;}
+.dialog footer {margin-top:6px;}
+@media(max-height:560px){.dialog[open]{overflow-y:auto;}.dialog .appointmentLedger{flex:none;height:145px;}}
+
+.ledgerRows > div {height:44px;padding-block:5px;}
+.timeField[data-needs-time='true'] .timePickerTrigger:not([aria-expanded='true']) {border-color:#fbbf2466;background:radial-gradient(ellipse,#fbbf2418,transparent 85%);animation:nextTimeGlow 2.4s ease-in-out infinite;}
+.timeField[data-needs-time='true'] .timePickerTrigger b {color:#fde68a;}
+@keyframes nextTimeGlow {0%,100%{box-shadow:0 0 5px #fbbf2415;}50%{box-shadow:0 0 13px #fbbf2440,inset 0 0 7px #fbbf2410;}}
+@media(prefers-reduced-motion:reduce){.timeField[data-needs-time='true'] .timePickerTrigger{animation:none;}}
+
+.availabilityNotice {display:block;margin-top:5px;font-size:9px;line-height:1.4;color:#94a3b8;text-align:center;}
+
+.available {margin-bottom:3px;}
+.locationSection + .available {margin-bottom:3px;}
+.timeInstruction {display:block;margin:0 0 5px;text-align:center;font-size:9px;line-height:13px;color:#94a3b8;}
+.fields .timeField > span,.fields .durationField > label {margin-bottom:3px;}
+
+.available[data-empty='true'] .availableTimeSlider {display:none;}
+.available[data-empty='true'] .availableTimeHeading {margin-bottom:0;}
+.available > .availableTimePages {margin-top:0;padding-bottom:0;}
+.available {margin-top:0;}
+.timeInstruction {margin-top:0;margin-bottom:4px;}

@@ -8820,6 +8820,7 @@ export default function ProfileExperience({ supportSection, onPendingChange }: {
     }, 40);
   };
 
+  const trainingLocationsDeepLink = useRef<(() => void) | null>(null);
   const openProfileOrbiterSection = useCallback(({
     accordion,
     tab,
@@ -8869,6 +8870,10 @@ export default function ProfileExperience({ supportSection, onPendingChange }: {
     const openProfileHashTarget = () => {
       if (supportSection) return;
       const hash = window.location.hash.replace(/^#/, "");
+      if (hash === "training-locations") {
+        trainingLocationsDeepLink.current?.();
+        return;
+      }
       if (hash === "my-body") {
         openProfileOrbiterSection({
           accordion: "myBody",
@@ -8893,13 +8898,13 @@ export default function ProfileExperience({ supportSection, onPendingChange }: {
   }, [loading, openProfileOrbiterSection, supportSection]);
 
   useEffect(() => {
-    if (activeProfileOrbiterRow !== 0) return;
+    if (activeProfileOrbiterRow !== 0 || window.location.hash === "#training-locations") return;
 
     scrollProfileHeroRowIntoView();
   }, [activeProfileOrbiterRow, scrollProfileHeroRowIntoView]);
 
   useEffect(() => {
-    if (loading) return;
+    if (loading || window.location.hash === "#training-locations") return;
 
     jumpProfileOrbiterToHero("auto");
   }, [jumpProfileOrbiterToHero, loading]);
@@ -14650,6 +14655,14 @@ export default function ProfileExperience({ supportSection, onPendingChange }: {
         scrollProfileOrbiterIntoView();
         scrollProfileOrbiterViewportToRow(rowIndex);
       }
+    };
+    trainingLocationsDeepLink.current = () => {
+      const index = readinessCards.findIndex(card => card.targetId === "readiness-question-training-locations");
+      if (index < 0) return;
+      setActiveTab("readiness");
+      setProfileSectionOrbitIndex("readiness", index);
+      scrollProfileOrbiterIntoView();
+      scrollProfileOrbiterViewportToRow(getProfileOrbiterRowForTab("readiness"), "auto");
     };
     const moveProfileSectionOrbit = (
       tabId: ProfileTab,

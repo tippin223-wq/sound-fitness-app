@@ -41,6 +41,7 @@ import {
 import { getSegmentedRingDashes } from "@/components/dashboard/segmentedRing";
 import {
   Pencil,
+  Plus,
   Hand,
   MoveUpRight,
   StretchHorizontal,
@@ -1649,16 +1650,11 @@ function SupportSignalStack({
   const selectedByScroll = useRef(false);
   const activeTone = statToneClasses[stats[highlightedIndex]?.tone ?? "cyan"];
   const supportArrowsInTitle = showLabel && !compact && !vertical;
-  const supportItems = compact
-    ? [{ originalIndex: highlightedIndex, stat: stats[highlightedIndex] }]
-    : vertical
-      ? stats.map((stat, index) => ({ originalIndex: index, stat }))
-      : Array.from({ length: stats.length * 3 }, (_, index) => ({ originalIndex: index % stats.length, stat: stats[index % stats.length] }));
-  const activeSupportItemIndex = compact
-    ? 0
-    : vertical
-      ? highlightedIndex
-      : stats.length + highlightedIndex;
+  const itemCount=stats.length+1;
+  const itemAt=(index:number)=>({originalIndex:index,stat:stats[index]||null});
+  const supportItems=compact?[itemAt(highlightedIndex)]:vertical?Array.from({length:itemCount},(_,index)=>itemAt(index)):Array.from({length:itemCount*3},(_,index)=>itemAt(index%itemCount));
+  const activeSupportItemIndex=compact?0:vertical?highlightedIndex:itemCount+highlightedIndex;
+  useEffect(()=>setHighlightedIndex(current=>Math.min(current,stats.length)),[stats.length]);
 
   const scrollToCenteredCardIndex = useCallback((index: number, behavior: ScrollBehavior = "smooth") => {
     const scroller = scrollRef.current;
@@ -1693,11 +1689,11 @@ function SupportSignalStack({
   }, [activeSupportItemIndex, compact, highlightedIndex, scrollToIndex, scrollToCenteredCardIndex, vertical]);
 
   const moveHighlight = (direction: -1 | 1) => {
-    if (!stats.length) return;
+    if (!itemCount) return;
     clearTimeout(supportScrollTimer.current);
     setHighlightedIndex((currentIndex) => {
       const nextIndex =
-        (currentIndex + direction + stats.length) % stats.length;
+        (currentIndex + direction + itemCount) % itemCount;
       return nextIndex;
     });
   };
@@ -1744,7 +1740,7 @@ function SupportSignalStack({
             const delta = Math.abs((vertical ? bounds.top + bounds.height / 2 : bounds.left + bounds.width / 2) - center);
             if (delta < distance) { distance = delta; nearest = index; }
           });
-          const next = vertical ? nearest : nearest % stats.length;
+          const next = vertical ? nearest : nearest % itemCount;
           if (next !== highlightedIndex) { selectedByScroll.current = true; setHighlightedIndex(next); }
           else if (!vertical && nearest !== activeSupportItemIndex) scrollToCenteredCardIndex(activeSupportItemIndex, "auto");
         }, 120);
@@ -1756,14 +1752,16 @@ function SupportSignalStack({
           style={!compact && !vertical ? { width: "var(--support-slot-width, 96px)", minWidth: "var(--support-slot-width, 96px)", flexShrink: 0 } : undefined}
           // Compact shows one card at a time: key it by slot so stepping
           // updates the same node and the glyph can hand off (see the trio).
-          key={compact ? "compact-stat" : `${stat.label}:${slotIndex}`}
+          key={compact ? "compact-stat" : `${stat?.label||"manage-signals"}:${slotIndex}`}
         >
-          <BodyStatCard
+          {stat?<BodyStatCard
             highlighted={compact || slotIndex === activeSupportItemIndex}
             onSelect={() => selectSupportSignal(originalIndex)}
             showGlyph={compact || slotIndex === activeSupportItemIndex}
             stat={stat}
-          />
+          />:<button type="button" className={`${layoutStyles.supportSignalCard} ${layoutStyles.supportSignalAddCard}`} aria-label="Choose which support signals appear on your dashboard" aria-haspopup="dialog" onClick={event=>{event.stopPropagation();setHighlightedIndex(stats.length);onEdit();}}>
+            <span className={`${layoutStyles.supportSignalRing} ${layoutStyles.supportSignalAddRing}`}><SegmentedRing fill={0} segments={1} stroke="#67e8f9"/><Plus aria-hidden="true"/></span>
+          </button>}
         </div>
       ))}
     </div>
@@ -1836,7 +1834,6 @@ function SupportSignalStack({
           <span className={`${layoutStyles.supportSignalTitleText} shrink-0 text-[9px] font-black uppercase tracking-[0.18em] ${activeTone.text}`}>
             {label}
           </span>
-          <button type="button" aria-label="Edit support signals" aria-haspopup="dialog" onClick={event => { event.stopPropagation(); onEdit(); }} className="shrink-0 p-1 text-cyan-100/80 hover:text-white"><Pencil aria-hidden="true" className="h-4 w-4" /></button>
           {supportArrowsInTitle ? (
             <ScrollControlButton
               direction="right"

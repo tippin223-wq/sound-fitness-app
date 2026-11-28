@@ -1,0 +1,42 @@
+"use client";
+import {useEffect,useState,useRef} from 'react';
+import {createPortal} from 'react-dom';
+import {ChevronDown,ChevronUp,X,Search,Check} from 'lucide-react';
+import type {ExerciseReference} from '@/lib/programs/exerciseReferences';
+import type {ProgramExerciseChoice} from '@/lib/programs/exerciseChoices';
+import {exercisePickerGroupIcon,exercisePickerColor} from './exercisePickerVisuals';
+import {loadExercisePickerCatalog} from '@/lib/training/exercisePickerCatalog';
+import type {ExercisePickerScope} from "@/lib/training/exerciseLibrarySections";
+import {readCustomExercises} from "@/lib/localData/workoutData";
+import type {ExerciseCatalogItem} from "@/types";
+import styles from './ProgramExercisePicker.module.css';
+type Item={id:string;name:string;body:string;pattern:string;image:string;equipment:string;category:string};
+type Category={id:string;name:string;group:string};
+export default function ProgramExercisePicker({scope,name,reference,value,onChange}:{scope?:ExercisePickerScope;name:string;reference?:ExerciseReference|null;value?:ProgramExerciseChoice;onChange:(choice?:ProgramExerciseChoice)=>void}){
+ const [open,setOpen]=useState(false),[items,setItems]=useState<Item[]>([]),[category,setCategory]=useState(''),[patterns,setPatterns]=useState<Category[]>([]),[query,setQuery]=useState(''),[failed,setFailed]=useState(false);
+ useEffect(()=>{if(!open)return;let active=true;setFailed(false);void loadExercisePickerCatalog(scope,readCustomExercises<ExerciseCatalogItem>()).then(catalog=>{if(!active)return;setPatterns(catalog.patterns);setItems(catalog.items);}).catch(()=>{if(active)setFailed(true);});return()=>{active=false;};},[open,scope]);
+ const categoryRail=useRef<HTMLElement>(null);
+ const [categoryScroll,setCategoryScroll]=useState({up:false,down:false});
+ useEffect(()=>{
+  if(!open)return;
+  const rail=categoryRail.current;if(!rail)return;
+  const update=()=>{const up=rail.scrollTop>1,down=rail.scrollTop+rail.clientHeight<rail.scrollHeight-1;setCategoryScroll(current=>current.up===up&&current.down===down?current:{up,down});};
+  rail.addEventListener('scroll',update,{passive:true});
+  const observer=new ResizeObserver(update);observer.observe(rail);for(const child of rail.children)observer.observe(child);
+  const frame=requestAnimationFrame(update);
+  return()=>{rail.removeEventListener('scroll',update);observer.disconnect();cancelAnimationFrame(frame);};
+ },[open,patterns.length]);
+ const scrollCategories=(direction:number)=>{const rail=categoryRail.current;if(rail)rail.scrollBy({top:direction*Math.max(60,rail.clientHeight*.7),behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});};
+ const original=items.find(item=>item.id===reference?.libraryId)||items.find(item=>item.name.toLowerCase()===name.toLowerCase());
+ const family=patterns.find(item=>item.id===reference?.libraryId)||patterns.find(item=>item.name.toLowerCase()===original?.pattern.toLowerCase());
+ const ideal=original?.category||family?.group||'all';
+ const activeCategory=category||ideal;
+ const categories=[{id:'all',name:'All exercises',group:'Integrated'},...[...new Set(patterns.map(item=>item.group))].map(group=>({id:group,name:group,group}))];
+ useEffect(()=>{if(!open)return;const rail=categoryRail.current,selected=rail?.querySelector<HTMLElement>('[aria-pressed="true"]');if(rail&&selected)rail.scrollTo({top:selected.offsetTop-rail.offsetTop-(rail.clientHeight-selected.offsetHeight)/2,behavior:'instant'});},[open,activeCategory,patterns.length]);
+ const current=categories.find(item=>item.id===activeCategory);
+ const color=exercisePickerColor;
+ const options=activeCategory==='all'?items:items.filter(item=>item.category===activeCategory);
+ const variations=activeCategory===ideal&&activeCategory!=='all'?(reference?.variations||[]).filter(variation=>items.some(item=>item.id===variation.libraryId)).map(item=>({id:item.id,name:item.name,libraryId:item.libraryId,image:item.image,equipment:'Movement variation',variation:true})):[];
+ const choices=[...variations,...options.filter(item=>!variations.some(variation=>variation.name===item.name)).map(item=>({...item,libraryId:item.id,variation:false}))].filter(item=>item.name.toLowerCase().includes(query.trim().toLowerCase()));
+ return <><button type="button" className={styles.trigger} aria-label="Exercise variation" aria-haspopup="dialog" onClick={()=>{setCategory('');setQuery('');setOpen(true);}}><span>{value?.variationName||`As programmed: ${name}`}</span><ChevronDown/></button>{open&&createPortal(<dialog className={styles.dialog} style={{'--picker-color':color(current?.group||'Integrated')} as React.CSSProperties} aria-label="Choose exercise variation" ref={node=>{if(node&&!node.open)node.showModal();}} onCancel={()=>setOpen(false)}><button className={styles.close} type="button" aria-label="Close exercise picker" onClick={()=>setOpen(false)}><X/></button><h2>Choose an exercise</h2><label className={styles.search}><Search/><input aria-label="Search replacement exercises" placeholder="Search this category" value={query} onChange={event=>setQuery(event.target.value)}/></label><div className={styles.layout}><div className={styles.categoryColumn}><button className={styles.categoryArrow} type="button" aria-label="Scroll categories up" disabled={!categoryScroll.up} onClick={()=>scrollCategories(-1)}><ChevronUp aria-hidden="true"/></button><nav ref={categoryRail} className={styles.categories} aria-label="Exercise categories">{categories.map(item=>{const Icon=exercisePickerGroupIcon(item.id);return <button key={item.id} type="button" style={{'--category-color':color(item.group)} as React.CSSProperties} aria-pressed={activeCategory===item.id} onClick={()=>{setCategory(item.id);setQuery('');}}><Icon/><span>{item.name}</span></button>;})}</nav><button className={styles.categoryArrow} type="button" aria-label="Scroll categories down" disabled={!categoryScroll.down} onClick={()=>scrollCategories(1)}><ChevronDown aria-hidden="true"/></button></div><div className={styles.results}><button className={styles.original} type="button" onClick={()=>{onChange(undefined);setOpen(false);}}>Use programmed exercise{!value&&<Check/>}</button>{choices.map(item=><button key={`${item.variation?'variation':'library'}:${item.id}`} type="button" aria-pressed={value?.variationId===item.id} onClick={()=>{onChange({libraryId:item.libraryId,variationId:item.id,variationName:item.name});setOpen(false);}}><img src={item.image} alt="" loading="lazy" onError={event=>{event.currentTarget.style.visibility='hidden';}}/><span><b>{item.name}</b><small>{item.equipment}</small></span>{value?.variationId===item.id&&<Check/>}</button>)}{!items.length&&<p>{failed?'Library unavailable. Close and try again.':'Loading library…'}</p>}{items.length>0&&!choices.length&&<p>No matches. Try All exercises or another category.</p>}</div></div><p className={styles.note}>Starts on the matching movement group. Specific movements and variations stay in the exercise list. Other categories are available; review equipment, sets and reps after replacing it.</p></dialog>,document.body)}</>;
+}

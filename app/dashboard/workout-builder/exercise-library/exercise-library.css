@@ -5677,3 +5677,6 @@ body:has(.exercise-library-page-theme)::-webkit-scrollbar,
     right: 0.1rem;
   }
 }
+
+/* Keep the current shared menu above the library's independent scrolling rails. */
+.exercise-library-current-shell [data-shared-dashboard-header] {position:sticky;top:0;z-index:120;}

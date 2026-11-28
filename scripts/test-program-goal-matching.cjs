@@ -19,14 +19,16 @@ test('explicit categories override incidental keywords and legacy PR records sta
  assert.equal(api.programMatchesGoals({title:'5K Performance',category:'pr'},['Performance']),true);
  assert.equal(api.programMatchesGoals({title:'Rep PR Builder',category:'pr'},['Strength']),true);
 });
-test('expanded catalog has ten distinct structured previews in each category',()=>{
+test('expanded catalog retains distinct structured previews and the added powerlifting programs',()=>{
  const programs=JSON.parse(fs.readFileSync('lib/programs/catalog.expansion.json','utf8'));
- assert.equal(programs.length,120);assert.equal(new Set(programs.map(p=>p.id)).size,120);
+ assert.equal(programs.length,129);assert.equal(new Set(programs.map(p=>p.id)).size,programs.length);
  for(const category of new Set(programs.map(p=>p.category))){
-  const matching=programs.filter(p=>api.programMatchesGoals(p,[category]));
-  assert.equal(matching.length,10,category);
-  assert.equal(new Set(matching.map(p=>p.title)).size,10);
-  assert.equal(new Set(matching.map(p=>JSON.stringify(p.activities.filter(a=>a.kind==='workout'||a.kind==='meal').map(a=>({title:a.title,prescription:a.prescription,exercises:a.exercises}))))).size,10);
+  const matching=programs.filter(p=>p.category===category);
+  assert.ok(matching.every(p=>api.programMatchesGoals(p,[category])),category);
+  const expected=category==='Powerlifting'?9:10;
+  assert.equal(matching.length,expected,category);
+  assert.equal(new Set(matching.map(p=>p.title)).size,expected);
+  assert.equal(new Set(matching.map(p=>JSON.stringify(p.activities.filter(a=>a.kind==='workout'||a.kind==='meal').map(a=>({title:a.title,prescription:a.prescription,exercises:a.exercises}))))).size,expected);
  }
  const generated=require('./expand-shared-programs.cjs')();
  assert.equal(JSON.stringify(programs),JSON.stringify(generated),'authoring is deterministic');

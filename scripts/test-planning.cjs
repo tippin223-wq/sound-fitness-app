@@ -266,6 +266,16 @@ test('plan drafts retain unfinished form values across reload without creating o
   assert.equal(exported.draft.profileVersion, undefined);
 });
 
+test('session exercise edits persist through plan draft restore and export/import',()=>{
+ const form=samplePlanDraft();form.plan.sessionExercises=JSON.stringify({'program:v1:w1:d1:workout':{removed:[0],added:[{id:'custom-row',libraryId:'row',name:'Row',sets:2,reps:'8–12',restSeconds:90}]}});
+ const editor=plans.capturePlanEditor(),draftEditor=planDrafts.keepPlanDraft(form,editor,planDrafts.capturePlanDraftEditor());
+ assert.equal(planDrafts.restorePlanDraft(draftEditor).form.plan.sessionExercises,form.plan.sessionExercises);
+ const exported=planDrafts.exportSavedPlanDraft(draftEditor),preview=planDrafts.previewPlanDraftImport(exported,samplePlanDraft(),editor,draftEditor);
+ assert.equal(preview.form.plan.sessionExercises,form.plan.sessionExercises);
+ const invalid={...form,plan:{...form.plan,sessionExercises:'not-json'}};
+ assert.throws(()=>planDrafts.keepPlanDraft(invalid,editor,draftEditor),/needs review/);
+});
+
 test('plan draft writes guard stale editors, account switches and quota failures', async () => {
   const form = samplePlanDraft(); const editor = planDrafts.capturePlanDraftEditor(); const planEditor = plans.capturePlanEditor();
   let current = planDrafts.keepPlanDraft(form, planEditor, editor);
@@ -10693,4 +10703,72 @@ test('full-device profile fallback still rejects stale tabs and local preview wr
     await store.initializePlanning(null);
     assert.throws(() => store.writePlanning(store.planningKeys.profile, { displayName: 'Preview' }), /Quota/);
   } finally { failure = false; }
+});
+
+
+test('program weekly scheduler commits workout snapshots and calendar assignments atomically',()=>{
+ goals.saveGoalsRecord(sampleGoals());
+ const prior={id:'existing-library',title:'Keep my workout',exercises:[{id:'squat',name:'Squat',equipment:'Bodyweight'}],createdAt:'2026-10-12',updatedAt:'2026-10-12'};
+ store.writePlanning(store.planningKeys.templates,[prior]);
+ const template={...prior,id:'program-workout-test',title:'Program · Workout A'};
+ const input={planId:null,title:'Program training week',goal:'Strength',weekStartDate:dates.localDate(),settings:{split:'Full Body',weeklyTarget:'1 workout',primaryFocus:'Strength',secondaryFocus:'',progression:'Double Progression',phase:'Foundation',notes:''},trainingDays:[{day:'Monday',title:'Workout A',focus:'Strength',notes:''}],editor:plans.capturePlanEditor(),assignMatches:false,templates:[],profile:{},scheduledWorkouts:[{day:'Monday',time:'18:30',template}]};
+ const before=store.planningSnapshot();failure=true;
+ try {assert.throws(()=>plans.saveWorkoutPlanConfiguration(input),/Quota/);assert.equal(store.planningSnapshot(),before);}finally{failure=false;}
+ const saved=plans.saveWorkoutPlanConfiguration(input).plan;
+ const assignment=saved.days.find(day=>day.dayOfWeek==='Monday').assignments[0];
+ assert.equal(assignment.time,'18:30');assert.equal(assignment.templateId,template.id);assert.equal(assignment.templateTitle,template.title);assert.equal(saved.status,'active');
+ assert.deepEqual(store.readPlanning(store.planningKeys.templates,[]).map(item=>item.id),[prior.id,template.id]);
+ logs.recordPlanningLog({id:'completed-program-workout',assignmentId:assignment.id,title:template.title,completedAt:dates.localDate(),entries:[]});
+ const snapshot=store.planningSnapshot();assert.throws(()=>plans.saveWorkoutPlanConfiguration({...input,planId:saved.id,editor:plans.capturePlanEditor(saved)}),/Completed workouts remain unchanged/);assert.equal(store.planningSnapshot(),snapshot);
+});
+
+test('program scheduler saves multiple workouts on one day without replacing their assignments',()=>{
+ goals.saveGoalsRecord(sampleGoals());
+ const template=id=>({id:`program-workout-${id}`,title:`Workout ${id}`,exercises:[{id:'squat',name:'Squat',equipment:'Bodyweight'}],createdAt:'2026-10-12',updatedAt:'2026-10-12'});
+ const scheduledWorkouts=['A','B','C','D'].map((id,index)=>({day:'Monday',time:`${String(5+index*3).padStart(2,'0')}:00`,template:template(id)}));
+ const input={planId:null,title:'Multiple sessions',goal:'Strength',weekStartDate:dates.localDate(),settings:{split:'Full Body',weeklyTarget:'4 workouts',primaryFocus:'Strength',secondaryFocus:'',progression:'Double Progression',phase:'Foundation',notes:''},trainingDays:[{day:'Monday',title:'A + B + C + D',focus:'Strength',notes:''}],editor:plans.capturePlanEditor(),assignMatches:false,templates:[],profile:{},scheduledWorkouts};
+ const saved=plans.saveWorkoutPlanConfiguration(input).plan;
+ assert.equal(saved.days.find(day=>day.dayOfWeek==='Monday').assignments.length,4);
+ assert.deepEqual(saved.days.find(day=>day.dayOfWeek==='Monday').assignments.map(a=>a.time),scheduledWorkouts.map(s=>s.time));
+});
+
+test('program scheduler keeps repeated routines as distinct saved bookings',()=>{
+ goals.saveGoalsRecord(sampleGoals());
+ const scheduledWorkouts=Array.from({length:8},(_,index)=>({day:index<4?'Monday':'Wednesday',time:`${String(5+index%4*3).padStart(2,'0')}:00`,template:{id:`program-workout-repeat-${index}`,title:'Workout A',exercises:[{id:'squat',name:'Squat',equipment:'Bodyweight'}],createdAt:'2026-10-12',updatedAt:'2026-10-12'}}));
+ const input={planId:null,title:'Repeated routine',goal:'Strength',weekStartDate:dates.localDate(),settings:{split:'Full Body',weeklyTarget:'8 workouts',primaryFocus:'Strength',secondaryFocus:'',progression:'Double Progression',phase:'Foundation',notes:''},trainingDays:['Monday','Wednesday'].map(day=>({day,title:'Workout A',focus:'Strength',notes:''})),editor:plans.capturePlanEditor(),assignMatches:false,templates:[],profile:{},scheduledWorkouts};
+ const saved=plans.saveWorkoutPlanConfiguration(input).plan;
+ const assignments=saved.days.flatMap(day=>day.assignments);assert.equal(assignments.length,8);assert.equal(new Set(assignments.map(a=>a.id)).size,8);assert.ok(assignments.every(a=>a.templateTitle==='Workout A'));
+});
+
+test('configured program save defaults an empty hidden start date to the current week',()=>{
+ goals.saveGoalsRecord(sampleGoals());
+ const input={planId:null,title:'Current week default',goal:'Strength',weekStartDate:'',settings:{split:'Full Body',weeklyTarget:'1 workout',primaryFocus:'Strength',secondaryFocus:'',progression:'Double Progression',phase:'Foundation',notes:''},trainingDays:[{day:'Monday',focus:'Strength',notes:''}],editor:plans.capturePlanEditor(),assignMatches:false,templates:[],profile:{}};
+ const saved=plans.saveWorkoutPlanConfiguration(input).plan;
+ const now=new Date(`${dates.localDate()}T12:00:00`);now.setDate(now.getDate()-((now.getDay()+6)%7));
+ assert.equal(saved.weekStartDate,dates.localDate(now));
+ assert.throws(()=>plans.saveWorkoutPlanConfiguration({...input,planId:saved.id,weekStartDate:'2026-02-30',editor:plans.capturePlanEditor(saved)}),/Choose a valid calendar date/);
+ const edited=plans.saveWorkoutPlanConfiguration({...input,planId:saved.id,editor:plans.capturePlanEditor(saved)}).plan;assert.equal(edited.weekStartDate,saved.weekStartDate);
+});
+
+test('goal weekly scheduling measures actual sessions and total minutes without split or volume requirements',()=>{
+ const {goalWeeklyScheduling}=load('lib/planning/goalWeeklyScheduling.ts');
+ const template={id:'goal-squat',title:'Squat session',exercises:[{id:'test-squat',name:'Test squat',pattern:'squat',equipment:'Bodyweight',workoutTargets:{notes:'Main workout'}}]};
+ const makePlan=(id,type,times)=>({id,status:'active',weekStartDate:'2026-11-23',settings:{linkedGoalId:'g1',programType:type,locationSchedule:JSON.stringify(times.map(time=>({day:'Monday',time,durationMinutes:45,location:'Home',kind:type})))},days:[{date:'2026-11-23',dayOfWeek:'Monday',kind:'training',assignments:times.map((time,index)=>({id:`${id}-${index}`,time,templateId:template.id,templateTitle:template.title,templateExerciseCount:1}))}]});
+ const goal={priorityAreas:['Glutes','Thighs'],planDirections:['Lose Fat','Strength']};
+ const active=[makePlan('strength','Strength',['08:00','11:00','14:00']),makePlan('cardio','Cardio',['17:00'])];
+ const summary=goalWeeklyScheduling(goal,'g1',active,[template],'2026-11-27');assert.equal(summary.sessions,4);assert.equal(summary.minutes,180);assert.equal(summary.cardioMinutes,45);assert.ok(summary.areas.every(a=>a.scheduled));assert.equal(summary.week,'2026-11-23');
+ assert.equal(goalWeeklyScheduling(goal,'different-goal',active,[template],'2026-11-27').sessions,0);
+ assert.equal(goalWeeklyScheduling(goal,'g1',active.map(p=>({...p,status:'draft'})),[template],'2026-11-27').sessions,0);
+ const stale=[{...template,exercises:[]}];assert.equal(goalWeeklyScheduling(goal,'g1',active,stale,'2026-11-27').sessions,0);
+});
+
+test('training emphasis minimum follows profile intensity bands and checks actual compound occurrences',()=>{
+ const {emphasisCompoundMinimum,goalWeeklyScheduling}=load('lib/planning/goalWeeklyScheduling.ts');
+ for(const value of [0,1,2,3])assert.equal(emphasisCompoundMinimum({trainingIntensity:value}),1);
+ for(const value of [4,5,6])assert.equal(emphasisCompoundMinimum({trainingIntensity:value}),2);
+ for(const value of [7,8,9,10])assert.equal(emphasisCompoundMinimum({trainingIntensity:value}),3);
+ assert.equal(emphasisCompoundMinimum({}),1);
+ const template={id:'emphasis-squat',title:'Squat',exercises:[{id:'sample-squat',name:'Sample squat',pattern:'squat',workoutTargets:{notes:'Main workout',sets:'5'}}]};
+ const p={id:'p',status:'active',weekStartDate:'2026-11-23',settings:{linkedGoalId:'g',programType:'Strength',locationSchedule:JSON.stringify([{day:'Monday',time:'08:00',location:'Home',durationMinutes:45}])},days:[{dayOfWeek:'Monday',date:'2026-11-23',kind:'training',assignments:[{id:'a',time:'08:00',templateId:template.id,templateTitle:template.title,templateExerciseCount:1}]}]};
+ const result=goalWeeklyScheduling({priorityAreas:['Glutes']},'g',[p],[template],'2026-11-27',{trainingIntensity:7});assert.equal(result.areas[0].required,3);assert.equal(result.areas[0].count,1);assert.equal(result.areas[0].scheduled,false);
 });

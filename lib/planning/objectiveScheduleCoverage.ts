@@ -13,7 +13,7 @@ const patterns:Record<string,{category:string;areas:string[]}>={
  "chest press":{category:"Push",areas:["Chest","Arms","Shoulders"]},"horizontal push":{category:"Push",areas:["Chest","Arms","Shoulders"]},"shoulder press":{category:"Push",areas:["Shoulders","Arms"]},"overhead press":{category:"Push",areas:["Shoulders","Arms"]},"vertical push":{category:"Push",areas:["Shoulders","Arms"]},
  row:{category:"Pull",areas:["Back","Arms"]},"horizontal pull":{category:"Pull",areas:["Back","Arms"]},"vertical pull":{category:"Pull",areas:["Back","Arms"]},
 };
-function compound(exercise:LocalWorkoutBuilderSelectedExercise){
+export function compound(exercise:LocalWorkoutBuilderSelectedExercise){
  const exact=exerciseLibrary.filter(item=>item.id===exercise.id);
  const named=exact.length?exact:exerciseLibrary.filter(item=>item.name===exercise.name);
  const source=named.length===1?named[0]:null;

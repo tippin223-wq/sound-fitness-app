@@ -4,7 +4,7 @@ const sources=['https://www.cdc.gov/physical-activity-basics/guidelines/adults.h
 const slug=value=>value.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const nutritionPolicy='Use saved individual targets and respect allergies. This template does not prescribe a calorie deficit or treat a medical condition.';
 module.exports=function expand(definitions=presets){
- return Object.entries(definitions).flatMap(([category,rows])=>rows.trim().split('\n').map(row=>{
+ const programs=Object.entries(definitions).flatMap(([category,rows])=>rows.trim().split('\n').map(row=>{
   const [title,w,f,focusText]=row.split('|');const weeks=Number(w),sessionsPerWeek=Number(f),focus=focusText.split(';');
   const id=`studio-${slug(category)}-${slug(title)}`;const activities=[];
   const endurance=category==='Muscular Endurance';
@@ -48,5 +48,6 @@ module.exports=function expand(definitions=presets){
   });
   return {id,version:1,title,category,goal:`${title}: develop consistency with ${focus.join(', ').toLowerCase()}.`,weeks,sessionsPerWeek,totalLevels,pointsPerLevel:100,status:'review',audience:'Adult program outline for coach review and adaptation to experience, available equipment and limitations.',equipment:nutrition?[]:[...new Set(focus.flatMap(name=>{const text=name.toLowerCase();return [text.includes("dumbbell")?"dumbbells":null,text.includes("band")?"resistance bands":null,/barbell|bench press|deadlift|back squat|paused squat/.test(text)?"barbell and appropriate rack/safeties":null,/machine|leg press|pulldown|cable/.test(text)?"gym machines/cables":null,/cycl/.test(text)?"bicycle or stationary bike":null,/swim|pool/.test(text)?"pool":null,/walk|run|jog|trail/.test(text)?"suitable walking/running route":null].filter(Boolean);} ))],progression,activities,dietaryPreferences:nutrition?['omnivore','vegetarian','vegan','pescatarian']:[],exclusions:[],nutritionPolicy,sources:nutrition?[sources[1]]:category==='Mobility'?[sources[2]]:endurance?['https://pubmed.ncbi.nlm.nih.gov/19204579/','https://doi.org/10.1249/MSS.0000000000003897',sources[0]]:[sources[0]],rewards};
  }));
+ return definitions===presets?[...programs,...require('./powerlifting-programs.cjs')()]:programs;
 };
 if(require.main===module){const fs=require('node:fs'),path=require('node:path');const programs=module.exports();fs.writeFileSync(path.resolve(__dirname,'../lib/programs/catalog.expansion.json'),JSON.stringify(programs,null,2)+'\n');console.log(`Authored ${programs.length} review templates across ${Object.keys(presets).length} categories.`);}

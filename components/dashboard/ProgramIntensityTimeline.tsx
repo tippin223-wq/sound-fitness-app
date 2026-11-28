@@ -1,0 +1,15 @@
+"use client";
+import {useState,useId} from 'react';
+import type {SharedProgram} from '@/lib/programs/types';
+import {programIntensityTimeline} from '@/lib/programs/programAssessment';
+import styles from './ProgramAssessment.module.css';
+export default function ProgramIntensityTimeline({program}:{program:SharedProgram}){
+ const points=programIntensityTimeline(program),[selected,setSelected]=useState(0),gradient=useId().replace(/:/g,'');
+ const current=points[Math.min(selected,points.length-1)];
+ const x=(index:number)=>points.length===1?175:42+index/(points.length-1)*266;
+ const y=(rpe:number)=>218-Math.max(0,Math.min(10,rpe))*18;
+ const valid=points.map((point,index)=>({...point,index})).filter((point):point is typeof point & {rpe:number}=>point.rpe!==null);
+ const path=valid.map((point,index)=>{if(!index)return `M ${x(point.index)} ${y(point.rpe)}`;const before=valid[index-1],mid=(x(before.index)+x(point.index))/2;return `C ${mid} ${y(before.rpe)}, ${mid} ${y(point.rpe)}, ${x(point.index)} ${y(point.rpe)}`;}).join(' ');
+ const area=valid.length?`${path} L ${x(valid.at(-1)!.index)} 218 L ${x(valid[0].index)} 218 Z`:'';
+ return <div className={styles.intensityTimeline}><svg viewBox="0 0 340 260" role="group" aria-label="Planned weekly intensity timeline"><defs><linearGradient id={gradient} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#f472b6" stopOpacity=".4"/><stop offset="100%" stopColor="#c084fc" stopOpacity=".02"/></linearGradient></defs>{[0,2,4,6,8,10].map(rpe=><g key={rpe}><line x1="42" y1={y(rpe)} x2="308" y2={y(rpe)} stroke="#ffffff14"/><text x="30" y={y(rpe)+3} textAnchor="end">{rpe}</text></g>)}<text x="14" y="18">RPE</text>{valid.length>0&&<><path d={area} fill={`url(#${gradient})`}/><path d={path} fill="none" stroke="#e879f9" strokeWidth="3" strokeLinecap="round"/></>}{points.map((point,index)=><g key={point.week}>{(index===0||index===points.length-1||index%Math.max(1,Math.ceil(points.length/6))===0)&&<text x={x(index)} y="238" textAnchor="middle">W{point.week}</text>}{point.rpe!==null&&<g role="button" tabIndex={0} aria-label={`Week ${point.week}, ${point.phase}, planned RPE ${point.rpe}`} onClick={()=>setSelected(index)} onKeyDown={event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();setSelected(index);}}} className={styles.timelinePoint}><circle cx={x(index)} cy={y(point.rpe)} r="11" fill="transparent"/><circle cx={x(index)} cy={y(point.rpe)} r={selected===index?6:3.5} fill={point.rpe>=8?'#fb7185':point.rpe<=5?'#38bdf8':'#e879f9'} stroke={selected===index?'#fff':'#29183e'} strokeWidth="1.5"/></g>}</g>)}</svg><div className={styles.timelineSelection}><strong>Week {current.week} · {current.rpe!==null?`RPE ${current.rpe}/10`:'Not rated'}</strong><span>{current.phase}</span></div><p className={styles.note}>{points.some(point=>point.authored)?'Planned phase targets—not recorded effort. Select a week to inspect it.':'This version has no weekly RPE targets. The line shows its overall effort rating throughout.'}</p></div>;
+}

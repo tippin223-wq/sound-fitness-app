@@ -1,0 +1,69 @@
+.info {display:grid;place-items:center;flex:0 0 25px;width:25px;height:25px;padding:3px;border:1px solid #ffffff35;border-radius:50%;background:linear-gradient(135deg,#ffffff25,#ffffff05);box-shadow:inset 0 1px #ffffff50,0 2px 3px #0005;color:var(--review-color,#e879f9);cursor:pointer;}
+.info svg {width:17px;height:17px;}
+.dialog {position:fixed;margin:auto;width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:20px;border:1px solid #e879f955;border-radius:14px;color:#e2e8f0;background:linear-gradient(140deg,#302047ed,#091321f5);backdrop-filter:blur(20px);box-shadow:inset 0 1px #ffffff25,0 20px 70px #0008;}
+.dialog::backdrop {background:#020617b0;backdrop-filter:blur(5px);}
+.close {position:absolute;right:9px;top:9px;padding:3px;border:0;background:none;color:#c4b5fd;cursor:pointer;}
+.close svg {width:19px;height:19px;}
+.dialog header {position:relative;text-align:center;padding:8px 17px 0;}
+.dialog header>svg {position:absolute;width:55px;height:55px;left:calc(50% - 27px);top:0;color:#e879f9;opacity:.15;pointer-events:none;}
+.dialog small {font-size:9px;letter-spacing:.15em;color:#d8b4fe;}
+.dialog h2 {font-size:19px;line-height:1.25;font-weight:850;color:white;margin:3px 0;}
+.note {font-size:10px;line-height:1.4;text-align:center;color:#94a3b8;margin:9px 0 15px;}
+.meters {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;text-align:center;}
+.meters>div {display:grid;justify-items:center;align-content:end;gap:6px;color:var(--stat-color);}
+.meters strong {font-size:10px;min-height:25px;display:grid;place-items:center;}
+.meters b {font-size:9px;}
+.track {position:relative;width:22px;height:85px;border:1px solid #ffffff20;background:repeating-linear-gradient(to top,#ffffff08 0 7px,transparent 7px 9px);border-radius:4px;overflow:hidden;}
+.track span {position:absolute;bottom:0;left:0;right:0;background:linear-gradient(to top,color-mix(in srgb,var(--stat-color) 40%,transparent),var(--stat-color));box-shadow:0 0 10px var(--stat-color);animation:fill .65s ease both;transform-origin:bottom;}
+.radar {display:block;width:min(100%,290px);margin:8px auto 0;overflow:visible;}
+.radar text {font-size:10px;font-weight:750;}
+.grid {fill:none;stroke:#ffffff20;stroke-width:1;}
+.shape {fill:#c084fc40;stroke:#e879f9;stroke-width:2;transform-origin:150px 140px;animation:fill .65s ease both;}
+.basis {font-size:10px;line-height:1.5;color:#94a3b8;}
+.basis summary {cursor:pointer;color:#d8b4fe;}
+.basis p {margin:7px 0;}
+@keyframes fill {from{transform:scaleY(0);}to{transform:scaleY(1);}}
+@media(prefers-reduced-motion:reduce){.track span,.shape{animation:none;}}
+.bodyHeading {text-align:center;font-size:12px;font-weight:850;letter-spacing:.04em;color:#e9d5ff;margin:16px 0 -5px;}
+.chartNavigation {display:grid;grid-template-columns:30px minmax(0,1fr) 30px;align-items:center;max-width:300px;margin:16px auto 0;gap:8px;}
+.chartNavigation h3 {margin:0;text-align:center;font-size:15px;font-weight:850;color:#e9d5ff;text-shadow:0 2px 1px #020617,0 0 14px #c084fc55;}
+.chartNavigation button {display:grid;place-items:center;padding:3px;background:none;border:0;color:#d8b4fe;cursor:pointer;filter:drop-shadow(0 2px #581c87);}
+.chartNavigation svg {width:22px;height:22px;}
+.chartNavigation button:disabled {opacity:.18;cursor:default;filter:none;}
+.chartStage {min-height:280px;display:grid;align-items:center;}
+.chartStage .track {height:135px;}
+.chartStage .radar {margin:0 auto;width:min(100%,300px);}
+.exerciseSummary {width:100%;min-width:0;max-height:330px;overflow:auto;scrollbar-width:thin;scrollbar-color:#c084fc55 transparent;}
+.summaryTotals {display:flex;justify-content:space-evenly;gap:10px;text-align:center;margin:8px 0 14px;}
+.summaryTotals strong {font-size:22px;color:#e9d5ff;}
+.summaryTotals small {display:block;font-size:9px;font-weight:650;color:#94a3b8;}
+.exerciseSummary table {width:100%;border-collapse:collapse;font-size:12px;}
+.exerciseSummary caption {font-size:9px;color:#94a3b8;text-align:left;margin-bottom:8px;}
+.exerciseSummary th {text-align:left;}
+.exerciseSummary thead th {font-size:9px;color:#c4b5fd;padding:5px;}
+.exerciseSummary tbody th {font-weight:750;color:#e2e8f0;padding:8px 5px;border-top:1px solid #ffffff10;}
+.exerciseSummary tbody th small {display:block;font-size:9px;font-weight:500;color:#94a3b8;}
+.exerciseSummary td {text-align:center;padding:8px 5px;border-top:1px solid #ffffff10;color:#d8b4fe;font-weight:800;}
+.exerciseSummary thead th:not(:first-child) {text-align:center;}
+.exerciseSummary {overflow-x:hidden;overflow-y:scroll;scrollbar-gutter:stable;padding-right:7px;}
+.exerciseSummary tr[data-section='warmup'] th small {color:#7dd3fc;}
+.exerciseSummary tr[data-section='main'] th small {color:#c4b5fd;}
+.exerciseSummary tr[data-section='cooldown'] th small {color:#6ee7b7;}
+.intensityTimeline {width:100%;}
+.intensityTimeline>svg {display:block;width:100%;max-width:360px;margin:auto;overflow:visible;}
+.intensityTimeline svg text {font-size:10px;fill:#a8b3c7;font-weight:650;}
+.timelinePoint {cursor:pointer;outline:none;}
+.timelinePoint:focus-visible circle:last-child {stroke:#fff;stroke-width:3;}
+.timelineSelection {display:grid;justify-items:center;gap:4px;text-align:center;}
+.timelineSelection strong {color:#f0abfc;font-size:13px;}
+.timelineSelection span {font-size:11px;color:#cbd5e1;}
+.catalogInfo {position:relative;display:inline-flex;align-items:center;flex:0 0 auto;}
+.catalogInfo>.info {--review-color:var(--category-color,#c084fc);width:23px;height:23px;flex-basis:23px;}
+.catalogInfo>.info[aria-busy='true'] {opacity:.4;}
+.catalogInfo>small[role='alert'] {position:absolute;top:28px;right:0;z-index:5;width:200px;padding:8px;background:#0b1423;border:1px solid #fb718566;border-radius:6px;color:#fda4af;font-size:10px;line-height:1.4;}
+/* Keep the glass disc and glyph concentric at both 23px and 25px sizes. */
+.info {display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;padding:0;aspect-ratio:1;line-height:0;overflow:visible;}
+.info>svg {display:block;flex:0 0 17px;width:17px;height:17px;margin:0;transform:none;}
+.catalogInfo>.info {min-width:23px;min-height:23px;max-width:23px;max-height:23px;}
+
+.dialog {inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;box-sizing:border-box;max-height:calc(100dvh - 32px);}

@@ -8,9 +8,9 @@ const endurance=JSON.parse(await readFile(new URL('../lib/programs/catalog.endur
 const catalog=[...original,...expansion,...endurance];
 test('catalog budgets, all scheduled signals, fixed currency amounts and unique milestone identities',()=>{
   assert.equal(original.length,20);
-  assert.equal(expansion.length,120);
+  assert.equal(expansion.length,129);
   assert.equal(endurance.length,8);
-  assert.equal(catalog.length,148);
+  assert.equal(catalog.length,157);
   const cosmetics=new Set();
   for(const p of catalog){
     assert.equal(p.activities.reduce((s,a)=>s+a.points,0),p.totalLevels*100);
