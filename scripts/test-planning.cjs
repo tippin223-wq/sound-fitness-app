@@ -55,7 +55,7 @@ function load(file) {
     if (name === '@/lib/member-services') return { loadMemberSessions: () => loadBookings() };
     if (name.startsWith('@/') || name.startsWith('.')) {
       const resolved = name.startsWith('@/') ? path.join(root, name.slice(2)) : path.resolve(path.dirname(file), name);
-      if (resolved.endsWith('.json') && fs.existsSync(resolved)) return JSON.parse(fs.readFileSync(resolved, 'utf8'));
+      if (resolved.endsWith('.json') && fs.existsSync(resolved)) { const json=JSON.parse(fs.readFileSync(resolved,'utf8')); return Object.assign(Array.isArray(json)?[...json]:{...json},{default:json}); }
       if (fs.existsSync(resolved + '.ts')) return load(resolved + '.ts');
       if (fs.existsSync(resolved + '.tsx')) return load(resolved + '.tsx');
     }
@@ -10072,7 +10072,7 @@ test('plan-linked draft recovery refuses damaged or ambiguous plan collections w
  const f=linkedDraftPlanFixture(),p=f.originalPlans[0],originalDraft=store.readPlanning(f.key,null);for(const original of [null,{},[null],[p,null],[p,{...p,title:'Duplicate original'}],[{...p,days:null}],[{...p,days:[p.days[0],...p.days]}]]){store.writePlanning(store.planningKeys.plans,original);const before=store.planningSnapshot();assert.throws(()=>f.drafts.assertWorkoutDraftEditor(f.editor),/plans need review/);assert.throws(()=>f.drafts.writeWorkoutDraft(f.editor,{id:f.started.context.id,logs:{}}),/plans need review/);const row=f.drafts.unfinishedWorkoutDrafts().find(row=>row.key===f.key);assert.ok(row);assert.equal(row.resumable,false);assert.match(row.recoveryIssue,/plans need review/);assert.throws(()=>f.drafts.resumeWorkoutDraft(f.key,row.version,store.planningOwner(),store.planningAccountGeneration()),/plans need review/);assert.ok(f.drafts.exportWorkoutDraft(f.key,row.version,store.planningOwner(),store.planningAccountGeneration()).includes('Reviewed squat workout'));assert.equal(store.planningSnapshot(),before);assert.deepEqual(store.readPlanning(f.key,null),originalDraft);assert.deepEqual(store.planningSnapshot()[store.planningKeys.plans],original);}store.writePlanning(store.planningKeys.plans,f.originalPlans);assert.doesNotThrow(()=>f.drafts.assertWorkoutDraftEditor(f.editor));assert.equal(f.drafts.unfinishedWorkoutDrafts().find(row=>row.key===f.key).resumable,true);
 });
 test('actual logger planned-set lookup withholds targets for invalid plan collections and restores exact valid assignment targets',()=>{
- const f=linkedDraftPlanFixture(),source=fs.readFileSync(path.join(root,'app/dashboard/sessions/workout/page.tsx'),'utf8'),ast=ts.createSourceFile('logger.tsx',source,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX),node=ast.statements.find(n=>ts.isFunctionDeclaration(n)&&n.name?.text==='plannedSets');assert.ok(node);const code=ts.transpileModule(node.getText(ast)+';exports.plannedSets=plannedSets;',{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,api={};new Function('exports','getActiveWorkoutSessionContext','inspectWorkoutPlans','plannedAssignmentSetTarget',code)(api,plans.getActiveWorkoutSessionContext,plans.inspectWorkoutPlans,load('lib/planning/workoutEntryDraft.ts').plannedAssignmentSetTarget);assert.equal(api.plannedSets(f.started.sessionTemplate),3);for(const original of [null,[null],[f.originalPlans[0],{...f.originalPlans[0]}],[{...f.originalPlans[0],days:null}]]){store.writePlanning(store.planningKeys.plans,original);const before=store.planningSnapshot();assert.equal(api.plannedSets(f.started.sessionTemplate),null);assert.equal(store.planningSnapshot(),before);}store.writePlanning(store.planningKeys.plans,f.originalPlans);assert.equal(api.plannedSets(f.started.sessionTemplate),3);assert.equal(api.plannedSets({...f.started.sessionTemplate,id:'different-template'}),null);
+ const f=linkedDraftPlanFixture(),source=fs.readFileSync(path.join(root,'app/dashboard/sessions/workout/page.tsx'),'utf8'),ast=ts.createSourceFile('logger.tsx',source,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX),node=ast.statements.find(n=>ts.isFunctionDeclaration(n)&&n.name?.text==='plannedSets');assert.ok(node);const code=ts.transpileModule(node.getText(ast)+';exports.plannedSets=plannedSets;',{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,api={};new Function('exports','getActiveWorkoutSessionContext','inspectWorkoutPlans','plannedAssignmentSetTarget','allPlanDays',code)(api,plans.getActiveWorkoutSessionContext,plans.inspectWorkoutPlans,load('lib/planning/workoutEntryDraft.ts').plannedAssignmentSetTarget,load('lib/programs/programCalendarSchedule.ts').allPlanDays);assert.equal(api.plannedSets(f.started.sessionTemplate),3);for(const original of [null,[null],[f.originalPlans[0],{...f.originalPlans[0]}],[{...f.originalPlans[0],days:null}]]){store.writePlanning(store.planningKeys.plans,original);const before=store.planningSnapshot();assert.equal(api.plannedSets(f.started.sessionTemplate),null);assert.equal(store.planningSnapshot(),before);}store.writePlanning(store.planningKeys.plans,f.originalPlans);assert.equal(api.plannedSets(f.started.sessionTemplate),3);assert.equal(api.plannedSets({...f.started.sessionTemplate,id:'different-template'}),null);
 });
 
 
@@ -10771,4 +10771,51 @@ test('training emphasis minimum follows profile intensity bands and checks actua
  const template={id:'emphasis-squat',title:'Squat',exercises:[{id:'sample-squat',name:'Sample squat',pattern:'squat',workoutTargets:{notes:'Main workout',sets:'5'}}]};
  const p={id:'p',status:'active',weekStartDate:'2026-11-23',settings:{linkedGoalId:'g',programType:'Strength',locationSchedule:JSON.stringify([{day:'Monday',time:'08:00',location:'Home',durationMinutes:45}])},days:[{dayOfWeek:'Monday',date:'2026-11-23',kind:'training',assignments:[{id:'a',time:'08:00',templateId:template.id,templateTitle:template.title,templateExerciseCount:1}]}]};
  const result=goalWeeklyScheduling({priorityAreas:['Glutes']},'g',[p],[template],'2026-11-27',{trainingIntensity:7});assert.equal(result.areas[0].required,3);assert.equal(result.areas[0].count,1);assert.equal(result.areas[0].scheduled,false);
+});
+
+
+test('full program calendar materializes once and later-week workouts launch and edit with independent identities',()=>{
+ goals.saveGoalsRecord(sampleGoals());const template=saveAssignmentTemplateFixture({id:'full-program-workout',title:'Workout A',exercises:[{id:'squat',name:'Squat',equipment:'Bodyweight'}]});
+ const created=plans.createWorkoutPlan({status:'active'}).plan;plans.assignTemplateToPlanDay({planId:created.id,dayId:created.days[0].id,template});
+ const plan=plans.readWorkoutPlans().find(p=>p.id===created.id),calendar=load('lib/planning/calendar.ts');plans.ensureActiveProgramCalendar(plan.id,8,plans.capturePlanEditor(plan));
+ const expanded=plans.readWorkoutPlans().find(p=>p.id===plan.id);assert.equal(expanded.programDays.length,49);let events=calendar.plannedCalendarItems();assert.equal(events.length,8);assert.equal(new Set(events.map(event=>event.assignmentId)).size,8);
+ const before=store.planningSnapshot();plans.ensureActiveProgramCalendar(plan.id,8,plans.capturePlanEditor(expanded));assert.equal(store.planningSnapshot(),before);
+ const later=events.find(event=>event.assignmentId.endsWith(':program-week-2'));assert.ok(later);calendar.saveCalendarItems(events.map(event=>event.id===later.id?{...event,time:'11:00'}:event),calendar.captureCalendarEditor());
+ events=calendar.plannedCalendarItems();const saved=events.find(event=>event.id===later.id);assert.equal(saved.time,'11:00');calendar.startCalendarWorkout(saved,calendar.captureCalendarEditor());
+ const context=plans.getActiveWorkoutSessionContext();assert.equal(context.assignmentId,later.assignmentId);assert.equal(context.planDayDate,later.date);assert.equal(context.planDayId,later.planDayId);
+ const source=events.find(event=>!event.assignmentId.includes(':program-week-'));assert.notEqual(source.assignmentId,later.assignmentId);
+});
+
+test('program calendar migration preserves originals on failed persistence and rejects malformed future days',()=>{
+ goals.saveGoalsRecord(sampleGoals());const created=plans.createWorkoutPlan({status:'active'}).plan,before=store.planningSnapshot();failure=true;
+ assert.throws(()=>plans.ensureActiveProgramCalendar(created.id,8,plans.capturePlanEditor(created)));failure=false;assert.equal(store.planningSnapshot(),before);
+ const validator=load('lib/planning/importValidation.ts').validatePlanningImport;
+ for(const programDays of [{},[{...created.days[0]}],[{...created.days[0],id:'later',date:'2099-01-01'}]])assert.ok(validator({[store.planningKeys.plans]:[{...created,settings:{programDurationWeeks:8},programDays}]}));
+});
+
+
+test('saving a configured program immediately schedules every program week',()=>{
+ goals.saveGoalsRecord(sampleGoals());const template={...launchGuardTemplate(),id:'program-workout-all-weeks',title:'Program Workout A'};
+ const saved=plans.saveWorkoutPlanConfiguration({planId:null,title:'Eight week program',goal:'Strength',weekStartDate:dates.localDate(),settings:{programDurationWeeks:8,split:'Full Body',weeklyTarget:'1 workout',primaryFocus:'Strength',secondaryFocus:'',progression:'Double Progression',phase:'Foundation',notes:''},trainingDays:[{day:'Monday',focus:'Strength',notes:''}],editor:plans.capturePlanEditor(),assignMatches:false,templates:[],profile:{},scheduledWorkouts:[{day:'Monday',time:'09:00',template}]}).plan;
+ assert.equal(saved.status,'active');assert.equal(saved.programDays.length,49);assert.equal(load('lib/planning/calendar.ts').plannedCalendarItems().filter(item=>item.planId===saved.id).length,8);
+});
+
+
+test('multiple program types save active in the same week without hiding the strength plan',()=>{
+ goals.saveGoalsRecord(sampleGoals());
+ const strength=plans.createWorkoutPlan({status:'active',title:'Existing strength'}).plan;
+ const input={planId:null,title:'Saved cardio',goal:'Strength',weekStartDate:dates.localDate(),settings:{programType:'Cardio',programDurationWeeks:2,split:'',weeklyTarget:'1 workout',primaryFocus:'Conditioning',secondaryFocus:'',progression:'Add Reps First',phase:'Foundation',notes:''},trainingDays:[{day:'Tuesday',focus:'Conditioning',notes:''}],editor:plans.capturePlanEditor(),assignMatches:false,templates:[],profile:{},scheduledWorkouts:[{day:'Tuesday',time:'10:00',template:{id:'program-workout-cardio-save',title:'Running',exercises:[{id:'walking',name:'Walking',equipment:'Bodyweight'}],createdAt:dates.localDate(),updatedAt:dates.localDate()}}]};
+ const before=store.planningSnapshot();failure=true;try{assert.throws(()=>plans.saveWorkoutPlanConfiguration(input),/Quota/);}finally{failure=false;}assert.equal(store.planningSnapshot(),before);
+ const cardio=plans.saveWorkoutPlanConfiguration(input).plan;
+ assert.equal(cardio.status,'active');
+ assert.equal(plans.readWorkoutPlans().find(p=>p.id===strength.id).status,'active');
+ assert.equal(plans.getActiveWorkoutPlanId(),strength.id);
+ assert.equal(load('lib/planning/dashboardPlanEvidence.ts').readDashboardPlanEvidence().issue,'');
+ assert.throws(()=>plans.saveWorkoutPlanConfiguration({...input,editor:plans.capturePlanEditor()}),/already exists/);
+ const inactive=plans.updateWorkoutPlan(cardio.id,{status:'draft'});
+ assert.ok(inactive);
+ plans.setActiveWorkoutPlan(cardio.id);
+ assert.equal(plans.readWorkoutPlans().find(p=>p.id===cardio.id).status,'active');
+ assert.equal(plans.readWorkoutPlans().find(p=>p.id===strength.id).status,'active');
+ assert.equal(load('lib/planning/dashboardPlanEvidence.ts').readDashboardPlanEvidence().issue,'');
 });

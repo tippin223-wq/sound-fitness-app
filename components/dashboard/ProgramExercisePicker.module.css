@@ -55,3 +55,10 @@
 .categoryArrow > svg {width:23px;height:23px;}
 .categoryColumn > .categoryArrow:disabled {visibility:hidden;pointer-events:none;}
 .categoryArrow:focus-visible {outline:2px solid currentColor;outline-offset:-2px;}
+.pencilTrigger{display:inline-grid;place-items:center;flex:0 0 26px;width:26px;height:28px;padding:3px;border:0;background:none;color:#a5f3fc;cursor:pointer;filter:drop-shadow(0 2px #020617)}
+.pencilTrigger svg{width:18px;height:18px}
+.pencilTrigger:focus-visible{outline:2px solid #a5f3fc;outline-offset:2px}
+.dialog{inset:auto;top:12px;left:50%;transform:translateX(-50%);margin:0;box-sizing:border-box}
+.dialog[open]{display:flex;flex-direction:column}
+.dialog>h2,.dialog>.search,.dialog>.note{flex:0 0 auto}
+.dialog>.layout{flex:1 1 auto;height:auto;min-height:0}

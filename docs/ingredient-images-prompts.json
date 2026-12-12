@@ -1,0 +1,491 @@
+[
+  {
+    "id": "broccoli",
+    "label": "Raw broccoli florets",
+    "subject": "raw broccoli florets, fresh green, no dressing",
+    "src": "/images/ingredients/broccoli.webp",
+    "alt": "Raw broccoli florets",
+    "credit": "AI-generated ingredient illustration for Sound Fitness",
+    "prompt": "Create one square, realistic ingredient photograph for a nutrition application. The ONLY food subject is: raw broccoli florets, fresh green, no dressing. Show a small amount of this exact ingredient, accurately matching its described raw or cooked state. Use a small plain neutral ceramic bowl when the ingredient needs containment; glass when specified. No unrelated foods, garnishes, labels, brands, text, hands or utensils. Deep slate tabletop, soft natural daylight, 45-degree overhead angle, centered subject, food entirely within the central 70 percent so it remains recognizable in a tiny square thumbnail. Accurate food colors and textures, clean uncluttered composition. One image, not a collage."
+  },
+  {
+    "id": "chickpeas",
+    "label": "Cooked chickpeas",
+    "subject": "plain cooked chickpeas, drained, no garnish or sauce",
+    "src": "/images/ingredients/chickpeas.webp",
+    "alt": "Cooked chickpeas",
+    "credit": "AI-generated ingredient illustration for Sound Fitness",
+    "prompt": "Create one square, realistic ingredient photograph for a nutrition application. The ONLY food subject is: plain cooked chickpeas, drained, no garnish or sauce. Show a small amount of this exact ingredient, accurately matching its described raw or cooked state. Use a small plain neutral ceramic bowl when the ingredient needs containment; glass when specified. No unrelated foods, garnishes, labels, brands, text, hands or utensils. Deep slate tabletop, soft natural daylight, 45-degree overhead angle, centered subject, food entirely within the central 70 percent so it remains recognizable in a tiny square thumbnail. Accurate food colors and textures, clean uncluttered composition. One image, not a collage."
+  },
+  {
+    "id": "white-beans",
+    "label": "Cooked white beans",
+    "subject": "plain cooked white cannellini beans, drained",
+    "src": "/images/ingredients/white-beans.webp",
+    "alt": "Cooked white beans",
+    "credit": "AI-generated ingredient illustration for Sound Fitness",
+    "prompt": "Create one square, realistic ingredient photograph for a nutrition application. The ONLY food subject is: plain cooked white cannellini beans, drained. Show a small amount of this exact ingredient, accurately matching its described raw or cooked state. Use a small plain neutral ceramic bowl when the ingredient needs containment; glass when specified. No unrelated foods, garnishes, labels, brands, text, hands or utensils. Deep slate tabletop, soft natural daylight, 45-degree overhead angle, centered subject, food entirely within the central 70 percent so it remains recognizable in a tiny square thumbnail. Accurate food colors and textures, clean uncluttered composition. One image, not a collage."
+  },
+  {
+    "id": "lentils",
+    "label": "Cooked lentils",
+    "subject": "plain cooked brown-green lentils, drained",
+    "src": "/images/ingredients/lentils.webp",
+    "alt": "Cooked lentils",
+    "credit": "AI-generated ingredient illustration for Sound Fitness",
+    "prompt": "Create one square, realistic ingredient photograph for a nutrition application. The ONLY food subject is: plain cooked brown-green lentils, drained. Show a small amount of this exact ingredient, accurately matching its described raw or cooked state. Use a small plain neutral ceramic bowl when the ingredient needs containment; glass when specified. No unrelated foods, garnishes, labels, brands, text, hands or utensils. Deep slate tabletop, soft natural daylight, 45-degree overhead angle, centered subject, food entirely within the central 70 percent so it remains recognizable in a tiny square thumbnail. Accurate food colors and textures, clean uncluttered composition. One image, not a collage."
+  },
+  {
+    "id": "pinto-beans",
+    "label": "Cooked pinto beans",
+    "subject": "plain cooked pinto beans, beige-brown, drained",
+    "src": "/images/ingredients/pinto-beans.webp",
+    "alt": "Cooked pinto beans",
+    "credit": "AI-generated ingredient illustration for Sound Fitness",
+    "prompt": "Create one square, realistic ingredient photograph for a nutrition application. The ONLY food subject is: plain cooked pinto beans, beige-brown, drained. Show a small amount of this exact ingredient, accurately matching its described raw or cooked state. Use a small plain neutral ceramic bowl when the ingredient needs containment; glass when specified. No unrelated foods, garnishes, labels, brands, text, hands or utensils. Deep slate tabletop, soft natural daylight, 45-degree overhead angle, centered subject, food entirely within the central 70 percent so it remains recognizable in a tiny square thumbnail. Accurate food colors and textures, clean uncluttered composition. One image, not a collage."
+  },
+  {
+    "id": "black-beans",
+    "label": "Cooked black beans",
+    "subject": "plain cooked black beans, drained",
+    "src": "/images/ingredients/black-beans.webp",
+    "alt": "Cooked black beans",
+    "credit": "AI-generated ingredient illustration for Sound Fitness",
+    "prompt": "Create one square, realistic ingredient photograph for a nutrition application. The ONLY food subject is: plain cooked black beans, drained. Show a small amount of this exact ingredient, accurately matching its described raw or cooked state. Use a small plain neutral ceramic bowl when the ingredient needs containment; glass when specified. No unrelated foods, garnishes, labels, brands, text, hands or utensils. Deep slate tabletop, soft natural daylight, 45-degree overhead angle, centered subject, food entirely within the central 70 percent so it remains recognizable in a tiny square thumbnail. Accurate food colors and textures, clean uncluttered composition. One image, not a collage."
+  },
+  {
+    "id": "tofu",
+    "label": "Firm tofu",
+    "subject": "plain uncooked firm white tofu cubes, no browning or sauce",
+    "src": "/images/ingredients/tofu.webp",
+    "alt": "Firm tofu",
+    "credit": "AI-generated ingredient illustration for Sound Fitness",
+    "prompt": "Create one square, realistic ingredient photograph for a nutrition application. The ONLY food subject is: plain uncooked firm white tofu cubes, no browning or sauce. Show a small amount of this exact ingredient, accurately matching its described raw or cooked state. Use a small plain neutral ceramic bowl when the ingredient needs containment; glass when specified. No unrelated foods, garnishes, labels, brands, text, hands or utensils. Deep slate tabletop, soft natural daylight, 45-degree overhead angle, centered subject, food entirely within the central 70 percent so it remains recognizable in a tiny square thumbnail. Accurate food colors and textures, clean uncluttered composition. One image, not a collage."
+  },
+  {
+    "id": "edamame",
+    "label": "Prepared shelled edamame",
+    "subject": "plain cooked shelled edamame beans, bright green, no pods",
+    "src": "/images/ingredients/edamame.webp",
+    "alt": "Prepared shelled edamame",
+    "credit": "AI-generated ingredient illustration for Sound Fitness",
+    "prompt": "One realistic food photograph for a meal-planning app. Dish: Steamed edamame. Depict exactly this recipe: 3/4 cup frozen shelled edamame, Water for steaming. Warm shelled edamame, simply steamed. Show only the prepared dish; no ingredient props or garnish that is not listed. No eggs, dairy, meat, bread, nuts or sesame garnish unless explicitly listed in this recipe. Neutral ceramic serving bowl or plate, soft daylight, 45-degree overhead view, dark slate tabletop, close-up landscape composition, centered food fully in frame, no text, logos, people or collage. Accurate recognizable ingredients and cooking method. This is one serving of the described recipe.",
+    "reusedFrom": "/images/meals/steamed-edamame.webp"
+  },
+  {
+    "id": "oats",
+    "label": "Dry rolled oats",
+    "subject": "dry rolled oat flakes, uncooked",
+    "src": "/images/ingredients/oats.webp",
+    "alt": "Dry rolled oats",
+    "credit": "AI-generated ingredient illustration for Sound Fitness",
+    "prompt": "Create one square, realistic ingredient photograph for a nutrition application. The ONLY food subject is: dry rolled oat flakes, uncooked. Show a small amount of this exact ingredient, accurately matching its described raw or cooked state. Use a small plain neutral ceramic bowl when the ingredient needs containment; glass when specified. No unrelated foods, garnishes, labels, brands, text, hands or utensils. Deep slate tabletop, soft natural daylight, 45-degree overhead angle, centered subject, food entirely within the central 70 percent so it remains recognizable in a tiny square thumbnail. Accurate food colors and textures, clean uncluttered composition. One image, not a collage."
+  },
+  {
+    "id": "brown-rice",
+    "label": "Cooked brown rice",
+    "subject": "plain cooked long-grain brown rice",
+    "src": "/images/ingredients/brown-rice.webp",
+    "alt": "Cooked brown rice",
+    "credit": "AI-generated ingredient illustration for Sound Fitness",
+    "prompt": "Create one square, realistic ingredient photograph for a nutrition application. The ONLY food subject is: plain cooked long-grain brown rice. Show a small amount of this exact ingredient, accurately matching its described raw or cooked state. Use a small plain neutral ceramic bowl when the ingredient needs containment; glass when specified. No unrelated foods, garnishes, labels, brands, text, hands or utensils. Deep slate tabletop, soft natural daylight, 45-degree overhead angle, centered subject, food entirely within the central 70 percent so it remains recognizable in a tiny square thumbnail. Accurate food colors and textures, clean uncluttered composition. One image, not a collage."
+  },
+  {
+    "id": "quinoa",
+    "label": "Cooked quinoa",
+    "subject": "plain cooked white quinoa grains",
+    "src": "/images/ingredients/quinoa.webp",
+    "alt": "Cooked quinoa",
+    "credit": "AI-generated ingredient illustration for Sound Fitness",
+    "prompt": "Create one square, realistic ingredient photograph for a nutrition application. The ONLY food subject is: plain cooked white quinoa grains. Show a small amount of this exact ingredient, accurately matching its described raw or cooked state. Use a small plain neutral ceramic bowl when the ingredient needs containment; glass when specified. No unrelated foods, garnishes, labels, brands, text, hands or utensils. Deep slate tabletop, soft natural daylight, 45-degree overhead angle, centered subject, food entirely within the central 70 percent so it remains recognizable in a tiny square thumbnail. Accurate food colors and textures, clean uncluttered composition. One image, not a collage."
+  },
+  {
+    "id": "rice",
+    "label": "Cooked white rice",
+    "subject": "plain cooked long-grain white rice, soft separate grains",
+    "src": "/images/ingredients/rice.webp",
+    "alt": "Cooked white rice",
+    "credit": "AI-generated ingredient illustration for Sound Fitness",
+    "prompt": "Create one square, realistic ingredient photograph for a nutrition application. The ONLY food subject is: plain cooked long-grain white rice, soft separate grains. Show a small amount of this exact ingredient, accurately matching its described raw or cooked state. Use a small plain neutral ceramic bowl when the ingredient needs containment; glass when specified. No unrelated foods, garnishes, labels, brands, text, hands or utensils. Deep slate tabletop, soft natural daylight, 45-degree overhead angle, centered subject, food entirely within the central 70 percent so it remains recognizable in a tiny square thumbnail. Accurate food colors and textures, clean uncluttered composition. One image, not a collage."
+  },
+  {
+    "id": "dry-rice",
+    "label": "Dry white rice",
+    "subject": "dry uncooked long-grain white rice, hard translucent grains",
+    "src": "/images/ingredients/dry-rice.webp",
+    "alt": "Dry white rice",
+    "credit": "AI-generated ingredient illustration for Sound Fitness",
+    "prompt": "Create one square, realistic ingredient photograph for a nutrition application. The ONLY food subject is: dry uncooked long-grain white rice, hard translucent grains. Show a small amount of this exact ingredient, accurately matching its described raw or cooked state. Use a small plain neutral ceramic bowl when the ingredient needs containment; glass when specified. No unrelated foods, garnishes, labels, brands, text, hands or utensils. Deep slate tabletop, soft natural daylight, 45-degree overhead angle, centered subject, food entirely within the central 70 percent so it remains recognizable in a tiny square thumbnail. Accurate food colors and textures, clean uncluttered composition. One image, not a collage."
+  },
+  {
+    "id": "tomato",
+    "label": "Raw tomato",
+    "subject": "fresh raw ripe red tomato, one whole tomato and a cut half",
+    "src": "/images/ingredients/tomato.webp",
+    "alt": "Raw tomato",
+    "credit": "AI-generated ingredient illustration for Sound Fitness",
+    "prompt": "Create one square, realistic ingredient photograph for a nutrition application. The ONLY food subject is: fresh raw ripe red tomato, one whole tomato and a cut half. Show a small amount of this exact ingredient, accurately matching its described raw or cooked state. Use a small plain neutral ceramic bowl when the ingredient needs containment; glass when specified. No unrelated foods, garnishes, labels, brands, text, hands or utensils. Deep slate tabletop, soft natural daylight, 45-degree overhead angle, centered subject, food entirely within the central 70 percent so it remains recognizable in a tiny square thumbnail. Accurate food colors and textures, clean uncluttered composition. One image, not a collage."
+  },
+  {
+    "id": "spinach",
+    "label": "Raw spinach",
+    "subject": "fresh raw baby spinach leaves",
+    "src": "/images/ingredients/spinach.webp",
+    "alt": "Raw spinach",
+    "credit": "AI-generated ingredient illustration for Sound Fitness",
+    "prompt": "Create one square, realistic ingredient photograph for a nutrition application. The ONLY food subject is: fresh raw baby spinach leaves. Show a small amount of this exact ingredient, accurately matching its described raw or cooked state. Use a small plain neutral ceramic bowl when the ingredient needs containment; glass when specified. No unrelated foods, garnishes, labels, brands, text, hands or utensils. Deep slate tabletop, soft natural daylight, 45-degree overhead angle, centered subject, food entirely within the central 70 percent so it remains recognizable in a tiny square thumbnail. Accurate food colors and textures, clean uncluttered composition. One image, not a collage."
+  },
+  {
+    "id": "olive-oil",
+    "label": "Olive oil",
+    "subject": "clear golden olive oil in a small clear glass pouring vessel, no olives or other props",
+    "src": "/images/ingredients/olive-oil.webp",
+    "alt": "Olive oil",
+    "credit": "AI-generated ingredient illustration for Sound Fitness",
+    "prompt": "Create one square, realistic ingredient photograph for a nutrition application. The ONLY food subject is: clear golden olive oil in a small clear glass pouring vessel, no olives or other props. Show a small amount of this exact ingredient, accurately matching its described raw or cooked state. Use a small plain neutral ceramic bowl when the ingredient needs containment; glass when specified. No unrelated foods, garnishes, labels, brands, text, hands or utensils. Deep slate tabletop, soft natural daylight, 45-degree overhead angle, centered subject, food entirely within the central 70 percent so it remains recognizable in a tiny square thumbnail. Accurate food colors and textures, clean uncluttered composition. One image, not a collage."
+  },
+  {
+    "id": "cumin",
+    "label": "Cumin",
+    "subject": "ground cumin spice, fine warm brown powder, not whole seeds",
+    "src": "/images/ingredients/cumin.webp",
+    "alt": "Cumin",
+    "credit": "AI-generated ingredient illustration for Sound Fitness",
+    "prompt": "Create one square, realistic ingredient photograph for a nutrition application. The ONLY food subject is: ground cumin spice, fine warm brown powder, not whole seeds. Show a small amount of this exact ingredient, accurately matching its described raw or cooked state. Use a small plain neutral ceramic bowl when the ingredient needs containment; glass when specified. No unrelated foods, garnishes, labels, brands, text, hands or utensils. Deep slate tabletop, soft natural daylight, 45-degree overhead angle, centered subject, food entirely within the central 70 percent so it remains recognizable in a tiny square thumbnail. Accurate food colors and textures, clean uncluttered composition. One image, not a collage."
+  },
+  {
+    "id": "lemon",
+    "label": "Lemon juice",
+    "subject": "freshly squeezed pale yellow lemon juice in a small clear glass dish, no garnish",
+    "src": "/images/ingredients/lemon.webp",
+    "alt": "Lemon juice",
+    "credit": "AI-generated ingredient illustration for Sound Fitness",
+    "prompt": "Create one square, realistic ingredient photograph for a nutrition application. The ONLY food subject is: freshly squeezed pale yellow lemon juice in a small clear glass dish, no garnish. Show a small amount of this exact ingredient, accurately matching its described raw or cooked state. Use a small plain neutral ceramic bowl when the ingredient needs containment; glass when specified. No unrelated foods, garnishes, labels, brands, text, hands or utensils. Deep slate tabletop, soft natural daylight, 45-degree overhead angle, centered subject, food entirely within the central 70 percent so it remains recognizable in a tiny square thumbnail. Accurate food colors and textures, clean uncluttered composition. One image, not a collage."
+  },
+  {
+    "id": "cinnamon",
+    "label": "Ground cinnamon",
+    "subject": "ground cinnamon spice, fine brown powder, no cinnamon sticks",
+    "src": "/images/ingredients/cinnamon.webp",
+    "alt": "Ground cinnamon",
+    "credit": "AI-generated ingredient illustration for Sound Fitness",
+    "prompt": "Create one square, realistic ingredient photograph for a nutrition application. The ONLY food subject is: ground cinnamon spice, fine brown powder, no cinnamon sticks. Show a small amount of this exact ingredient, accurately matching its described raw or cooked state. Use a small plain neutral ceramic bowl when the ingredient needs containment; glass when specified. No unrelated foods, garnishes, labels, brands, text, hands or utensils. Deep slate tabletop, soft natural daylight, 45-degree overhead angle, centered subject, food entirely within the central 70 percent so it remains recognizable in a tiny square thumbnail. Accurate food colors and textures, clean uncluttered composition. One image, not a collage."
+  },
+  {
+    "id": "parsley",
+    "label": "Fresh parsley",
+    "subject": "fresh flat-leaf parsley leaves, serrated pointed leaflets, not cilantro",
+    "src": "/images/ingredients/parsley.webp",
+    "alt": "Fresh parsley",
+    "credit": "AI-generated ingredient illustration for Sound Fitness",
+    "prompt": "Create one square, realistic ingredient photograph for a nutrition application. The ONLY food subject is: fresh flat-leaf parsley leaves, serrated pointed leaflets, not cilantro. Show a small amount of this exact ingredient, accurately matching its described raw or cooked state. Use a small plain neutral ceramic bowl when the ingredient needs containment; glass when specified. No unrelated foods, garnishes, labels, brands, text, hands or utensils. Deep slate tabletop, soft natural daylight, 45-degree overhead angle, centered subject, food entirely within the central 70 percent so it remains recognizable in a tiny square thumbnail. Accurate food colors and textures, clean uncluttered composition. One image, not a collage."
+  },
+  {
+    "id": "cucumber",
+    "label": "Cucumber",
+    "subject": "raw cucumber, dark green peel, sliced rounds",
+    "src": "/images/ingredients/cucumber.webp",
+    "alt": "Cucumber",
+    "credit": "AI-generated ingredient illustration for Sound Fitness",
+    "prompt": "Create one square, realistic ingredient photograph for a nutrition application. The ONLY food subject is: raw cucumber, dark green peel, sliced rounds. Show a small amount of this exact ingredient, accurately matching its described raw or cooked state. Use a small plain neutral ceramic bowl when the ingredient needs containment; glass when specified. No unrelated foods, garnishes, labels, brands, text, hands or utensils. Deep slate tabletop, soft natural daylight, 45-degree overhead angle, centered subject, food entirely within the central 70 percent so it remains recognizable in a tiny square thumbnail. Accurate food colors and textures, clean uncluttered composition. One image, not a collage."
+  },
+  {
+    "id": "zucchini",
+    "label": "Zucchini",
+    "subject": "raw green zucchini with pale cream flesh, sliced rounds",
+    "src": "/images/ingredients/zucchini.webp",
+    "alt": "Zucchini",
+    "credit": "AI-generated ingredient illustration for Sound Fitness",
+    "prompt": "Create one square, realistic ingredient photograph for a nutrition application. The ONLY food subject is: raw green zucchini with pale cream flesh, sliced rounds. Show a small amount of this exact ingredient, accurately matching its described raw or cooked state. Use a small plain neutral ceramic bowl when the ingredient needs containment; glass when specified. No unrelated foods, garnishes, labels, brands, text, hands or utensils. Deep slate tabletop, soft natural daylight, 45-degree overhead angle, centered subject, food entirely within the central 70 percent so it remains recognizable in a tiny square thumbnail. Accurate food colors and textures, clean uncluttered composition. One image, not a collage."
+  },
+  {
+    "id": "pepper",
+    "label": "Red bell pepper",
+    "subject": "raw red bell pepper, halved and sliced, seeds removed",
+    "src": "/images/ingredients/pepper.webp",
+    "alt": "Red bell pepper",
+    "credit": "AI-generated ingredient illustration for Sound Fitness",
+    "prompt": "Create one square, realistic ingredient photograph for a nutrition application. The ONLY food subject is: raw red bell pepper, halved and sliced, seeds removed. Show a small amount of this exact ingredient, accurately matching its described raw or cooked state. Use a small plain neutral ceramic bowl when the ingredient needs containment; glass when specified. No unrelated foods, garnishes, labels, brands, text, hands or utensils. Deep slate tabletop, soft natural daylight, 45-degree overhead angle, centered subject, food entirely within the central 70 percent so it remains recognizable in a tiny square thumbnail. Accurate food colors and textures, clean uncluttered composition. One image, not a collage."
+  },
+  {
+    "id": "carrot",
+    "label": "Carrot",
+    "subject": "raw orange carrot, sliced rounds",
+    "src": "/images/ingredients/carrot.webp",
+    "alt": "Carrot",
+    "credit": "AI-generated ingredient illustration for Sound Fitness",
+    "prompt": "Create one square, realistic ingredient photograph for a nutrition application. The ONLY food subject is: raw orange carrot, sliced rounds. Show a small amount of this exact ingredient, accurately matching its described raw or cooked state. Use a small plain neutral ceramic bowl when the ingredient needs containment; glass when specified. No unrelated foods, garnishes, labels, brands, text, hands or utensils. Deep slate tabletop, soft natural daylight, 45-degree overhead angle, centered subject, food entirely within the central 70 percent so it remains recognizable in a tiny square thumbnail. Accurate food colors and textures, clean uncluttered composition. One image, not a collage."
+  },
+  {
+    "id": "oregano",
+    "label": "Dried oregano",
+    "subject": "dried oregano leaf flakes, olive green and brown, not powdered spice",
+    "src": "/images/ingredients/oregano.webp",
+    "alt": "Dried oregano",
+    "credit": "AI-generated ingredient illustration for Sound Fitness",
+    "prompt": "Create one square, realistic ingredient photograph for a nutrition application. The ONLY food subject is: dried oregano leaf flakes, olive green and brown, not powdered spice. Show a small amount of this exact ingredient, accurately matching its described raw or cooked state. Use a small plain neutral ceramic bowl when the ingredient needs containment; glass when specified. No unrelated foods, garnishes, labels, brands, text, hands or utensils. Deep slate tabletop, soft natural daylight, 45-degree overhead angle, centered subject, food entirely within the central 70 percent so it remains recognizable in a tiny square thumbnail. Accurate food colors and textures, clean uncluttered composition. One image, not a collage."
+  },
+  {
+    "id": "potato",
+    "label": "Potato",
+    "subject": "raw potato with light brown skin, cut into cubes showing pale flesh",
+    "src": "/images/ingredients/potato.webp",
+    "alt": "Potato",
+    "credit": "AI-generated ingredient illustration for Sound Fitness",
+    "prompt": "Create one square, realistic ingredient photograph for a nutrition application. The ONLY food subject is: raw potato with light brown skin, cut into cubes showing pale flesh. Show a small amount of this exact ingredient, accurately matching its described raw or cooked state. Use a small plain neutral ceramic bowl when the ingredient needs containment; glass when specified. No unrelated foods, garnishes, labels, brands, text, hands or utensils. Deep slate tabletop, soft natural daylight, 45-degree overhead angle, centered subject, food entirely within the central 70 percent so it remains recognizable in a tiny square thumbnail. Accurate food colors and textures, clean uncluttered composition. One image, not a collage."
+  },
+  {
+    "id": "crushed-tomato",
+    "label": "Canned crushed tomatoes",
+    "subject": "canned crushed tomatoes, red pulpy sauce with small tomato pieces, no garnish",
+    "src": "/images/ingredients/crushed-tomato.webp",
+    "alt": "Canned crushed tomatoes",
+    "credit": "AI-generated ingredient illustration for Sound Fitness",
+    "prompt": "Create one square, realistic ingredient photograph for a nutrition application. The ONLY food subject is: canned crushed tomatoes, red pulpy sauce with small tomato pieces, no garnish. Show a small amount of this exact ingredient, accurately matching its described raw or cooked state. Use a small plain neutral ceramic bowl when the ingredient needs containment; glass when specified. No unrelated foods, garnishes, labels, brands, text, hands or utensils. Deep slate tabletop, soft natural daylight, 45-degree overhead angle, centered subject, food entirely within the central 70 percent so it remains recognizable in a tiny square thumbnail. Accurate food colors and textures, clean uncluttered composition. One image, not a collage."
+  },
+  {
+    "id": "onion",
+    "label": "Onion",
+    "subject": "raw yellow onion, peeled and finely diced",
+    "src": "/images/ingredients/onion.webp",
+    "alt": "Onion",
+    "credit": "AI-generated ingredient illustration for Sound Fitness",
+    "prompt": "Create one square, realistic ingredient photograph for a nutrition application. The ONLY food subject is: raw yellow onion, peeled and finely diced. Show a small amount of this exact ingredient, accurately matching its described raw or cooked state. Use a small plain neutral ceramic bowl when the ingredient needs containment; glass when specified. No unrelated foods, garnishes, labels, brands, text, hands or utensils. Deep slate tabletop, soft natural daylight, 45-degree overhead angle, centered subject, food entirely within the central 70 percent so it remains recognizable in a tiny square thumbnail. Accurate food colors and textures, clean uncluttered composition. One image, not a collage."
+  },
+  {
+    "id": "rosemary",
+    "label": "Fresh rosemary",
+    "subject": "fresh rosemary sprigs, narrow needle-shaped green leaves",
+    "src": "/images/ingredients/rosemary.webp",
+    "alt": "Fresh rosemary",
+    "credit": "AI-generated ingredient illustration for Sound Fitness",
+    "prompt": "Create one square, realistic ingredient photograph for a nutrition application. The ONLY food subject is: fresh rosemary sprigs, narrow needle-shaped green leaves. Show a small amount of this exact ingredient, accurately matching its described raw or cooked state. Use a small plain neutral ceramic bowl when the ingredient needs containment; glass when specified. No unrelated foods, garnishes, labels, brands, text, hands or utensils. Deep slate tabletop, soft natural daylight, 45-degree overhead angle, centered subject, food entirely within the central 70 percent so it remains recognizable in a tiny square thumbnail. Accurate food colors and textures, clean uncluttered composition. One image, not a collage."
+  },
+  {
+    "id": "apple",
+    "label": "Apple with skin",
+    "subject": "raw red-skinned apple, sliced with skin on",
+    "src": "/images/ingredients/apple.webp",
+    "alt": "Apple with skin",
+    "credit": "AI-generated ingredient illustration for Sound Fitness",
+    "prompt": "Create one square, realistic ingredient photograph for a nutrition application. The ONLY food subject is: raw red-skinned apple, sliced with skin on. Show a small amount of this exact ingredient, accurately matching its described raw or cooked state. Use a small plain neutral ceramic bowl when the ingredient needs containment; glass when specified. No unrelated foods, garnishes, labels, brands, text, hands or utensils. Deep slate tabletop, soft natural daylight, 45-degree overhead angle, centered subject, food entirely within the central 70 percent so it remains recognizable in a tiny square thumbnail. Accurate food colors and textures, clean uncluttered composition. One image, not a collage."
+  },
+  {
+    "id": "orange",
+    "label": "Orange",
+    "subject": "peeled orange segments",
+    "src": "/images/ingredients/orange.webp",
+    "alt": "Orange",
+    "credit": "AI-generated ingredient illustration for Sound Fitness",
+    "prompt": "Create one square, realistic ingredient photograph for a nutrition application. The ONLY food subject is: peeled orange segments. Show a small amount of this exact ingredient, accurately matching its described raw or cooked state. Use a small plain neutral ceramic bowl when the ingredient needs containment; glass when specified. No unrelated foods, garnishes, labels, brands, text, hands or utensils. Deep slate tabletop, soft natural daylight, 45-degree overhead angle, centered subject, food entirely within the central 70 percent so it remains recognizable in a tiny square thumbnail. Accurate food colors and textures, clean uncluttered composition. One image, not a collage."
+  },
+  {
+    "id": "grapes",
+    "label": "Grapes",
+    "subject": "fresh seedless red and green grapes, no other fruit",
+    "src": "/images/ingredients/grapes.webp",
+    "alt": "Grapes",
+    "credit": "AI-generated ingredient illustration for Sound Fitness",
+    "prompt": "Create one square, realistic ingredient photograph for a nutrition application. The ONLY food subject is: fresh seedless red and green grapes, no other fruit. Show a small amount of this exact ingredient, accurately matching its described raw or cooked state. Use a small plain neutral ceramic bowl when the ingredient needs containment; glass when specified. No unrelated foods, garnishes, labels, brands, text, hands or utensils. Deep slate tabletop, soft natural daylight, 45-degree overhead angle, centered subject, food entirely within the central 70 percent so it remains recognizable in a tiny square thumbnail. Accurate food colors and textures, clean uncluttered composition. One image, not a collage."
+  },
+  {
+    "id": "mushroom",
+    "label": "White mushrooms",
+    "subject": "raw white button mushrooms, sliced",
+    "src": "/images/ingredients/mushroom.webp",
+    "alt": "White mushrooms",
+    "credit": "AI-generated ingredient illustration for Sound Fitness",
+    "prompt": "Create one square, realistic ingredient photograph for a nutrition application. The ONLY food subject is: raw white button mushrooms, sliced. Show a small amount of this exact ingredient, accurately matching its described raw or cooked state. Use a small plain neutral ceramic bowl when the ingredient needs containment; glass when specified. No unrelated foods, garnishes, labels, brands, text, hands or utensils. Deep slate tabletop, soft natural daylight, 45-degree overhead angle, centered subject, food entirely within the central 70 percent so it remains recognizable in a tiny square thumbnail. Accurate food colors and textures, clean uncluttered composition. One image, not a collage."
+  },
+  {
+    "id": "ginger",
+    "label": "Ginger root",
+    "subject": "fresh ginger root with a cut section showing pale yellow flesh",
+    "src": "/images/ingredients/ginger.webp",
+    "alt": "Ginger root",
+    "credit": "AI-generated ingredient illustration for Sound Fitness",
+    "prompt": "Create one square, realistic ingredient photograph for a nutrition application. The ONLY food subject is: fresh ginger root with a cut section showing pale yellow flesh. Show a small amount of this exact ingredient, accurately matching its described raw or cooked state. Use a small plain neutral ceramic bowl when the ingredient needs containment; glass when specified. No unrelated foods, garnishes, labels, brands, text, hands or utensils. Deep slate tabletop, soft natural daylight, 45-degree overhead angle, centered subject, food entirely within the central 70 percent so it remains recognizable in a tiny square thumbnail. Accurate food colors and textures, clean uncluttered composition. One image, not a collage."
+  },
+  {
+    "id": "scallion",
+    "label": "Scallion",
+    "subject": "raw fresh scallions, thinly sliced white and green parts",
+    "src": "/images/ingredients/scallion.webp",
+    "alt": "Scallion",
+    "credit": "AI-generated ingredient illustration for Sound Fitness",
+    "prompt": "Create one square, realistic ingredient photograph for a nutrition application. The ONLY food subject is: raw fresh scallions, thinly sliced white and green parts. Show a small amount of this exact ingredient, accurately matching its described raw or cooked state. Use a small plain neutral ceramic bowl when the ingredient needs containment; glass when specified. No unrelated foods, garnishes, labels, brands, text, hands or utensils. Deep slate tabletop, soft natural daylight, 45-degree overhead angle, centered subject, food entirely within the central 70 percent so it remains recognizable in a tiny square thumbnail. Accurate food colors and textures, clean uncluttered composition. One image, not a collage."
+  },
+  {
+    "id": "lime",
+    "label": "Lime juice",
+    "subject": "freshly squeezed pale green lime juice in a small clear glass dish, no garnish",
+    "src": "/images/ingredients/lime.webp",
+    "alt": "Lime juice",
+    "credit": "AI-generated ingredient illustration for Sound Fitness",
+    "prompt": "Create one square, realistic ingredient photograph for a nutrition application. The ONLY food subject is: freshly squeezed pale green lime juice in a small clear glass dish, no garnish. Show a small amount of this exact ingredient, accurately matching its described raw or cooked state. Use a small plain neutral ceramic bowl when the ingredient needs containment; glass when specified. No unrelated foods, garnishes, labels, brands, text, hands or utensils. Deep slate tabletop, soft natural daylight, 45-degree overhead angle, centered subject, food entirely within the central 70 percent so it remains recognizable in a tiny square thumbnail. Accurate food colors and textures, clean uncluttered composition. One image, not a collage."
+  },
+  {
+    "id": "garlic",
+    "label": "Garlic",
+    "subject": "raw peeled garlic cloves with one minced clove",
+    "src": "/images/ingredients/garlic.webp",
+    "alt": "Garlic",
+    "credit": "AI-generated ingredient illustration for Sound Fitness",
+    "prompt": "Create one square, realistic ingredient photograph for a nutrition application. The ONLY food subject is: raw peeled garlic cloves with one minced clove. Show a small amount of this exact ingredient, accurately matching its described raw or cooked state. Use a small plain neutral ceramic bowl when the ingredient needs containment; glass when specified. No unrelated foods, garnishes, labels, brands, text, hands or utensils. Deep slate tabletop, soft natural daylight, 45-degree overhead angle, centered subject, food entirely within the central 70 percent so it remains recognizable in a tiny square thumbnail. Accurate food colors and textures, clean uncluttered composition. One image, not a collage."
+  },
+  {
+    "id": "cabbage",
+    "label": "Cabbage",
+    "subject": "raw finely shredded pale green cabbage",
+    "src": "/images/ingredients/cabbage.webp",
+    "alt": "Cabbage",
+    "credit": "AI-generated ingredient illustration for Sound Fitness",
+    "prompt": "Create one square, realistic ingredient photograph for a nutrition application. The ONLY food subject is: raw finely shredded pale green cabbage. Show a small amount of this exact ingredient, accurately matching its described raw or cooked state. Use a small plain neutral ceramic bowl when the ingredient needs containment; glass when specified. No unrelated foods, garnishes, labels, brands, text, hands or utensils. Deep slate tabletop, soft natural daylight, 45-degree overhead angle, centered subject, food entirely within the central 70 percent so it remains recognizable in a tiny square thumbnail. Accurate food colors and textures, clean uncluttered composition. One image, not a collage."
+  },
+  {
+    "id": "banana",
+    "label": "Banana",
+    "subject": "fresh peeled banana slices",
+    "src": "/images/ingredients/banana.webp",
+    "alt": "Banana",
+    "credit": "AI-generated ingredient illustration for Sound Fitness",
+    "prompt": "Create one square, realistic ingredient photograph for a nutrition application. The ONLY food subject is: fresh peeled banana slices. Show a small amount of this exact ingredient, accurately matching its described raw or cooked state. Use a small plain neutral ceramic bowl when the ingredient needs containment; glass when specified. No unrelated foods, garnishes, labels, brands, text, hands or utensils. Deep slate tabletop, soft natural daylight, 45-degree overhead angle, centered subject, food entirely within the central 70 percent so it remains recognizable in a tiny square thumbnail. Accurate food colors and textures, clean uncluttered composition. One image, not a collage."
+  },
+  {
+    "id": "corn",
+    "label": "Cooked corn",
+    "subject": "plain cooked sweet yellow corn kernels, no butter or garnish",
+    "src": "/images/ingredients/corn.webp",
+    "alt": "Cooked corn",
+    "credit": "AI-generated ingredient illustration for Sound Fitness",
+    "prompt": "Create one square, realistic ingredient photograph for a nutrition application. The ONLY food subject is: plain cooked sweet yellow corn kernels, no butter or garnish. Show a small amount of this exact ingredient, accurately matching its described raw or cooked state. Use a small plain neutral ceramic bowl when the ingredient needs containment; glass when specified. No unrelated foods, garnishes, labels, brands, text, hands or utensils. Deep slate tabletop, soft natural daylight, 45-degree overhead angle, centered subject, food entirely within the central 70 percent so it remains recognizable in a tiny square thumbnail. Accurate food colors and textures, clean uncluttered composition. One image, not a collage."
+  },
+  {
+    "id": "sweet-potato",
+    "label": "Sweet potato",
+    "subject": "raw orange-flesh sweet potato, cut into cubes",
+    "src": "/images/ingredients/sweet-potato.webp",
+    "alt": "Sweet potato",
+    "credit": "AI-generated ingredient illustration for Sound Fitness",
+    "prompt": "Create one square, realistic ingredient photograph for a nutrition application. The ONLY food subject is: raw orange-flesh sweet potato, cut into cubes. Show a small amount of this exact ingredient, accurately matching its described raw or cooked state. Use a small plain neutral ceramic bowl when the ingredient needs containment; glass when specified. No unrelated foods, garnishes, labels, brands, text, hands or utensils. Deep slate tabletop, soft natural daylight, 45-degree overhead angle, centered subject, food entirely within the central 70 percent so it remains recognizable in a tiny square thumbnail. Accurate food colors and textures, clean uncluttered composition. One image, not a collage."
+  },
+  {
+    "id": "paprika",
+    "label": "Paprika",
+    "subject": "ground red paprika spice, fine brick-red powder",
+    "src": "/images/ingredients/paprika.webp",
+    "alt": "Paprika",
+    "credit": "AI-generated ingredient illustration for Sound Fitness",
+    "prompt": "Create one square, realistic ingredient photograph for a nutrition application. The ONLY food subject is: ground red paprika spice, fine brick-red powder. Show a small amount of this exact ingredient, accurately matching its described raw or cooked state. Use a small plain neutral ceramic bowl when the ingredient needs containment; glass when specified. No unrelated foods, garnishes, labels, brands, text, hands or utensils. Deep slate tabletop, soft natural daylight, 45-degree overhead angle, centered subject, food entirely within the central 70 percent so it remains recognizable in a tiny square thumbnail. Accurate food colors and textures, clean uncluttered composition. One image, not a collage."
+  },
+  {
+    "id": "cilantro",
+    "label": "Cilantro",
+    "subject": "fresh cilantro leaves with rounded scalloped edges, not flat-leaf parsley",
+    "src": "/images/ingredients/cilantro.webp",
+    "alt": "Cilantro",
+    "credit": "AI-generated ingredient illustration for Sound Fitness",
+    "prompt": "Create one square, realistic ingredient photograph for a nutrition application. The ONLY food subject is: fresh cilantro leaves with rounded scalloped edges, not flat-leaf parsley. Show a small amount of this exact ingredient, accurately matching its described raw or cooked state. Use a small plain neutral ceramic bowl when the ingredient needs containment; glass when specified. No unrelated foods, garnishes, labels, brands, text, hands or utensils. Deep slate tabletop, soft natural daylight, 45-degree overhead angle, centered subject, food entirely within the central 70 percent so it remains recognizable in a tiny square thumbnail. Accurate food colors and textures, clean uncluttered composition. One image, not a collage."
+  },
+  {
+    "id": "water",
+    "label": "Water",
+    "subject": "clear drinking water in a short transparent glass, no ice or lemon",
+    "src": "/images/ingredients/water.webp",
+    "alt": "Water",
+    "credit": "AI-generated ingredient illustration for Sound Fitness",
+    "prompt": "Create one square, realistic ingredient photograph for a nutrition application. The ONLY food subject is: clear drinking water in a short transparent glass, no ice or lemon. Show a small amount of this exact ingredient, accurately matching its described raw or cooked state. Use a small plain neutral ceramic bowl when the ingredient needs containment; glass when specified. No unrelated foods, garnishes, labels, brands, text, hands or utensils. Deep slate tabletop, soft natural daylight, 45-degree overhead angle, centered subject, food entirely within the central 70 percent so it remains recognizable in a tiny square thumbnail. Accurate food colors and textures, clean uncluttered composition. One image, not a collage."
+  },
+  {
+    "id": "tamari",
+    "label": "Tamari",
+    "subject": "dark brown tamari soy sauce in a shallow clear glass dish, no garnish",
+    "src": "/images/ingredients/tamari.webp",
+    "alt": "Tamari",
+    "credit": "AI-generated ingredient illustration for Sound Fitness",
+    "prompt": "Create one square, realistic ingredient photograph for a nutrition application. The ONLY food subject is: dark brown tamari soy sauce in a shallow clear glass dish, no garnish. Show a small amount of this exact ingredient, accurately matching its described raw or cooked state. Use a small plain neutral ceramic bowl when the ingredient needs containment; glass when specified. No unrelated foods, garnishes, labels, brands, text, hands or utensils. Deep slate tabletop, soft natural daylight, 45-degree overhead angle, centered subject, food entirely within the central 70 percent so it remains recognizable in a tiny square thumbnail. Accurate food colors and textures, clean uncluttered composition. One image, not a collage."
+  },
+  {
+    "id": "hummus",
+    "label": "Commercial hummus reference",
+    "subject": "plain smooth pale beige hummus in a small bowl, no extra oil swirl or paprika garnish",
+    "src": "/images/ingredients/hummus.webp",
+    "alt": "Commercial hummus reference",
+    "credit": "AI-generated ingredient illustration for Sound Fitness",
+    "prompt": "Create one square, realistic ingredient photograph for a nutrition application. The ONLY food subject is: plain smooth pale beige hummus in a small bowl, no extra oil swirl or paprika garnish. Show a small amount of this exact ingredient, accurately matching its described raw or cooked state. Use a small plain neutral ceramic bowl when the ingredient needs containment; glass when specified. No unrelated foods, garnishes, labels, brands, text, hands or utensils. Deep slate tabletop, soft natural daylight, 45-degree overhead angle, centered subject, food entirely within the central 70 percent so it remains recognizable in a tiny square thumbnail. Accurate food colors and textures, clean uncluttered composition. One image, not a collage."
+  },
+  {
+    "id": "stock",
+    "label": "Vegetable broth reference",
+    "subject": "clear golden vegetable broth in a simple glass bowl, no vegetables floating in it",
+    "src": "/images/ingredients/stock.webp",
+    "alt": "Vegetable broth reference",
+    "credit": "AI-generated ingredient illustration for Sound Fitness",
+    "prompt": "Create one square, realistic ingredient photograph for a nutrition application. The ONLY food subject is: clear golden vegetable broth in a simple glass bowl, no vegetables floating in it. Show a small amount of this exact ingredient, accurately matching its described raw or cooked state. Use a small plain neutral ceramic bowl when the ingredient needs containment; glass when specified. No unrelated foods, garnishes, labels, brands, text, hands or utensils. Deep slate tabletop, soft natural daylight, 45-degree overhead angle, centered subject, food entirely within the central 70 percent so it remains recognizable in a tiny square thumbnail. Accurate food colors and textures, clean uncluttered composition. One image, not a collage."
+  },
+  {
+    "id": "soy-yogurt",
+    "label": "Plain soy yogurt (SILK reference)",
+    "subject": "plain unsweetened white soy yogurt in a simple bowl, no fruit or garnish",
+    "src": "/images/ingredients/soy-yogurt.webp",
+    "alt": "Plain soy yogurt (SILK reference)",
+    "credit": "AI-generated ingredient illustration for Sound Fitness",
+    "prompt": "One realistic food photograph for a meal-planning app. Dish: Plain soy yogurt from a checked supplier. Depict exactly this recipe: 3/4 cup plain unsweetened soy yogurt verified for your dietary requirements. A small bowl of plain, unsweetened soy yogurt. Show only the prepared dish; no ingredient props or garnish that is not listed. No eggs, dairy, meat, bread, nuts or sesame garnish unless explicitly listed in this recipe. Neutral ceramic serving bowl or plate, soft daylight, 45-degree overhead view, dark slate tabletop, close-up landscape composition, centered food fully in frame, no text, logos, people or collage. Accurate recognizable ingredients and cooking method. This is one serving of the described recipe.",
+    "reusedFrom": "/images/meals/plain-soy-yogurt-from-a-checked-supplier.webp"
+  },
+  {
+    "id": "strawberry",
+    "label": "Strawberries",
+    "subject": "fresh ripe red strawberries, one cut half, green leafy caps",
+    "src": "/images/ingredients/strawberry.webp",
+    "alt": "Strawberries",
+    "credit": "AI-generated ingredient illustration for Sound Fitness",
+    "prompt": "Create one square, realistic ingredient photograph for a nutrition application. The ONLY food subject is: fresh ripe red strawberries, one cut half, green leafy caps. Show a small amount of this exact ingredient, accurately matching its described raw or cooked state. Use a small plain neutral ceramic bowl when the ingredient needs containment; glass when specified. No unrelated foods, garnishes, labels, brands, text, hands or utensils. Deep slate tabletop, soft natural daylight, 45-degree overhead angle, centered subject, food entirely within the central 70 percent so it remains recognizable in a tiny square thumbnail. Accurate food colors and textures, clean uncluttered composition. One image, not a collage."
+  },
+  {
+    "id": "blueberry",
+    "label": "Blueberries",
+    "subject": "fresh blueberries, blue-purple skins with natural bloom",
+    "src": "/images/ingredients/blueberry.webp",
+    "alt": "Blueberries",
+    "credit": "AI-generated ingredient illustration for Sound Fitness",
+    "prompt": "Create one square, realistic ingredient photograph for a nutrition application. The ONLY food subject is: fresh blueberries, blue-purple skins with natural bloom. Show a small amount of this exact ingredient, accurately matching its described raw or cooked state. Use a small plain neutral ceramic bowl when the ingredient needs containment; glass when specified. No unrelated foods, garnishes, labels, brands, text, hands or utensils. Deep slate tabletop, soft natural daylight, 45-degree overhead angle, centered subject, food entirely within the central 70 percent so it remains recognizable in a tiny square thumbnail. Accurate food colors and textures, clean uncluttered composition. One image, not a collage."
+  },
+  {
+    "id": "raspberry",
+    "label": "Raspberries",
+    "subject": "fresh red raspberries, distinct hollow aggregate berries",
+    "src": "/images/ingredients/raspberry.webp",
+    "alt": "Raspberries",
+    "credit": "AI-generated ingredient illustration for Sound Fitness",
+    "prompt": "Create one square, realistic ingredient photograph for a nutrition application. The ONLY food subject is: fresh red raspberries, distinct hollow aggregate berries. Show a small amount of this exact ingredient, accurately matching its described raw or cooked state. Use a small plain neutral ceramic bowl when the ingredient needs containment; glass when specified. No unrelated foods, garnishes, labels, brands, text, hands or utensils. Deep slate tabletop, soft natural daylight, 45-degree overhead angle, centered subject, food entirely within the central 70 percent so it remains recognizable in a tiny square thumbnail. Accurate food colors and textures, clean uncluttered composition. One image, not a collage."
+  },
+  {
+    "id": "blackberry",
+    "label": "Blackberries",
+    "subject": "fresh ripe blackberries, dark purple-black aggregate berries",
+    "src": "/images/ingredients/blackberry.webp",
+    "alt": "Blackberries",
+    "credit": "AI-generated ingredient illustration for Sound Fitness",
+    "prompt": "Create one square, realistic ingredient photograph for a nutrition application. The ONLY food subject is: fresh ripe blackberries, dark purple-black aggregate berries. Show a small amount of this exact ingredient, accurately matching its described raw or cooked state. Use a small plain neutral ceramic bowl when the ingredient needs containment; glass when specified. No unrelated foods, garnishes, labels, brands, text, hands or utensils. Deep slate tabletop, soft natural daylight, 45-degree overhead angle, centered subject, food entirely within the central 70 percent so it remains recognizable in a tiny square thumbnail. Accurate food colors and textures, clean uncluttered composition. One image, not a collage."
+  },
+  {
+    "id": "mixed-fruit",
+    "label": "Mixed apple, orange and grapes",
+    "subject": "equal edible-weight mix of chopped red-skinned apple, orange segments and red and green grapes, no other fruit",
+    "src": "/images/ingredients/mixed-fruit.webp",
+    "alt": "Mixed apple, orange and grapes",
+    "credit": "AI-generated ingredient illustration for Sound Fitness",
+    "prompt": "One realistic food photograph for a meal-planning app. Dish: Fresh fruit. Depict exactly this recipe: 1 cup mixed apple, orange and grapes. A simple bowl of fresh seasonal fruit. Show only the prepared dish; no ingredient props or garnish that is not listed. No eggs, dairy, meat, bread, nuts or sesame garnish unless explicitly listed in this recipe. Neutral ceramic serving bowl or plate, soft daylight, 45-degree overhead view, dark slate tabletop, close-up landscape composition, centered food fully in frame, no text, logos, people or collage. Accurate recognizable ingredients and cooking method. This is one serving of the described recipe.",
+    "reusedFrom": "/images/meals/fresh-fruit.webp"
+  },
+  {
+    "id": "mixed-berries",
+    "label": "Mixed strawberries, blueberries, raspberries and blackberries",
+    "subject": "equal edible-weight mix of strawberries, blueberries, raspberries and blackberries, no other fruit",
+    "src": "/images/ingredients/mixed-berries.webp",
+    "alt": "Mixed strawberries, blueberries, raspberries and blackberries",
+    "credit": "AI-generated ingredient illustration for Sound Fitness",
+    "prompt": "Create one square, realistic ingredient photograph for a nutrition application. The ONLY food subject is: equal edible-weight mix of strawberries, blueberries, raspberries and blackberries, no other fruit. Show a small amount of this exact ingredient, accurately matching its described raw or cooked state. Use a small plain neutral ceramic bowl when the ingredient needs containment; glass when specified. No unrelated foods, garnishes, labels, brands, text, hands or utensils. Deep slate tabletop, soft natural daylight, 45-degree overhead angle, centered subject, food entirely within the central 70 percent so it remains recognizable in a tiny square thumbnail. Accurate food colors and textures, clean uncluttered composition. One image, not a collage."
+  }
+]

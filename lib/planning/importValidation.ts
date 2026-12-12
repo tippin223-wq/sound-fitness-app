@@ -1,3 +1,4 @@
+import {workoutPlanType} from "../programs/planType";
 import {validSessionExercises} from "../programs/sessionExercises";
 import { validExerciseSemanticMetadata } from "./exerciseSemanticMetadata";
 import { validWorkoutTargets } from "./workoutTargets";
@@ -32,6 +33,19 @@ function consistentPlanCalendar(plan: Record<string, unknown>, days: Record<stri
       && (item.setsPerExercise == null || Number.isInteger(item.setsPerExercise) && Number(item.setsPerExercise) >= 1 && Number(item.setsPerExercise) <= 20)
       && (item.templateExerciseCount == null || Number.isSafeInteger(item.templateExerciseCount) && Number(item.templateExerciseCount) >= 0 && Number(item.templateExerciseCount) <= 2147483647));
   });
+}
+
+function consistentProgramCalendar(plan:Record<string,unknown>){
+ if(plan.programDays===undefined)return true;
+ if(!objects(plan.programDays)||plan.programDays.length>357)return false;
+ if(!plan.programDays.length)return true;
+ const settings=plan.settings;if(!record(settings)||!Number.isInteger(settings.programDurationWeeks)||Number(settings.programDurationWeeks)<2||Number(settings.programDurationWeeks)>52)return false;
+ const first=new Date(`${plan.weekStartDate}T12:00:00`);first.setDate(first.getDate()+7);const last=new Date(`${plan.weekStartDate}T12:00:00`);last.setDate(last.getDate()+Number(settings.programDurationWeeks)*7-1);
+ return uniqueIds(plan.programDays)&&new Set(plan.programDays.map(day=>day.date)).size===plan.programDays.length&&plan.programDays.every(day=>{
+  if(!text(day.id)||typeof day.date!=='string'||!validDateOnly(day.date)||day.date<localDate(first)||day.date>localDate(last)||!optionalText(day,['title','focus','notes'])||!objects(day.assignments)||!uniqueIds(day.assignments)||!day.assignments.every(item=>text(item.id)&&text(item.templateTitle)&&optionalText(item,['templateId','templateContentVersion','focus','notes','time'])))return false;
+  const monday=new Date(`${day.date}T12:00:00`);monday.setDate(monday.getDate()-(monday.getDay()+6)%7);
+  return consistentPlanCalendar({...plan,weekStartDate:localDate(monday)},[day]);
+ });
 }
 
 /** Validate imported structures before they reach typed consumers; never repair originals silently. */
@@ -72,16 +86,17 @@ export function validatePlanningImport(values: Record<string, unknown>): string 
     else if (key === "soundFitnessWorkoutPlans") {
       valid = objects(value) && uniqueIds(value) && value.every(plan => text(plan.id) && text(plan.title) && typeof plan.weekStartDate === "string" && validDateOnly(plan.weekStartDate)
         && optionalText(plan, ["goalsVersion", "goal"])
-        && (plan.settings == null || record(plan.settings) && validSessionExercises(plan.settings.sessionExercises) && optionalText(plan.settings, ["programType", "objectiveChecks", "sessionExercises", "exerciseChoices", "catalogProgramId", "catalogProgramVersion", "planPreset", "locationSchedule", "linkedGoalId", "createdBy", "split", "weeklyTarget", "primaryFocus", "secondaryFocus", "progression", "phase", "notes"]))
+        && (plan.settings == null || record(plan.settings) && validSessionExercises(plan.settings.sessionExercises) && optionalText(plan.settings, ["nutritionPerformanceFuel", "dietaryRestrictions", "programType", "objectiveChecks", "sessionExercises", "exerciseChoices", "catalogProgramId", "catalogProgramVersion", "planPreset", "locationSchedule", "linkedGoalId", "createdBy", "split", "weeklyTarget", "primaryFocus", "secondaryFocus", "progression", "phase", "notes"]))
         && objects(plan.days) && uniqueIds(plan.days) && plan.days.every(day => text(day.id) && typeof day.date === "string" && validDateOnly(day.date) && optionalText(day, ["title", "focus", "notes"])
           && objects(day.assignments) && uniqueIds(day.assignments) && day.assignments.every(item => text(item.id) && text(item.templateTitle)
             && optionalText(item, ["templateId", "templateContentVersion", "focus", "notes", "time"]))));
       if (valid && objects(value)) {
         const plans = value as Array<Record<string, unknown> & { days: Array<{ assignments: Record<string, unknown>[] }> }>;
-        valid = plans.every(plan => consistentPlanCalendar(plan, plan.days))
-          && uniqueIds(plans.flatMap(plan => plan.days))
-          && uniqueIds(plans.flatMap(plan => plan.days.flatMap(day => day.assignments)));
-        const occupiedWeeks = plans.filter(plan => plan.status !== "archived").map(plan => plan.weekStartDate);
+        const allDays=plans.flatMap(plan=>[...plan.days,...((Array.isArray(plan.programDays)?plan.programDays:[]) as Array<{assignments:Record<string,unknown>[]}>)]);
+        valid = plans.every(plan => consistentPlanCalendar(plan, plan.days)&&consistentProgramCalendar(plan))
+          && uniqueIds(allDays)
+          && uniqueIds(allDays.flatMap(day=>day.assignments));
+        const occupiedWeeks = plans.filter(plan => plan.status !== "archived").map(plan => `${plan.weekStartDate}:${workoutPlanType({settings:plan.settings})}`);
         valid = valid && new Set(occupiedWeeks).size === occupiedWeeks.length;
       }
     } else if (key === "soundFitnessPlanningLogs") {

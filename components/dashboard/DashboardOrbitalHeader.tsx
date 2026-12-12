@@ -153,10 +153,10 @@ const profileHubLinks = [
     meta: "Direction and milestones",
   },
   {
-    href: ROUTES.dashboard.myPlan,
+    href: ROUTES.dashboard.trainingPlans,
     icon: "Plan",
-    label: "My Plan",
-    meta: "Weekly structure",
+    label: "Training Plans",
+    meta: "Programs and schedules",
   },
   {
     href: ROUTES.dashboard.stats,

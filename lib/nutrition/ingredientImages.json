@@ -1,0 +1,471 @@
+[
+  {
+    "id": "broccoli",
+    "label": "Raw broccoli florets",
+    "src": "/images/ingredients/broccoli.webp",
+    "alt": "Raw broccoli florets",
+    "credit": "AI-generated ingredient illustration for Sound Fitness"
+  },
+  {
+    "id": "chickpeas",
+    "label": "Cooked chickpeas",
+    "src": "/images/ingredients/chickpeas.webp",
+    "alt": "Cooked chickpeas",
+    "credit": "AI-generated ingredient illustration for Sound Fitness"
+  },
+  {
+    "id": "white-beans",
+    "label": "Cooked white beans",
+    "src": "/images/ingredients/white-beans.webp",
+    "alt": "Cooked white beans",
+    "credit": "AI-generated ingredient illustration for Sound Fitness"
+  },
+  {
+    "id": "lentils",
+    "label": "Cooked lentils",
+    "src": "/images/ingredients/lentils.webp",
+    "alt": "Cooked lentils",
+    "credit": "AI-generated ingredient illustration for Sound Fitness"
+  },
+  {
+    "id": "pinto-beans",
+    "label": "Cooked pinto beans",
+    "src": "/images/ingredients/pinto-beans.webp",
+    "alt": "Cooked pinto beans",
+    "credit": "AI-generated ingredient illustration for Sound Fitness"
+  },
+  {
+    "id": "black-beans",
+    "label": "Cooked black beans",
+    "src": "/images/ingredients/black-beans.webp",
+    "alt": "Cooked black beans",
+    "credit": "AI-generated ingredient illustration for Sound Fitness"
+  },
+  {
+    "id": "tofu",
+    "label": "Firm tofu",
+    "src": "/images/ingredients/tofu.webp",
+    "alt": "Firm tofu",
+    "credit": "AI-generated ingredient illustration for Sound Fitness"
+  },
+  {
+    "id": "edamame",
+    "label": "Prepared shelled edamame",
+    "src": "/images/ingredients/edamame.webp",
+    "alt": "Prepared shelled edamame",
+    "credit": "AI-generated ingredient illustration for Sound Fitness"
+  },
+  {
+    "id": "oats",
+    "label": "Dry rolled oats",
+    "src": "/images/ingredients/oats.webp",
+    "alt": "Dry rolled oats",
+    "credit": "AI-generated ingredient illustration for Sound Fitness"
+  },
+  {
+    "id": "brown-rice",
+    "label": "Cooked brown rice",
+    "src": "/images/ingredients/brown-rice.webp",
+    "alt": "Cooked brown rice",
+    "credit": "AI-generated ingredient illustration for Sound Fitness"
+  },
+  {
+    "id": "quinoa",
+    "label": "Cooked quinoa",
+    "src": "/images/ingredients/quinoa.webp",
+    "alt": "Cooked quinoa",
+    "credit": "AI-generated ingredient illustration for Sound Fitness"
+  },
+  {
+    "id": "rice",
+    "label": "Cooked white rice",
+    "src": "/images/ingredients/rice.webp",
+    "alt": "Cooked white rice",
+    "credit": "AI-generated ingredient illustration for Sound Fitness"
+  },
+  {
+    "id": "dry-rice",
+    "label": "Dry white rice",
+    "src": "/images/ingredients/dry-rice.webp",
+    "alt": "Dry white rice",
+    "credit": "AI-generated ingredient illustration for Sound Fitness"
+  },
+  {
+    "id": "tomato",
+    "label": "Raw tomato",
+    "src": "/images/ingredients/tomato.webp",
+    "alt": "Raw tomato",
+    "credit": "AI-generated ingredient illustration for Sound Fitness"
+  },
+  {
+    "id": "spinach",
+    "label": "Raw spinach",
+    "src": "/images/ingredients/spinach.webp",
+    "alt": "Raw spinach",
+    "credit": "AI-generated ingredient illustration for Sound Fitness"
+  },
+  {
+    "id": "olive-oil",
+    "label": "Olive oil",
+    "src": "/images/ingredients/olive-oil.webp",
+    "alt": "Olive oil",
+    "credit": "AI-generated ingredient illustration for Sound Fitness"
+  },
+  {
+    "id": "cumin",
+    "label": "Cumin",
+    "src": "/images/ingredients/cumin.webp",
+    "alt": "Cumin",
+    "credit": "AI-generated ingredient illustration for Sound Fitness"
+  },
+  {
+    "id": "lemon",
+    "label": "Lemon juice",
+    "src": "/images/ingredients/lemon.webp",
+    "alt": "Lemon juice",
+    "credit": "AI-generated ingredient illustration for Sound Fitness"
+  },
+  {
+    "id": "cinnamon",
+    "label": "Ground cinnamon",
+    "src": "/images/ingredients/cinnamon.webp",
+    "alt": "Ground cinnamon",
+    "credit": "AI-generated ingredient illustration for Sound Fitness"
+  },
+  {
+    "id": "parsley",
+    "label": "Fresh parsley",
+    "src": "/images/ingredients/parsley.webp",
+    "alt": "Fresh parsley",
+    "credit": "AI-generated ingredient illustration for Sound Fitness"
+  },
+  {
+    "id": "cucumber",
+    "label": "Cucumber",
+    "src": "/images/ingredients/cucumber.webp",
+    "alt": "Cucumber",
+    "credit": "AI-generated ingredient illustration for Sound Fitness"
+  },
+  {
+    "id": "zucchini",
+    "label": "Zucchini",
+    "src": "/images/ingredients/zucchini.webp",
+    "alt": "Zucchini",
+    "credit": "AI-generated ingredient illustration for Sound Fitness"
+  },
+  {
+    "id": "pepper",
+    "label": "Red bell pepper",
+    "src": "/images/ingredients/pepper.webp",
+    "alt": "Red bell pepper",
+    "credit": "AI-generated ingredient illustration for Sound Fitness"
+  },
+  {
+    "id": "carrot",
+    "label": "Carrot",
+    "src": "/images/ingredients/carrot.webp",
+    "alt": "Carrot",
+    "credit": "AI-generated ingredient illustration for Sound Fitness"
+  },
+  {
+    "id": "oregano",
+    "label": "Dried oregano",
+    "src": "/images/ingredients/oregano.webp",
+    "alt": "Dried oregano",
+    "credit": "AI-generated ingredient illustration for Sound Fitness"
+  },
+  {
+    "id": "potato",
+    "label": "Potato",
+    "src": "/images/ingredients/potato.webp",
+    "alt": "Potato",
+    "credit": "AI-generated ingredient illustration for Sound Fitness"
+  },
+  {
+    "id": "crushed-tomato",
+    "label": "Canned crushed tomatoes",
+    "src": "/images/ingredients/crushed-tomato.webp",
+    "alt": "Canned crushed tomatoes",
+    "credit": "AI-generated ingredient illustration for Sound Fitness"
+  },
+  {
+    "id": "onion",
+    "label": "Onion",
+    "src": "/images/ingredients/onion.webp",
+    "alt": "Onion",
+    "credit": "AI-generated ingredient illustration for Sound Fitness"
+  },
+  {
+    "id": "rosemary",
+    "label": "Fresh rosemary",
+    "src": "/images/ingredients/rosemary.webp",
+    "alt": "Fresh rosemary",
+    "credit": "AI-generated ingredient illustration for Sound Fitness"
+  },
+  {
+    "id": "apple",
+    "label": "Apple with skin",
+    "src": "/images/ingredients/apple.webp",
+    "alt": "Apple with skin",
+    "credit": "AI-generated ingredient illustration for Sound Fitness"
+  },
+  {
+    "id": "orange",
+    "label": "Orange",
+    "src": "/images/ingredients/orange.webp",
+    "alt": "Orange",
+    "credit": "AI-generated ingredient illustration for Sound Fitness"
+  },
+  {
+    "id": "grapes",
+    "label": "Grapes",
+    "src": "/images/ingredients/grapes.webp",
+    "alt": "Grapes",
+    "credit": "AI-generated ingredient illustration for Sound Fitness"
+  },
+  {
+    "id": "mushroom",
+    "label": "White mushrooms",
+    "src": "/images/ingredients/mushroom.webp",
+    "alt": "White mushrooms",
+    "credit": "AI-generated ingredient illustration for Sound Fitness"
+  },
+  {
+    "id": "ginger",
+    "label": "Ginger root",
+    "src": "/images/ingredients/ginger.webp",
+    "alt": "Ginger root",
+    "credit": "AI-generated ingredient illustration for Sound Fitness"
+  },
+  {
+    "id": "scallion",
+    "label": "Scallion",
+    "src": "/images/ingredients/scallion.webp",
+    "alt": "Scallion",
+    "credit": "AI-generated ingredient illustration for Sound Fitness"
+  },
+  {
+    "id": "lime",
+    "label": "Lime juice",
+    "src": "/images/ingredients/lime.webp",
+    "alt": "Lime juice",
+    "credit": "AI-generated ingredient illustration for Sound Fitness"
+  },
+  {
+    "id": "garlic",
+    "label": "Garlic",
+    "src": "/images/ingredients/garlic.webp",
+    "alt": "Garlic",
+    "credit": "AI-generated ingredient illustration for Sound Fitness"
+  },
+  {
+    "id": "cabbage",
+    "label": "Cabbage",
+    "src": "/images/ingredients/cabbage.webp",
+    "alt": "Cabbage",
+    "credit": "AI-generated ingredient illustration for Sound Fitness"
+  },
+  {
+    "id": "banana",
+    "label": "Banana",
+    "src": "/images/ingredients/banana.webp",
+    "alt": "Banana",
+    "credit": "AI-generated ingredient illustration for Sound Fitness"
+  },
+  {
+    "id": "corn",
+    "label": "Cooked corn",
+    "src": "/images/ingredients/corn.webp",
+    "alt": "Cooked corn",
+    "credit": "AI-generated ingredient illustration for Sound Fitness"
+  },
+  {
+    "id": "sweet-potato",
+    "label": "Sweet potato",
+    "src": "/images/ingredients/sweet-potato.webp",
+    "alt": "Sweet potato",
+    "credit": "AI-generated ingredient illustration for Sound Fitness"
+  },
+  {
+    "id": "paprika",
+    "label": "Paprika",
+    "src": "/images/ingredients/paprika.webp",
+    "alt": "Paprika",
+    "credit": "AI-generated ingredient illustration for Sound Fitness"
+  },
+  {
+    "id": "cilantro",
+    "label": "Cilantro",
+    "src": "/images/ingredients/cilantro.webp",
+    "alt": "Cilantro",
+    "credit": "AI-generated ingredient illustration for Sound Fitness"
+  },
+  {
+    "id": "water",
+    "label": "Water",
+    "src": "/images/ingredients/water.webp",
+    "alt": "Water",
+    "credit": "AI-generated ingredient illustration for Sound Fitness"
+  },
+  {
+    "id": "tamari",
+    "label": "Tamari",
+    "src": "/images/ingredients/tamari.webp",
+    "alt": "Tamari",
+    "credit": "AI-generated ingredient illustration for Sound Fitness"
+  },
+  {
+    "id": "hummus",
+    "label": "Commercial hummus reference",
+    "src": "/images/ingredients/hummus.webp",
+    "alt": "Commercial hummus reference",
+    "credit": "AI-generated ingredient illustration for Sound Fitness"
+  },
+  {
+    "id": "stock",
+    "label": "Vegetable broth reference",
+    "src": "/images/ingredients/stock.webp",
+    "alt": "Vegetable broth reference",
+    "credit": "AI-generated ingredient illustration for Sound Fitness"
+  },
+  {
+    "id": "soy-yogurt",
+    "label": "Plain soy yogurt (SILK reference)",
+    "src": "/images/ingredients/soy-yogurt.webp",
+    "alt": "Plain soy yogurt (SILK reference)",
+    "credit": "AI-generated ingredient illustration for Sound Fitness"
+  },
+  {
+    "id": "strawberry",
+    "label": "Strawberries",
+    "src": "/images/ingredients/strawberry.webp",
+    "alt": "Strawberries",
+    "credit": "AI-generated ingredient illustration for Sound Fitness"
+  },
+  {
+    "id": "blueberry",
+    "label": "Blueberries",
+    "src": "/images/ingredients/blueberry.webp",
+    "alt": "Blueberries",
+    "credit": "AI-generated ingredient illustration for Sound Fitness"
+  },
+  {
+    "id": "raspberry",
+    "label": "Raspberries",
+    "src": "/images/ingredients/raspberry.webp",
+    "alt": "Raspberries",
+    "credit": "AI-generated ingredient illustration for Sound Fitness"
+  },
+  {
+    "id": "blackberry",
+    "label": "Blackberries",
+    "src": "/images/ingredients/blackberry.webp",
+    "alt": "Blackberries",
+    "credit": "AI-generated ingredient illustration for Sound Fitness"
+  },
+  {
+    "id": "mixed-fruit",
+    "label": "Mixed apple, orange and grapes",
+    "src": "/images/ingredients/mixed-fruit.webp",
+    "alt": "Mixed apple, orange and grapes",
+    "credit": "AI-generated ingredient illustration for Sound Fitness"
+  },
+  {
+    "id": "mixed-berries",
+    "label": "Mixed strawberries, blueberries, raspberries and blackberries",
+    "src": "/images/ingredients/mixed-berries.webp",
+    "alt": "Mixed strawberries, blueberries, raspberries and blackberries",
+    "credit": "AI-generated ingredient illustration for Sound Fitness"
+  },
+  {
+    "id": "egg",
+    "label": "Hard-boiled whole egg",
+    "src": "/images/ingredients/egg.webp",
+    "alt": "Hard-boiled whole egg",
+    "credit": "AI-generated illustrative image for Sound Fitness"
+  },
+  {
+    "id": "chicken-breast",
+    "label": "Roasted chicken breast",
+    "src": "/images/ingredients/chicken-breast.webp",
+    "alt": "Roasted chicken breast",
+    "credit": "AI-generated illustrative image for Sound Fitness"
+  },
+  {
+    "id": "salmon",
+    "label": "Cooked Atlantic salmon",
+    "src": "/images/ingredients/salmon.webp",
+    "alt": "Cooked Atlantic salmon",
+    "credit": "AI-generated illustrative image for Sound Fitness"
+  },
+  {
+    "id": "greek-yogurt",
+    "label": "Plain nonfat Greek yogurt",
+    "src": "/images/ingredients/greek-yogurt.webp",
+    "alt": "Plain nonfat Greek yogurt",
+    "credit": "AI-generated illustrative image for Sound Fitness"
+  },
+  {
+    "id": "beef-ground",
+    "label": "Cooked 90% lean ground beef",
+    "src": "/images/ingredients/beef-ground.webp",
+    "alt": "Cooked 90% lean ground beef",
+    "credit": "AI-generated ingredient illustration for Sound Fitness"
+  },
+  {
+    "id": "tuna",
+    "label": "Light tuna canned in water, no salt, drained",
+    "src": "/images/ingredients/tuna.webp",
+    "alt": "Light tuna canned in water, no salt, drained",
+    "credit": "AI-generated ingredient illustration for Sound Fitness"
+  },
+  {
+    "id": "cod",
+    "label": "Cooked Pacific cod",
+    "src": "/images/ingredients/cod.webp",
+    "alt": "Cooked Pacific cod",
+    "credit": "AI-generated ingredient illustration for Sound Fitness"
+  },
+  {
+    "id": "turkey-ground",
+    "label": "Cooked ground turkey",
+    "src": "/images/ingredients/turkey-ground.webp",
+    "alt": "Cooked ground turkey",
+    "credit": "AI-generated ingredient illustration for Sound Fitness"
+  },
+  {
+    "id": "shrimp",
+    "label": "Cooked shrimp",
+    "src": "/images/ingredients/shrimp.webp",
+    "alt": "Cooked shrimp",
+    "credit": "AI-generated ingredient illustration for Sound Fitness"
+  },
+  {
+    "id": "milk",
+    "label": "Low-fat 1% milk",
+    "src": "/images/ingredients/milk.webp",
+    "alt": "Low-fat 1% milk",
+    "credit": "AI-generated ingredient illustration for Sound Fitness"
+  },
+  {
+    "id": "cottage-cheese",
+    "label": "Low-fat 1% cottage cheese",
+    "src": "/images/ingredients/cottage-cheese.webp",
+    "alt": "Low-fat 1% cottage cheese",
+    "credit": "AI-generated ingredient illustration for Sound Fitness"
+  },
+  {
+    "id": "cocoa",
+    "label": "Unsweetened cocoa powder",
+    "src": "/images/ingredients/cocoa.webp",
+    "alt": "Unsweetened cocoa powder",
+    "credit": "AI-generated ingredient illustration for Sound Fitness"
+  },
+  {
+    "id": "egg-raw",
+    "label": "Raw whole egg, edible portion",
+    "src": "/images/ingredients/egg-raw.webp",
+    "alt": "Raw whole egg, edible portion",
+    "credit": "AI-generated ingredient illustration for Sound Fitness"
+  }
+]

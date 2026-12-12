@@ -1,0 +1,3 @@
+/** Unwrapped clock rotation; keep the user's carousel direction across midnight. */
+export function mealClockMinutes(time:string):number|undefined{const match=/^(\d{2}):(\d{2})$/.exec(time);if(!match)return;const hour=Number(match[1]),minute=Number(match[2]);if(hour>23||minute>59)return;return hour*60+minute;}
+export function advanceMealClock(rotation:number,from:string,to:string,direction:number){const a=mealClockMinutes(from),b=mealClockMinutes(to);if(a===undefined||b===undefined)return rotation;let delta=b-a;if(direction>0)delta=(delta+1440)%1440;else if(direction<0)delta=-((a-b+1440)%1440);else{if(delta>720)delta-=1440;if(delta< -720)delta+=1440;}return rotation+delta/4;}

@@ -1,0 +1,58 @@
+.selector {width:100%;min-width:0;color:var(--day-color);}
+.orbit {position:relative;height:114px;width:100%;perspective:650px;overflow:hidden;}
+.orbit>button {position:absolute;left:50%;top:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:90px;height:88px;margin-left:-45px;padding:6px;border:0;border-radius:0;background:none;color:var(--day-color);box-shadow:none;transform:translate3d(calc(var(--offset)*74px),calc(var(--depth)*4px),calc(var(--depth)*-100px));opacity:calc(1 - var(--depth)*.25);transition:transform 260ms ease,opacity 260ms ease,border-color 180ms ease,box-shadow 180ms ease;cursor:pointer;}
+.orbit>button[data-centered='true'] {z-index:3;}
+.orbit>button[aria-pressed='true'] {background:none;box-shadow:none;}
+.orbit>button::before {content:'';position:absolute;inset:3px -6px;border-radius:50%;background:radial-gradient(ellipse,color-mix(in srgb,var(--day-color) 20%,transparent),transparent 70%);opacity:0;pointer-events:none;z-index:-1;}
+.orbit>button[aria-pressed='true']::before {opacity:1;}
+.calendar {position:absolute;width:47px;height:47px;top:12px;opacity:.13;pointer-events:none;}
+.orbit strong {position:relative;font-size:30px;line-height:34px;font-weight:900;text-shadow:0 1px #020617,0 2px #020617;}
+.orbit>button[aria-pressed='true'] strong {text-shadow:0 -1px #ffffff35,0 2px #020617,0 3px #020617,0 0 8px color-mix(in srgb,var(--day-color) 45%,transparent);}
+.orbit span {font-size:10px;font-weight:800;}
+.orbit small {font-size:8px;color:#cbd5e1;white-space:nowrap;}
+.recommended {position:absolute;top:-16px;left:calc(50% - 9px);width:18px;height:18px;color:#facc15;filter:drop-shadow(0 0 4px #facc1560);}
+.sliderRow {display:flex;align-items:center;justify-content:center;gap:10px;width:min(320px,100%);margin:-2px auto 0;}
+.sliderRow input {min-width:0;width:100%;height:5px;accent-color:var(--day-color);cursor:ew-resize;}
+.sliderRow button {display:grid;place-items:center;flex:0 0 28px;width:28px;height:28px;border:0;background:none;color:var(--day-color);cursor:pointer;filter:drop-shadow(0 2px #020617);}
+.sliderRow button svg {width:23px;height:23px;}
+.sliderRow button:disabled {opacity:.2;cursor:default;}
+.orbit>button:focus-visible,.sliderRow button:focus-visible,.sliderRow input:focus-visible {outline:2px solid var(--day-color);outline-offset:2px;}
+@media(max-width:480px){.orbit>button[data-distance='2']{visibility:hidden;pointer-events:none;}.orbit>button{transform:translate3d(calc(var(--offset)*82px),calc(var(--depth)*4px),calc(var(--depth)*-105px));}}
+@media(prefers-reduced-motion:reduce){.orbit>button{transition:none;}}
+
+.orbit>button[data-recommended-focus='true'] {color:#d8b4fe;}
+.orbit>button[data-recommended-focus='true']::before {opacity:1;background:radial-gradient(ellipse,#a855f744,#7c3aed22 40%,transparent 72%);animation:recommendedGlow 3s ease-in-out infinite;}
+.orbit>button[data-recommended-focus='true'] strong {text-shadow:0 -1px #f3e8ff66,0 2px #020617,0 3px #020617,0 0 13px #c084fc99;}
+.orbit>button[data-recommended-focus='true'] .calendar {color:#c084fc;opacity:.3;filter:drop-shadow(0 0 5px #a855f7);}
+.orbit>button[data-recommended-focus='true'] .recommended {color:#d8b4fe;filter:drop-shadow(0 0 5px #a855f7);animation:recommendedSparkle 3s ease-in-out infinite;}
+.particles {position:absolute;inset:0;pointer-events:none;}
+.particles i {position:absolute;width:3px;height:3px;border-radius:50%;background:#e9d5ff;box-shadow:0 0 5px #a855f7;animation:recommendParticle 3s ease-in-out infinite;}
+.particles i:nth-child(1) {left:15%;top:60%;}
+.particles i:nth-child(2) {right:12%;top:45%;animation-delay:-1s;}
+.particles i:nth-child(3) {left:47%;top:76%;animation-delay:-2s;}
+.segmentedSlider {position:relative;flex:1;min-width:0;height:24px;display:flex;align-items:center;}
+.trackSegments {position:absolute;inset:0 7px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));align-items:center;gap:4px;pointer-events:none;}
+.trackSegments i {height:4px;opacity:.35;border-radius:1px;}
+.trackSegments i[data-active='true'] {opacity:1;box-shadow:0 0 5px currentColor;}
+.sliderRow .segmentedSlider input {position:relative;z-index:1;margin:0;width:100%;height:24px;appearance:none;background:transparent;}
+.segmentedSlider input::-webkit-slider-runnable-track {height:4px;background:transparent;}
+.segmentedSlider input::-webkit-slider-thumb {appearance:none;width:15px;height:15px;border:1px solid #f8fafc99;border-radius:50%;margin-top:-5.5px;background:var(--day-color);box-shadow:0 0 0 3px #081221,0 0 8px color-mix(in srgb,var(--day-color) 40%,transparent);}
+.segmentedSlider input::-moz-range-track {height:4px;background:transparent;}
+.segmentedSlider input::-moz-range-thumb {width:15px;height:15px;border:1px solid #f8fafc99;border-radius:50%;background:var(--day-color);box-shadow:0 0 0 3px #081221;}
+@keyframes recommendedGlow {0%,100%{transform:scale(.95);opacity:.7}50%{transform:scale(1.06);opacity:1}}
+@keyframes recommendedSparkle {0%,100%{transform:scale(1)}50%{transform:scale(1.12) rotate(8deg)}}
+@keyframes recommendParticle {0%,100%{transform:translateY(0);opacity:0}30%{opacity:.8}80%{transform:translateY(-24px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.orbit>button[data-recommended-focus='true']::before,.orbit>button[data-recommended-focus='true'] .recommended,.particles i{animation:none}.particles{display:none}}
+
+.selector{position:relative;padding-inline:30px;box-sizing:border-box}
+.previous,.next{position:absolute;top:44px;z-index:5;display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;background:none;color:var(--day-color);cursor:pointer;filter:drop-shadow(0 2px #020617)}
+.previous{left:0}.next{right:0}
+.previous svg,.next svg{width:25px;height:25px}
+.previous:disabled,.next:disabled{opacity:.2;cursor:default}
+.previous:focus-visible,.next:focus-visible{outline:2px solid var(--day-color);outline-offset:2px}
+
+.selector{padding-inline:0}
+.titleRow{position:relative;display:grid;grid-template-columns:28px minmax(0,auto) 28px;align-items:center;justify-content:center;gap:12px;min-height:28px}
+.titleRow h3{grid-column:2;grid-row:1;margin:0!important;font-size:14px;line-height:18px;font-weight:850;color:#e9d5ff;text-align:center}
+.titleRow .previous,.titleRow .next{position:static;grid-row:1}
+.titleRow .previous{grid-column:1}.titleRow .next{grid-column:3}

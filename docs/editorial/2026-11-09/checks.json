@@ -1,0 +1,23 @@
+{
+  "drafts": 61,
+  "counts": {
+    "training": 10,
+    "nutrition": 10,
+    "recovery": 10,
+    "gear": 10,
+    "sports": 10,
+    "community": 11
+  },
+  "uniqueImages": 61,
+  "refreshed": [
+    "weekly-2026-11-07-training",
+    "weekly-2026-11-07-nutrition",
+    "weekly-2026-11-07-recovery",
+    "editorial-2026-11-07-gear-calibration",
+    "editorial-2026-11-07-sports-tennis",
+    "editorial-2026-11-07-community-calendar-buddy"
+  ],
+  "existingBankDrafts": 9,
+  "allImagesLocal": true,
+  "published": false
+}

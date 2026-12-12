@@ -99,16 +99,6 @@ export const trainingJourneySteps: JourneyItem[] = [
     available: true,
   },
   {
-    id: "my-plan",
-    emoji: "🗂",
-    label: "My Plan",
-    shortLabel: "Plan",
-    subtitle: "Week",
-    requestedHref: "/dashboard/my-plan",
-    href: ROUTES.dashboard.myPlan,
-    available: true,
-  },
-  {
     id: "periodized-plan",
     emoji: "🧠",
     label: "Periodized Plan",

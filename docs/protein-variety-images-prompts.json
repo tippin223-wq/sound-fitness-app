@@ -1,0 +1,194 @@
+[
+  {
+    "id": "beef-black-bean-chili",
+    "prompt": "A ceramic bowl of chunky American-style beef and black bean chili. Visible browned ground beef crumbles, black beans, crushed red tomato, red bell pepper and onion, paprika and cumin seasoning. No cheese, no sour cream, no bread, no unlisted garnish.",
+    "kind": "meal",
+    "source": "C:\\Users\\josep\\.codex\\generated_images\\01a12c7e-cc7f-7480-a53e-91aeb9596eeb\\exec-04e9d0d9-ad73-41cd-ae65-7c166806aef0.png",
+    "tool": "built-in image_gen",
+    "credit": "AI-generated illustrative image for Sound Fitness"
+  },
+  {
+    "id": "ginger-beef-rice-bowl",
+    "prompt": "An East Asian-inspired bowl of cooked white rice topped with browned ground beef crumbles, broccoli florets, carrot and scallion with ginger, garlic, tamari sauce. No sesame, no egg, no unlisted garnish.",
+    "kind": "meal",
+    "source": "C:\\Users\\josep\\.codex\\generated_images\\01a12c7e-cc7f-7480-a53e-91aeb9596eeb\\exec-60020fb7-925a-46b7-83cf-bee7054e6ccd.png",
+    "tool": "built-in image_gen",
+    "credit": "AI-generated illustrative image for Sound Fitness"
+  },
+  {
+    "id": "tuna-white-bean-potato-salad",
+    "prompt": "A Mediterranean-inspired salad of drained flaked light tuna, white beans, boiled potato chunks, cucumber, tomato and parsley with lemon and olive oil. Clearly recognizable tuna flakes, no salmon, no olives, no egg.",
+    "kind": "meal",
+    "source": "C:\\Users\\josep\\.codex\\generated_images\\01a12c7e-cc7f-7480-a53e-91aeb9596eeb\\exec-8c0f74fe-c2f1-4141-a93e-ce8ce3e201e8.png",
+    "tool": "built-in image_gen",
+    "credit": "AI-generated illustrative image for Sound Fitness"
+  },
+  {
+    "id": "tomato-cod-potato-plate",
+    "prompt": "An Italian-inspired plate of white flaky cooked cod fillet over tomato and zucchini with boiled potato pieces, oregano, olive oil and lemon. White fish not salmon. No bread, no olives.",
+    "kind": "meal",
+    "source": "C:\\Users\\josep\\.codex\\generated_images\\01a12c7e-cc7f-7480-a53e-91aeb9596eeb\\exec-35b803f8-8807-48c5-a270-29bd8fc09f08.png",
+    "tool": "built-in image_gen",
+    "credit": "AI-generated illustrative image for Sound Fitness"
+  },
+  {
+    "id": "turkey-pinto-breakfast-hash",
+    "prompt": "An American breakfast skillet with browned ground turkey crumbles, pinto beans, diced cooked potatoes, spinach and red pepper. No eggs, no bacon, no cheese.",
+    "kind": "meal",
+    "source": "C:\\Users\\josep\\.codex\\generated_images\\01a12c7e-cc7f-7480-a53e-91aeb9596eeb\\exec-af6f5c51-1ff0-4aa5-b683-3813cd3e2921.png",
+    "tool": "built-in image_gen",
+    "credit": "AI-generated illustrative image for Sound Fitness"
+  },
+  {
+    "id": "shrimp-cucumber-lime-cups",
+    "prompt": "A Latin American-inspired appetizer plate of thick cucumber rounds topped with cooked pink shrimp, small diced tomato, lime juice and cilantro. One light refreshing serving, no bread, no mayonnaise, no avocado.",
+    "kind": "meal",
+    "source": "C:\\Users\\josep\\.codex\\generated_images\\01a12c7e-cc7f-7480-a53e-91aeb9596eeb\\exec-aa91129d-7f3d-4842-952a-7caff778486b.png",
+    "tool": "built-in image_gen",
+    "credit": "AI-generated illustrative image for Sound Fitness"
+  },
+  {
+    "id": "beef-ground",
+    "prompt": "Cooked browned 90% lean ground beef crumbles",
+    "kind": "ingredient",
+    "source": "C:\\Users\\josep\\.codex\\generated_images\\01a12c7e-cc7f-7480-a53e-91aeb9596eeb\\exec-6f4af968-0f45-4858-8b0b-325c415ffa25.png",
+    "tool": "built-in image_gen",
+    "credit": "AI-generated illustrative image for Sound Fitness"
+  },
+  {
+    "id": "tuna",
+    "prompt": "Flaked drained light tuna from a can, pale tuna flakes, no can or packaging",
+    "kind": "ingredient",
+    "source": "C:\\Users\\josep\\.codex\\generated_images\\01a12c7e-cc7f-7480-a53e-91aeb9596eeb\\exec-0e6f9510-a9f6-43e0-8e36-ef8627b8f046.png",
+    "tool": "built-in image_gen",
+    "credit": "AI-generated illustrative image for Sound Fitness"
+  },
+  {
+    "id": "cod",
+    "prompt": "A plain cooked white Pacific cod fillet, flaky white fish",
+    "kind": "ingredient",
+    "source": "C:\\Users\\josep\\.codex\\generated_images\\01a12c7e-cc7f-7480-a53e-91aeb9596eeb\\exec-40d52d40-7b08-40a1-ac28-b74a5bc73a6a.png",
+    "tool": "built-in image_gen",
+    "credit": "AI-generated illustrative image for Sound Fitness"
+  },
+  {
+    "id": "turkey-ground",
+    "prompt": "Plain cooked ground turkey crumbles, lightly browned",
+    "kind": "ingredient",
+    "source": "C:\\Users\\josep\\.codex\\generated_images\\01a12c7e-cc7f-7480-a53e-91aeb9596eeb\\exec-9e472fc9-4617-4161-9ade-c933fa59a7b0.png",
+    "tool": "built-in image_gen",
+    "credit": "AI-generated illustrative image for Sound Fitness"
+  },
+  {
+    "id": "shrimp",
+    "prompt": "Plain cooked peeled pink shrimp",
+    "kind": "ingredient",
+    "source": "C:\\Users\\josep\\.codex\\generated_images\\01a12c7e-cc7f-7480-a53e-91aeb9596eeb\\exec-72524b63-af27-43ce-b169-8fe9968fd681.png",
+    "tool": "built-in image_gen",
+    "credit": "AI-generated illustrative image for Sound Fitness"
+  },
+  {
+    "id": "egg-spinach-potato-plate",
+    "prompt": "Three sliced hard-boiled eggs arranged over warm boiled potato chunks and wilted spinach, diced tomato and parsley, light olive oil. No scrambled eggs, no bread, no bacon or cheese.",
+    "kind": "meal",
+    "source": "C:\\Users\\josep\\.codex\\generated_images\\01a12c7e-cc7f-7480-a53e-91aeb9596eeb\\exec-a22723a7-3336-48fb-8935-c116eb4ced0f.png",
+    "tool": "built-in image_gen",
+    "credit": "AI-generated illustrative image for Sound Fitness"
+  },
+  {
+    "id": "cottage-cheese-berry-bowl",
+    "prompt": "A bowl of lumpy white low-fat cottage cheese topped with strawberries, blueberries and dry rolled oats. Cottage cheese curds visibly distinct, not smooth yogurt. No granola, nuts or syrup.",
+    "kind": "meal",
+    "source": "C:\\Users\\josep\\.codex\\generated_images\\01a12c7e-cc7f-7480-a53e-91aeb9596eeb\\exec-f9fa11d6-16b0-494f-91d8-c8de771d665d.png",
+    "tool": "built-in image_gen",
+    "credit": "AI-generated illustrative image for Sound Fitness"
+  },
+  {
+    "id": "banana-yogurt-protein-shake",
+    "prompt": "One tall plain glass of thick pale cream banana Greek-yogurt and low-fat milk smoothie blended with rolled oats. Smooth fully blended texture, no whole fruit garnish, no toppings or straw.",
+    "kind": "meal",
+    "source": "C:\\Users\\josep\\.codex\\generated_images\\01a12c7e-cc7f-7480-a53e-91aeb9596eeb\\exec-0e23cf9c-76ce-48db-ae1e-d426f7f57dc2.png",
+    "tool": "built-in image_gen",
+    "credit": "AI-generated illustrative image for Sound Fitness"
+  },
+  {
+    "id": "berry-yogurt-protein-shake",
+    "prompt": "One tall plain glass of thick pink-purple strawberry and blueberry Greek-yogurt and low-fat milk smoothie. Fully blended smooth texture, no garnish, no seeds sprinkled on top, no straw.",
+    "kind": "meal",
+    "source": "C:\\Users\\josep\\.codex\\generated_images\\01a12c7e-cc7f-7480-a53e-91aeb9596eeb\\exec-3c55ed42-4ad6-45ac-a5fe-e0b2b54b66e4.png",
+    "tool": "built-in image_gen",
+    "credit": "AI-generated illustrative image for Sound Fitness"
+  },
+  {
+    "id": "chocolate-banana-protein-shake",
+    "prompt": "One tall plain glass of smooth medium-brown chocolate banana Greek-yogurt and low-fat milk smoothie made with unsweetened cocoa. No chocolate chunks, whipped cream, garnish, syrup or straw.",
+    "kind": "meal",
+    "source": "C:\\Users\\josep\\.codex\\generated_images\\01a12c7e-cc7f-7480-a53e-91aeb9596eeb\\exec-402253ed-09af-4d4d-bf8f-141f21e36a47.png",
+    "tool": "built-in image_gen",
+    "credit": "AI-generated illustrative image for Sound Fitness"
+  },
+  {
+    "id": "milk",
+    "prompt": "Plain low-fat milk in a short clear glass",
+    "kind": "ingredient",
+    "source": "C:\\Users\\josep\\.codex\\generated_images\\01a12c7e-cc7f-7480-a53e-91aeb9596eeb\\exec-bb9bc7d3-aa54-46c3-b220-c641995f5c93.png",
+    "tool": "built-in image_gen",
+    "credit": "AI-generated illustrative image for Sound Fitness"
+  },
+  {
+    "id": "cottage-cheese",
+    "prompt": "Lumpy white low-fat cottage cheese curds in a small plain white bowl",
+    "kind": "ingredient",
+    "source": "C:\\Users\\josep\\.codex\\generated_images\\01a12c7e-cc7f-7480-a53e-91aeb9596eeb\\exec-f6aced07-54ef-40cd-9283-f89820d72fcb.png",
+    "tool": "built-in image_gen",
+    "credit": "AI-generated illustrative image for Sound Fitness"
+  },
+  {
+    "id": "cocoa",
+    "prompt": "Unsweetened cocoa powder in a small plain white ceramic dish",
+    "kind": "ingredient",
+    "source": "C:\\Users\\josep\\.codex\\generated_images\\01a12c7e-cc7f-7480-a53e-91aeb9596eeb\\exec-5f4db86f-3594-421f-b0a1-8bb82b2b5c90.png",
+    "tool": "built-in image_gen",
+    "credit": "AI-generated illustrative image for Sound Fitness"
+  },
+  {
+    "id": "spinach-tomato-omelet",
+    "prompt": "A folded golden three-egg omelet filled with cooked spinach and diced tomato, lightly browned tender exterior. Plain white plate on dark table, no cheese, no toast, no other food or garnish.",
+    "kind": "meal",
+    "source": "C:\\Users\\josep\\.codex\\generated_images\\01a12c7e-cc7f-7480-a53e-91aeb9596eeb\\exec-a4e9333f-a85c-4076-b7c2-c84407ef944d.png",
+    "tool": "built-in image_gen",
+    "credit": "AI-generated illustrative image for Sound Fitness"
+  },
+  {
+    "id": "soft-scrambled-eggs",
+    "prompt": "A serving of three softly scrambled eggs with medium soft yellow curds, cooked with a little milk and olive oil. Plain white plate on dark tabletop, no toast, bacon, herbs or other foods.",
+    "kind": "meal",
+    "source": "C:\\Users\\josep\\.codex\\generated_images\\01a12c7e-cc7f-7480-a53e-91aeb9596eeb\\exec-3968da30-3d78-44a5-8be5-b3774274209e.png",
+    "tool": "built-in image_gen",
+    "credit": "AI-generated illustrative image for Sound Fitness"
+  },
+  {
+    "id": "eggs-over-easy",
+    "prompt": "Two over-easy fried eggs on a plain white plate. Set opaque whites and soft yellow yolks under a thin slightly translucent cooked-white veil from briefly flipping. Clearly over-easy eggs, not hard boiled, not scrambled. Light olive oil only, no garnish or sides.",
+    "kind": "meal",
+    "source": "C:\\Users\\josep\\.codex\\generated_images\\01a12c7e-cc7f-7480-a53e-91aeb9596eeb\\exec-0efb68c9-85dc-45a5-8aa7-9f53555ddcfc.png",
+    "tool": "built-in image_gen",
+    "credit": "AI-generated illustrative image for Sound Fitness"
+  },
+  {
+    "id": "crisp-potato-hash-browns",
+    "prompt": "Two thin golden crisp shredded-potato hash brown patties, with tiny onion pieces incorporated, on a plain white plate. Distinct shredded potato strands, no eggs, cheese, bacon, garnish, sauce or other foods.",
+    "kind": "meal",
+    "source": "C:\\Users\\josep\\.codex\\generated_images\\01a12c7e-cc7f-7480-a53e-91aeb9596eeb\\exec-95a6e388-d7b9-498f-b449-c21fd0cca3e4.png",
+    "tool": "built-in image_gen",
+    "credit": "AI-generated illustrative image for Sound Fitness"
+  },
+  {
+    "id": "egg-raw",
+    "prompt": "Two cracked raw chicken eggs in a small white bowl; neutral pale background, no shells or garnish, photorealistic ingredient reference.",
+    "kind": "ingredient",
+    "source": "C:\\Users\\josep\\.codex\\generated_images\\01a12c7e-cc7f-7480-a53e-91aeb9596eeb\\exec-448db1a6-d119-4076-b334-f6036e9eceb3.png",
+    "tool": "built-in image_gen",
+    "credit": "AI-generated illustrative image for Sound Fitness"
+  }
+]

@@ -1,6 +1,11 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),ts=require('typescript');
 const api={};new Function('exports',ts.transpileModule(fs.readFileSync('lib/training/sessionPreparation.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText)(api);
 const exercise=name=>({name,sets:3,reps:'8',restSeconds:90});
+
+test('custom programs never generate preparation, even after main exercises are added',()=>{
+ for(const exercises of [[],[exercise('Squat')],[exercise('Running')]])assert.deepEqual(api.sessionPreparation(exercises,'custom-user-plan'),{warmup:[],cooldown:[]});
+ assert.ok(api.sessionPreparation([exercise('Squat')],'catalog-plan').warmup.length>=2);
+});
 test('each workout gets distinct relevant bodyweight warmups and mobility',()=>{
  for(const names of [['Squat'],['Bench press'],['Deadlift'],['Pull-up'],['Overhead press'],['Plank'],['Running'],[]]){
   const result=api.sessionPreparation(names.map(exercise));

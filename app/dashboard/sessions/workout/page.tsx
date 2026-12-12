@@ -1,5 +1,6 @@
 "use client";
 
+import {allPlanDays} from "@/lib/programs/programCalendarSchedule";
 import { exerciseSemanticMetadata, type ExerciseSemanticMetadata } from "@/lib/planning/exerciseSemanticMetadata";
 import { readWorkoutTargets } from "@/lib/planning/workoutTargets";
 
@@ -40,7 +41,7 @@ function plannedSets(template: LocalWorkoutBuilderSessionTemplate) {
   if (context?.source !== "plan" || context.templateId !== template.id) return null;
   const inspected = inspectWorkoutPlans();
   if (inspected.issue) return null;
-  const assignment = inspected.plans.find(plan => plan.id === context.planId)?.days.find(day => day.id === context.planDayId && day.date === context.planDayDate)?.assignments.find(assignment => assignment.id === context.assignmentId && assignment.templateId === template.id);
+  const assignment = inspected.plans.filter(plan => plan.id === context.planId).flatMap(allPlanDays).find(day => day.id === context.planDayId && day.date === context.planDayDate)?.assignments.find(assignment => assignment.id === context.assignmentId && assignment.templateId === template.id);
   return plannedAssignmentSetTarget(assignment);
 }
 

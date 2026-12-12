@@ -154,13 +154,6 @@ const siteMap: PageNode[] = [
         "Canonical normalized exercise catalog, custom exercises, Add Stats, and builder selection path.",
       ),
       route(
-        "My Plan",
-        ROUTES.dashboard.myPlan,
-        "Member App",
-        "Canonical",
-        "Weekly plan hub with timeline weeks, assignments, duplicate week, and start workout.",
-      ),
-      route(
         "Stats",
         ROUTES.dashboard.stats,
         "Member App",

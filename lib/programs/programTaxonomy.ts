@@ -1,37 +1,53 @@
 export type ProgramDomain="Strength"|"Cardio"|"Recovery"|"Nutrition";
-export type CatalogProgram={title:string;category?:string;goal?:string;audience?:string;equipment?:string[];sessionMinutes?:number;split?:string;emphasis?:string[];experience?:string;bodyFocus?:string[];specializedNeeds?:string[];effort?:string;setting?:string;sessionUse?:string;movementIntensity?:string;dietaryPreferences?:string[];prep?:string;budget?:string;tracking?:string};
+export function nutritionDirection(label:string):string|null{
+ if(label==='Hydration')return null;
+ if(label==='Fat Loss'||label==='Muscle Gain')return label;
+ return ['Sustainable Eating','Nutrition Foundations','Weight Maintenance','Training Fuel & Performance','Meal Planning & Preparation'].includes(label)?'Sustainable Eating':null;
+}
+export type CatalogProgram={title:string;category?:string;goal?:string;audience?:string;equipment?:string[];sessionMinutes?:number;split?:string;emphasis?:string[];experience?:string;bodyFocus?:string[];specializedNeeds?:string[];effort?:string;setting?:string;sessionUse?:string;movementIntensity?:string;supportedDietaryPreferences?:string[];dietaryPreferences?:string[];prep?:string;budget?:string;tracking?:string};
 export const domainCategories:Record<ProgramDomain,string[]>={
  Strength:["Build Muscle","Build Strength","General Fitness","Muscular Endurance","Powerlifting"],
- Cardio:["Walking & Hiking","Running","Cycling","Swimming","Rowing","Mixed Cardio","Speed & Agility","Athletic Training"],
+ Cardio:["Walking & Hiking","Running","Cycling","Swimming","Rowing","Mixed Cardio","Sprinting","Track","Speed & Agility","Jump Higher","Explosive Power","Tennis","Basketball","Football","Golf","Volleyball","Pickleball","Racquet Endurance"],
  Recovery:["Mobility","Flexibility","Active Recovery","Warm-ups & Cooldowns","Balance & Stability","Relaxation & Breathing","Sleep & Rest"],
- Nutrition:["Nutrition Foundations","Fat Loss","Muscle Gain","Weight Maintenance","Training Fuel & Performance","Meal Planning & Preparation","Hydration"],
+ Nutrition:["Fat Loss","Sustainable Eating","Muscle Gain"],
 };
+export const cardioCategoryGroups=[
+ {title:'Cardio & Endurance',color:'#4ade80',labels:['Walking & Hiking','Mixed Cardio','Cycling','Running','Swimming','Rowing']},
+ {title:'Speed, Agility & Power',color:'#facc15',labels:['Sprinting','Speed & Agility','Jump Higher','Explosive Power']},
+ {title:'Sport-Specific Training',color:'#fb923c',labels:['Track','Tennis','Pickleball','Golf','Basketball','Football','Volleyball','Racquet Endurance']},
+];
 /** Presentation taxonomy only: immutable program definitions and saved IDs are unchanged. */
 export function programCategory(p:CatalogProgram):{domain:ProgramDomain;label:string}{
  const t=p.title.toLowerCase(),c=(p.category || "").toLowerCase();
+ if(['nutrition','nutrition foundations','sustainable eating','fat loss','muscle gain','weight maintenance','training fuel & performance','meal planning & preparation','hydration'].includes(c)){const text=`${t} ${c}`;return {domain:'Nutrition',label:/hydration/.test(text)?'Hydration':/fat loss|weight loss/.test(text)?'Fat Loss':/muscle gain|weight gain/.test(text)?'Muscle Gain':'Sustainable Eating'};}
  if(/powerlifting|three-lift/.test(t+" "+c))return {domain:"Strength",label:"Powerlifting"};
  for(const domain of Object.keys(domainCategories) as ProgramDomain[]){const label=domainCategories[domain].find(label=>label.toLowerCase()===c);if(label)return {domain,label};}
- if(c==="nutrition")return {domain:"Nutrition",label:/hydration/.test(t)?"Hydration":/fat loss/.test(t)?"Fat Loss":/muscle gain/.test(t)?"Muscle Gain":/maintenance/.test(t)?"Weight Maintenance":/fuel/.test(t)?"Training Fuel & Performance":/meal prep|budget|busy week/.test(t)?"Meal Planning & Preparation":"Nutrition Foundations"};
+ if(c==="nutrition")return {domain:"Nutrition",label:/sustainable eating/.test(t)?"Sustainable Eating":/hydration/.test(t)?"Hydration":/fat loss/.test(t)?"Fat Loss":/muscle gain/.test(t)?"Muscle Gain":/maintenance/.test(t)?"Weight Maintenance":/fuel/.test(t)?"Training Fuel & Performance":/meal prep|budget|busy week/.test(t)?"Meal Planning & Preparation":"Nutrition Foundations"};
  if(/mobility|recovery/.test(c))return {domain:"Recovery",label:/breathing/.test(t)?"Relaxation & Breathing":/wind.down|rest|deload|fatigue/.test(t)?"Sleep & Rest":/warm.up|cool.down/.test(t)?"Warm-ups & Cooldowns":/flexibility|stretch/.test(t)?"Flexibility":/mobility|range|reach|rotation/.test(t)?"Mobility":"Active Recovery"};
  if(/single-leg control|supported balance|landing mechanics/.test(t))return {domain:"Recovery",label:"Balance & Stability"};
  // Sports preparation belongs with athletic conditioning, while dedicated resistance support stays in Strength.
  const athletic=/^(sports|athletic|athletic training)$/.test(c)||/controlled power introduction|athletic training|sports.performance/.test(t);
- if(athletic&&!/strength|resistance|off.bike|dryland|powerlifting/.test(t))return {domain:"Cardio",label:"Athletic Training"};
+ if(athletic&&!/strength|resistance|off.bike|dryland|powerlifting/.test(t))return {domain:"Cardio",label:athleticSportFromTitle(t)||(/controlled power/.test(t)?"Explosive Power":"Speed & Agility")};
+ if(/acceleration|sprint/.test(t)&&/performance|athletic|cardio/.test(c))return {domain:"Cardio",label:"Sprinting"};
  const resistance=/off-bike|dryland|strength|resistance|lift|loaded carry|controlled power|dumbbell|barbell/.test(t);
  const cardio=/cardio|conditioning/.test(c)||(/performance|sports|pr|general health|lose fat|maintain|specialty/.test(c)&&!resistance&&/walk|hiking|run|5k|cycling|bike|rowing|swim|pool|aerobic|activity|movement break|outdoor fitness|endurance|agility|acceleration|change.of.direction|field fitness|racquet/.test(t));
  if(cardio)return {domain:"Cardio",label:/walk.*jog|run|5k/.test(t)?"Running":/walk|hiking|hike/.test(t)?"Walking & Hiking":/cycl|bike/.test(t)?"Cycling":/swim|pool/.test(t)?"Swimming":/row/.test(t)?"Rowing":/agility|acceleration|change.of.direction|field fitness|racquet/.test(t)?"Speed & Agility":"Mixed Cardio"};
  return {domain:"Strength",label:/hypertrophy|build muscle/.test(c)||/muscle|hypertrophy|glute building/.test(t)?"Build Muscle":/circuit|carry capacity/.test(t)?"Muscular Endurance":/strength|^pr$/.test(c)||/strength|bench press|deadlift|squat technique|three-lift/.test(t)?"Build Strength":"General Fitness"};
 }
-export function matchesProgramCategory(p:CatalogProgram,domain:ProgramDomain,labels:string[]){const result=programCategory(p);return result.domain===domain&&(!labels.length||labels.includes(result.label));}
+export const athleticSportCategories=['Tennis','Basketball','Football','Golf','Volleyball','Pickleball','Racquet Endurance'] as const;
+function athleticSportFromTitle(title:string):string|null {for(const [term,label] of [['tennis','Tennis'],['basketball','Basketball'],['football','Football'],['golf','Golf'],['volleyball','Volleyball'],['pickleball','Pickleball'],['racquet','Racquet Endurance']])if(title.includes(term))return label;return null;}
+export function programAthleticSport(p:CatalogProgram):string|null {const label=programCategory(p).label;return (athleticSportCategories as readonly string[]).includes(label)?label:null;}
+export function isAthleticProgram(p:CatalogProgram){const result=programCategory(p);return result.domain==='Cardio'&&['Sprinting','Track','Speed & Agility','Jump Higher','Explosive Power',...athleticSportCategories].includes(result.label);}
+export function matchesProgramCategory(p:CatalogProgram,domain:ProgramDomain,labels:string[]){const result=programCategory(p);return result.domain===domain&&(domain==='Nutrition'&&result.label!=='Hydration'||!labels.length||labels.includes(result.label)||labels.includes('Sustainable Eating')&&result.domain==='Nutrition'&&['Nutrition Foundations','Weight Maintenance'].includes(result.label)||labels.includes('Athletic Training')&&isAthleticProgram(p)||labels.includes('Power & Movement')&&result.label==='Explosive Power');}
 export function recommendedProgramCategories(domain:ProgramDomain,directions:string[]){
  const mappings:Record<string,Partial<Record<ProgramDomain,string[]>>>={
- "Build Muscle":{Strength:["Build Muscle"],Nutrition:["Muscle Gain","Training Fuel & Performance"]},
- Strength:{Strength:["Build Strength"],Nutrition:["Training Fuel & Performance"]},
+ "Build Muscle":{Strength:["Build Muscle"],Nutrition:["Muscle Gain"]},
+ Strength:{Strength:["Build Strength"],Nutrition:["Sustainable Eating"]},
  "Lose Fat":{Strength:["General Fitness","Build Muscle"],Cardio:["Walking & Hiking","Mixed Cardio"],Nutrition:["Fat Loss"]},
- Maintain:{Strength:["General Fitness"],Nutrition:["Weight Maintenance"]},
- "General Health":{Strength:["General Fitness"],Cardio:["Walking & Hiking","Mixed Cardio"],Recovery:["Active Recovery"],Nutrition:["Nutrition Foundations"]},
- Conditioning:{Strength:["Muscular Endurance"],Cardio:["Mixed Cardio","Running","Cycling","Rowing","Swimming"],Nutrition:["Training Fuel & Performance"]},
- Performance:{Strength:["Build Strength"],Cardio:["Speed & Agility","Athletic Training"],Nutrition:["Training Fuel & Performance"]},
+ Maintain:{Strength:["General Fitness"],Nutrition:["Sustainable Eating"]},
+ "General Health":{Strength:["General Fitness"],Cardio:["Walking & Hiking","Mixed Cardio"],Recovery:["Active Recovery"],Nutrition:["Sustainable Eating"]},
+ Conditioning:{Strength:["Muscular Endurance"],Cardio:["Mixed Cardio","Running","Cycling","Rowing","Swimming"],Nutrition:["Sustainable Eating"]},
+ Performance:{Strength:["Build Strength"],Cardio:["Speed & Agility","Sprinting","Jump Higher","Explosive Power"],Nutrition:["Sustainable Eating"]},
  Mobility:{Recovery:["Mobility","Flexibility"]},Recovery:{Recovery:["Active Recovery","Sleep & Rest","Relaxation & Breathing"]},
  };
  return [...new Set(directions.flatMap(goal=>mappings[goal]?.[domain] || []))];
@@ -42,7 +58,7 @@ export function matchesProgramDetails(p:CatalogProgram,filters:{body?:string;exp
  if(filters.split&&filters.split!=="all"&&p.split!==filters.split)return false;
  for(const key of ["effort","setting","sessionUse","prep","budget","tracking"] as const)if(filters[key]&&filters[key]!=="all"&&p[key]!==filters[key])return false;
  if(filters.intensity&&filters.intensity!=="all"&&p.movementIntensity!==filters.intensity)return false;
- if(filters.dietary&&filters.dietary!=="all"&&!p.dietaryPreferences?.some(value=>value.toLowerCase().includes(filters.dietary!.toLowerCase())))return false;
+ if(filters.dietary&&filters.dietary!=="all"&&!([...(p.dietaryPreferences||[]),...(p.supportedDietaryPreferences||[])]).some(value=>value.toLowerCase().includes(filters.dietary!.toLowerCase())))return false;
  if(filters.body&&filters.body!=="all"&&!p.bodyFocus?.includes(filters.body))return false;
  if(filters.experience&&filters.experience!=="all"&&p.experience!==filters.experience)return false;
  if(filters.equipment&&filters.equipment!=="all"&&!p.equipment?.some(item=>item.toLowerCase().includes(filters.equipment!)))return false;
@@ -66,7 +82,7 @@ export function programFilterMetadata(p:CatalogProgram & {activities?:Array<{kin
  ].filter(([pattern])=>(pattern as RegExp).test(t)).map(([,label])=>label as string);
  const experience=p.experience || (/beginner|foundations|foundation|starter|orientation/.test(t+" "+audience)?"Beginner":/advanced/.test(audience)?"Advanced":/intermediate/.test(audience)?"Intermediate":undefined);
  const minutes=(p.activities || []).filter(a=>a.kind==="workout").flatMap(a=>{const match=(a.prescription || "").match(/(?:^|\s)(\d+)\s*minutes?\b/i);return match?[Number(match[1])]:[];});
- return {bodyFocus,experience,sessionMinutes:p.sessionMinutes ?? (minutes.length?Math.round(minutes.reduce((a,b)=>a+b,0)/minutes.length):undefined),equipment:p.equipment || [],audience:p.audience,effort:/interval|repeat.effort/.test(t)?"Intervals":/aerobic|base|steady|pace consistency/.test(t)?"Steady effort":undefined,setting:/indoor|stationary|machine|treadmill/.test(t)?"Indoor":/outdoor|hiking|trail/.test(t)?"Outdoor":undefined,dietaryPreferences:p.dietaryPreferences || [],sessionUse:p.sessionUse || (/warm.up|cool.down/.test(t)?"Session add-on":undefined),movementIntensity:p.movementIntensity || (/gentle|easy|rest.day/.test(t)?"Gentle":undefined),prep:p.prep || (/meal prep/.test(t)?"Batch preparation":/busy week/.test(t)?"Quick meals":undefined),budget:p.budget || (/budget/.test(t)?"Budget-friendly":undefined),tracking:p.tracking};
+ return {bodyFocus,experience,sessionMinutes:p.sessionMinutes ?? (minutes.length?Math.round(minutes.reduce((a,b)=>a+b,0)/minutes.length):undefined),equipment:p.equipment || [],audience:p.audience,effort:/interval|repeat.effort/.test(t)?"Intervals":/aerobic|base|steady|pace consistency/.test(t)?"Steady effort":undefined,setting:/indoor|stationary|machine|treadmill/.test(t)?"Indoor":/outdoor|hiking|trail/.test(t)?"Outdoor":undefined,dietaryPreferences:p.dietaryPreferences || [],supportedDietaryPreferences:p.supportedDietaryPreferences || [],sessionUse:p.sessionUse || (/warm.up|cool.down/.test(t)?"Session add-on":undefined),movementIntensity:p.movementIntensity || (/gentle|easy|rest.day/.test(t)?"Gentle":undefined),prep:p.prep || (/meal prep/.test(t)?"Batch preparation":/busy week/.test(t)?"Quick meals":undefined),budget:p.budget || (/budget/.test(t)?"Budget-friendly":undefined),tracking:p.tracking};
 }
 
 export const categoryDescriptions:Record<string,string>={
@@ -81,6 +97,17 @@ export const categoryDescriptions:Record<string,string>={
  Swimming:"Pool-based swimming programs focused on aerobic work, pacing and intervals. Dryland resistance training remains in Strength.",
  Rowing:"Rowing-machine and rowing-focused programs for pacing, technique and endurance.",
  "Mixed Cardio":"Programs combining cardio methods, or general conditioning that is not centered on one sport or machine.",
+ Sprinting:"Short acceleration and fast-running practice with full recovery. Choose Running for sustained endurance or Track for lap- and race-distance sessions.",
+ Track:"Track-specific lap and distance sessions, including 200 m and 400 m repetitions. Choose Sprinting for short speed and acceleration work.",
+ "Jump Higher":"Vertical-jump practice, landing control and supporting lower-body strength. Progress through controlled repetitions rather than chasing fatigue.",
+ "Explosive Power":"Controlled rapid force production, including medicine-ball and low-impact power practice, with full recovery between quality efforts.",
+ Tennis:"Court movement, lateral footwork and conditioning for recreational tennis, with supporting strength work.",
+ Basketball:"Landing, court movement and conditioning for basketball, with supporting lower-body strength.",
+ Football:"Field movement, direction changes and repeat-effort conditioning for football.",
+ Golf:"Rotational movement, mobility, carries and supporting strength for golf.",
+ Volleyball:"Landing control, lower-body preparation and shoulder support for volleyball.",
+ Pickleball:"Court footwork, lateral movement and conditioning for pickleball.",
+ "Racquet Endurance":"Repeat-effort footwork and conditioning shared across racquet sports.",
  "Athletic Training":"Sport-oriented preparation combining movement skills, controlled power and conditioning. Sessions may also include supporting resistance and mobility work; dedicated strength programs remain in Strength.",
  "Speed & Agility":"Programs focused on acceleration, direction changes and repeated athletic efforts, rather than primarily longer steady sessions.",
  Mobility:"Controlled movement through a usable range of motion. Mobility emphasizes moving through the range, while Flexibility emphasizes stretching.",
@@ -90,6 +117,7 @@ export const categoryDescriptions:Record<string,string>={
  "Balance & Stability":"Practice for balance, coordination and controlled positioning. These programs are not a substitute for injury rehabilitation.",
  "Relaxation & Breathing":"Breathing exercises and relaxation practices that support winding down and managing training-related tension.",
  "Sleep & Rest":"Routines centered on rest, sleep habits and planned reductions in training workload.",
+ "Sustainable Eating":"Balanced everyday eating, weight maintenance, and repeatable meal-planning and preparation habits. Training-day fueling can support this direction or a weight-change goal.",
  "Nutrition Foundations":"General eating habits, portions and meal consistency. Start here when you want practical foundations without a specialized weight-change focus.",
  "Fat Loss":"Nutrition habits and targets organized around a fat-loss goal. Strength training that supports the goal stays in the Strength section.",
  "Muscle Gain":"Nutrition habits organized around supporting muscle growth, including regular meals and protein. Muscle-building workouts stay in Strength.",
@@ -113,7 +141,7 @@ export const categoryTrainingSummaries:Record<string,{focus:string;reps:string;e
 };
 
 export function programCategoryColor(program:CatalogProgram){
- const colors:Record<string,string>={"Build Muscle":"#c084fc","Build Strength":"#38bdf8","General Fitness":"#6ee7b7","Muscular Endurance":"#fb923c","Walking & Hiking":"#4ade80",Running:"#fb7185",Cycling:"#fb923c",Swimming:"#38bdf8",Rowing:"#2dd4bf","Mixed Cardio":"#fbbf24","Speed & Agility":"#a78bfa","Athletic Training":"#f97316",Mobility:"#2dd4bf",Flexibility:"#a78bfa","Active Recovery":"#6ee7b7","Warm-ups & Cooldowns":"#fb923c","Balance & Stability":"#fbbf24","Relaxation & Breathing":"#93c5fd","Sleep & Rest":"#c084fc","Nutrition Foundations":"#4ade80","Fat Loss":"#fb7185","Muscle Gain":"#c084fc","Weight Maintenance":"#93c5fd","Training Fuel & Performance":"#fbbf24","Meal Planning & Preparation":"#fb923c",Hydration:"#38bdf8"};
+ const colors:Record<string,string>={"Build Muscle":"#c084fc","Build Strength":"#38bdf8","General Fitness":"#6ee7b7","Muscular Endurance":"#fb923c","Walking & Hiking":"#4ade80",Running:"#fb7185",Cycling:"#fb923c",Swimming:"#38bdf8",Rowing:"#2dd4bf","Mixed Cardio":"#fbbf24","Speed & Agility":"#a78bfa","Athletic Training":"#f97316",Sprinting:"#f87171",Track:"#60a5fa","Jump Higher":"#facc15","Explosive Power":"#fb923c",Tennis:"#a3e635",Basketball:"#fb923c",Football:"#38bdf8",Golf:"#4ade80",Volleyball:"#c4b5fd",Pickleball:"#2dd4bf","Racquet Endurance":"#f9a8d4",Mobility:"#2dd4bf",Flexibility:"#a78bfa","Active Recovery":"#6ee7b7","Warm-ups & Cooldowns":"#fb923c","Balance & Stability":"#fbbf24","Relaxation & Breathing":"#93c5fd","Sleep & Rest":"#c084fc","Nutrition Foundations":"#4ade80","Sustainable Eating":"#2dd4bf","Fat Loss":"#fb7185","Muscle Gain":"#c084fc","Weight Maintenance":"#93c5fd","Training Fuel & Performance":"#fbbf24","Meal Planning & Preparation":"#fb923c",Hydration:"#38bdf8"};
  return programCategory(program).label === "Powerlifting" ? "#f87171" : colors[programCategory(program).label] || "#e879f9";
 }
 

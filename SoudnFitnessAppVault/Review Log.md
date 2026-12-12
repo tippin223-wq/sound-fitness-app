@@ -4734,3 +4734,344 @@ Active website workspace: `C:\Users\josep\01_Business\Sound Fitness\Website\Soun
 - Updated legacy profile callback tests for the extracted ProfileExperience component and new autosave busy/error guards. 147 focused tests passed. Full candidate suite: 991/1012 pass; the same 21 failures occur on the prior production baseline, with no new failures. Three shared website identity/upload candidate tests passed.
 - Public checks: app root/login and website root 200; signed-out Goals/Profile 307 to sign-in entry; both app and website photo POST endpoints reject unauthenticated requests with 401. Browser also confirmed production Goals requires authentication. No real member data was written during release checks.
 - Unrelated Trainer Hub/authRedirects work, news drafts and other workspace changes were excluded and preserved. Evidence is under test-results/profile-goals-*, website-*-source-*, website-profile-sync-*.
+
+## 2026-11-10 — unboxed Goals orbital row and icon indicators
+- Removed the opaque outer Direction + Stage surface, border, shadow and backdrop; individual orbit cards remain unchanged.
+- Replaced the top-right dot indicators with their existing semantic goal icons. Selection retains a gold underline/glow and keyboard focus styling; all five controls still select the corresponding card.
+- Browser verified at 412x854: five icon indicators, Goal Stage selection working, transparent outer background and 0px border. Screenshot: test-results/goals-unboxed-orbit-icon-indicators.jpg. Local only; not deployed.
+
+## 2026-11-10 — goal orbit cards fit their content
+- Replaced the fixed 390/420px clipped orbit stage with an intrinsic grid stack. Cards remain on the same 3D orbit, but their full content determines stage height; 30px vertical breathing room covers perspective enlargement.
+- Kept side previews clipped only at the row viewport rather than a smaller inner stage, and removed accidental horizontal page scrolling from orbit overflow.
+- Added viewport-resize alignment so the current Goals row remains snapped when screen height changes instead of leaving the card partly offscreen.
+- TypeScript passed. Browser verified full Goal Stage and taller Weekly Targets bounds inside the stage, visible bottom actions, and row alignment after 412x854 to 390x844 resize. Screenshot: test-results/goals-orbit-full-card-fit.jpg. Local only; not deployed.
+
+## 2026-11-10 — inline goal questions and clean orbit spacing
+- Removed the card-side navigation arrows, Open-card buttons, duplicate Direction + Stage heading/eyebrow and helper sentence below the cards. Kept the top-right icon selectors and shared joystick.
+- Selected cards now contain the actual controlled goal forms, with existing values and save handlers. Goal Direction is permanently expanded. Body/daily targets and weekly targets use their respective original form sections; timeline and progress guidance remain in place. Removed duplicate lower question rows; retained overview, goal-question orbit, priorities and journey rows.
+- Replaced active-card button semantics with a normal article so form clicks/typing cannot navigate away. Bounded the orbit to the available row height; long answers scroll internally with hidden bars. Fixed minimum field widths to avoid horizontal form overflow.
+- TypeScript passed. Browser verified inline Direction/Weekly/Body fields, no Open or side-arrow controls, row index stays 1, no outer row overflow, and fitting weekly input widths. No answers changed. Screenshot: test-results/goals-inline-questions-clean-spacing.jpg. Local only; not deployed.
+
+## 2026-11-10 — short-screen profile answer containment
+- Expanded profile articles now use a shrinking flex scroll child, so the answer area respects the actual remaining card height instead of retaining a taller 52dvh area outside the border.
+- Browser reproduced the overflow at 320x568 (295px answer inside 191px card), then verified the answer shrinks to 190px and scrolls within that card. Athlete remains reachable at the bottom. At 390x844 all five experience options fit with no overflow. No selection changed.
+- Screenshots: test-results/profile-experience-contained-short.jpg and profile-experience-contained.jpg. Local only; not deployed.
+
+## 2026-11-10 — Profile question layout balance (local)
+- Simplified question presentation to one styled title, unboxed answers, and square underlined completion tabs with a soft aura.
+- Centered the title, question controls, and answers as one content group within the available row height; the container joystick stays fixed.
+- Verified 390x844 visual balance and 320x568 answer containment with internal scrolling (318px content within 263px viewport). No profile answers changed.
+- Screenshot: test-results/profile-centered-question-content.jpg. Not deployed.
+
+
+## 2026-11-10 — Stable profile question navigation (local)
+- Fixed the question header track at 132px and arrow track at 36px, so switching answers cannot move the title, tabs, or arrows vertically.
+- Centered only the answer area in the remaining height, retaining its bounded internal scrolling on short screens.
+
+
+## 2026-11-10 — Distinct profile choice icons (local)
+- Replaced repeated experience icons with sprout, return arrow, progression chart, mountain, and trophy.
+- Differentiated familiarity cards: strength, muscle, Olympic medal, weight plate, calisthenics, sport, running, mobility, interval timer, and corrective care.
+- Repaired running/mobility/rowing drawings; updated cycling and HIIT, coaching formats, split types, gluten/dairy exclusions and vegan icons.
+- Gave readiness and Coach + App question indicators individual semantic icons.
+- TypeScript passed; browser verified familiarity cards without changing answers. Proof: test-results/profile-distinct-choice-icons.jpg. Not deployed.
+
+
+## 2026-11-10 — Compact training location lists (local)
+- Add a location and Your locations now expand exclusively; the inactive list becomes a pill. Saved locations open by default when present.
+- Active list has bare horizontal arrows below it. Saved cards have bottom padding to avoid clipping; short-height internal scrolling remains available without a redundant scrollbar.
+- Verified both list switches on 390x844, saved cards fully visible, and no personal records modified. TypeScript passed. Screenshot: test-results/profile-location-switcher.jpg. Not deployed.
+
+
+## 2026-11-10 — Location rail width and row arrows (local)
+- Location cards now use responsive whole-card grid columns with horizontal snap scrolling, instead of fixed widths that left partial cards at the right edge.
+- Removed the location question's reserved scrollbar gutter and hidden redundant vertical scrollbar; horizontal overflow stays confined to its rail.
+- Profile question and location arrows inherit their row accent: cyan Overview, green Readiness/Nutrition, violet Coach + App.
+- Verified mobile saved cards at x22–187 and x195–360 within 390px viewport; article client/scroll width both366px, green arrows, no visible vertical scrollbar. TypeScript passed. Screenshot: test-results/profile-location-full-cards.jpg. Not deployed.
+
+
+## 2026-11-10 — Special circumstances list and original styling (local)
+- Switched to exclusive Add/Your circumstances lists with pill switchers and bare row-colored horizontal arrows.
+- Removed None Apply control and excluded manual labor / athlete-sport season from add choices, preserving existing saved notes. Senior support retained.
+- Selected cards retain editable status, start date and notes. Restored original individual gradient cards, large emoji badges, descriptions and Add affordance at user request.
+- Browser verified mobile list and restored styling without changing personal answers. TypeScript passed. Screenshot: test-results/profile-circumstances-restored-style.jpg. Not deployed.
+
+
+## 2026-11-10 — Small circumstance cards and separate editing (local)
+- Reduced add cards to 116px high, three fully visible across on mobile, retaining their gradient and emoji styling.
+- Adding no longer switches views or opens details. Added items are available under Your circumstances for optional status/date/notes editing.
+- Browser verified compact card sizing; TypeScript passed. No personal circumstances changed. Screenshot: test-results/profile-small-circumstance-cards.jpg. Not deployed.
+
+
+## 2026-11-10 — Circumstances default view (local)
+- Your circumstances is now first and always opens by default, including for an empty list. Add a circumstance stays collapsed as a pill until selected.
+
+
+## 2026-11-10 — Circumstance control order and collapsed details (local)
+- Add a circumstance now sits above Your circumstances; Your circumstances remains the default view.
+- Saved cards use initially closed native details with icon, label and pencil. Status/date/notes and Remove are revealed only on expansion.
+- TypeScript passed. No saved answers modified; not deployed.
+
+
+## 2026-11-10 — Circumstance icon cards and row flash fix (local)
+- Saved circumstances are compact 116px icon cards, with optional details in a dialog only after clicking; Your circumstances remains default and Add pill remains above.
+- Question rows now retain expanded question rendering while inactive, removing the legacy preview-card swap during vertical navigation. No stored profile data removed.
+- Reduced section eyebrows to 8px with spaced lettering and softer opacity.
+- Browser confirmed all four inactive/active question rows use question articles and contain zero old Open Questions preview buttons. TypeScript passed. Screenshot: test-results/profile-stable-question-rows.jpg. Not deployed.
+
+
+## 2026-11-10 — Stable vertical landing before lateral question navigation (local)
+- Removed inactive row translate/scale from scroll snap boxes; those transforms caused a 24px landing correction on first lateral navigation.
+- Unified outer shell alignment to the idle-header anchor instead of alternating impossible top/bottom comfort margins for a full-height shell.
+- Lateral navigation within the active row no longer re-scrolls the shell.
+- Browser verified down to Readiness: row77.59px/arrows223.59px unchanged on first next; up to Overview: row77.99px/arrows223.99px unchanged on first next. TypeScript passed. Screenshot: test-results/profile-stable-first-lateral-scroll.jpg. Not deployed.
+
+
+## 2026-11-10 — Balanced upper-centered question answers (local)
+- Kept title/tabs/arrows anchored. Answer region has a 16px minimum top margin and a responsive lower breathing-space track, shifting short content slightly above center on tall screens.
+- Extra lower spacing disappears at heights650px and below so short screens keep their answer space.
+- Verified390x844 visually and320x568 answer bottom547.59px within568px viewport. Screenshot: test-results/profile-balanced-answer-margin.jpg. Not deployed.
+
+
+## 2026-11-10 — Direct arrow-to-answer spacing correction (local)
+- Removed vertical centering of the answer article and the extra lower spacer. Answers start directly below the fixed navigation with an8px margin plus6px grid gap.
+- Browser verified arrow bottom259.59px, answer top273.59px (14px gap), replacing the large empty centered gap. Screenshot: test-results/profile-tight-arrow-answer-gap.jpg. Not deployed.
+
+
+## 2026-11-10 — Profile eyebrow and 3D indicators (local)
+- Fixed global typography override and narrow width forcing eyebrow wraps: now8px, single-line, spaced lettering and softer row color.
+- Profile horizontal tabs and vertical row indicators have raised bevel shading, embossed icons, stronger active highlights and underlines, without moving their layout or joystick.
+- Browser verified computed8px eyebrow and raised shadows on all five vertical buttons. Screenshot: test-results/profile-3d-indicators.jpg. Not deployed.
+
+
+## 2026-11-10 — Containerless indicator depth correction (local)
+- Removed raised rectangular indicator backgrounds and box shadows. Depth now follows SVG icon silhouettes through thicker strokes, edge highlights and layered extrusion shadows.
+- Retained transparent hit targets and active underlines for horizontal/vertical profile navigation.
+- Browser confirmed active question indicator transparent background and no box shadow. Screenshot: test-results/profile-containerless-icon-depth.jpg. Not deployed.
+
+
+## 2026-11-10 — Selection rail arrows, full width, unique row icons (local)
+- Shared selection rail now provides bare row-colored highlight arrows for experience, consistency, familiarity, previous coaching, split/cardio preferences and dietary restrictions when overflowing. Arrow highlight is independent of selected answers.
+- Rails size whole visible cards responsively, hide redundant scrollbars and use the answer area's full available width with12px outer gutters. Added stronger silhouette depth to question titles.
+- Shared card navigation accepts optional row icons; Profile supplies distinct profile/overview/readiness/nutrition/app glyphs without changing other pages.
+- Browser verified3 fully visible cards within mobile bounds and next highlight moved to Hypertrophy while all3 prior selections stayed unchanged. Verified5 distinct nav glyphs. TypeScript passed; React checklist reviewed. Screenshot: test-results/profile-highlight-rails-unique-nav.jpg. Not deployed.
+
+
+## 2026-11-10 — Location icon cards and equipment per location (local)
+- Saved locations now use larger icon-led cards with readable type/name and pencil, preserving information.
+- Every location edit dialog includes Add equipment / Your equipment views, whole-card highlight arrows, and optional notes per equipment type (brand, quantity, loads, attachments). Home retains existing availableEquipment values; explicit selections and notes persist under location-keyed profile fields through the existing profile save flow.
+- Removed duplicate outer width reduction (answer now12px gutters,366px wide at390px) and corrected location column calculation / whole-card highlight scroll targets.
+- Browser verified location dialog options and arrow navigation with3 complete equipment cards, no selections changed, and answer clientWidth=scrollWidth366. TypeScript passed. Screenshots: test-results/profile-location-icon-cards.jpg and profile-location-equipment-popup.jpg. Not deployed.
+
+
+## 2026-11-10 — Compact equipment icons and commute time (local)
+- Equipment cards reduced to82px height with34px icons; removed nested icon border/background.
+- Added optional per-location one-way commute minutes in the pencil dialog, with compact saved-card summary. Values use the existing profile save flow.
+- Browser verified card82px/icon34px/no inner border and visible commute field without entering personal data. TypeScript passed. Screenshot: test-results/profile-equipment-compact-commute.jpg. Not deployed.
+
+
+## 2026-11-10 — Compact commute input (local)
+- Commute is now a5.5rem numeric-keyboard field with adjacent min one way label, limited to3 digits (0–999). Non-numeric input is rejected; existing data is not rewritten. Not deployed.
+
+
+## 2026-11-10 — Commute stepper controls (local)
+- Restored visible up/down controls on right of compact commute field. Buttons and keyboard arrows increment/decrement1 minute within0–999. TypeScript passed; not deployed.
+
+
+## 2026-11-10 — Location identity and glass cards (local)
+- Location dialog title now has clickable matching icon, opening6 icon choices and6 colors. Saved appearance is location-keyed profile metadata; shared lib/trainingLocationAppearance.ts centralizes allowed values/resolution for reuse by other app views.
+- Cards apply chosen icon/color with glass gradients, edge highlights and96px background icons. Removed Add location name placeholder; actual names display only when supplied.
+- Browser verified icon bank/color choices on apartment gym and96x96 background icons with no name placeholder. No personal preferences changed. TypeScript passed. Screenshots: test-results/profile-location-icon-bank.jpg and profile-glass-location-background-icons.jpg. Not deployed.
+
+
+## 2026-11-10 — Profile hero top alignment (local)
+- Hero content was centered inside a full-height row after its card became content-sized. Anchored only the hero content to the top, preserving question layouts and fixed joystick.
+- Browser verified hero top81.68px,10px below shell/header boundary71.68px at390x844. Screenshot: test-results/profile-hero-top-aligned.jpg. Not deployed.
+
+
+## 2026-11-10 — Previous coaching add/review cards (local)
+- Previous Coaching defaults to saved compact icon cards. Add coaching experience pill opens remaining selectors, with highlight arrows and Done adding to collapse back to selections.
+- Selected cards open optional experience notes in a dialog; notes persist per coaching type in existing profile save flow and remain when deselected.
+- Browser verified existing3 selections, edit details dialog, and add view without changing personal answers. TypeScript passed. Screenshot: test-results/profile-previous-coaching-selections.jpg. Not deployed.
+
+
+## 2026-11-10 — Hero basics, training adjustments, circular coach ratings (local)
+- Hero now shows derived age, gender and formatted height instead of generic explainer; top-right Proceed to goals links to/dashboard/goals and leaves joystick space.
+- Added optional Training Adjustments readiness question with selectable areas, movements and modifications. No diagnosis/surgery narrative/upload requested. Removed surgery-history from new circumstance choices; preserved existing records and discouraged medical detail in optional notes.
+- HIPAA coverage is role/relationship-dependent, not determined by amount of data collected. Checked HHS HIPAA/FTC health information guidance and FTC mobile health app tool; no claim of legal compliance or exemption. HHS: https://www.hhs.gov/hipaa/for-professionals/special-topics/hipaa-ftc-act/index.html
+- Replaced Coach + App intensity, cardio priority and mobility priority bars with keyboard/click-accessible segmented circular rating controls, numbered choices, dynamic low/moderate/high icons and colors. Other measurement sliders unchanged.
+- Browser verified hero link,10 intensity segments and11 segments for0–10 cardio/mobility, and no free-text/input fields in new adjustment question. No personal answers changed. Screenshots: test-results/profile-hero-basics-goals.jpg, profile-training-adjustments.jpg, profile-circular-coach-ratings.jpg. Not deployed.
+
+
+## 2026-11-10 — Final Proceed to goals row (local)
+- Added gold-themed Proceed to goals row immediately after Coach + App within the existing scroll shell. Joystick/vertical indicators include the final row and no down action is available past it.
+- Browser verified navigation down from Coach + App and link/dashboard/goals; TypeScript passed. Screenshot: test-results/profile-final-proceed-goals-row.jpg. Not deployed.
+
+
+## 2026-11-10 — Containerless goals proceed aura (local)
+- Removed final-row card border/panel and action-button surface. Added broad soft gold aura, separate action aura and large extruded gold compass icon.
+- Browser verified390x844 screenshot: test-results/profile-goals-proceed-aura.jpg. Link and joystick behavior unchanged. Not deployed.
+
+
+## 2026-11-10 — Circular rating drag and wheel controls (local)
+- Circular Coach + App ratings now support captured pointer/touch rotation, center drag, and bounded wheel steps. Handlers isolate gestures from profile row/question navigation; tiny jitter is ignored, seam crossing is continuous, endpoints do not wrap, and release/cancel cleans up capture.
+- Native non-passive wheel listener prevents accidental page scrolling while preserving ctrl/meta browser zoom. Click and keyboard segment access remain.
+-7 focused math/interaction tests passed (pointer capture, gesture consumption, wheel endpoints/zoom/cleanup, jitter/cancel, seam and numeric segment mapping). TypeScript passed. Browser confirmed touch-action:none/grab cursor and existing selected value preserved under keyboard activation.
+- Screenshot: test-results/profile-draggable-circular-loaders.jpg. No real user preferences changed in verification. Not deployed.
+
+
+## 2026-11-10 — Hero action, wrapped membership, cardio details and info (local)
+- Hero Proceed to goals now has compass icon and hover/focus gold aura. Membership tab is86px tall with wrapped full membership name and no chyron; verified clientWidth=scrollWidth152px.
+- Preferred Cardio Methods now defaults to selected icon cards with Add/Your cardio switcher, Done adding, and per-method optional environment icon choices, route/activity, distance+persisted unit and notes in edit dialog. Existing selections retained; details use existing profile save flow.
+- Coaching Tone (question2) and other dropdown-choice questions use horizontal whole-card highlight rails.
+- Added separate info controls/dialogs for PPL, Upper/Lower, HIIT, and PT. Info dialogs do not toggle selections. Shared hover bubbles remain otherwise unchanged.
+- Browser verified hero, wrapped Membership, Coaching Tone horizontal overflow, existing Walking edit dialog and HIIT explanation after using rail arrow. No personal answers changed. TypeScript and7 dial regression tests passed.
+- Screenshots: test-results/profile-hero-goals-icon-wrapped-membership.jpg, profile-cardio-method-details.jpg, profile-hiit-explanation.jpg. Not deployed.
+
+
+## 2026-11-10 — Combined Location + Phone and Upper/Lower fit (local)
+- Overview now combines location fields and Phone directly beneath them in one Location + Phone question; separate Phone indicator removed. Existing saved fields preserved.
+- Replaced odd Upper/Lower override with a consistent upper/lower body glyph and compact full Upper / Lower label.
+- Browser verified State/City/Phone ordering and320px screen label clientWidth=scrollWidth87px at10px font. TypeScript passed. Screenshots: test-results/profile-location-phone-combined.jpg and profile-upper-lower-fit.jpg. Not deployed.
+
+
+## 2026-11-10 — Aligned summary titles, membership icons and calendar join date (local)
+- Membership and Member Since use equal108px top-aligned tabs; removed selected-tab2px lift. Browser verified both title tops exactly547.83px.
+- Added type-specific membership glyphs (online/remote monitor, hybrid bolt, in-person trainer, group, app, default shield); current Online Training Member displays monitor icon.
+- Member Since reuses shared CalendarMonthHeading compact styling with month color/art and year/zodiac treatment. Added decorative mode so embedded artwork does not add a nested keyboard stop inside summary button; existing calendar behavior unchanged.
+- Both summary values wrap rather than animate. Browser verified108px tabs, no horizontal text overflow and aligned titles. TypeScript passed. Screenshot: test-results/profile-aligned-membership-calendar-date.jpg. Not deployed.
+
+
+## 2026-11-10 — Floating summary aura refinement (local)
+- Refined summary typography and icon alignment, keeping membership name readable and calendar-styled join month/year (removed tiny zodiac decoration only in compact summary).
+- Per user correction removed tab containers, borders, shadows and top edge decorations. Two equal columns float over separate cyan/month-color aura backgrounds; headings remain exactly aligned.
+- Removed leftover horizontal summary arrows because both items fit. Browser confirmed0 summary arrow controls, transparent surfaces and0px borders. TypeScript passed. Screenshot: test-results/profile-summary-aura-no-containers.jpg. Not deployed.
+
+
+## 2026-11-10 — Profile vertical scroll ownership and stable transitions (local)
+- Replaced passive React wheel handling on the actual profile viewport with a cleaned-up non-passive native listener; normal vertical wheel events are owned by the viewport, nested scroll areas and dial gestures remain independent, browser zoom is preserved, and outer-page chaining is contained.
+- Removed obsolete horizontal wheel/key handlers from the now-fixed two-column hero summary. Unified hero return anchor and removed delayed second repositioning.
+- Removed expanded-question overflow locking (questions are always inline), kept offscreen row content painted to avoid blank travel frames, and left touch vertical panning to native scrolling instead of competing pointer-capture navigation.
+- Browser verified actual CDP wheel input from hero summary to Overview on390x844 (row77.99px) and1280x720 (row77.59px); native question clicks preserve the same row positions and outer window remainsx0/y0. No personal answers changed. Touch dispatch is unavailable in IAB; touch code was not device-tested.
+- TypeScript and8 focused viewport/dial tests passed. Screenshot: test-results/profile-hero-overview-stable-scroll.jpg. Not deployed.
+
+
+### 2026-11-10 — Profile anatomy and training adjustments
+- Profile gender is the shared source for 2D anatomy figures (area preferences, muscle heat map, exercise library), independent of cosmetic avatar choices. Profile normalization and anatomy preferences now use the shared resolver. Conflicting avatar/profile regression tests cover both genders without changing member data.
+- Removed overlay dots from anatomy preferences; native segmented regions toggle areas, with an accessible by-name fallback.
+- Readiness now has separate Areas to go easy on, Movements to avoid, and Preferred adjustments questions. Multi-select rails keep highlight navigation separate from selected answers. Existing saved arrays are preserved.
+- Verification: six focused anatomy/selector/scroll tests passed. Changes are local; not published.
+
+### 2026-11-10 — Goals simplification and nutrition targets
+- Removed Goal Stack/Goal Priorities and Training Journey rows from Goals; preserved saved data. The page now has overview plus one goal-question row.
+- Added Nutrition Goals with daily calories, protein, carbs, fat, fiber, and water. Added optional numeric fields to shared goal normalization/validation, preserving existing goal records. No prescribed diet targets or attainability guarantees.
+- Training/recovery, body, milestones/review date, and progress remain available. Hero summarizes chosen direction and weekly targets with a prompt for a review date.
+- TypeScript and two focused nutrition tests passed. Broad planning suite is not green; failures include stale Training Journey UI assertions and dashboard tests. Browser verification was blocked by browser.user unavailable. Changes local only.
+
+### 2026-11-10 — Goal Bank and Profile-style question header
+- Added Your goals eyebrow and Question N of 6 above goal answers; added third Goal Bank shell row.
+- Shared goals record now carries goalBank entries atomically through the existing account/version-guarded planning save and cloud sync path. Existing saved goals seed the bank on load; there is no invented historical completion data.
+- Edits update active entries rather than creating entries per keystroke. Completed entries retain their targets/date; identical completed goals are not re-created. Review links return to the relevant question; explicit Mark complete saves completion and shows a celebration only after save succeeds.
+- Four focused goal bank/nutrition tests and TypeScript passed. No real member goals completed during testing. Local changes, not deployed.
+
+### 2026-11-10 — One goal per questionnaire
+- Added first question Your Goal & Timeline (name, review/target date, success outcome); header/navigation now Question N of 7. Preface can autosave as an incomplete draft before a direction is chosen, without qualifying it as a plan-ready goal.
+- Goal direction selectors hide their scrollbar; arrows below update a distinct highlight and reveal that card. Clicking still independently toggles up to two priorities.
+- Goal Bank now stores one composite goal snapshot for the full questionnaire. Active edits update that entry; completion preserves all targets and dates. Earlier per-metric entries are retained under legacyEntries when consolidated, rather than discarded.
+- Five focused tests and TypeScript passed. Local only.
+
+### 2026-11-10 — Area-specific training care levels
+- Selected anatomy areas now have compact fill meters and 1–10 sliders, preserving sided labels. Unset scores remain unknown. Removal clears that area's stored score; movement/adjustment selections are preserved.
+- Scores persist under trainingRegressions.areaCareLevels through the existing profile save/sync flow. Labels explain light precautions, moderate modifications, high care, and 10 = avoid involving the area. No diagnosis/history fields added.
+- Plan recommendation reasons and training-day notes include exact saved area precautions, including avoidance at 10. This adds review context, not an automatic guarantee that all exercise catalogs enforce the restriction.
+- Seven focused selector/care/recommendation tests and TypeScript passed. No real member ratings changed during tests. Local only.
+
+### 2026-11-10 — Compact pain dials and body colors
+- Replaced area sliders with directly draggable, keyboard-accessible circular Pain level controls. Kept area/side labels and X removal; removed extra severity/rules copy. Tap instructions now below the anatomy figures.
+- Shared pain colors drive selected 2D segments and the authored avatar muscle overlays, with side-aware matching. Existing areaCareLevels storage retained. Coarser avatar regions approximate adjacent joints; exact left/right mapping is tested.
+- Tightened anatomy on short viewports and removed the question's vertical scrollbar while preserving the thin horizontal selected-dial scrollbar. Verified at 390x600: question scrollHeight equals clientHeight (306px), selected row overflows horizontally (468px into350px). No member ratings changed during checks.
+- Ten focused interaction/context/color tests and TypeScript passed. Screenshot: test-results/anatomy-pain-dials-horizontal-scroll-only.jpg. Local changes only.
+
+### 2026-11-10 — Full-width selection rails and unclipped anatomy menu
+- Removed stacked Profile row/answer gutters so shared horizontal selection rails span the available screen width; retained small internal edge padding. Goals question rails also use full row width. Shared Profile header remains fixed across questions with a shorter title band.
+- Enlarged responsive anatomy figures, reduced Front/Back labels, and moved Choose an area by name below tap instructions. Browser verification at390x600 showed the selected rail reaching x0 through screen edge, with horizontal overflow retained.
+- Area-name menu now uses native popover top layer with viewport-bounded positioning, so ancestor scroll clipping cannot cut it off. Verified open at390x600 with bounds x15..375, y282..441.
+- Added explicit No areas of concern checkbox beside the empty-state text. Saved as trainingRegressions.noAreasOfConcern; selecting clears areas/ratings, adding areas clears the flag, and completion counts the explicit empty answer. Pain context ignores stale ratings when flag is true. No member answers changed during browser checks.
+- Twelve focused tests and TypeScript passed. Local only.
+
+### 2026-11-10 — Nutrition question 2: fasting
+- Added Fasting Periods after Dietary Restrictions in the Profile Nutrition row, using the existing question indicators/arrows and icon-card selections: No fasting, Regular fasting, Sometimes.
+- Optional usual fasting start/end times and days/period notes appear for Yes/Sometimes. Answers use existing profile auto-save/sync under nutritionDirection; a No answer counts as completed. Nutrition completion now reflects the two actual questions instead of retired dietary-planning fields.
+- Existing restriction answers and other nutrition data preserved. No fasting advice or assumed schedule added. Local only.
+
+### 2026-11-10 — Fasting add/edit cards
+- Fasting Periods now defaults to Your fasting periods, with an Add a fasting period pill. Regular and occasional choices add icon cards; No fasting remains an explicit answer.
+- Clicking an added card opens a body-portal modal for start/end times and days/period notes, with Remove period and Done. No inline details form remains; answers continue using existing auto-save.
+- Multiple periods supported. Prior single fasting answers are projected as an editable card without losing their details; dietary restrictions preserved. Cleared period arrays cannot resurrect old legacy schedule data.
+- Two focused preservation/clear-state tests and TypeScript passed. Local only.
+
+### 2026-11-10 — Pain-based physical readiness on Profile hero
+- Added reusable PhysicalReadinessMeter beside the identity area. This is a self-reported pain proxy: 100 minus10times the highest selected area's pain score. Sleep, stress, fatigue and lifestyle factors are excluded. Explicit No areas of concern yields100; unanswered or any unrated areas showNot rated. Formula appears in the tooltip; the meter is labeled Pain-based, not medical clearance.
+- Reorganized hero so the name gets a full-width first line; username and meter share the line below. Phone390x700 check found name clientWidth207 equal to scrollWidth207, with no clipping. No profile answers changed in checks.
+- Six focused readiness/context tests and TypeScript passed. Screenshot test-results/profile-name-full-width-readiness.jpg. Local only.
+
+### 2026-11-10 — Open Profile hero composition
+- Removed outer hero border, background container and shadow while retaining the individual section cards and bottom membership items.
+- Readiness is now a compact top-band meter beside the joystick lane, with Proceed to goals on the right. Avatar/name/handle occupy the full identity row below, with age/gender/height below them; removed the identity's86px left reserve.
+- Verified at390x700 and320x640: name fits, meter/action do not overlap (12px gap at320). TypeScript passed. Screenshot test-results/profile-open-hero-reorganized.jpg. Local only.
+
+### 2026-11-10 — Identity pencil and readiness grouping
+- Pencil now follows the name with a6px gap instead of being pushed to the far edge. Name text measures available width and shrinks only when necessary, remaining one line with an accessible full-name title fallback.
+- Moved physical readiness into the identity details below @username, rather than the isolated top band. Outer hero remains open and containerless.
+- Phone390x700 verification: name fits and pencilgap6px. TypeScript passed. Screenshot test-results/profile-readiness-with-identity.jpg. No member answers changed; local only.
+
+### 2026-11-10 — Photo highlight cleanup and header clearance
+- Shifted identity down12px for clear separation below the container joystick; retained photo centering against name/handle and readiness on their right.
+- Replaced heavy44px/34px cyan glows and full-photo dark blur overlay with a thin circular rim, soft12px hover glow, clear keyboard focus outline and small corner camera badge. Original image is unchanged.
+- Phone390x700 check: photo top159.7px clears joystick; TypeScript passed. Screenshot test-results/profile-clean-photo-clear-joystick.jpg. No profile data changed; local only.
+### 2026-11-10 — Goals hero recommendations and summary
+- Removed the outer hero container and former bottom summary scrollers. Added Recommendations and Goal summary views with horizontal navigation.
+- Recommendations use a centered horizontal deck; arrows advance the highlight, while mouse dragging and native scrolling update the active card. Active cards have a bold gold aura and underline. Recommendations use saved profile context without inventing targets.
+- Verified at 390x700: arrow navigation, drag highlight, centered active card and summary switching. No member answers changed. TypeScript and both focused recommendation tests passed.
+- Screenshots: test-results/goals-recommendations-horizontal-highlight.jpg and goals-hero-summary-view.jpg. Local only; not deployed.
+### 2026-11-10 — Open advice styling and clear actions
+- Removed recommendation backgrounds, borders and inset shadows. Added distinct title icons and explicit destination actions (Set goal name and timeline, Choose goal direction, Adjust weekly training targets, etc.).
+- Hid both horizontal navigation scrollbars while preserving arrows, drag and native scrolling. Tightened typography on short screens; content wraps within each slide.
+- TypeScript passed. Verified all four advice slides at 390x700 have no internal horizontal or vertical overflow, transparent backgrounds and title icons. Screenshot: test-results/goals-open-advice-icons.jpg. Local only.
+### 2026-11-10 — Three-action Goal summary
+- Replaced Recommendations and the text-row summary views with a single Goal summary: Set a clear destination, Build a repeatable routine, Track/review/adjust. Three icon cards describe cross-goal actions and open the relevant goal questions.
+- Removed the hero recommendation carousel/tabs from the active rendering path. Retained open hero composition and identity. Cards fit at 390x700 without a scrollbar, with side-by-side layout at wider widths.
+- TypeScript passed; mobile screenshot verified: test-results/goals-three-action-summary.jpg. Local only.
+### 2026-11-10 — Goal name and dot-calendar timeline
+- Goal name input is transparent and borderless with dimensional gold text. Removed the success-outcome question from the preface and its completion calculation; existing saved motivation text remains preserved.
+- Replaced preface date field with month-colored calendar dots (actual days and weekday alignment), selected-day highlight, today outline, horizontal native scrolling and bare month-browse arrows. Fits one month on small widths, two on phones and three on wider screens. Initially opens at selected date or current month; supports current/next year and existing dates outside that span.
+- Uses existing goalDeadline update/autosave path. TypeScript passed. Verified two complete months at 390x700; screenshot test-results/goals-name-month-dots.jpg. No member answers changed during verification. Local only.
+### 2026-11-10 — Calendar milestone markers and clearer headings
+- Renamed headings to Give your goal a name and Set your target date, with dimensional gold typography and matching flag/calendar icons.
+- Calendar highlights two weeks from today and every monthly anniversary with 2W/1M/etc. dot badges plus full milestone labels and dates under their month. Month names now display in full. Milestones clamp month-end anniversaries without drifting, and use local calendar dates.
+- Tightened phone layout and restored explicit question gutters so labels and browse arrows fit. TypeScript passed; two milestone date tests passed (month-end, leap year and year rollover). Mobile screenshot test-results/goals-date-milestones.jpg. No answers changed; local only.
+
+### 2026-11-13 — Goal recap and difficulty review
+- Moved the difficulty meter, calorie-equivalent comparison and explanations out of Body Target into question 9, Goal Recap & Difficulty. Updated both question arrows and shared navigation for nine questions.
+- Added a full recap of timeline, directions, priority areas, training/recovery, check-ins, exercise targets, nutrition and body weight, with Edit links to each source question. Save goal now follows the recap with a gold aura and no bordered container.
+- Added a dedicated info icon beside the energy-equivalent deficit/surplus label explaining the static 3,500-calorie-per-pound comparison and its limits.
+- Recap rendering checks passed, including metric display, zero-valued nutrition, optional targets and eight Edit links. ESLint reported no errors (existing page warnings remain). Changes are local.
+
+### 2026-11-13 — Circular body target totals
+- Replaced the Body Target weight bar with three compact rings: goal weight, approximate goal muscle mass and approximate goal fat mass. Each shows its current baseline and signed planned change; fat also shows the projected body-fat percentage.
+- Muscle starts from Profile muscleMass in the selected unit system. Fat mass uses Profile bodyFat percentage times current weight. Missing data links to Profile; inconsistent projections omit totals rather than display impossible values. No member measurements or targets were changed.
+- Moved the difficulty calculation trigger to an info icon immediately beside Goal difficulty. Added body-target formula/context information beside the ring caption.
+- Rendering checks passed for three rings, lb/kg, gains/losses, missing data, inconsistent projections and zero-fat arithmetic. Changed components lint clean; the page retains its existing 34 warnings and no errors. Local changes only; browser visual verification unavailable.
+
+### 2026-11-13 — Profile Composition and tabbed histories
+- Renamed Height & Weight to Composition while retaining height. Current weight, optional muscle mass and optional body-fat percentage use circular controls connected to the existing saved Profile fields and Goals baselines. Optional measurements do not affect question completion.
+- Added an info button beside the Composition title opening a modal with Current weight, Muscle mass and Body fat history tabs, including keyboard navigation, current references, dated records and pending changes. Existing weight deletion remains available there and preserves other recorded measurements.
+- Removed the Goals-reference footer copy, inline weight-history link and duplicate weight input below its ring. Rings have open arcs with red minus and metric-colored plus controls in the gap. Unknown optional measurements remain blank and can be cleared.
+- Composition rendering and history-tab checks passed; 11 profile-completion/daily-history tests passed. TypeScript passed. New components lint clean; ProfileExperience retains 52 existing warnings and no errors. Changes are local; browser visual verification unavailable.
+
+### 2026-11-13 — Default composition references and clearer eyebrows
+- Added average-based muscle/body-fat references for unanswered fields. Recorded values take priority. Defaults are displayed, not silently added to measurement history; Sources are linked from each calculation popup.
+- Default-derived loader titles show Calculated from default value and an adjacent calculation info icon. Manual values offer (use default value); restoring clears the override and returns the calculated source label. Removed duplicate numeric entries and Leave unknown actions. Percent sits beside the body-fat value. Recentered loader values while preserving clearance for minus/plus controls.
+- Goals uses the same default references and labels default-derived projections. Saved Goal Bank snapshots retain starting values and source flags; completed goals retain (started from default) notes.
+- User confirmed eyebrow scope is Profile and Goals. Increased section eyebrows to 11–12px, added topic icons behind Profile question/panel/support eyebrows, and enlarged existing Goals background icons. Reserved header space for the larger labels.
+- TypeScript passed, 28 focused tests passed, render/reset checks passed, and ESLint reported no errors. Broad planning suite: 970 passed, 30 failed, including older source-extraction harness assumptions, missing test-context values and redirected-page expectations. Those wider failures were not changed in this UI task. Live browser visual verification unavailable because browser use is disabled in Work settings. Changes remain local.

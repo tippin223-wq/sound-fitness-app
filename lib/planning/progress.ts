@@ -1,3 +1,4 @@
+import {allPlanDays} from "../programs/programCalendarSchedule";
 import type { PlanningLog } from "./logs";
 import type { GoalState } from "./goals";
 import type { LocalWeeklyPlan } from "@/lib/localData/workoutPlanData";
@@ -39,7 +40,7 @@ export function buildProgressSummary(input: { logs: PlanningLog[]; goals: Partia
   const weeklySets = weeklyLogs.reduce((total, log) => total + workoutEntries(log).reduce((sum, entry) => sum + sets(entry?.sets), 0), 0);
   const planReview = input.planIssue || (!Array.isArray(input.plans) || validatePlanningImport({ soundFitnessWorkoutPlans: input.plans }) ? "Saved plan weeks need review. Original plans and assignments remain preserved." : "");
   const plans = planReview ? [] : input.plans;
-  const plannedDays = plans.filter(plan => plan.status !== "archived").flatMap(plan => plan.days.map(day => ({ planId: plan.id, day }))).filter(item => inWeek(item.day.date));
+  const plannedDays = plans.filter(plan => plan.status !== "archived").flatMap(plan => allPlanDays(plan).map(day => ({ planId: plan.id, day }))).filter(item => inWeek(item.day.date));
   const planned = plannedDays.flatMap(({ planId, day }) => day.assignments.map(assignment => ({ assignment, date: day.date, status: assignmentStatusFromRecords(planId, day.id, assignment, input.logs, now) })));
   const completed = planned.filter(item => item.status === "Completed").length;
   const needsReview = planned.filter(item => item.status === "Needs history review").length;

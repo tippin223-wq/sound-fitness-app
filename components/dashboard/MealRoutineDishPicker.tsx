@@ -1,0 +1,15 @@
+"use client";
+import Image from 'next/image';
+import {useState} from 'react';
+import {ChevronLeft,Search,Check} from 'lucide-react';
+import {mealDishes,type MealDish} from '@/lib/nutrition/mealDishes';
+import {mealDishMatchesDiet} from '@/lib/nutrition/mealDiet';
+import {mealNutrition,calorieText} from '@/lib/nutrition/mealNutrition';
+import styles from './MealScheduleTimeline.module.css';
+type MealType='Breakfast'|'Lunch'|'Dinner'|'Snack';
+export default function MealRoutineDishPicker({adding,initialType,restrictions,occurrences,onUse,onCancel}:{adding:boolean;initialType:MealType;restrictions:readonly string[];occurrences:number;onUse:(dish:MealDish,type:MealType,time:string)=>void;onCancel:()=>void}){
+ const [proteinOnly,setProteinOnly]=useState(false);
+ const [search,setSearch]=useState(''),[type,setType]=useState<MealType>(initialType),[time,setTime]=useState('15:00'),[selected,setSelected]=useState<MealDish|null>(null);
+ const dishes=mealDishes.filter(dish=>mealDishMatchesDiet(dish,restrictions)&&dish.mealTypes.includes(type)&&(!proteinOnly||(mealNutrition(dish.ingredientItems)?.protein||0)>=25)&&`${dish.title} ${dish.ingredients.join(' ')}`.toLowerCase().includes(search.trim().toLowerCase()));
+ return <section className={styles.dishPicker} aria-label={adding?'Add routine dish':'Edit routine dish'}><button type="button" className={styles.pickerBack} onClick={onCancel}><ChevronLeft/>Back to routine</button><h3>{adding?'Add a dish':'Choose a replacement'}</h3><small>Updates all {occurrences} {occurrences===1?'appearance':'appearances'} of this routine.</small><div className={styles.pickerControls}>{adding&&<><label>Meal<select value={type} onChange={event=>{setType(event.target.value as MealType);setSelected(null);}}>{['Breakfast','Lunch','Dinner','Snack'].map(value=><option key={value}>{value}</option>)}</select></label><label>Time<input type="time" step="300" value={time} onChange={event=>setTime(event.target.value)}/></label></>}<label className={styles.pickerSearch}><Search/><input aria-label="Search routine dishes" placeholder="Find a dish" value={search} onChange={event=>setSearch(event.target.value)}/></label></div><label className={styles.proteinFilter}><input type="checkbox" checked={proteinOnly} onChange={event=>setProteinOnly(event.target.checked)}/>25 g+ protein per serving</label><div className={styles.pickerGrid}>{dishes.map(dish=><button type="button" key={dish.id} aria-pressed={selected?.id===dish.id} onClick={()=>setSelected(dish)}><Image unoptimized src={dish.image.src} alt={dish.image.alt} width={180} height={100} loading="lazy"/><strong>{dish.title}</strong><span>{calorieText(mealNutrition(dish.ingredientItems)?.calories)} · ≈ {Math.round(mealNutrition(dish.ingredientItems)?.protein||0)} g protein</span></button>)}</div>{!dishes.length&&<p>No dishes match this search and dietary selection.</p>}<button type="button" className={styles.useDish} disabled={!selected||adding&&!time} onClick={()=>selected&&onUse(selected,type,time)}><Check/>{adding?'Add dish':'Use dish'}</button></section>;
+}

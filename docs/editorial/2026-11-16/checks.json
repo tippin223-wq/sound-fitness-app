@@ -1,0 +1,21 @@
+{
+  "drafts": 61,
+  "counts": {
+    "training": 10,
+    "nutrition": 10,
+    "recovery": 10,
+    "gear": 10,
+    "sports": 10,
+    "community": 11
+  },
+  "uniqueImagePaths": 61,
+  "uniquePhotoHashes": 61,
+  "allPhotosRetained": true,
+  "duplicateSourceKeys": 0,
+  "sourceLinks": 14,
+  "failedSourceLinks": 0,
+  "sharedDraftCount": 9,
+  "sharedPublicationCount": 9,
+  "memberFeedCount": 9,
+  "published": false
+}

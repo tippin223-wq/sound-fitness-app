@@ -1,0 +1,82 @@
+[
+  {
+    "url": "https://www.cdc.gov/physical-activity-basics/guidelines/adults.html",
+    "status": 200,
+    "finalUrl": "https://www.cdc.gov/physical-activity-basics/guidelines/adults.html"
+  },
+  {
+    "url": "https://www.cdc.gov/healthy-weight-growth/healthy-eating/meals-snacks.html",
+    "status": 200,
+    "finalUrl": "https://www.cdc.gov/healthy-weight-growth/healthy-eating/meals-snacks.html"
+  },
+  {
+    "url": "https://www.nhlbi.nih.gov/health/sleep-deprivation/healthy-sleep-habits",
+    "status": 200,
+    "finalUrl": "https://www.nhlbi.nih.gov/health/sleep-deprivation/healthy-sleep-habits"
+  },
+  {
+    "url": "https://www.niddk.nih.gov/health-information/weight-management/tips-get-active/tips-starting-physical-activity",
+    "status": 200,
+    "finalUrl": "https://www.niddk.nih.gov/health-information/weight-management/tips-get-active/tips-starting-physical-activity"
+  },
+  {
+    "url": "https://www.cdc.gov/physical-activity-basics/benefits/index.html",
+    "status": 200,
+    "finalUrl": "https://www.cdc.gov/physical-activity-basics/benefits/index.html"
+  },
+  {
+    "url": "https://www.cdc.gov/nutrition/features/healthy-eating-tips.html",
+    "status": 200,
+    "finalUrl": "https://www.cdc.gov/nutrition/features/healthy-eating-tips.html"
+  },
+  {
+    "url": "https://www.cdc.gov/sleep/about/index.html",
+    "status": 200,
+    "finalUrl": "https://www.cdc.gov/sleep/about/index.html"
+  },
+  {
+    "url": "https://support.apple.com/en-us/105002",
+    "status": 200,
+    "finalUrl": "https://support.apple.com/en-us/105002"
+  },
+  {
+    "url": "https://support.apple.com/en-us/105048",
+    "status": 200,
+    "finalUrl": "https://support.apple.com/en-us/105048"
+  },
+  {
+    "url": "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/general-wellness-policy-low-risk-devices",
+    "status": 200,
+    "finalUrl": "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/general-wellness-policy-low-risk-devices"
+  },
+  {
+    "url": "https://www.cdc.gov/physical-activity-basics/measuring/",
+    "status": 200,
+    "finalUrl": "https://www.cdc.gov/physical-activity-basics/measuring/"
+  },
+  {
+    "url": "https://www.niddk.nih.gov/health-information/weight-management/tips-get-active/tips-keep-moving",
+    "status": 200,
+    "finalUrl": "https://www.niddk.nih.gov/health-information/weight-management/tips-get-active/tips-keep-moving"
+  },
+  {
+    "url": "https://www.cdc.gov/physical-activity-basics/overcoming-barriers/",
+    "status": 200,
+    "finalUrl": "https://www.cdc.gov/physical-activity-basics/overcoming-barriers/"
+  },
+  {
+    "url": "https://www.who.int/campaigns/world-diabetes-day/2026",
+    "status": 200,
+    "finalUrl": "https://www.who.int/campaigns/world-diabetes-day/2026"
+  },
+  {
+    "url": "https://www.who.int/news-room/events/detail/2026/11/18/default-calendar/world-amr-awareness-week-2026",
+    "status": 200,
+    "finalUrl": "https://www.who.int/news-room/events/detail/2026/11/18/default-calendar/world-amr-awareness-week-2026"
+  },
+  {
+    "url": "https://www.cdc.gov/antibiotic-use/about/index.html",
+    "status": 200,
+    "finalUrl": "https://www.cdc.gov/antibiotic-use/about/index.html"
+  }
+]

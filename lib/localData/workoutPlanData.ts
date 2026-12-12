@@ -1,3 +1,5 @@
+import {workoutPlanType} from "../programs/planType";
+import {allPlanDays,withProgramCalendarSchedule} from "../programs/programCalendarSchedule";
 import {validSessionExercises} from "@/lib/programs/sessionExercises";
 import { readWorkoutBuilderTemplates, resolveUniqueSavedWorkoutTemplate, workoutTemplateContentVersion, prepareWorkoutSessionTemplate, type LocalWorkoutBuilderTemplate } from "@/lib/localData/workoutBuilderData";
 import { readPlanning, writePlanning, writePlanningValues, planningKeys, planningOwner, planningAccountGeneration, planningRecordVersion, planningSnapshot, captureDevicePlanningRecovery } from "@/lib/planning/store";
@@ -60,7 +62,8 @@ export type LocalPlanDay = {
 };
 
 export type LocalWeeklyPlan = {
-  settings?: { programDurationWeeks?:number;programType?:string; objectiveChecks?:string;planGuardrails?:string;weeklyWorkoutSchedule?:string;programWeeks?:string;programDifficulty?:string;workoutChanges?:string;customProgram?:string;sessionExercises?:string;exerciseChoices?:string;catalogProgramId?:string;catalogProgramVersion?:string;planPreset?:string; locationSchedule?:string; linkedGoalId?:string; createdBy?: string; split: string; weeklyTarget: string; primaryFocus: string; secondaryFocus: string; progression: string; phase: string; notes: string };
+  programDays?:LocalPlanDay[];
+  settings?: { nutritionPerformanceFuel?:string;dietaryRestrictions?:string;programDurationWeeks?:number;programType?:string; objectiveChecks?:string;planGuardrails?:string;weeklyWorkoutSchedule?:string;programWeeks?:string;programDifficulty?:string;workoutChanges?:string;customProgram?:string;sessionExercises?:string;exerciseChoices?:string;catalogProgramId?:string;catalogProgramVersion?:string;planPreset?:string; locationSchedule?:string; linkedGoalId?:string; createdBy?: string; split: string; weeklyTarget: string; primaryFocus: string; secondaryFocus: string; progression: string; phase: string; notes: string };
   goalsUpdatedAt?: string;
   goalsVersion?: string;
   id: string;
@@ -267,7 +270,7 @@ const persistActivePlan = (plans: LocalWeeklyPlan[], activeId: string, now: stri
   const activatingPlan = plans.find(plan => plan.id === activeId);
   if (!activatingPlan || planGoalsNeedReview(activatingPlan)) throw new Error("Review current saved Goals against this plan and mark them reviewed before activating it. Your active plan is preserved.");
   const next = plans.map(plan => plan.id === activeId ? { ...plan, status: "active" as const, updatedAt: now }
-    : plan.status === "active" ? { ...plan, status: "draft" as const, updatedAt: now } : plan);
+    : plan.status === "active" && workoutPlanType(plan)===workoutPlanType(activatingPlan) ? { ...plan, status: "draft" as const, updatedAt: now } : plan);
   if (validatePlanningImport({ [planningKeys.plans]: next })) throw new Error("Review the plan's saved dates and assignments before activating it. The original weeks are preserved.");
   commitPlanValues({ [planningKeys.plans]: next, [planningKeys.active]: activeId });
   return next;
@@ -284,7 +287,7 @@ export const createWorkoutPlan = (input: CreateLocalWeeklyPlanInput = {}) => {
   const weekStartDate = getStartOfWeekDate(input.weekStartDate);
   const currentWeek = getStartOfWeekDate();
   if (weekStartDate < currentWeek || weekStartDate > addDays(currentWeek, 21)) throw new Error("Create plans within the next four weeks. Previous weeks remain available in history.");
-  if (readWorkoutPlans().some(plan => plan.weekStartDate === weekStartDate && plan.status !== "archived")) throw new Error("A plan already exists for this week. Edit the existing week instead.");
+  if (readWorkoutPlans().some(plan => plan.weekStartDate === weekStartDate && plan.status !== "archived" && workoutPlanType(plan)==="Strength")) throw new Error("A strength plan already exists for this week. Edit the existing week instead.");
   const plan: LocalWeeklyPlan = {
     id,
     title: normalizeTitle(input.title),
@@ -319,16 +322,16 @@ export const updateWorkoutPlan = (
   if (!goal) throw new Error("Choose a supported plan direction before saving this week.");
   if (existingPlan.status === "archived" && Object.keys(updates).some(key => key !== "status")) throw new Error("Restore the archived week before editing it.");
   if (updates.weekStartDate && updates.weekStartDate !== existingPlan.weekStartDate) throw new Error("Duplicate the plan to schedule a different week.");
-  if (updates.days) {
-    for (const day of existingPlan.days) {
+  if (updates.days||updates.programDays) {
+    for (const day of allPlanDays(existingPlan)) {
       for (const assignment of day.assignments.filter(item => assignmentCompleted(item.id))) {
-        const nextDay = updates.days.find(item => item.id === day.id);
+        const nextDay = [...(updates.days||existingPlan.days),...(updates.programDays||existingPlan.programDays||[])].find(item => item.id === day.id);
         const nextAssignment = nextDay?.assignments.find(item => item.id === assignment.id);
         if (!nextDay || nextDay.date !== day.date || nextDay.kind === "rest" || JSON.stringify(nextAssignment) !== JSON.stringify(assignment)) throw new Error("Completed workouts cannot be moved, edited, or removed.");
       }
     }
   }
-  if (updates.status && updates.status !== "archived" && readWorkoutPlans().some(plan => plan.id !== planId && plan.status !== "archived" && plan.weekStartDate === existingPlan.weekStartDate)) throw new Error("Another plan already occupies this week. Archive it before restoring this one.");
+  if (updates.status && updates.status !== "archived" && readWorkoutPlans().some(plan => plan.id !== planId && plan.status !== "archived" && plan.weekStartDate === existingPlan.weekStartDate && workoutPlanType(plan)===workoutPlanType(existingPlan))) throw new Error("Another plan already occupies this week. Archive it before restoring this one.");
 
   const updatedPlan: LocalWeeklyPlan = {
     ...existingPlan,
@@ -357,7 +360,7 @@ export const deleteWorkoutPlan = (planId: string) => {
   const deletedPlan = plans.find((plan) => plan.id === planId) || null;
   if (!deletedPlan) return { plan: null, plans };
   if (validatePlanningImport({ [planningKeys.plans]: plans })) throw new Error("Review the plan's saved dates and assignments before deleting. The original weeks are preserved.");
-  const assignmentIds = new Set(deletedPlan.days.flatMap(day => day.assignments.map(assignment => assignment.id)));
+  const assignmentIds = new Set(allPlanDays(deletedPlan).flatMap(day => day.assignments.map(assignment => assignment.id)));
   if (readWorkoutCompletionEvidence().some(log => log.planId === planId || Boolean(log.assignmentId && assignmentIds.has(log.assignmentId)))) throw new Error("Weeks with completed workouts remain in your plan history. Archive this week instead.");
   const updatedPlans = plans.filter((plan) => plan.id !== planId);
 
@@ -418,7 +421,7 @@ export const assignTemplateToPlanDay = ({
 }: AssignTemplateToPlanDayInput) => {
   const plans = requireValidWorkoutPlans();
   const plan = plans.find((item) => item.id === planId);
-  const day = plan?.days.find((item) => item.id === dayId);
+  const day = plan?allPlanDays(plan).find((item) => item.id === dayId):undefined;
 
   if (!plan || !day) return null;
   if (plan.status === "archived") throw new Error("Restore this week before assigning workouts.");
@@ -463,6 +466,7 @@ export const assignTemplateToPlanDay = ({
   const updatedPlan: LocalWeeklyPlan = {
     ...plan,
     days: plan.days.map((item) => (item.id === dayId ? updatedDay : item)),
+    ...(plan.programDays?{programDays:plan.programDays.map(item=>item.id===dayId?updatedDay:item)}:{}),
     updatedAt: now,
   };
   const updatedPlans = replacePlan(plans, updatedPlan);
@@ -480,7 +484,7 @@ export const removeAssignmentFromPlanDay = ({
 }: RemoveAssignmentFromPlanDayInput) => {
   const plans = requireValidWorkoutPlans();
   const plan = plans.find((item) => item.id === planId);
-  const day = plan?.days.find((item) => item.id === dayId);
+  const day = plan?allPlanDays(plan).find((item) => item.id === dayId):undefined;
 
   if (!plan || !day) return null;
   if (plan.status === "archived") throw new Error("Restore this week before editing workouts.");
@@ -494,6 +498,7 @@ export const removeAssignmentFromPlanDay = ({
   const updatedPlan: LocalWeeklyPlan = {
     ...plan,
     days: plan.days.map((item) => (item.id === dayId ? updatedDay : item)),
+    ...(plan.programDays?{programDays:plan.programDays.map(item=>item.id===dayId?updatedDay:item)}:{}),
     updatedAt: new Date().toISOString(),
   };
   const updatedPlans = replacePlan(plans, updatedPlan);
@@ -521,7 +526,7 @@ export const duplicatePlanToNextWeek = (
   const weekStartDate = addDays(sourcePlan.weekStartDate, 7);
   const currentWeek = getStartOfWeekDate();
   if (weekStartDate < currentWeek || weekStartDate > addDays(currentWeek, 21)) throw new Error("Duplicate into a week within the current four-week planning window.");
-  if (plans.some(plan => plan.weekStartDate === weekStartDate && plan.status !== "archived")) throw new Error("The next week already has a plan.");
+  if (plans.some(plan => plan.weekStartDate === weekStartDate && plan.status !== "archived" && workoutPlanType(plan)===workoutPlanType(sourcePlan))) throw new Error("The next week already has a plan of this type.");
   const days = sourcePlan.days.map<LocalPlanDay>((day) => {
     const date = addDays(day.date, 7);
     const weekdayIndex = (parseDateOnly(date).getDay() + 6) % 7;
@@ -541,6 +546,7 @@ export const duplicatePlanToNextWeek = (
   });
   const duplicatePlan: LocalWeeklyPlan = {
     ...sourcePlan,
+    programDays:undefined,
     id: duplicatePlanId,
     title: normalizeTitle(input.title || `${sourcePlan.title} - Next Week`),
     weekStartDate,
@@ -600,7 +606,7 @@ export function startDisplayedPlanWorkout(plan: LocalWeeklyPlan, dayId: string, 
 
 export function startPlanWorkout(planId: string, dayId: string, assignmentId: string, template: LocalWorkoutBuilderTemplate) {
   const plan = requireValidWorkoutPlans().find(item => item.id === planId);
-  const day = plan?.days.find(item => item.id === dayId);
+  const day = plan?allPlanDays(plan).find(item => item.id === dayId):undefined;
   const assignment = day?.assignments.find(item => item.id === assignmentId);
   if (!plan || !day || !assignment) throw new Error("This workout assignment changed. Refresh My Plan before starting.");
   if (plan.status === "archived") throw new Error("Restore this week before starting its workouts.");
@@ -639,7 +645,7 @@ export const clearActiveWorkoutSessionContext = () => {
 export function updatePlanDay(planId: string, dayId: string, updates: Partial<Pick<LocalPlanDay, "kind" | "focus" | "notes">>) {
   const plans = requireValidWorkoutPlans();
   const plan = plans.find(item => item.id === planId);
-  const day = plan?.days.find(item => item.id === dayId);
+  const day = plan?allPlanDays(plan).find(item => item.id === dayId):undefined;
   if (!plan || !day) throw new Error("Plan day could not be found.");
   if (plan.status === "archived") throw new Error("Restore this week before editing it.");
   if (validatePlanningImport({ [planningKeys.plans]: plans })) throw new Error("Review the plan's saved dates and assignments before editing. The original weeks are preserved.");
@@ -647,7 +653,7 @@ export function updatePlanDay(planId: string, dayId: string, updates: Partial<Pi
   if (Object.hasOwn(updates, "kind") && updates.kind !== "training" && updates.kind !== "rest") throw new Error("Choose a training or rest day.");
   if (["focus", "notes"].some(key => Object.hasOwn(updates, key) && typeof updates[key as "focus" | "notes"] !== "string")) throw new Error("Day focus and notes must be text.");
   if (updates.kind === "rest" && day.assignments.length) throw new Error("Move or remove this day's workouts before making it a rest day.");
-  return updateWorkoutPlan(planId, { days: plan.days.map(item => item.id === dayId ? { ...item, ...updates } : item) });
+  return updateWorkoutPlan(planId, { days: plan.days.map(item => item.id === dayId ? { ...item, ...updates } : item),...(plan.programDays?{programDays:plan.programDays.map(item=>item.id===dayId?{...item,...updates}:item)}:{}) });
 }
 
 export type PlanEditor = { account: string | null; generation: number; plansVersion: string; goalsVersion: string; profileVersion: string; recommendationAge?: number | null; displayedPlan?: { id: string; version: string } };
@@ -719,7 +725,7 @@ export function saveWorkoutPlanConfiguration(input: {
   if (!existing) {
     const currentWeek = getStartOfWeekDate();
     if (weekStartDate < currentWeek || weekStartDate > addDays(currentWeek, 21)) throw new Error("Create plans within the next four weeks. Previous weeks remain available in history.");
-    if (plans.some(plan => plan.weekStartDate === weekStartDate && plan.status !== "archived")) throw new Error("A plan already exists for this week. Edit it from My Plan.");
+    if (plans.some(plan => plan.weekStartDate === weekStartDate && plan.status !== "archived" && workoutPlanType(plan)===workoutPlanType({settings:input.settings}))) throw new Error("A plan of this type already exists for this week. Edit the existing plan.");
   }
   const now = new Date().toISOString();
   const id = existing?.id || createLocalId("plan");
@@ -764,9 +770,10 @@ export function saveWorkoutPlanConfiguration(input: {
     }
     return next;
   });
-  const plan: LocalWeeklyPlan = { ...(existing || {}), id, title: input.title.trim(), goal, weekStartDate,
+  let plan: LocalWeeklyPlan = { ...(existing || {}), id, title: input.title.trim(), goal, weekStartDate,
     mode: existing?.mode || "custom", status: existing?.status || "draft", days, settings: { ...existing?.settings, ...input.settings, ...(!Object.hasOwn(input.settings, "createdBy") && existing?.settings?.createdBy !== undefined ? { createdBy: existing.settings.createdBy } : {}) },
     goalsUpdatedAt: goals.updatedAt, goalsVersion: input.editor.goalsVersion, createdAt: existing?.createdAt || now, updatedAt: now };
+  if(input.scheduledWorkouts&&Number.isInteger(plan.settings?.programDurationWeeks))plan=withProgramCalendarSchedule(plan,plan.settings!.programDurationWeeks!,{refreshFrom:existing,isCompleted:assignmentCompleted});
   if (validatePlanningImport({ [planningKeys.plans]: [plan] })) throw new Error("Review the plan's saved dates and assignments before saving. The original week is preserved.");
   const nextPlans = existing ? replacePlan(plans, plan) : [plan, ...plans];
   let savedPlans = nextPlans;
@@ -774,9 +781,10 @@ export function saveWorkoutPlanConfiguration(input: {
   if(input.scheduledWorkouts){
     const templates=[...readWorkoutBuilderTemplates(),...input.scheduledWorkouts.map(slot=>slot.template)];
     if(validatePlanningImport({[planningKeys.templates]:templates}))throw new Error("The saved workout library needs review. Your existing workouts and plan are preserved.");
-    const hasActive=nextPlans.some(item=>item.id===activeId&&item.status==="active");
-    savedPlans=hasActive?nextPlans:nextPlans.map(plan=>plan.id===id?{...plan,status:"active" as const,updatedAt:now}:plan.status==="active"?{...plan,status:"draft" as const,updatedAt:now}:plan);
-    commitPlanValues({[planningKeys.plans]:savedPlans,[planningKeys.templates]:templates,...(!hasActive?{[planningKeys.active]:id}:{})});
+    const primary=nextPlans.find(item=>item.id===activeId&&item.status==="active");
+    savedPlans=nextPlans.map(item=>item.id===id?{...item,status:"active" as const,updatedAt:now}:item.status==="active"&&workoutPlanType(item)===workoutPlanType(plan)?{...item,status:"draft" as const,updatedAt:now}:item);
+    if(validatePlanningImport({[planningKeys.plans]:savedPlans}))throw new Error("Review saved plan dates and assignments before activating this program.");
+    commitPlanValues({[planningKeys.plans]:savedPlans,[planningKeys.templates]:templates,...(!primary||workoutPlanType(primary)===workoutPlanType(plan)?{[planningKeys.active]:id}:{})});
   }else if (nextPlans.some(item => item.id === activeId && item.status === "active")) writeWorkoutPlans(nextPlans);
   else savedPlans = persistActivePlan(nextPlans, id, now);
   const savedPlan = savedPlans.find(item => item.id === id)!;
@@ -792,7 +800,7 @@ export function saveWorkoutPlanConfiguration(input: {
 export function updatePlanAssignment(planId: string, dayId: string, assignmentId: string, updates: Partial<Pick<LocalPlanAssignment, "time" | "notes" | "setsPerExercise">>, targetDate?: string) {
   const plans = requireValidWorkoutPlans();
   const plan = plans.find(item => item.id === planId);
-  const source = plan?.days.find(item => item.id === dayId);
+  const source = plan?allPlanDays(plan).find(item => item.id === dayId):undefined;
   const assignment = source?.assignments.find(item => item.id === assignmentId);
   if (!plan || !source || !assignment) throw new Error("Workout assignment could not be found.");
   if (plan.status === "archived") throw new Error("Restore this week before editing workouts.");
@@ -800,7 +808,7 @@ export function updatePlanAssignment(planId: string, dayId: string, assignmentId
   if (validatePlanningImport({ [planningKeys.plans]: plans })) throw new Error("Review the plan's saved dates and assignments before editing. The original weeks are preserved.");
   if (!updates || typeof updates !== "object" || Array.isArray(updates) || Object.keys(updates).some(key => !["time", "notes", "setsPerExercise"].includes(key))) throw new Error("Only workout time, notes, and sets can be edited. Assignment identity is preserved.");
   if (targetDate !== undefined && (typeof targetDate !== "string" || !validDateOnly(targetDate))) throw new Error("Choose a valid workout date.");
-  const target = targetDate !== undefined ? plans.filter(item => item.status !== "archived").flatMap(item => item.days.map(day => ({ plan: item, day }))).find(item => item.day.date === targetDate) : { plan, day: source };
+  const target = targetDate !== undefined ? plans.filter(item => item.status !== "archived").flatMap(item => allPlanDays(item).map(day => ({ plan: item, day }))).find(item => item.day.date === targetDate) : { plan, day: source };
   if (!target) throw new Error("Create a plan week for the selected date first.");
   if (target.day.kind === "rest") throw new Error("Change the destination rest day to a training day first.");
   if (Object.hasOwn(updates, "setsPerExercise") && (typeof updates.setsPerExercise !== "number" || !Number.isInteger(updates.setsPerExercise) || updates.setsPerExercise < 1 || updates.setsPerExercise > 20)) throw new Error("Sets per exercise must be a whole number from 1 to 20.");
@@ -808,12 +816,23 @@ export function updatePlanAssignment(planId: string, dayId: string, assignmentId
   if (Object.hasOwn(updates, "notes") && typeof updates.notes !== "string") throw new Error("Workout notes must be text.");
   const next = { ...assignment, ...updates, updatedAt: new Date().toISOString() };
   const sameDay = target.plan.id === planId && target.day.id === dayId;
-  const nextPlans = plans.map(item => ({ ...item, updatedAt: item.id === planId || item.id === target.plan.id ? next.updatedAt : item.updatedAt, days: item.days.map(day => {
-    if (item.id === planId && day.id === dayId) return { ...day, assignments: sameDay ? day.assignments.map(a => a.id === assignmentId ? next : a) : day.assignments.filter(a => a.id !== assignmentId) };
-    if (item.id === target.plan.id && day.id === target.day.id) return { ...day, assignments: [...day.assignments, next] };
-    return day;
-  }) }));
+  const nextPlans=plans.map(item=>{
+   const mapDay=(day:LocalPlanDay)=>{
+    if(item.id===planId&&day.id===dayId)return {...day,assignments:sameDay?day.assignments.map(a=>a.id===assignmentId?next:a):day.assignments.filter(a=>a.id!==assignmentId)};
+    if(item.id===target.plan.id&&day.id===target.day.id)return {...day,assignments:[...day.assignments,next]};return day;
+   };
+   return {...item,updatedAt:item.id===planId||item.id===target.plan.id?next.updatedAt:item.updatedAt,days:item.days.map(mapDay),...(item.programDays?{programDays:item.programDays.map(mapDay)}:{})};
+  });
   if (validatePlanningImport({ [planningKeys.plans]: nextPlans })) throw new Error("Review the plan's saved dates and assignments before editing. The original weeks are preserved.");
   writeWorkoutPlans(nextPlans);
 }
 
+
+/** Upgrade an active saved routine without changing its activation or reviewed goal identity. */
+export function ensureActiveProgramCalendar(planId:string,weeks:number,editor:PlanEditor){
+ assertPlanEditor(editor);const plans=requireValidWorkoutPlans(),plan=plans.find(item=>item.id===planId);
+ if(!plan||plan.status!=='active'||getActiveWorkoutPlanId()!==planId)return;
+ const next=withProgramCalendarSchedule(plan,weeks);if(next===plan)return;
+ const values=replacePlan(plans,next);if(validatePlanningImport({[planningKeys.plans]:values}))throw new Error('Review this program before scheduling its remaining weeks. Existing dates are preserved.');
+ commitPlanValues({[planningKeys.plans]:values});
+}

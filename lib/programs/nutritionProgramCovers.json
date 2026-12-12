@@ -1,0 +1,298 @@
+{
+  "Mediterranean Fat Loss": {
+    "src": "/images/meals/lentil-cucumber-parsley-quinoa-salad.webp",
+    "alt": "Lentil cucumber parsley quinoa salad — representative meal from this program",
+    "plant": {
+      "src": "/images/meals/lentil-cucumber-parsley-quinoa-salad.webp",
+      "alt": "Lentil cucumber parsley quinoa salad — representative plant-based meal from this program"
+    }
+  },
+  "East Asian Fat Loss": {
+    "src": "/images/meals/ginger-tofu-sweet-potato-stir-fry.webp",
+    "alt": "Ginger tofu sweet potato stir-fry — representative meal from this program",
+    "plant": {
+      "src": "/images/meals/lime-edamame-cucumber-cup.webp",
+      "alt": "Lime edamame cucumber cup — representative plant-based meal from this program"
+    }
+  },
+  "Latin American Fat Loss": {
+    "src": "/images/meals/lime-black-bean-sweet-potato-salad.webp",
+    "alt": "Lime black-bean sweet potato salad — representative meal from this program",
+    "plant": {
+      "src": "/images/meals/lime-black-bean-sweet-potato-salad.webp",
+      "alt": "Lime black-bean sweet potato salad — representative plant-based meal from this program"
+    }
+  },
+  "American Fat Loss": {
+    "src": "/images/meals/roast-chicken-potato-and-broccoli-plate.webp",
+    "alt": "Roast chicken potato and broccoli plate — representative meal from this program",
+    "plant": {
+      "src": "/images/meals/steamed-edamame.webp",
+      "alt": "Steamed edamame — representative plant-based meal from this program"
+    }
+  },
+  "Mexican Fat Loss": {
+    "src": "/images/meals/smoky-chicken-pinto-bean-chili.webp",
+    "alt": "Smoky chicken pinto bean chili — representative meal from this program",
+    "plant": {
+      "src": "/images/meals/rosemary-white-beans-with-roasted-vegetables.webp",
+      "alt": "Rosemary white beans with roasted vegetables — representative plant-based meal from this program"
+    }
+  },
+  "Italian Fat Loss": {
+    "src": "/images/meals/chicken-cacciatore-style-tomato-skillet.webp",
+    "alt": "Chicken cacciatore-style tomato skillet — representative meal from this program",
+    "plant": {
+      "src": "/images/meals/italian-style-tomato-tofu-breakfast-skillet.webp",
+      "alt": "Italian-style tomato tofu breakfast skillet — representative plant-based meal from this program"
+    }
+  },
+  "French Fat Loss": {
+    "src": "/images/meals/rosemary-chicken-with-white-beans.webp",
+    "alt": "Rosemary chicken with white beans — representative meal from this program",
+    "plant": {
+      "src": "/images/meals/white-bean-roasted-vegetable-bowl.webp",
+      "alt": "White-bean roasted vegetable bowl — representative plant-based meal from this program"
+    }
+  },
+  "North African Fat Loss": {
+    "src": "/images/meals/moroccan-inspired-chickpea-tofu-tagine.webp",
+    "alt": "Moroccan-inspired chickpea tofu tagine — representative meal from this program",
+    "plant": {
+      "src": "/images/meals/chickpea-cucumber-quinoa-bowl.webp",
+      "alt": "Chickpea cucumber quinoa bowl — representative plant-based meal from this program"
+    }
+  },
+  "Indian Fat Loss": {
+    "src": "/images/meals/chana-tofu-masala-inspired-stew.webp",
+    "alt": "Chana tofu masala-inspired stew — representative meal from this program",
+    "plant": {
+      "src": "/images/meals/chana-tofu-masala-inspired-stew.webp",
+      "alt": "Chana tofu masala-inspired stew — representative plant-based meal from this program"
+    }
+  },
+  "Middle Eastern Fat Loss": {
+    "src": "/images/meals/lemon-chickpea-chicken-tray.webp",
+    "alt": "Lemon chickpea chicken tray — representative meal from this program",
+    "plant": {
+      "src": "/images/meals/savory-rice-porridge-with-mushrooms.webp",
+      "alt": "Savory rice porridge with mushrooms — representative plant-based meal from this program"
+    }
+  },
+  "Caribbean Fat Loss": {
+    "src": "/images/meals/paprika-salmon-with-rice-and-beans.webp",
+    "alt": "Paprika salmon with rice and beans — representative meal from this program",
+    "plant": {
+      "src": "/images/meals/lemon-lentil-rice-salad.webp",
+      "alt": "Lemon lentil rice salad — representative plant-based meal from this program"
+    }
+  },
+  "Mediterranean Sustainable Eating": {
+    "src": "/images/meals/apple-cinnamon-overnight-oats.webp",
+    "alt": "Apple cinnamon overnight oats — representative meal from this program",
+    "plant": {
+      "src": "/images/meals/apple-cinnamon-overnight-oats.webp",
+      "alt": "Apple cinnamon overnight oats — representative plant-based meal from this program"
+    }
+  },
+  "East Asian Sustainable Eating": {
+    "src": "/images/meals/ginger-mushroom-edamame-soup.webp",
+    "alt": "Ginger mushroom edamame soup — representative meal from this program",
+    "plant": {
+      "src": "/images/meals/ginger-tofu-sweet-potato-stir-fry.webp",
+      "alt": "Ginger tofu sweet potato stir-fry — representative plant-based meal from this program"
+    }
+  },
+  "Latin American Sustainable Eating": {
+    "src": "/images/meals/black-bean-pepper-breakfast-skillet.webp",
+    "alt": "Black-bean pepper breakfast skillet — representative meal from this program",
+    "plant": {
+      "src": "/images/meals/black-bean-pepper-breakfast-skillet.webp",
+      "alt": "Black-bean pepper breakfast skillet — representative plant-based meal from this program"
+    }
+  },
+  "American Sustainable Eating": {
+    "src": "/images/meals/chicken-quinoa-chopped-salad.webp",
+    "alt": "Chicken quinoa chopped salad — representative meal from this program",
+    "plant": {
+      "src": "/images/meals/white-beans-with-tomatoes-and-herbs.webp",
+      "alt": "White beans with tomatoes and herbs — representative plant-based meal from this program"
+    }
+  },
+  "Mexican Sustainable Eating": {
+    "src": "/images/meals/chicken-fajita-rice-bowl.webp",
+    "alt": "Chicken fajita rice bowl — representative meal from this program",
+    "plant": {
+      "src": "/images/meals/black-bean-tofu-lime-dip.webp",
+      "alt": "Black-bean tofu lime dip — representative plant-based meal from this program"
+    }
+  },
+  "Italian Sustainable Eating": {
+    "src": "/images/meals/lemon-chicken-white-bean-salad.webp",
+    "alt": "Lemon chicken white-bean salad — representative meal from this program",
+    "plant": {
+      "src": "/images/meals/roasted-chickpeas.webp",
+      "alt": "Roasted chickpeas — representative plant-based meal from this program"
+    }
+  },
+  "French Sustainable Eating": {
+    "src": "/images/meals/warm-chicken-lentil-salad.webp",
+    "alt": "Warm chicken lentil salad — representative meal from this program",
+    "plant": {
+      "src": "/images/meals/cinnamon-oats-with-berries.webp",
+      "alt": "Cinnamon oats with berries — representative plant-based meal from this program"
+    }
+  },
+  "North African Sustainable Eating": {
+    "src": "/images/meals/paprika-chicken-chickpea-quinoa-bowl.webp",
+    "alt": "Paprika chicken chickpea quinoa bowl — representative meal from this program",
+    "plant": {
+      "src": "/images/meals/moroccan-inspired-chickpea-tofu-tagine.webp",
+      "alt": "Moroccan-inspired chickpea tofu tagine — representative plant-based meal from this program"
+    }
+  },
+  "Indian Sustainable Eating": {
+    "src": "/images/meals/tomato-lentil-tofu-dal.webp",
+    "alt": "Tomato lentil tofu dal — representative meal from this program",
+    "plant": {
+      "src": "/images/meals/tomato-lentil-tofu-dal.webp",
+      "alt": "Tomato lentil tofu dal — representative plant-based meal from this program"
+    }
+  },
+  "Middle Eastern Sustainable Eating": {
+    "src": "/images/meals/shawarma-style-chicken-quinoa-salad.webp",
+    "alt": "Shawarma-style chicken quinoa salad — representative meal from this program",
+    "plant": {
+      "src": "/images/meals/tomato-lentil-stew-with-rice.webp",
+      "alt": "Tomato lentil stew with rice — representative plant-based meal from this program"
+    }
+  },
+  "Caribbean Sustainable Eating": {
+    "src": "/images/meals/lime-chicken-black-bean-rice-bowl.webp",
+    "alt": "Lime chicken black-bean rice bowl — representative meal from this program",
+    "plant": {
+      "src": "/images/meals/fresh-fruit.webp",
+      "alt": "Fresh fruit — representative plant-based meal from this program"
+    }
+  },
+  "Mediterranean Muscle Gain": {
+    "src": "/images/meals/white-bean-quinoa-stuffed-zucchini.webp",
+    "alt": "White-bean quinoa stuffed zucchini — representative meal from this program",
+    "plant": {
+      "src": "/images/meals/white-bean-quinoa-stuffed-zucchini.webp",
+      "alt": "White-bean quinoa stuffed zucchini — representative plant-based meal from this program"
+    }
+  },
+  "East Asian Muscle Gain": {
+    "src": "/images/meals/mushroom-tofu-breakfast-scramble.webp",
+    "alt": "Mushroom tofu breakfast scramble — representative meal from this program",
+    "plant": {
+      "src": "/images/meals/ginger-mushroom-edamame-soup.webp",
+      "alt": "Ginger mushroom edamame soup — representative plant-based meal from this program"
+    }
+  },
+  "Latin American Muscle Gain": {
+    "src": "/images/meals/tomato-tofu-potato-breakfast-bake.webp",
+    "alt": "Tomato tofu potato breakfast bake — representative meal from this program",
+    "plant": {
+      "src": "/images/meals/tomato-tofu-potato-breakfast-bake.webp",
+      "alt": "Tomato tofu potato breakfast bake — representative plant-based meal from this program"
+    }
+  },
+  "American Muscle Gain": {
+    "src": "/images/meals/egg-potato-and-black-bean-breakfast-bowl.webp",
+    "alt": "Egg potato and black-bean breakfast bowl — representative meal from this program",
+    "plant": {
+      "src": "/images/meals/mushroom-tofu-breakfast-scramble.webp",
+      "alt": "Mushroom tofu breakfast scramble — representative plant-based meal from this program"
+    }
+  },
+  "Mexican Muscle Gain": {
+    "src": "/images/meals/huevos-with-black-beans-and-potatoes.webp",
+    "alt": "Huevos with black beans and potatoes — representative meal from this program",
+    "plant": {
+      "src": "/images/meals/garlic-tofu-and-broccoli-with-rice.webp",
+      "alt": "Garlic tofu and broccoli with rice — representative plant-based meal from this program"
+    }
+  },
+  "Italian Muscle Gain": {
+    "src": "/images/meals/italian-style-tomato-tofu-breakfast-skillet.webp",
+    "alt": "Italian-style tomato tofu breakfast skillet — representative meal from this program",
+    "plant": {
+      "src": "/images/meals/tofu-and-cabbage-rice-bowl.webp",
+      "alt": "Tofu and cabbage rice bowl — representative plant-based meal from this program"
+    }
+  },
+  "French Muscle Gain": {
+    "src": "/images/meals/herbed-eggs-with-lentils-and-tomatoes.webp",
+    "alt": "Herbed eggs with lentils and tomatoes — representative meal from this program",
+    "plant": {
+      "src": "/images/meals/mushroom-tofu-soup-with-rice.webp",
+      "alt": "Mushroom tofu soup with rice — representative plant-based meal from this program"
+    }
+  },
+  "North African Muscle Gain": {
+    "src": "/images/meals/cumin-chickpea-tofu-breakfast.webp",
+    "alt": "Cumin chickpea tofu breakfast — representative meal from this program",
+    "plant": {
+      "src": "/images/meals/cumin-chickpea-tofu-breakfast.webp",
+      "alt": "Cumin chickpea tofu breakfast — representative plant-based meal from this program"
+    }
+  },
+  "Indian Muscle Gain": {
+    "src": "/images/meals/cumin-tofu-potato-bhurji-style-scramble.webp",
+    "alt": "Cumin tofu potato bhurji-style scramble — representative meal from this program",
+    "plant": {
+      "src": "/images/meals/cumin-tofu-potato-bhurji-style-scramble.webp",
+      "alt": "Cumin tofu potato bhurji-style scramble — representative plant-based meal from this program"
+    }
+  },
+  "Middle Eastern Muscle Gain": {
+    "src": "/images/meals/cumin-white-beans-with-eggs.webp",
+    "alt": "Cumin white beans with eggs — representative meal from this program",
+    "plant": {
+      "src": "/images/meals/ginger-tofu-and-vegetable-rice-bowl.webp",
+      "alt": "Ginger tofu and vegetable rice bowl — representative plant-based meal from this program"
+    }
+  },
+  "Caribbean Muscle Gain": {
+    "src": "/images/meals/sweet-potato-tofu-black-bean-hash.webp",
+    "alt": "Sweet potato tofu black-bean hash — representative meal from this program",
+    "plant": {
+      "src": "/images/meals/sweet-potato-tofu-black-bean-hash.webp",
+      "alt": "Sweet potato tofu black-bean hash — representative plant-based meal from this program"
+    }
+  },
+  "Training Fuel": {
+    "src": "/images/meals/lemon-herb-chickpea-and-potato-tray-bake.webp",
+    "alt": "Lemon herb chickpea and potato tray bake — representative meal from this program",
+    "plant": {
+      "src": "/images/meals/fruit-and-checked-hummus.webp",
+      "alt": "Fruit and checked hummus — representative plant-based meal from this program"
+    }
+  },
+  "Nutrition Maintenance": {
+    "src": "/images/meals/lemon-lentil-rice-salad.webp",
+    "alt": "Lemon lentil rice salad — representative meal from this program",
+    "plant": {
+      "src": "/images/meals/tomato-and-chickpea-breakfast-bowl.webp",
+      "alt": "Tomato and chickpea breakfast bowl — representative plant-based meal from this program"
+    }
+  },
+  "Nutrition for Fat Loss": {
+    "src": "/images/meals/tomato-and-chickpea-breakfast-bowl.webp",
+    "alt": "Tomato and chickpea breakfast bowl — representative meal from this program",
+    "plant": {
+      "src": "/images/meals/lemon-herb-chickpea-and-potato-tray-bake.webp",
+      "alt": "Lemon herb chickpea and potato tray bake — representative plant-based meal from this program"
+    }
+  },
+  "Nutrition for Muscle Gain": {
+    "src": "/images/meals/ginger-tofu-rice-bowl.webp",
+    "alt": "Ginger tofu rice bowl — representative meal from this program",
+    "plant": {
+      "src": "/images/meals/ginger-tofu-rice-bowl.webp",
+      "alt": "Ginger tofu rice bowl — representative plant-based meal from this program"
+    }
+  }
+}

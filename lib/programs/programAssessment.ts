@@ -10,7 +10,7 @@ export function programWorkload(program:SharedProgram,edits:SessionExerciseEdits
  const days=new Map<string,{seconds:number;sets:number}>();
  let weightedRpe=0,ratedSets=0;
  for(const activity of (program.activities||[]).filter(activity=>activity.kind==='workout')){
-  const workload=sessionWorkload(activity,edits);if(!workload)continue;
+  const workload=sessionWorkload(activity,edits,program.id);if(!workload)continue;
   const {sets,seconds}=workload;
   const key=`${activity.week}:${activity.day}`,day=days.get(key)||{seconds:0,sets:0};
   day.seconds+=seconds;day.sets+=sets;days.set(key,day);
@@ -48,7 +48,7 @@ export function programBodyEmphasis(program:SharedProgram,edits:SessionExerciseE
  ].map(region=>({...region,sets:0}));
  for(const activity of (program.activities||[]).filter(activity=>activity.kind==='workout'))for(const {exercise} of sessionExerciseRows(activity.exercises||[],edits[activity.id])){
   if(!Number.isFinite(exercise.sets)||exercise.sets<=0)continue;
-  const chosen=choices[exercise.name];
+  const chosen=exercise.exerciseChoice||choices[exercise.name];
   const rating=exerciseWorkload(chosen?.variationName||exercise.name);
   for(const contribution of rating.contributions){const region=regions.find(region=>region.muscles.includes(contribution.muscle));if(region)region.sets+=exercise.sets*contribution.percent/100;}
  }
@@ -62,7 +62,7 @@ export function programExerciseSummary(program:SharedProgram,edits:SessionExerci
  const totals=new Map<string,{name:string;section:Section;appearances:number;sets:number}>();
  for(const activity of program.activities.filter(activity=>activity.kind==='workout')){
   const main=sessionExerciseRows(activity.exercises||[],edits[activity.id]);
-  const preparation=sessionPreparation(main.map(row=>row.exercise));
+  const preparation=sessionPreparation(main.map(row=>row.exercise),program.id);
   const sections:Array<{section:Section;rows:ReturnType<typeof sessionExerciseRows>}>= [
    {section:'warmup',rows:sessionExerciseRows(preparation.warmup,edits[`${activity.id}:warmup`])},
    {section:'main',rows:main},

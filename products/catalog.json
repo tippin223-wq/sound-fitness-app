@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "parentProduct": "sound-fitness-app",
+  "organization": "Sound Fitness",
+  "products": [
+    {
+      "id": "sound-fitness-app",
+      "name": "Sound Fitness app",
+      "role": "parent",
+      "repository": "https://github.com/tippin223-wq/sound-fitness-app",
+      "sourcePath": "."
+    },
+    {
+      "id": "angles",
+      "name": "Angles",
+      "role": "companion",
+      "parentProduct": "sound-fitness-app",
+      "purpose": "Camera movement tracking with body landmarks and joint angles",
+      "repository": "https://github.com/tippin223-wq/sound-fitness-angles",
+      "savedCommit": "2f0d0e09ab84f5f3419822727ad568fda6843607",
+      "integrationStatus": "planned"
+    },
+    {
+      "id": "steady",
+      "name": "Steady",
+      "role": "companion",
+      "parentProduct": "sound-fitness-app",
+      "purpose": "Motion, balance, breathing, and movement games",
+      "repository": "https://github.com/tippin223-wq/steady",
+      "savedCommit": "20e882097fd000785cdc5c754a48cc6751492ca0",
+      "integrationStatus": "planned"
+    },
+    {
+      "id": "run-tracker",
+      "name": "Run Tracker",
+      "role": "companion",
+      "parentProduct": "sound-fitness-app",
+      "purpose": "Running and route tracking",
+      "repository": "https://github.com/tippin223-wq/sound-fitness-run-tracker",
+      "savedCommit": "9fd592e04ed73c4814d5ad9784f580dab3df7d20",
+      "integrationStatus": "planned"
+    },
+    {
+      "id": "graduate",
+      "name": "Graduate",
+      "role": "companion",
+      "parentProduct": "sound-fitness-app",
+      "purpose": "Learning from scholarly sources, client education, and coach development",
+      "repository": "https://github.com/tippin223-wq/sound-fitness-graduate",
+      "savedCommit": "d72dfde7501384a7863e430d539d08a88edf6dc7",
+      "integrationStatus": "planned"
+    },
+    {
+      "id": "soundworld-arcade",
+      "name": "Soundworld Arcade",
+      "role": "companion",
+      "parentProduct": "sound-fitness-app",
+      "purpose": "Fitness games and the Sound Fitness game layer",
+      "repository": "https://github.com/tippin223-wq/sound-world-arcade",
+      "savedCommit": "e354c36c4322592f902dc09330b4b7523bc1cdf5",
+      "integrationStatus": "planned"
+    }
+  ]
+}

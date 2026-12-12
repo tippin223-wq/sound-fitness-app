@@ -1,0 +1,51 @@
+{
+  "checkedAt": "2026-10-13T12:08:25.819Z",
+  "endpoint": "https://phacfkbgqrnfbjdbaxzq.supabase.co",
+  "publicSchemaChecksPassed": false,
+  "authenticatedFlowsVerified": false,
+  "mutationsPerformed": false,
+  "memberRecordsRequested": false,
+  "results": [
+    {
+      "name": "Planning document table",
+      "migration": "20261012090000_planning_documents.sql",
+      "capability": false,
+      "status": 404,
+      "code": "PGRST205",
+      "outcome": "schema_unavailable"
+    },
+    {
+      "name": "Workout revision columns",
+      "migration": "20261012093000_atomic_workout_templates.sql",
+      "capability": false,
+      "status": 400,
+      "code": "42703",
+      "outcome": "schema_unavailable"
+    },
+    {
+      "name": "Recorded workout load unit",
+      "migration": "20261012091000_planning_workout_completion.sql",
+      "capability": false,
+      "status": 400,
+      "code": "42703",
+      "outcome": "schema_unavailable"
+    },
+    {
+      "name": "Member message table (table only)",
+      "migration": "20261012092000_member_app_messages.sql",
+      "capability": false,
+      "status": 200,
+      "code": null,
+      "outcome": "available"
+    },
+    {
+      "name": "Load-unit capability (public visibility only)",
+      "migration": "20261012091000_planning_workout_completion.sql",
+      "capability": true,
+      "status": 404,
+      "code": "PGRST202",
+      "outcome": "access_unverified"
+    }
+  ],
+  "limitation": "Public metadata checks cannot verify authenticated RPC visibility, ownership policies, identity mapping or end-to-end saves. A hidden capability is unverified, not proof that the function is missing."
+}

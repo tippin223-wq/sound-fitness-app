@@ -1,3 +1,4 @@
+import {allPlanDays} from "../programs/programCalendarSchedule";
 import type { GoalState } from "./goals";
 import type { LocalWeeklyPlan } from "../localData/workoutPlanData";
 import { validDateOnly } from "./dates";
@@ -14,7 +15,7 @@ export function routineTrainingCoverage(goals: Partial<GoalState>, plans: LocalW
   for(const plan of plans){
     if(plan.status!=="active" || plan.settings?.linkedGoalId!==goals.activeGoalId || !["Strength","Cardio","Recovery"].includes(plan.settings?.programType || ""))continue;
     const slots=parseLocationSchedule(plan.settings.locationSchedule);
-    for(const day of plan.days){
+    for(const day of allPlanDays(plan)){
       if(!validDateOnly(day.date) || day.date<start || day.date>end || day.kind==="rest")continue;
       for(const assignment of day.assignments){
         if(!assignment.templateId || assignment.templateExerciseCount<1 || !assignment.time)continue;

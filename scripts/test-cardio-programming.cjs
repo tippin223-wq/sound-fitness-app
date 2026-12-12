@@ -1,7 +1,53 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),ts=require('typescript');
 const cache=new Map();function load(file){file=path.resolve(file);if(cache.has(file))return cache.get(file);const api={};cache.set(file,api);new Function('require','exports',ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:1,target:9}}).outputText)(name=>name.startsWith('.')?load(path.resolve(path.dirname(file),name)+'.ts'):require(name),api);return api;}
 const {withCardioProgramming}=load('lib/programs/cardioProgramming.ts'),{programCategory}=load('lib/programs/programTaxonomy.ts'),{resolveProgramExercise}=load('lib/programs/exerciseReferences.ts');
-const programs=['v1','expansion','endurance','splits'].flatMap(name=>require('../lib/programs/catalog.'+name+'.json'));
+const programs=['v1','expansion','endurance','splits','athletic'].flatMap(name=>require('../lib/programs/catalog.'+name+'.json'));
+
+test('saving custom sessions preserves only manually added preparation',()=>{
+ const {createCustomProgram}=load('lib/programs/customProgram.ts'),{materializeProgramSchedule}=load('lib/programs/materializeProgramSchedule.ts');
+ const {exerciseLibrary}=load('lib/training/exerciseLibrary.ts');
+ const program=createCustomProgram('custom-empty-prep','Full Body',1,'Build Muscle','Build Muscle');
+ const activity=program.activities[0];activity.exercises=[{name:'Walking',sets:1,reps:'10 min',restSeconds:0}];
+ const schedule=[{id:'slot',day:'Monday',workoutId:activity.id,time:'09:00',location:'Home',durationMinutes:30}];
+ const save=edits=>materializeProgramSchedule(program,schedule,edits,{},exerciseLibrary,resolveProgramExercise,()=> 'id','2026-11-28T12:00:00Z')[0].template.exercises;
+ assert.deepEqual(save({}).map(e=>e.name),['Walking']);
+ const edits={[`${activity.id}:warmup`]:{removed:[],added:[{id:'manual-warm',libraryId:'marching',name:'Marching in Place',sets:1,reps:'30 sec',restSeconds:0}]}};
+ assert.deepEqual(save(edits).map(e=>e.name),['Marching in Place','Walking']);
+ const detailed=save({[activity.id]:{removed:[],added:[],details:{'original-0':{reps:'20 min',rpe:4,distance:2,distanceUnit:'km',pace:'Intervals',targetZone:3,modifier:'Incline walking'}}}})[0];
+ assert.equal(detailed.workoutTargets.reps,'20 min');assert.match(detailed.workoutTargets.notes,/RPE 4\/10.*Distance: 2 km.*Pace: Intervals.*Target Zone 3.*Incline walking/);
+ const intervals=[{durationSeconds:60,rpe:3,targetZone:2,restSeconds:10},{durationSeconds:120,rpe:7,targetZone:4,restSeconds:20}];
+ const intervalEdit={[activity.id]:{removed:[],added:[],details:{'original-0':{pace:'Intervals',intervals}}}};
+ const intervalWorkout=save(intervalEdit)[0];assert.deepEqual(intervalWorkout.workoutTargets.intervals,intervals);assert.equal(intervalWorkout.workoutTargets.sets,'2');
+ assert.equal(load('lib/planning/workoutTargets.ts').validWorkoutTargets(intervalWorkout.workoutTargets),true);
+ assert.equal(load('lib/programs/sessionDuration.ts').sessionWorkload(activity,intervalEdit,program.id).seconds,60+10+120+45+600);
+ const setTargets=[{reps:'10',rpe:6,restSeconds:60,weight:45},{reps:'8',rpe:7,restSeconds:90,weight:50}];
+ const setEdit={[activity.id]:{removed:[],added:[],details:{'original-0':{setTargets}}}},setWorkout=save(setEdit)[0];
+ assert.deepEqual(setWorkout.workoutTargets.setTargets,setTargets);assert.equal(setWorkout.workoutTargets.sets,'2');assert.equal(load('lib/planning/workoutTargets.ts').validWorkoutTargets(setWorkout.workoutTargets),true);
+ assert.equal(load('lib/programs/sessionDuration.ts').sessionWorkload(activity,setEdit,program.id).seconds,10*4+60+8*4+45+600);
+ const restBlocks=load('lib/training/exerciseSets.ts').explicitSetRests(setTargets),restEdit={[activity.id]:{removed:[],added:[],details:{'original-0':{setTargets:restBlocks}}}};
+ const restWorkout=save(restEdit)[0];assert.equal(restWorkout.workoutTargets.sets,'2');assert.equal(restWorkout.workoutTargets.restSeconds,'0');assert.equal(restWorkout.workoutTargets.setTargets[1].kind,'rest');
+ assert.equal(load('lib/programs/sessionDuration.ts').sessionWorkload(activity,restEdit,program.id).seconds,10*4+60+8*4+45+600);
+ const distance=load('lib/training/exerciseIntervals.ts').setIntervalBasis(intervals,'distance'),distanceWorkout=save({[activity.id]:{removed:[],added:[],details:{'original-0':{intervals:distance}}}})[0];
+ assert.equal(distanceWorkout.workoutTargets.reps,'1 mi');assert.deepEqual(distanceWorkout.workoutTargets.intervals,distance);assert.equal(load('lib/planning/workoutTargets.ts').validWorkoutTargets(distanceWorkout.workoutTargets),true);
+});
+
+test('programs have equipment-aware location indications including travel plans',()=>{
+ const {programLocation}=load('lib/programs/programLocation.ts');
+ for(const program of programs){const location=programLocation(program);assert.ok(location.kind&&location.label&&location.detail,program.title);}
+ for(const [program,kind] of [[{title:'Hotel-Room Movement Plan',equipment:[]},'travel'],[{title:'Travel Band Maintenance',equipment:['resistance bands']},'travel'],[{title:'Build muscle',equipment:['machines']},'gym'],[{title:'Home dumbbells',equipment:['dumbbells']},'home'],[{title:'Swimming intervals'},'pool'],[{title:'Track 800m Preparation'},'track'],[{title:'Tennis Footwork'},'court']])assert.equal(programLocation(program).kind,kind);
+});
+
+test('cardio exercise picker covers every program category with selectable library entries',async()=>{
+ const {loadExercisePickerCatalog}=load('lib/training/exercisePickerCatalog.ts');
+ const {domainCategories}=load('lib/programs/programTaxonomy.ts');
+ const {exerciseLibrary}=load('lib/training/exerciseLibrary.ts');
+ const {exerciseLibrarySection}=load('lib/training/exerciseLibrarySections.ts');
+ const catalog=await loadExercisePickerCatalog('Cardio');
+ for(const category of domainCategories.Cardio){assert.ok(catalog.patterns.some(p=>p.group===category),category);assert.ok(catalog.items.some(e=>e.category===category),category);}
+ for(const exercise of exerciseLibrary.filter(e=>exerciseLibrarySection(e)==='Cardio'))assert.ok(catalog.items.some(e=>e.id===exercise.id),exercise.name);
+ assert.equal(new Set(catalog.items.map(e=>e.id)).size,catalog.items.length);
+ for(const exercise of catalog.items){assert.ok(exercise.cue,exercise.name);assert.equal(resolveProgramExercise(exercise.name)?.libraryId,exercise.id,exercise.name);}
+});
 test('every catalog workout has concrete exercises after preview programming without mutating source',()=>{for(const p of programs){const before=JSON.stringify(p),next=withCardioProgramming(p);for(const a of next.activities.filter(a=>a.kind==='workout'))assert.ok(a.exercises?.length,`${p.title} week ${a.week}`);assert.equal(JSON.stringify(p),before);}});
 test('all cardio movements resolve to the exercise library and have usable doses',()=>{for(const p of programs.filter(p=>programCategory(p).domain==='Cardio'))for(const a of withCardioProgramming(p).activities.filter(a=>a.kind==='workout'))for(const e of a.exercises){assert.ok(resolveProgramExercise(e.name),`${p.title}: ${e.name}`);assert.ok(e.sets>0&&e.reps&&e.restSeconds>=0);}});
 test('running endurance progresses in explicit timed intervals with actual recovery',()=>{const p=programs.find(p=>p.id==='running-endurance'),next=withCardioProgramming(p),first=next.activities.find(a=>a.kind==='workout'),later=next.activities.find(a=>a.kind==='workout'&&a.week===7);assert.match(first.exercises[0].reps,/min/);assert.equal(first.exercises[0].restSeconds,120);assert.notEqual(first.exercises[0].reps,later.exercises[0].reps);assert.ok(next.trainingPhases.every(phase=>phase.rpe<=5));});
@@ -16,4 +62,6 @@ test('library sections and both program picker scopes keep cardio separate',asyn
 
 test('integrated sequences preserve ordered components and enforce the three-movement limit',async()=>{const {createIntegratedExercise}=load('lib/training/integratedExercise.ts'),{exerciseLibrary}=load('lib/training/exerciseLibrary.ts'),{loadExercisePickerCatalog}=load('lib/training/exercisePickerCatalog.ts');const parts=['Goblet Squat','DB Shoulder Press','Burpee'].map(name=>exerciseLibrary.find(e=>e.name===name));assert.ok(parts.every(Boolean));const combined=createIntegratedExercise(parts,'custom-integrated-test');assert.deepEqual(combined.integratedComponents.map(e=>e.name),parts.map(e=>e.name));assert.match(combined.name,/→/);assert.throws(()=>createIntegratedExercise(parts.slice(0,1),'bad'));assert.throws(()=>createIntegratedExercise([...parts,parts[0]],'bad'));assert.throws(()=>createIntegratedExercise([combined,parts[0]],'bad'));const catalog=await loadExercisePickerCatalog('Strength',[combined]);assert.ok(catalog.items.some(e=>e.id===combined.id&&e.category==='Integrated'));assert.ok(!(await loadExercisePickerCatalog('Cardio',[combined])).items.some(e=>e.id===combined.id));const {materializeProgramSchedule}=load('lib/programs/materializeProgramSchedule.ts');const source=programs.find(p=>p.id==='running-endurance');const activity=source.activities.find(a=>a.kind==='workout');const program={...source,activities:[{...activity,exercises:[{name:combined.name,sets:2,reps:'6 sequences',restSeconds:90}]}]};let index=0;const saved=materializeProgramSchedule(program,[{id:'combo',day:'Monday',workoutId:activity.id,time:'09:00',location:'Home',durationMinutes:30}],{}, {[combined.name]:{libraryId:combined.id,variationId:combined.id,variationName:combined.name}},catalog.items,resolveProgramExercise,()=>String(index++),'2026-11-28T12:00:00Z');assert.deepEqual(saved[0].template.exercises.find(e=>e.id===combined.id).integratedComponents,combined.integratedComponents);});
 
-test('athletic reclassification preserves original mixed prescriptions and allows supporting movements',async()=>{const {loadExercisePickerCatalog}=load('lib/training/exercisePickerCatalog.ts');for(const p of programs.filter(p=>programCategory(p).label==='Athletic Training'))assert.equal(withCardioProgramming(p),p);const catalog=await loadExercisePickerCatalog('Athletic');for(const id of ['easy-running','low-landing-practice','mobility-quad'])assert.ok(catalog.items.some(e=>e.id===id),id);assert.ok(catalog.items.some(e=>e.name==='Goblet Squat'));});
+test('athletic reclassification preserves original mixed prescriptions and allows supporting movements',async()=>{const {loadExercisePickerCatalog}=load('lib/training/exercisePickerCatalog.ts');for(const p of programs.filter(p=>load('lib/programs/programTaxonomy.ts').isAthleticProgram(p)))assert.equal(withCardioProgramming(p),p);const catalog=await loadExercisePickerCatalog('Athletic');for(const id of ['easy-running','low-landing-practice','mobility-quad'])assert.ok(catalog.items.some(e=>e.id===id),id);assert.ok(catalog.items.some(e=>e.name==='Goblet Squat'));});
+
+test('previous speed-program aerobic previews can still be reconstructed for saved version references',()=>{for(const id of ['studio-performance-acceleration-technique-basics','studio-performance-change-of-direction-basics']){const source=programs.find(p=>p.id===id);const legacy=withCardioProgramming(source,{legacyAerobicPreview:true});assert.equal(legacy.cardioProgrammingVersion,1);assert.equal(withCardioProgramming(legacy),legacy);assert.equal(withCardioProgramming(source),source);}});

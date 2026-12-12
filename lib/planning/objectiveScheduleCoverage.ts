@@ -1,3 +1,4 @@
+import {allPlanDays} from "../programs/programCalendarSchedule";
 import type {GoalState} from "./goals";
 import type {LocalWeeklyPlan} from "../localData/workoutPlanData";
 import {workoutTemplateContentVersion,type LocalWorkoutBuilderTemplate,type LocalWorkoutBuilderSelectedExercise} from "../localData/workoutBuilderData";
@@ -38,7 +39,7 @@ export function objectiveScheduleCoverage(goal:Partial<GoalState>,goalId:string|
  for(const plan of plans){
   if(plan.status!=="active"||plan.settings?.linkedGoalId!==goalId||plan.settings.programType!==targetType)continue;
   const slots=parseLocationSchedule(plan.settings.locationSchedule);
-  for(const day of plan.days){
+  for(const day of allPlanDays(plan)){
    if(!validDateOnly(day.date)||day.date<start||day.date>end||day.kind==="rest"||["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][new Date(`${day.date}T00:00:00Z`).getUTCDay()]!==day.dayOfWeek)continue;
    const week=weeks[Math.floor((Date.parse(`${day.date}T00:00:00Z`)-first)/604800000)];
    for(const assignment of day.assignments){

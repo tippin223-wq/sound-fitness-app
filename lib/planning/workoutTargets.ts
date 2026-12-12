@@ -1,11 +1,13 @@
+import {validExerciseSets,type ExerciseSetTarget} from "../training/exerciseSets";
+import {validExerciseIntervals,type ExerciseInterval} from "../training/exerciseIntervals";
 /** Member-authored instructions are never evidence of completed work. */
-export type WorkoutTargets = { schemaVersion: 1; sets?: string; reps?: string; restSeconds?: string; notes?: string };
+export type WorkoutTargets = { schemaVersion: 1; sets?: string; reps?: string; restSeconds?: string; notes?: string; intervals?:ExerciseInterval[];setTargets?:ExerciseSetTarget[] };
 export type WorkoutTargetField = "sets" | "reps" | "restSeconds" | "notes";
 const record = (value: unknown): value is Record<string, unknown> => Boolean(value && typeof value === "object" && !Array.isArray(value));
 const integerText = (value: unknown, min: number, max: number) => value === undefined || value === "" || typeof value === "string" && /^\d+$/.test(value) && value.length <= 4 && Number(value) >= min && Number(value) <= max;
 export function validWorkoutTargets(value: unknown): value is WorkoutTargets | undefined {
   if (value === undefined) return true;
-  return record(value) && value.schemaVersion === 1 && integerText(value.sets, 1, 20) && integerText(value.restSeconds, 0, 3600)
+  return record(value) && (value.setTargets===undefined||validExerciseSets(value.setTargets)) && (value.intervals===undefined||validExerciseIntervals(value.intervals)) && value.schemaVersion === 1 && integerText(value.sets, 1, 20) && integerText(value.restSeconds, 0, 3600)
     && (value.reps === undefined || typeof value.reps === "string" && value.reps.length <= 80)
     && (value.notes === undefined || typeof value.notes === "string" && value.notes.length <= 2000);
 }

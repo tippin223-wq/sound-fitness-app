@@ -1,0 +1,3684 @@
+[
+  {
+    "id": "studio-athletic-jump-landing-foundations",
+    "version": 1,
+    "title": "Jump & Landing Foundations",
+    "category": "Jump Higher",
+    "goal": "Improve vertical jump quality and height",
+    "weeks": 6,
+    "sessionsPerWeek": 2,
+    "totalLevels": 12,
+    "pointsPerLevel": 100,
+    "status": "review",
+    "audience": "Adults comfortable with low-impact landing practice",
+    "experience": "Beginner",
+    "sessionMinutes": 30,
+    "difficulty": 3,
+    "intensity": 3,
+    "bodyFocus": [
+      "Whole body",
+      "Legs"
+    ],
+    "equipment": [
+      "Bodyweight"
+    ],
+    "trainingPhases": [
+      {
+        "name": "Technique & foundation",
+        "startWeek": 1,
+        "endWeek": 2,
+        "rpe": 3,
+        "focus": "Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed."
+      },
+      {
+        "name": "Build repeatable quality",
+        "startWeek": 3,
+        "endWeek": 4,
+        "rpe": 5,
+        "focus": "Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed."
+      },
+      {
+        "name": "Consolidate quality",
+        "startWeek": 5,
+        "endWeek": 6,
+        "rpe": 4,
+        "focus": "Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed."
+      }
+    ],
+    "progression": [
+      "Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed.",
+      "Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed.",
+      "Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed."
+    ],
+    "activities": [
+      {
+        "id": "studio-athletic-jump-landing-foundations:v1:w1:d1:workout",
+        "week": 1,
+        "day": 1,
+        "kind": "workout",
+        "title": "Jump & Landing Foundations · Workout A",
+        "points": 100,
+        "prescription": "Technique & foundation · target RPE 3/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Low landing practice",
+            "sets": 2,
+            "reps": "3 controlled resets",
+            "restSeconds": 60
+          },
+          {
+            "name": "Low vertical jump",
+            "sets": 3,
+            "reps": "3 quality jumps, reset each rep",
+            "restSeconds": 120
+          },
+          {
+            "name": "Bodyweight squat",
+            "sets": 2,
+            "reps": "8–10 controlled repetitions",
+            "restSeconds": 60
+          },
+          {
+            "name": "Standing calf raise",
+            "sets": 2,
+            "reps": "10–12",
+            "restSeconds": 60
+          }
+        ],
+        "signal": {
+          "title": "Jump & Landing Foundations · Workout A",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      },
+      {
+        "id": "studio-athletic-jump-landing-foundations:v1:w1:d4:workout",
+        "week": 1,
+        "day": 4,
+        "kind": "workout",
+        "title": "Jump & Landing Foundations · Workout B",
+        "points": 100,
+        "prescription": "Technique & foundation · target RPE 3/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Low landing practice",
+            "sets": 2,
+            "reps": "3 controlled resets",
+            "restSeconds": 60
+          },
+          {
+            "name": "Low vertical jump",
+            "sets": 3,
+            "reps": "2 quality jumps, reset each rep",
+            "restSeconds": 120
+          },
+          {
+            "name": "Glute bridge",
+            "sets": 2,
+            "reps": "8–10 controlled repetitions",
+            "restSeconds": 60
+          },
+          {
+            "name": "Standing calf raise",
+            "sets": 2,
+            "reps": "10–12",
+            "restSeconds": 60
+          }
+        ],
+        "signal": {
+          "title": "Jump & Landing Foundations · Workout B",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      },
+      {
+        "id": "studio-athletic-jump-landing-foundations:v1:w2:d1:workout",
+        "week": 2,
+        "day": 1,
+        "kind": "workout",
+        "title": "Jump & Landing Foundations · Workout A",
+        "points": 100,
+        "prescription": "Technique & foundation · target RPE 3/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Low landing practice",
+            "sets": 2,
+            "reps": "3 controlled resets",
+            "restSeconds": 60
+          },
+          {
+            "name": "Low vertical jump",
+            "sets": 3,
+            "reps": "3 quality jumps, reset each rep",
+            "restSeconds": 120
+          },
+          {
+            "name": "Bodyweight squat",
+            "sets": 2,
+            "reps": "8–10 controlled repetitions",
+            "restSeconds": 60
+          },
+          {
+            "name": "Standing calf raise",
+            "sets": 2,
+            "reps": "10–12",
+            "restSeconds": 60
+          }
+        ],
+        "signal": {
+          "title": "Jump & Landing Foundations · Workout A",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      },
+      {
+        "id": "studio-athletic-jump-landing-foundations:v1:w2:d4:workout",
+        "week": 2,
+        "day": 4,
+        "kind": "workout",
+        "title": "Jump & Landing Foundations · Workout B",
+        "points": 100,
+        "prescription": "Technique & foundation · target RPE 3/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Low landing practice",
+            "sets": 2,
+            "reps": "3 controlled resets",
+            "restSeconds": 60
+          },
+          {
+            "name": "Low vertical jump",
+            "sets": 3,
+            "reps": "2 quality jumps, reset each rep",
+            "restSeconds": 120
+          },
+          {
+            "name": "Glute bridge",
+            "sets": 2,
+            "reps": "8–10 controlled repetitions",
+            "restSeconds": 60
+          },
+          {
+            "name": "Standing calf raise",
+            "sets": 2,
+            "reps": "10–12",
+            "restSeconds": 60
+          }
+        ],
+        "signal": {
+          "title": "Jump & Landing Foundations · Workout B",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      },
+      {
+        "id": "studio-athletic-jump-landing-foundations:v1:w3:d1:workout",
+        "week": 3,
+        "day": 1,
+        "kind": "workout",
+        "title": "Jump & Landing Foundations · Workout A",
+        "points": 100,
+        "prescription": "Build repeatable quality · target RPE 5/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Low landing practice",
+            "sets": 2,
+            "reps": "3 controlled resets",
+            "restSeconds": 60
+          },
+          {
+            "name": "Low vertical jump",
+            "sets": 4,
+            "reps": "3 quality jumps, reset each rep",
+            "restSeconds": 120
+          },
+          {
+            "name": "Bodyweight squat",
+            "sets": 2,
+            "reps": "8–10 controlled repetitions",
+            "restSeconds": 60
+          },
+          {
+            "name": "Standing calf raise",
+            "sets": 2,
+            "reps": "10–12",
+            "restSeconds": 60
+          }
+        ],
+        "signal": {
+          "title": "Jump & Landing Foundations · Workout A",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      },
+      {
+        "id": "studio-athletic-jump-landing-foundations:v1:w3:d4:workout",
+        "week": 3,
+        "day": 4,
+        "kind": "workout",
+        "title": "Jump & Landing Foundations · Workout B",
+        "points": 100,
+        "prescription": "Build repeatable quality · target RPE 5/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Low landing practice",
+            "sets": 2,
+            "reps": "3 controlled resets",
+            "restSeconds": 60
+          },
+          {
+            "name": "Low vertical jump",
+            "sets": 4,
+            "reps": "2 quality jumps, reset each rep",
+            "restSeconds": 120
+          },
+          {
+            "name": "Glute bridge",
+            "sets": 2,
+            "reps": "8–10 controlled repetitions",
+            "restSeconds": 60
+          },
+          {
+            "name": "Standing calf raise",
+            "sets": 2,
+            "reps": "10–12",
+            "restSeconds": 60
+          }
+        ],
+        "signal": {
+          "title": "Jump & Landing Foundations · Workout B",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      },
+      {
+        "id": "studio-athletic-jump-landing-foundations:v1:w4:d1:workout",
+        "week": 4,
+        "day": 1,
+        "kind": "workout",
+        "title": "Jump & Landing Foundations · Workout A",
+        "points": 100,
+        "prescription": "Build repeatable quality · target RPE 5/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Low landing practice",
+            "sets": 2,
+            "reps": "3 controlled resets",
+            "restSeconds": 60
+          },
+          {
+            "name": "Low vertical jump",
+            "sets": 4,
+            "reps": "3 quality jumps, reset each rep",
+            "restSeconds": 120
+          },
+          {
+            "name": "Bodyweight squat",
+            "sets": 2,
+            "reps": "8–10 controlled repetitions",
+            "restSeconds": 60
+          },
+          {
+            "name": "Standing calf raise",
+            "sets": 2,
+            "reps": "10–12",
+            "restSeconds": 60
+          }
+        ],
+        "signal": {
+          "title": "Jump & Landing Foundations · Workout A",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      },
+      {
+        "id": "studio-athletic-jump-landing-foundations:v1:w4:d4:workout",
+        "week": 4,
+        "day": 4,
+        "kind": "workout",
+        "title": "Jump & Landing Foundations · Workout B",
+        "points": 100,
+        "prescription": "Build repeatable quality · target RPE 5/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Low landing practice",
+            "sets": 2,
+            "reps": "3 controlled resets",
+            "restSeconds": 60
+          },
+          {
+            "name": "Low vertical jump",
+            "sets": 4,
+            "reps": "2 quality jumps, reset each rep",
+            "restSeconds": 120
+          },
+          {
+            "name": "Glute bridge",
+            "sets": 2,
+            "reps": "8–10 controlled repetitions",
+            "restSeconds": 60
+          },
+          {
+            "name": "Standing calf raise",
+            "sets": 2,
+            "reps": "10–12",
+            "restSeconds": 60
+          }
+        ],
+        "signal": {
+          "title": "Jump & Landing Foundations · Workout B",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      },
+      {
+        "id": "studio-athletic-jump-landing-foundations:v1:w5:d1:workout",
+        "week": 5,
+        "day": 1,
+        "kind": "workout",
+        "title": "Jump & Landing Foundations · Workout A",
+        "points": 100,
+        "prescription": "Consolidate quality · target RPE 4/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Low landing practice",
+            "sets": 2,
+            "reps": "3 controlled resets",
+            "restSeconds": 60
+          },
+          {
+            "name": "Low vertical jump",
+            "sets": 3,
+            "reps": "3 quality jumps, reset each rep",
+            "restSeconds": 120
+          },
+          {
+            "name": "Bodyweight squat",
+            "sets": 2,
+            "reps": "8–10 controlled repetitions",
+            "restSeconds": 60
+          },
+          {
+            "name": "Standing calf raise",
+            "sets": 2,
+            "reps": "10–12",
+            "restSeconds": 60
+          }
+        ],
+        "signal": {
+          "title": "Jump & Landing Foundations · Workout A",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      },
+      {
+        "id": "studio-athletic-jump-landing-foundations:v1:w5:d4:workout",
+        "week": 5,
+        "day": 4,
+        "kind": "workout",
+        "title": "Jump & Landing Foundations · Workout B",
+        "points": 100,
+        "prescription": "Consolidate quality · target RPE 4/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Low landing practice",
+            "sets": 2,
+            "reps": "3 controlled resets",
+            "restSeconds": 60
+          },
+          {
+            "name": "Low vertical jump",
+            "sets": 3,
+            "reps": "2 quality jumps, reset each rep",
+            "restSeconds": 120
+          },
+          {
+            "name": "Glute bridge",
+            "sets": 2,
+            "reps": "8–10 controlled repetitions",
+            "restSeconds": 60
+          },
+          {
+            "name": "Standing calf raise",
+            "sets": 2,
+            "reps": "10–12",
+            "restSeconds": 60
+          }
+        ],
+        "signal": {
+          "title": "Jump & Landing Foundations · Workout B",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      },
+      {
+        "id": "studio-athletic-jump-landing-foundations:v1:w6:d1:workout",
+        "week": 6,
+        "day": 1,
+        "kind": "workout",
+        "title": "Jump & Landing Foundations · Workout A",
+        "points": 100,
+        "prescription": "Consolidate quality · target RPE 4/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Low landing practice",
+            "sets": 2,
+            "reps": "3 controlled resets",
+            "restSeconds": 60
+          },
+          {
+            "name": "Low vertical jump",
+            "sets": 3,
+            "reps": "3 quality jumps, reset each rep",
+            "restSeconds": 120
+          },
+          {
+            "name": "Bodyweight squat",
+            "sets": 2,
+            "reps": "8–10 controlled repetitions",
+            "restSeconds": 60
+          },
+          {
+            "name": "Standing calf raise",
+            "sets": 2,
+            "reps": "10–12",
+            "restSeconds": 60
+          }
+        ],
+        "signal": {
+          "title": "Jump & Landing Foundations · Workout A",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      },
+      {
+        "id": "studio-athletic-jump-landing-foundations:v1:w6:d4:workout",
+        "week": 6,
+        "day": 4,
+        "kind": "workout",
+        "title": "Jump & Landing Foundations · Workout B",
+        "points": 100,
+        "prescription": "Consolidate quality · target RPE 4/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Low landing practice",
+            "sets": 2,
+            "reps": "3 controlled resets",
+            "restSeconds": 60
+          },
+          {
+            "name": "Low vertical jump",
+            "sets": 3,
+            "reps": "2 quality jumps, reset each rep",
+            "restSeconds": 120
+          },
+          {
+            "name": "Glute bridge",
+            "sets": 2,
+            "reps": "8–10 controlled repetitions",
+            "restSeconds": 60
+          },
+          {
+            "name": "Standing calf raise",
+            "sets": 2,
+            "reps": "10–12",
+            "restSeconds": 60
+          }
+        ],
+        "signal": {
+          "title": "Jump & Landing Foundations · Workout B",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      }
+    ],
+    "dietaryPreferences": [],
+    "exclusions": [
+      "Modify or avoid impact work when it is painful or incompatible with current readiness."
+    ],
+    "nutritionPolicy": "General training only; nutrition planning is separate.",
+    "sources": [
+      "https://www.nsca.com/education/articles/kinetic-select/plyometric-exercises/",
+      "https://worldathletics.org/personal-best/performance/be-active-track-for-beginners",
+      "https://worldathletics.org/personal-best/performance/speed-training-endurance-runners-benefits-limits"
+    ],
+    "rewards": [
+      {
+        "id": "studio-athletic-jump-landing-foundations:v1:level:1",
+        "level": 1,
+        "kind": "currency",
+        "asset": "coins",
+        "amount": 50,
+        "name": "coins",
+        "fulfillment": "ready"
+      },
+      {
+        "id": "studio-athletic-jump-landing-foundations:v1:level:2",
+        "level": 2,
+        "kind": "currency",
+        "asset": "coins",
+        "amount": 50,
+        "name": "coins",
+        "fulfillment": "ready"
+      },
+      {
+        "id": "studio-athletic-jump-landing-foundations:v1:level:3",
+        "level": 3,
+        "kind": "currency",
+        "asset": "coins",
+        "amount": 50,
+        "name": "coins",
+        "fulfillment": "ready"
+      },
+      {
+        "id": "studio-athletic-jump-landing-foundations:v1:level:4",
+        "level": 4,
+        "kind": "currency",
+        "asset": "coins",
+        "amount": 50,
+        "name": "coins",
+        "fulfillment": "ready"
+      },
+      {
+        "id": "studio-athletic-jump-landing-foundations:v1:level:5",
+        "level": 5,
+        "kind": "cosmetic",
+        "asset": "studio-athletic-jump-landing-foundations-milestone-5",
+        "amount": 1,
+        "name": "Training milestone",
+        "fulfillment": "design"
+      },
+      {
+        "id": "studio-athletic-jump-landing-foundations:v1:level:6",
+        "level": 6,
+        "kind": "currency",
+        "asset": "coins",
+        "amount": 50,
+        "name": "coins",
+        "fulfillment": "ready"
+      },
+      {
+        "id": "studio-athletic-jump-landing-foundations:v1:level:7",
+        "level": 7,
+        "kind": "currency",
+        "asset": "coins",
+        "amount": 50,
+        "name": "coins",
+        "fulfillment": "ready"
+      },
+      {
+        "id": "studio-athletic-jump-landing-foundations:v1:level:8",
+        "level": 8,
+        "kind": "currency",
+        "asset": "coins",
+        "amount": 50,
+        "name": "coins",
+        "fulfillment": "ready"
+      },
+      {
+        "id": "studio-athletic-jump-landing-foundations:v1:level:9",
+        "level": 9,
+        "kind": "currency",
+        "asset": "coins",
+        "amount": 50,
+        "name": "coins",
+        "fulfillment": "ready"
+      },
+      {
+        "id": "studio-athletic-jump-landing-foundations:v1:level:10",
+        "level": 10,
+        "kind": "cosmetic",
+        "asset": "studio-athletic-jump-landing-foundations-milestone-10",
+        "amount": 1,
+        "name": "Training milestone",
+        "fulfillment": "design"
+      },
+      {
+        "id": "studio-athletic-jump-landing-foundations:v1:level:11",
+        "level": 11,
+        "kind": "currency",
+        "asset": "coins",
+        "amount": 50,
+        "name": "coins",
+        "fulfillment": "ready"
+      },
+      {
+        "id": "studio-athletic-jump-landing-foundations:v1:level:12",
+        "level": 12,
+        "kind": "currency",
+        "asset": "coins",
+        "amount": 50,
+        "name": "coins",
+        "fulfillment": "ready"
+      }
+    ]
+  },
+  {
+    "id": "studio-athletic-vertical-jump-development",
+    "version": 1,
+    "title": "Vertical Jump Development",
+    "category": "Jump Higher",
+    "goal": "Improve vertical jump quality and height",
+    "weeks": 8,
+    "sessionsPerWeek": 2,
+    "totalLevels": 16,
+    "pointsPerLevel": 100,
+    "status": "review",
+    "audience": "Adults comfortable with low-impact landing practice",
+    "experience": "Beginner",
+    "sessionMinutes": 30,
+    "difficulty": 5,
+    "intensity": 5,
+    "bodyFocus": [
+      "Whole body",
+      "Legs"
+    ],
+    "equipment": [
+      "Bodyweight"
+    ],
+    "trainingPhases": [
+      {
+        "name": "Technique & foundation",
+        "startWeek": 1,
+        "endWeek": 2,
+        "rpe": 3,
+        "focus": "Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed."
+      },
+      {
+        "name": "Build repeatable quality",
+        "startWeek": 3,
+        "endWeek": 4,
+        "rpe": 5,
+        "focus": "Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed."
+      },
+      {
+        "name": "Build repeatable quality",
+        "startWeek": 5,
+        "endWeek": 6,
+        "rpe": 5,
+        "focus": "Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed."
+      },
+      {
+        "name": "Consolidate quality",
+        "startWeek": 7,
+        "endWeek": 8,
+        "rpe": 4,
+        "focus": "Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed."
+      }
+    ],
+    "progression": [
+      "Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed.",
+      "Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed.",
+      "Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed.",
+      "Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed."
+    ],
+    "activities": [
+      {
+        "id": "studio-athletic-vertical-jump-development:v1:w1:d1:workout",
+        "week": 1,
+        "day": 1,
+        "kind": "workout",
+        "title": "Vertical Jump Development · Workout A",
+        "points": 100,
+        "prescription": "Technique & foundation · target RPE 3/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Low landing practice",
+            "sets": 2,
+            "reps": "3 controlled resets",
+            "restSeconds": 60
+          },
+          {
+            "name": "Low vertical jump",
+            "sets": 3,
+            "reps": "3 quality jumps, reset each rep",
+            "restSeconds": 120
+          },
+          {
+            "name": "Bodyweight squat",
+            "sets": 2,
+            "reps": "8–10 controlled repetitions",
+            "restSeconds": 60
+          },
+          {
+            "name": "Standing calf raise",
+            "sets": 2,
+            "reps": "10–12",
+            "restSeconds": 60
+          }
+        ],
+        "signal": {
+          "title": "Vertical Jump Development · Workout A",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      },
+      {
+        "id": "studio-athletic-vertical-jump-development:v1:w1:d4:workout",
+        "week": 1,
+        "day": 4,
+        "kind": "workout",
+        "title": "Vertical Jump Development · Workout B",
+        "points": 100,
+        "prescription": "Technique & foundation · target RPE 3/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Low landing practice",
+            "sets": 2,
+            "reps": "3 controlled resets",
+            "restSeconds": 60
+          },
+          {
+            "name": "Low vertical jump",
+            "sets": 3,
+            "reps": "2 quality jumps, reset each rep",
+            "restSeconds": 120
+          },
+          {
+            "name": "Glute bridge",
+            "sets": 2,
+            "reps": "8–10 controlled repetitions",
+            "restSeconds": 60
+          },
+          {
+            "name": "Standing calf raise",
+            "sets": 2,
+            "reps": "10–12",
+            "restSeconds": 60
+          }
+        ],
+        "signal": {
+          "title": "Vertical Jump Development · Workout B",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      },
+      {
+        "id": "studio-athletic-vertical-jump-development:v1:w2:d1:workout",
+        "week": 2,
+        "day": 1,
+        "kind": "workout",
+        "title": "Vertical Jump Development · Workout A",
+        "points": 100,
+        "prescription": "Technique & foundation · target RPE 3/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Low landing practice",
+            "sets": 2,
+            "reps": "3 controlled resets",
+            "restSeconds": 60
+          },
+          {
+            "name": "Low vertical jump",
+            "sets": 3,
+            "reps": "3 quality jumps, reset each rep",
+            "restSeconds": 120
+          },
+          {
+            "name": "Bodyweight squat",
+            "sets": 2,
+            "reps": "8–10 controlled repetitions",
+            "restSeconds": 60
+          },
+          {
+            "name": "Standing calf raise",
+            "sets": 2,
+            "reps": "10–12",
+            "restSeconds": 60
+          }
+        ],
+        "signal": {
+          "title": "Vertical Jump Development · Workout A",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      },
+      {
+        "id": "studio-athletic-vertical-jump-development:v1:w2:d4:workout",
+        "week": 2,
+        "day": 4,
+        "kind": "workout",
+        "title": "Vertical Jump Development · Workout B",
+        "points": 100,
+        "prescription": "Technique & foundation · target RPE 3/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Low landing practice",
+            "sets": 2,
+            "reps": "3 controlled resets",
+            "restSeconds": 60
+          },
+          {
+            "name": "Low vertical jump",
+            "sets": 3,
+            "reps": "2 quality jumps, reset each rep",
+            "restSeconds": 120
+          },
+          {
+            "name": "Glute bridge",
+            "sets": 2,
+            "reps": "8–10 controlled repetitions",
+            "restSeconds": 60
+          },
+          {
+            "name": "Standing calf raise",
+            "sets": 2,
+            "reps": "10–12",
+            "restSeconds": 60
+          }
+        ],
+        "signal": {
+          "title": "Vertical Jump Development · Workout B",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      },
+      {
+        "id": "studio-athletic-vertical-jump-development:v1:w3:d1:workout",
+        "week": 3,
+        "day": 1,
+        "kind": "workout",
+        "title": "Vertical Jump Development · Workout A",
+        "points": 100,
+        "prescription": "Build repeatable quality · target RPE 5/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Low landing practice",
+            "sets": 2,
+            "reps": "3 controlled resets",
+            "restSeconds": 60
+          },
+          {
+            "name": "Low vertical jump",
+            "sets": 4,
+            "reps": "3 quality jumps, reset each rep",
+            "restSeconds": 120
+          },
+          {
+            "name": "Bodyweight squat",
+            "sets": 2,
+            "reps": "8–10 controlled repetitions",
+            "restSeconds": 60
+          },
+          {
+            "name": "Standing calf raise",
+            "sets": 2,
+            "reps": "10–12",
+            "restSeconds": 60
+          }
+        ],
+        "signal": {
+          "title": "Vertical Jump Development · Workout A",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      },
+      {
+        "id": "studio-athletic-vertical-jump-development:v1:w3:d4:workout",
+        "week": 3,
+        "day": 4,
+        "kind": "workout",
+        "title": "Vertical Jump Development · Workout B",
+        "points": 100,
+        "prescription": "Build repeatable quality · target RPE 5/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Low landing practice",
+            "sets": 2,
+            "reps": "3 controlled resets",
+            "restSeconds": 60
+          },
+          {
+            "name": "Low vertical jump",
+            "sets": 4,
+            "reps": "2 quality jumps, reset each rep",
+            "restSeconds": 120
+          },
+          {
+            "name": "Glute bridge",
+            "sets": 2,
+            "reps": "8–10 controlled repetitions",
+            "restSeconds": 60
+          },
+          {
+            "name": "Standing calf raise",
+            "sets": 2,
+            "reps": "10–12",
+            "restSeconds": 60
+          }
+        ],
+        "signal": {
+          "title": "Vertical Jump Development · Workout B",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      },
+      {
+        "id": "studio-athletic-vertical-jump-development:v1:w4:d1:workout",
+        "week": 4,
+        "day": 1,
+        "kind": "workout",
+        "title": "Vertical Jump Development · Workout A",
+        "points": 100,
+        "prescription": "Build repeatable quality · target RPE 5/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Low landing practice",
+            "sets": 2,
+            "reps": "3 controlled resets",
+            "restSeconds": 60
+          },
+          {
+            "name": "Low vertical jump",
+            "sets": 4,
+            "reps": "3 quality jumps, reset each rep",
+            "restSeconds": 120
+          },
+          {
+            "name": "Bodyweight squat",
+            "sets": 2,
+            "reps": "8–10 controlled repetitions",
+            "restSeconds": 60
+          },
+          {
+            "name": "Standing calf raise",
+            "sets": 2,
+            "reps": "10–12",
+            "restSeconds": 60
+          }
+        ],
+        "signal": {
+          "title": "Vertical Jump Development · Workout A",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      },
+      {
+        "id": "studio-athletic-vertical-jump-development:v1:w4:d4:workout",
+        "week": 4,
+        "day": 4,
+        "kind": "workout",
+        "title": "Vertical Jump Development · Workout B",
+        "points": 100,
+        "prescription": "Build repeatable quality · target RPE 5/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Low landing practice",
+            "sets": 2,
+            "reps": "3 controlled resets",
+            "restSeconds": 60
+          },
+          {
+            "name": "Low vertical jump",
+            "sets": 4,
+            "reps": "2 quality jumps, reset each rep",
+            "restSeconds": 120
+          },
+          {
+            "name": "Glute bridge",
+            "sets": 2,
+            "reps": "8–10 controlled repetitions",
+            "restSeconds": 60
+          },
+          {
+            "name": "Standing calf raise",
+            "sets": 2,
+            "reps": "10–12",
+            "restSeconds": 60
+          }
+        ],
+        "signal": {
+          "title": "Vertical Jump Development · Workout B",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      },
+      {
+        "id": "studio-athletic-vertical-jump-development:v1:w5:d1:workout",
+        "week": 5,
+        "day": 1,
+        "kind": "workout",
+        "title": "Vertical Jump Development · Workout A",
+        "points": 100,
+        "prescription": "Build repeatable quality · target RPE 5/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Low landing practice",
+            "sets": 2,
+            "reps": "3 controlled resets",
+            "restSeconds": 60
+          },
+          {
+            "name": "Low vertical jump",
+            "sets": 4,
+            "reps": "3 quality jumps, reset each rep",
+            "restSeconds": 120
+          },
+          {
+            "name": "Bodyweight squat",
+            "sets": 2,
+            "reps": "8–10 controlled repetitions",
+            "restSeconds": 60
+          },
+          {
+            "name": "Standing calf raise",
+            "sets": 2,
+            "reps": "10–12",
+            "restSeconds": 60
+          }
+        ],
+        "signal": {
+          "title": "Vertical Jump Development · Workout A",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      },
+      {
+        "id": "studio-athletic-vertical-jump-development:v1:w5:d4:workout",
+        "week": 5,
+        "day": 4,
+        "kind": "workout",
+        "title": "Vertical Jump Development · Workout B",
+        "points": 100,
+        "prescription": "Build repeatable quality · target RPE 5/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Low landing practice",
+            "sets": 2,
+            "reps": "3 controlled resets",
+            "restSeconds": 60
+          },
+          {
+            "name": "Low vertical jump",
+            "sets": 4,
+            "reps": "2 quality jumps, reset each rep",
+            "restSeconds": 120
+          },
+          {
+            "name": "Glute bridge",
+            "sets": 2,
+            "reps": "8–10 controlled repetitions",
+            "restSeconds": 60
+          },
+          {
+            "name": "Standing calf raise",
+            "sets": 2,
+            "reps": "10–12",
+            "restSeconds": 60
+          }
+        ],
+        "signal": {
+          "title": "Vertical Jump Development · Workout B",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      },
+      {
+        "id": "studio-athletic-vertical-jump-development:v1:w6:d1:workout",
+        "week": 6,
+        "day": 1,
+        "kind": "workout",
+        "title": "Vertical Jump Development · Workout A",
+        "points": 100,
+        "prescription": "Build repeatable quality · target RPE 5/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Low landing practice",
+            "sets": 2,
+            "reps": "3 controlled resets",
+            "restSeconds": 60
+          },
+          {
+            "name": "Low vertical jump",
+            "sets": 4,
+            "reps": "3 quality jumps, reset each rep",
+            "restSeconds": 120
+          },
+          {
+            "name": "Bodyweight squat",
+            "sets": 2,
+            "reps": "8–10 controlled repetitions",
+            "restSeconds": 60
+          },
+          {
+            "name": "Standing calf raise",
+            "sets": 2,
+            "reps": "10–12",
+            "restSeconds": 60
+          }
+        ],
+        "signal": {
+          "title": "Vertical Jump Development · Workout A",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      },
+      {
+        "id": "studio-athletic-vertical-jump-development:v1:w6:d4:workout",
+        "week": 6,
+        "day": 4,
+        "kind": "workout",
+        "title": "Vertical Jump Development · Workout B",
+        "points": 100,
+        "prescription": "Build repeatable quality · target RPE 5/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Low landing practice",
+            "sets": 2,
+            "reps": "3 controlled resets",
+            "restSeconds": 60
+          },
+          {
+            "name": "Low vertical jump",
+            "sets": 4,
+            "reps": "2 quality jumps, reset each rep",
+            "restSeconds": 120
+          },
+          {
+            "name": "Glute bridge",
+            "sets": 2,
+            "reps": "8–10 controlled repetitions",
+            "restSeconds": 60
+          },
+          {
+            "name": "Standing calf raise",
+            "sets": 2,
+            "reps": "10–12",
+            "restSeconds": 60
+          }
+        ],
+        "signal": {
+          "title": "Vertical Jump Development · Workout B",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      },
+      {
+        "id": "studio-athletic-vertical-jump-development:v1:w7:d1:workout",
+        "week": 7,
+        "day": 1,
+        "kind": "workout",
+        "title": "Vertical Jump Development · Workout A",
+        "points": 100,
+        "prescription": "Consolidate quality · target RPE 4/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Low landing practice",
+            "sets": 2,
+            "reps": "3 controlled resets",
+            "restSeconds": 60
+          },
+          {
+            "name": "Low vertical jump",
+            "sets": 3,
+            "reps": "3 quality jumps, reset each rep",
+            "restSeconds": 120
+          },
+          {
+            "name": "Bodyweight squat",
+            "sets": 2,
+            "reps": "8–10 controlled repetitions",
+            "restSeconds": 60
+          },
+          {
+            "name": "Standing calf raise",
+            "sets": 2,
+            "reps": "10–12",
+            "restSeconds": 60
+          }
+        ],
+        "signal": {
+          "title": "Vertical Jump Development · Workout A",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      },
+      {
+        "id": "studio-athletic-vertical-jump-development:v1:w7:d4:workout",
+        "week": 7,
+        "day": 4,
+        "kind": "workout",
+        "title": "Vertical Jump Development · Workout B",
+        "points": 100,
+        "prescription": "Consolidate quality · target RPE 4/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Low landing practice",
+            "sets": 2,
+            "reps": "3 controlled resets",
+            "restSeconds": 60
+          },
+          {
+            "name": "Low vertical jump",
+            "sets": 3,
+            "reps": "2 quality jumps, reset each rep",
+            "restSeconds": 120
+          },
+          {
+            "name": "Glute bridge",
+            "sets": 2,
+            "reps": "8–10 controlled repetitions",
+            "restSeconds": 60
+          },
+          {
+            "name": "Standing calf raise",
+            "sets": 2,
+            "reps": "10–12",
+            "restSeconds": 60
+          }
+        ],
+        "signal": {
+          "title": "Vertical Jump Development · Workout B",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      },
+      {
+        "id": "studio-athletic-vertical-jump-development:v1:w8:d1:workout",
+        "week": 8,
+        "day": 1,
+        "kind": "workout",
+        "title": "Vertical Jump Development · Workout A",
+        "points": 100,
+        "prescription": "Consolidate quality · target RPE 4/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Low landing practice",
+            "sets": 2,
+            "reps": "3 controlled resets",
+            "restSeconds": 60
+          },
+          {
+            "name": "Low vertical jump",
+            "sets": 3,
+            "reps": "3 quality jumps, reset each rep",
+            "restSeconds": 120
+          },
+          {
+            "name": "Bodyweight squat",
+            "sets": 2,
+            "reps": "8–10 controlled repetitions",
+            "restSeconds": 60
+          },
+          {
+            "name": "Standing calf raise",
+            "sets": 2,
+            "reps": "10–12",
+            "restSeconds": 60
+          }
+        ],
+        "signal": {
+          "title": "Vertical Jump Development · Workout A",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      },
+      {
+        "id": "studio-athletic-vertical-jump-development:v1:w8:d4:workout",
+        "week": 8,
+        "day": 4,
+        "kind": "workout",
+        "title": "Vertical Jump Development · Workout B",
+        "points": 100,
+        "prescription": "Consolidate quality · target RPE 4/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Low landing practice",
+            "sets": 2,
+            "reps": "3 controlled resets",
+            "restSeconds": 60
+          },
+          {
+            "name": "Low vertical jump",
+            "sets": 3,
+            "reps": "2 quality jumps, reset each rep",
+            "restSeconds": 120
+          },
+          {
+            "name": "Glute bridge",
+            "sets": 2,
+            "reps": "8–10 controlled repetitions",
+            "restSeconds": 60
+          },
+          {
+            "name": "Standing calf raise",
+            "sets": 2,
+            "reps": "10–12",
+            "restSeconds": 60
+          }
+        ],
+        "signal": {
+          "title": "Vertical Jump Development · Workout B",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      }
+    ],
+    "dietaryPreferences": [],
+    "exclusions": [
+      "Modify or avoid impact work when it is painful or incompatible with current readiness."
+    ],
+    "nutritionPolicy": "General training only; nutrition planning is separate.",
+    "sources": [
+      "https://www.nsca.com/education/articles/kinetic-select/plyometric-exercises/",
+      "https://worldathletics.org/personal-best/performance/be-active-track-for-beginners",
+      "https://worldathletics.org/personal-best/performance/speed-training-endurance-runners-benefits-limits"
+    ],
+    "rewards": [
+      {
+        "id": "studio-athletic-vertical-jump-development:v1:level:1",
+        "level": 1,
+        "kind": "currency",
+        "asset": "coins",
+        "amount": 50,
+        "name": "coins",
+        "fulfillment": "ready"
+      },
+      {
+        "id": "studio-athletic-vertical-jump-development:v1:level:2",
+        "level": 2,
+        "kind": "currency",
+        "asset": "coins",
+        "amount": 50,
+        "name": "coins",
+        "fulfillment": "ready"
+      },
+      {
+        "id": "studio-athletic-vertical-jump-development:v1:level:3",
+        "level": 3,
+        "kind": "currency",
+        "asset": "coins",
+        "amount": 50,
+        "name": "coins",
+        "fulfillment": "ready"
+      },
+      {
+        "id": "studio-athletic-vertical-jump-development:v1:level:4",
+        "level": 4,
+        "kind": "currency",
+        "asset": "coins",
+        "amount": 50,
+        "name": "coins",
+        "fulfillment": "ready"
+      },
+      {
+        "id": "studio-athletic-vertical-jump-development:v1:level:5",
+        "level": 5,
+        "kind": "cosmetic",
+        "asset": "studio-athletic-vertical-jump-development-milestone-5",
+        "amount": 1,
+        "name": "Training milestone",
+        "fulfillment": "design"
+      },
+      {
+        "id": "studio-athletic-vertical-jump-development:v1:level:6",
+        "level": 6,
+        "kind": "currency",
+        "asset": "coins",
+        "amount": 50,
+        "name": "coins",
+        "fulfillment": "ready"
+      },
+      {
+        "id": "studio-athletic-vertical-jump-development:v1:level:7",
+        "level": 7,
+        "kind": "currency",
+        "asset": "coins",
+        "amount": 50,
+        "name": "coins",
+        "fulfillment": "ready"
+      },
+      {
+        "id": "studio-athletic-vertical-jump-development:v1:level:8",
+        "level": 8,
+        "kind": "currency",
+        "asset": "coins",
+        "amount": 50,
+        "name": "coins",
+        "fulfillment": "ready"
+      },
+      {
+        "id": "studio-athletic-vertical-jump-development:v1:level:9",
+        "level": 9,
+        "kind": "currency",
+        "asset": "coins",
+        "amount": 50,
+        "name": "coins",
+        "fulfillment": "ready"
+      },
+      {
+        "id": "studio-athletic-vertical-jump-development:v1:level:10",
+        "level": 10,
+        "kind": "cosmetic",
+        "asset": "studio-athletic-vertical-jump-development-milestone-10",
+        "amount": 1,
+        "name": "Training milestone",
+        "fulfillment": "design"
+      },
+      {
+        "id": "studio-athletic-vertical-jump-development:v1:level:11",
+        "level": 11,
+        "kind": "currency",
+        "asset": "coins",
+        "amount": 50,
+        "name": "coins",
+        "fulfillment": "ready"
+      },
+      {
+        "id": "studio-athletic-vertical-jump-development:v1:level:12",
+        "level": 12,
+        "kind": "currency",
+        "asset": "coins",
+        "amount": 50,
+        "name": "coins",
+        "fulfillment": "ready"
+      },
+      {
+        "id": "studio-athletic-vertical-jump-development:v1:level:13",
+        "level": 13,
+        "kind": "currency",
+        "asset": "coins",
+        "amount": 50,
+        "name": "coins",
+        "fulfillment": "ready"
+      },
+      {
+        "id": "studio-athletic-vertical-jump-development:v1:level:14",
+        "level": 14,
+        "kind": "currency",
+        "asset": "coins",
+        "amount": 50,
+        "name": "coins",
+        "fulfillment": "ready"
+      },
+      {
+        "id": "studio-athletic-vertical-jump-development:v1:level:15",
+        "level": 15,
+        "kind": "cosmetic",
+        "asset": "studio-athletic-vertical-jump-development-milestone-15",
+        "amount": 1,
+        "name": "Training milestone",
+        "fulfillment": "design"
+      },
+      {
+        "id": "studio-athletic-vertical-jump-development:v1:level:16",
+        "level": 16,
+        "kind": "currency",
+        "asset": "coins",
+        "amount": 50,
+        "name": "coins",
+        "fulfillment": "ready"
+      }
+    ]
+  },
+  {
+    "id": "studio-athletic-short-sprint-foundations",
+    "version": 1,
+    "title": "Short Sprint Foundations",
+    "category": "Sprinting",
+    "goal": "Improve controlled acceleration and repeat-effort speed",
+    "weeks": 4,
+    "sessionsPerWeek": 2,
+    "totalLevels": 8,
+    "pointsPerLevel": 100,
+    "status": "review",
+    "audience": "Adults with a comfortable running base",
+    "experience": "Beginner",
+    "sessionMinutes": 30,
+    "difficulty": 4,
+    "intensity": 4,
+    "bodyFocus": [
+      "Whole body",
+      "Legs"
+    ],
+    "equipment": [
+      "Bodyweight"
+    ],
+    "trainingPhases": [
+      {
+        "name": "Technique & foundation",
+        "startWeek": 1,
+        "endWeek": 2,
+        "rpe": 3,
+        "focus": "Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed."
+      },
+      {
+        "name": "Build repeatable quality",
+        "startWeek": 3,
+        "endWeek": 4,
+        "rpe": 5,
+        "focus": "Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed."
+      }
+    ],
+    "progression": [
+      "Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed.",
+      "Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed."
+    ],
+    "activities": [
+      {
+        "id": "studio-athletic-short-sprint-foundations:v1:w1:d1:workout",
+        "week": 1,
+        "day": 1,
+        "kind": "workout",
+        "title": "Short Sprint Foundations · Workout A",
+        "points": 100,
+        "prescription": "Technique & foundation · target RPE 3/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Marching drill",
+            "sets": 2,
+            "reps": "20 m controlled march",
+            "restSeconds": 45
+          },
+          {
+            "name": "Controlled sprint acceleration",
+            "sets": 4,
+            "reps": "20 m, smooth controlled acceleration",
+            "restSeconds": 120,
+            "tempo": "Walk back between repetitions; recover fully. Fast and relaxed, not an all-out test."
+          },
+          {
+            "name": "Split squat",
+            "sets": 2,
+            "reps": "6–8 per side",
+            "restSeconds": 75
+          },
+          {
+            "name": "Dead bug",
+            "sets": 2,
+            "reps": "6 per side",
+            "restSeconds": 45
+          }
+        ],
+        "signal": {
+          "title": "Short Sprint Foundations · Workout A",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      },
+      {
+        "id": "studio-athletic-short-sprint-foundations:v1:w1:d4:workout",
+        "week": 1,
+        "day": 4,
+        "kind": "workout",
+        "title": "Short Sprint Foundations · Workout B",
+        "points": 100,
+        "prescription": "Technique & foundation · target RPE 3/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Marching drill",
+            "sets": 2,
+            "reps": "20 m controlled march",
+            "restSeconds": 45
+          },
+          {
+            "name": "Controlled sprint acceleration",
+            "sets": 4,
+            "reps": "30 m, smooth controlled acceleration",
+            "restSeconds": 120,
+            "tempo": "Walk back between repetitions; recover fully. Fast and relaxed, not an all-out test."
+          },
+          {
+            "name": "Split squat",
+            "sets": 2,
+            "reps": "6–8 per side",
+            "restSeconds": 75
+          },
+          {
+            "name": "Dead bug",
+            "sets": 2,
+            "reps": "6 per side",
+            "restSeconds": 45
+          }
+        ],
+        "signal": {
+          "title": "Short Sprint Foundations · Workout B",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      },
+      {
+        "id": "studio-athletic-short-sprint-foundations:v1:w2:d1:workout",
+        "week": 2,
+        "day": 1,
+        "kind": "workout",
+        "title": "Short Sprint Foundations · Workout A",
+        "points": 100,
+        "prescription": "Technique & foundation · target RPE 3/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Marching drill",
+            "sets": 2,
+            "reps": "20 m controlled march",
+            "restSeconds": 45
+          },
+          {
+            "name": "Controlled sprint acceleration",
+            "sets": 4,
+            "reps": "20 m, smooth controlled acceleration",
+            "restSeconds": 120,
+            "tempo": "Walk back between repetitions; recover fully. Fast and relaxed, not an all-out test."
+          },
+          {
+            "name": "Split squat",
+            "sets": 2,
+            "reps": "6–8 per side",
+            "restSeconds": 75
+          },
+          {
+            "name": "Dead bug",
+            "sets": 2,
+            "reps": "6 per side",
+            "restSeconds": 45
+          }
+        ],
+        "signal": {
+          "title": "Short Sprint Foundations · Workout A",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      },
+      {
+        "id": "studio-athletic-short-sprint-foundations:v1:w2:d4:workout",
+        "week": 2,
+        "day": 4,
+        "kind": "workout",
+        "title": "Short Sprint Foundations · Workout B",
+        "points": 100,
+        "prescription": "Technique & foundation · target RPE 3/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Marching drill",
+            "sets": 2,
+            "reps": "20 m controlled march",
+            "restSeconds": 45
+          },
+          {
+            "name": "Controlled sprint acceleration",
+            "sets": 4,
+            "reps": "30 m, smooth controlled acceleration",
+            "restSeconds": 120,
+            "tempo": "Walk back between repetitions; recover fully. Fast and relaxed, not an all-out test."
+          },
+          {
+            "name": "Split squat",
+            "sets": 2,
+            "reps": "6–8 per side",
+            "restSeconds": 75
+          },
+          {
+            "name": "Dead bug",
+            "sets": 2,
+            "reps": "6 per side",
+            "restSeconds": 45
+          }
+        ],
+        "signal": {
+          "title": "Short Sprint Foundations · Workout B",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      },
+      {
+        "id": "studio-athletic-short-sprint-foundations:v1:w3:d1:workout",
+        "week": 3,
+        "day": 1,
+        "kind": "workout",
+        "title": "Short Sprint Foundations · Workout A",
+        "points": 100,
+        "prescription": "Build repeatable quality · target RPE 5/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Marching drill",
+            "sets": 2,
+            "reps": "20 m controlled march",
+            "restSeconds": 45
+          },
+          {
+            "name": "Controlled sprint acceleration",
+            "sets": 5,
+            "reps": "20 m, smooth controlled acceleration",
+            "restSeconds": 120,
+            "tempo": "Walk back between repetitions; recover fully. Fast and relaxed, not an all-out test."
+          },
+          {
+            "name": "Split squat",
+            "sets": 2,
+            "reps": "6–8 per side",
+            "restSeconds": 75
+          },
+          {
+            "name": "Dead bug",
+            "sets": 2,
+            "reps": "6 per side",
+            "restSeconds": 45
+          }
+        ],
+        "signal": {
+          "title": "Short Sprint Foundations · Workout A",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      },
+      {
+        "id": "studio-athletic-short-sprint-foundations:v1:w3:d4:workout",
+        "week": 3,
+        "day": 4,
+        "kind": "workout",
+        "title": "Short Sprint Foundations · Workout B",
+        "points": 100,
+        "prescription": "Build repeatable quality · target RPE 5/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Marching drill",
+            "sets": 2,
+            "reps": "20 m controlled march",
+            "restSeconds": 45
+          },
+          {
+            "name": "Controlled sprint acceleration",
+            "sets": 5,
+            "reps": "30 m, smooth controlled acceleration",
+            "restSeconds": 120,
+            "tempo": "Walk back between repetitions; recover fully. Fast and relaxed, not an all-out test."
+          },
+          {
+            "name": "Split squat",
+            "sets": 2,
+            "reps": "6–8 per side",
+            "restSeconds": 75
+          },
+          {
+            "name": "Dead bug",
+            "sets": 2,
+            "reps": "6 per side",
+            "restSeconds": 45
+          }
+        ],
+        "signal": {
+          "title": "Short Sprint Foundations · Workout B",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      },
+      {
+        "id": "studio-athletic-short-sprint-foundations:v1:w4:d1:workout",
+        "week": 4,
+        "day": 1,
+        "kind": "workout",
+        "title": "Short Sprint Foundations · Workout A",
+        "points": 100,
+        "prescription": "Build repeatable quality · target RPE 5/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Marching drill",
+            "sets": 2,
+            "reps": "20 m controlled march",
+            "restSeconds": 45
+          },
+          {
+            "name": "Controlled sprint acceleration",
+            "sets": 5,
+            "reps": "20 m, smooth controlled acceleration",
+            "restSeconds": 120,
+            "tempo": "Walk back between repetitions; recover fully. Fast and relaxed, not an all-out test."
+          },
+          {
+            "name": "Split squat",
+            "sets": 2,
+            "reps": "6–8 per side",
+            "restSeconds": 75
+          },
+          {
+            "name": "Dead bug",
+            "sets": 2,
+            "reps": "6 per side",
+            "restSeconds": 45
+          }
+        ],
+        "signal": {
+          "title": "Short Sprint Foundations · Workout A",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      },
+      {
+        "id": "studio-athletic-short-sprint-foundations:v1:w4:d4:workout",
+        "week": 4,
+        "day": 4,
+        "kind": "workout",
+        "title": "Short Sprint Foundations · Workout B",
+        "points": 100,
+        "prescription": "Build repeatable quality · target RPE 5/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Marching drill",
+            "sets": 2,
+            "reps": "20 m controlled march",
+            "restSeconds": 45
+          },
+          {
+            "name": "Controlled sprint acceleration",
+            "sets": 5,
+            "reps": "30 m, smooth controlled acceleration",
+            "restSeconds": 120,
+            "tempo": "Walk back between repetitions; recover fully. Fast and relaxed, not an all-out test."
+          },
+          {
+            "name": "Split squat",
+            "sets": 2,
+            "reps": "6–8 per side",
+            "restSeconds": 75
+          },
+          {
+            "name": "Dead bug",
+            "sets": 2,
+            "reps": "6 per side",
+            "restSeconds": 45
+          }
+        ],
+        "signal": {
+          "title": "Short Sprint Foundations · Workout B",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      }
+    ],
+    "dietaryPreferences": [],
+    "exclusions": [
+      "Modify or avoid impact work when it is painful or incompatible with current readiness."
+    ],
+    "nutritionPolicy": "General training only; nutrition planning is separate.",
+    "sources": [
+      "https://www.nsca.com/education/articles/kinetic-select/plyometric-exercises/",
+      "https://worldathletics.org/personal-best/performance/be-active-track-for-beginners",
+      "https://worldathletics.org/personal-best/performance/speed-training-endurance-runners-benefits-limits"
+    ],
+    "rewards": [
+      {
+        "id": "studio-athletic-short-sprint-foundations:v1:level:1",
+        "level": 1,
+        "kind": "currency",
+        "asset": "coins",
+        "amount": 50,
+        "name": "coins",
+        "fulfillment": "ready"
+      },
+      {
+        "id": "studio-athletic-short-sprint-foundations:v1:level:2",
+        "level": 2,
+        "kind": "currency",
+        "asset": "coins",
+        "amount": 50,
+        "name": "coins",
+        "fulfillment": "ready"
+      },
+      {
+        "id": "studio-athletic-short-sprint-foundations:v1:level:3",
+        "level": 3,
+        "kind": "currency",
+        "asset": "coins",
+        "amount": 50,
+        "name": "coins",
+        "fulfillment": "ready"
+      },
+      {
+        "id": "studio-athletic-short-sprint-foundations:v1:level:4",
+        "level": 4,
+        "kind": "currency",
+        "asset": "coins",
+        "amount": 50,
+        "name": "coins",
+        "fulfillment": "ready"
+      },
+      {
+        "id": "studio-athletic-short-sprint-foundations:v1:level:5",
+        "level": 5,
+        "kind": "cosmetic",
+        "asset": "studio-athletic-short-sprint-foundations-milestone-5",
+        "amount": 1,
+        "name": "Training milestone",
+        "fulfillment": "design"
+      },
+      {
+        "id": "studio-athletic-short-sprint-foundations:v1:level:6",
+        "level": 6,
+        "kind": "currency",
+        "asset": "coins",
+        "amount": 50,
+        "name": "coins",
+        "fulfillment": "ready"
+      },
+      {
+        "id": "studio-athletic-short-sprint-foundations:v1:level:7",
+        "level": 7,
+        "kind": "currency",
+        "asset": "coins",
+        "amount": 50,
+        "name": "coins",
+        "fulfillment": "ready"
+      },
+      {
+        "id": "studio-athletic-short-sprint-foundations:v1:level:8",
+        "level": 8,
+        "kind": "currency",
+        "asset": "coins",
+        "amount": 50,
+        "name": "coins",
+        "fulfillment": "ready"
+      }
+    ]
+  },
+  {
+    "id": "studio-athletic-acceleration-repeat-quality",
+    "version": 1,
+    "title": "Acceleration & Repeat Quality",
+    "category": "Sprinting",
+    "goal": "Improve controlled acceleration and repeat-effort speed",
+    "weeks": 6,
+    "sessionsPerWeek": 2,
+    "totalLevels": 12,
+    "pointsPerLevel": 100,
+    "status": "review",
+    "audience": "Adults with a comfortable running base",
+    "experience": "Beginner",
+    "sessionMinutes": 30,
+    "difficulty": 5,
+    "intensity": 5,
+    "bodyFocus": [
+      "Whole body",
+      "Legs"
+    ],
+    "equipment": [
+      "Bodyweight"
+    ],
+    "trainingPhases": [
+      {
+        "name": "Technique & foundation",
+        "startWeek": 1,
+        "endWeek": 2,
+        "rpe": 3,
+        "focus": "Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed."
+      },
+      {
+        "name": "Build repeatable quality",
+        "startWeek": 3,
+        "endWeek": 4,
+        "rpe": 5,
+        "focus": "Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed."
+      },
+      {
+        "name": "Consolidate quality",
+        "startWeek": 5,
+        "endWeek": 6,
+        "rpe": 4,
+        "focus": "Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed."
+      }
+    ],
+    "progression": [
+      "Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed.",
+      "Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed.",
+      "Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed."
+    ],
+    "activities": [
+      {
+        "id": "studio-athletic-acceleration-repeat-quality:v1:w1:d1:workout",
+        "week": 1,
+        "day": 1,
+        "kind": "workout",
+        "title": "Acceleration & Repeat Quality · Workout A",
+        "points": 100,
+        "prescription": "Technique & foundation · target RPE 3/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Marching drill",
+            "sets": 2,
+            "reps": "20 m controlled march",
+            "restSeconds": 45
+          },
+          {
+            "name": "Controlled sprint acceleration",
+            "sets": 4,
+            "reps": "20 m, smooth controlled acceleration",
+            "restSeconds": 120,
+            "tempo": "Walk back between repetitions; recover fully. Fast and relaxed, not an all-out test."
+          },
+          {
+            "name": "Split squat",
+            "sets": 2,
+            "reps": "6–8 per side",
+            "restSeconds": 75
+          },
+          {
+            "name": "Dead bug",
+            "sets": 2,
+            "reps": "6 per side",
+            "restSeconds": 45
+          }
+        ],
+        "signal": {
+          "title": "Acceleration & Repeat Quality · Workout A",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      },
+      {
+        "id": "studio-athletic-acceleration-repeat-quality:v1:w1:d4:workout",
+        "week": 1,
+        "day": 4,
+        "kind": "workout",
+        "title": "Acceleration & Repeat Quality · Workout B",
+        "points": 100,
+        "prescription": "Technique & foundation · target RPE 3/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Marching drill",
+            "sets": 2,
+            "reps": "20 m controlled march",
+            "restSeconds": 45
+          },
+          {
+            "name": "Controlled sprint acceleration",
+            "sets": 4,
+            "reps": "30 m, smooth controlled acceleration",
+            "restSeconds": 120,
+            "tempo": "Walk back between repetitions; recover fully. Fast and relaxed, not an all-out test."
+          },
+          {
+            "name": "Split squat",
+            "sets": 2,
+            "reps": "6–8 per side",
+            "restSeconds": 75
+          },
+          {
+            "name": "Dead bug",
+            "sets": 2,
+            "reps": "6 per side",
+            "restSeconds": 45
+          }
+        ],
+        "signal": {
+          "title": "Acceleration & Repeat Quality · Workout B",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      },
+      {
+        "id": "studio-athletic-acceleration-repeat-quality:v1:w2:d1:workout",
+        "week": 2,
+        "day": 1,
+        "kind": "workout",
+        "title": "Acceleration & Repeat Quality · Workout A",
+        "points": 100,
+        "prescription": "Technique & foundation · target RPE 3/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Marching drill",
+            "sets": 2,
+            "reps": "20 m controlled march",
+            "restSeconds": 45
+          },
+          {
+            "name": "Controlled sprint acceleration",
+            "sets": 4,
+            "reps": "20 m, smooth controlled acceleration",
+            "restSeconds": 120,
+            "tempo": "Walk back between repetitions; recover fully. Fast and relaxed, not an all-out test."
+          },
+          {
+            "name": "Split squat",
+            "sets": 2,
+            "reps": "6–8 per side",
+            "restSeconds": 75
+          },
+          {
+            "name": "Dead bug",
+            "sets": 2,
+            "reps": "6 per side",
+            "restSeconds": 45
+          }
+        ],
+        "signal": {
+          "title": "Acceleration & Repeat Quality · Workout A",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      },
+      {
+        "id": "studio-athletic-acceleration-repeat-quality:v1:w2:d4:workout",
+        "week": 2,
+        "day": 4,
+        "kind": "workout",
+        "title": "Acceleration & Repeat Quality · Workout B",
+        "points": 100,
+        "prescription": "Technique & foundation · target RPE 3/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Marching drill",
+            "sets": 2,
+            "reps": "20 m controlled march",
+            "restSeconds": 45
+          },
+          {
+            "name": "Controlled sprint acceleration",
+            "sets": 4,
+            "reps": "30 m, smooth controlled acceleration",
+            "restSeconds": 120,
+            "tempo": "Walk back between repetitions; recover fully. Fast and relaxed, not an all-out test."
+          },
+          {
+            "name": "Split squat",
+            "sets": 2,
+            "reps": "6–8 per side",
+            "restSeconds": 75
+          },
+          {
+            "name": "Dead bug",
+            "sets": 2,
+            "reps": "6 per side",
+            "restSeconds": 45
+          }
+        ],
+        "signal": {
+          "title": "Acceleration & Repeat Quality · Workout B",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      },
+      {
+        "id": "studio-athletic-acceleration-repeat-quality:v1:w3:d1:workout",
+        "week": 3,
+        "day": 1,
+        "kind": "workout",
+        "title": "Acceleration & Repeat Quality · Workout A",
+        "points": 100,
+        "prescription": "Build repeatable quality · target RPE 5/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Marching drill",
+            "sets": 2,
+            "reps": "20 m controlled march",
+            "restSeconds": 45
+          },
+          {
+            "name": "Controlled sprint acceleration",
+            "sets": 5,
+            "reps": "20 m, smooth controlled acceleration",
+            "restSeconds": 120,
+            "tempo": "Walk back between repetitions; recover fully. Fast and relaxed, not an all-out test."
+          },
+          {
+            "name": "Split squat",
+            "sets": 2,
+            "reps": "6–8 per side",
+            "restSeconds": 75
+          },
+          {
+            "name": "Dead bug",
+            "sets": 2,
+            "reps": "6 per side",
+            "restSeconds": 45
+          }
+        ],
+        "signal": {
+          "title": "Acceleration & Repeat Quality · Workout A",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      },
+      {
+        "id": "studio-athletic-acceleration-repeat-quality:v1:w3:d4:workout",
+        "week": 3,
+        "day": 4,
+        "kind": "workout",
+        "title": "Acceleration & Repeat Quality · Workout B",
+        "points": 100,
+        "prescription": "Build repeatable quality · target RPE 5/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Marching drill",
+            "sets": 2,
+            "reps": "20 m controlled march",
+            "restSeconds": 45
+          },
+          {
+            "name": "Controlled sprint acceleration",
+            "sets": 5,
+            "reps": "30 m, smooth controlled acceleration",
+            "restSeconds": 120,
+            "tempo": "Walk back between repetitions; recover fully. Fast and relaxed, not an all-out test."
+          },
+          {
+            "name": "Split squat",
+            "sets": 2,
+            "reps": "6–8 per side",
+            "restSeconds": 75
+          },
+          {
+            "name": "Dead bug",
+            "sets": 2,
+            "reps": "6 per side",
+            "restSeconds": 45
+          }
+        ],
+        "signal": {
+          "title": "Acceleration & Repeat Quality · Workout B",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      },
+      {
+        "id": "studio-athletic-acceleration-repeat-quality:v1:w4:d1:workout",
+        "week": 4,
+        "day": 1,
+        "kind": "workout",
+        "title": "Acceleration & Repeat Quality · Workout A",
+        "points": 100,
+        "prescription": "Build repeatable quality · target RPE 5/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Marching drill",
+            "sets": 2,
+            "reps": "20 m controlled march",
+            "restSeconds": 45
+          },
+          {
+            "name": "Controlled sprint acceleration",
+            "sets": 5,
+            "reps": "20 m, smooth controlled acceleration",
+            "restSeconds": 120,
+            "tempo": "Walk back between repetitions; recover fully. Fast and relaxed, not an all-out test."
+          },
+          {
+            "name": "Split squat",
+            "sets": 2,
+            "reps": "6–8 per side",
+            "restSeconds": 75
+          },
+          {
+            "name": "Dead bug",
+            "sets": 2,
+            "reps": "6 per side",
+            "restSeconds": 45
+          }
+        ],
+        "signal": {
+          "title": "Acceleration & Repeat Quality · Workout A",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      },
+      {
+        "id": "studio-athletic-acceleration-repeat-quality:v1:w4:d4:workout",
+        "week": 4,
+        "day": 4,
+        "kind": "workout",
+        "title": "Acceleration & Repeat Quality · Workout B",
+        "points": 100,
+        "prescription": "Build repeatable quality · target RPE 5/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Marching drill",
+            "sets": 2,
+            "reps": "20 m controlled march",
+            "restSeconds": 45
+          },
+          {
+            "name": "Controlled sprint acceleration",
+            "sets": 5,
+            "reps": "30 m, smooth controlled acceleration",
+            "restSeconds": 120,
+            "tempo": "Walk back between repetitions; recover fully. Fast and relaxed, not an all-out test."
+          },
+          {
+            "name": "Split squat",
+            "sets": 2,
+            "reps": "6–8 per side",
+            "restSeconds": 75
+          },
+          {
+            "name": "Dead bug",
+            "sets": 2,
+            "reps": "6 per side",
+            "restSeconds": 45
+          }
+        ],
+        "signal": {
+          "title": "Acceleration & Repeat Quality · Workout B",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      },
+      {
+        "id": "studio-athletic-acceleration-repeat-quality:v1:w5:d1:workout",
+        "week": 5,
+        "day": 1,
+        "kind": "workout",
+        "title": "Acceleration & Repeat Quality · Workout A",
+        "points": 100,
+        "prescription": "Consolidate quality · target RPE 4/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Marching drill",
+            "sets": 2,
+            "reps": "20 m controlled march",
+            "restSeconds": 45
+          },
+          {
+            "name": "Controlled sprint acceleration",
+            "sets": 4,
+            "reps": "20 m, smooth controlled acceleration",
+            "restSeconds": 120,
+            "tempo": "Walk back between repetitions; recover fully. Fast and relaxed, not an all-out test."
+          },
+          {
+            "name": "Split squat",
+            "sets": 2,
+            "reps": "6–8 per side",
+            "restSeconds": 75
+          },
+          {
+            "name": "Dead bug",
+            "sets": 2,
+            "reps": "6 per side",
+            "restSeconds": 45
+          }
+        ],
+        "signal": {
+          "title": "Acceleration & Repeat Quality · Workout A",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      },
+      {
+        "id": "studio-athletic-acceleration-repeat-quality:v1:w5:d4:workout",
+        "week": 5,
+        "day": 4,
+        "kind": "workout",
+        "title": "Acceleration & Repeat Quality · Workout B",
+        "points": 100,
+        "prescription": "Consolidate quality · target RPE 4/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Marching drill",
+            "sets": 2,
+            "reps": "20 m controlled march",
+            "restSeconds": 45
+          },
+          {
+            "name": "Controlled sprint acceleration",
+            "sets": 4,
+            "reps": "30 m, smooth controlled acceleration",
+            "restSeconds": 120,
+            "tempo": "Walk back between repetitions; recover fully. Fast and relaxed, not an all-out test."
+          },
+          {
+            "name": "Split squat",
+            "sets": 2,
+            "reps": "6–8 per side",
+            "restSeconds": 75
+          },
+          {
+            "name": "Dead bug",
+            "sets": 2,
+            "reps": "6 per side",
+            "restSeconds": 45
+          }
+        ],
+        "signal": {
+          "title": "Acceleration & Repeat Quality · Workout B",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      },
+      {
+        "id": "studio-athletic-acceleration-repeat-quality:v1:w6:d1:workout",
+        "week": 6,
+        "day": 1,
+        "kind": "workout",
+        "title": "Acceleration & Repeat Quality · Workout A",
+        "points": 100,
+        "prescription": "Consolidate quality · target RPE 4/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Marching drill",
+            "sets": 2,
+            "reps": "20 m controlled march",
+            "restSeconds": 45
+          },
+          {
+            "name": "Controlled sprint acceleration",
+            "sets": 4,
+            "reps": "20 m, smooth controlled acceleration",
+            "restSeconds": 120,
+            "tempo": "Walk back between repetitions; recover fully. Fast and relaxed, not an all-out test."
+          },
+          {
+            "name": "Split squat",
+            "sets": 2,
+            "reps": "6–8 per side",
+            "restSeconds": 75
+          },
+          {
+            "name": "Dead bug",
+            "sets": 2,
+            "reps": "6 per side",
+            "restSeconds": 45
+          }
+        ],
+        "signal": {
+          "title": "Acceleration & Repeat Quality · Workout A",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      },
+      {
+        "id": "studio-athletic-acceleration-repeat-quality:v1:w6:d4:workout",
+        "week": 6,
+        "day": 4,
+        "kind": "workout",
+        "title": "Acceleration & Repeat Quality · Workout B",
+        "points": 100,
+        "prescription": "Consolidate quality · target RPE 4/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Marching drill",
+            "sets": 2,
+            "reps": "20 m controlled march",
+            "restSeconds": 45
+          },
+          {
+            "name": "Controlled sprint acceleration",
+            "sets": 4,
+            "reps": "30 m, smooth controlled acceleration",
+            "restSeconds": 120,
+            "tempo": "Walk back between repetitions; recover fully. Fast and relaxed, not an all-out test."
+          },
+          {
+            "name": "Split squat",
+            "sets": 2,
+            "reps": "6–8 per side",
+            "restSeconds": 75
+          },
+          {
+            "name": "Dead bug",
+            "sets": 2,
+            "reps": "6 per side",
+            "restSeconds": 45
+          }
+        ],
+        "signal": {
+          "title": "Acceleration & Repeat Quality · Workout B",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      }
+    ],
+    "dietaryPreferences": [],
+    "exclusions": [
+      "Modify or avoid impact work when it is painful or incompatible with current readiness."
+    ],
+    "nutritionPolicy": "General training only; nutrition planning is separate.",
+    "sources": [
+      "https://www.nsca.com/education/articles/kinetic-select/plyometric-exercises/",
+      "https://worldathletics.org/personal-best/performance/be-active-track-for-beginners",
+      "https://worldathletics.org/personal-best/performance/speed-training-endurance-runners-benefits-limits"
+    ],
+    "rewards": [
+      {
+        "id": "studio-athletic-acceleration-repeat-quality:v1:level:1",
+        "level": 1,
+        "kind": "currency",
+        "asset": "coins",
+        "amount": 50,
+        "name": "coins",
+        "fulfillment": "ready"
+      },
+      {
+        "id": "studio-athletic-acceleration-repeat-quality:v1:level:2",
+        "level": 2,
+        "kind": "currency",
+        "asset": "coins",
+        "amount": 50,
+        "name": "coins",
+        "fulfillment": "ready"
+      },
+      {
+        "id": "studio-athletic-acceleration-repeat-quality:v1:level:3",
+        "level": 3,
+        "kind": "currency",
+        "asset": "coins",
+        "amount": 50,
+        "name": "coins",
+        "fulfillment": "ready"
+      },
+      {
+        "id": "studio-athletic-acceleration-repeat-quality:v1:level:4",
+        "level": 4,
+        "kind": "currency",
+        "asset": "coins",
+        "amount": 50,
+        "name": "coins",
+        "fulfillment": "ready"
+      },
+      {
+        "id": "studio-athletic-acceleration-repeat-quality:v1:level:5",
+        "level": 5,
+        "kind": "cosmetic",
+        "asset": "studio-athletic-acceleration-repeat-quality-milestone-5",
+        "amount": 1,
+        "name": "Training milestone",
+        "fulfillment": "design"
+      },
+      {
+        "id": "studio-athletic-acceleration-repeat-quality:v1:level:6",
+        "level": 6,
+        "kind": "currency",
+        "asset": "coins",
+        "amount": 50,
+        "name": "coins",
+        "fulfillment": "ready"
+      },
+      {
+        "id": "studio-athletic-acceleration-repeat-quality:v1:level:7",
+        "level": 7,
+        "kind": "currency",
+        "asset": "coins",
+        "amount": 50,
+        "name": "coins",
+        "fulfillment": "ready"
+      },
+      {
+        "id": "studio-athletic-acceleration-repeat-quality:v1:level:8",
+        "level": 8,
+        "kind": "currency",
+        "asset": "coins",
+        "amount": 50,
+        "name": "coins",
+        "fulfillment": "ready"
+      },
+      {
+        "id": "studio-athletic-acceleration-repeat-quality:v1:level:9",
+        "level": 9,
+        "kind": "currency",
+        "asset": "coins",
+        "amount": 50,
+        "name": "coins",
+        "fulfillment": "ready"
+      },
+      {
+        "id": "studio-athletic-acceleration-repeat-quality:v1:level:10",
+        "level": 10,
+        "kind": "cosmetic",
+        "asset": "studio-athletic-acceleration-repeat-quality-milestone-10",
+        "amount": 1,
+        "name": "Training milestone",
+        "fulfillment": "design"
+      },
+      {
+        "id": "studio-athletic-acceleration-repeat-quality:v1:level:11",
+        "level": 11,
+        "kind": "currency",
+        "asset": "coins",
+        "amount": 50,
+        "name": "coins",
+        "fulfillment": "ready"
+      },
+      {
+        "id": "studio-athletic-acceleration-repeat-quality:v1:level:12",
+        "level": 12,
+        "kind": "currency",
+        "asset": "coins",
+        "amount": 50,
+        "name": "coins",
+        "fulfillment": "ready"
+      }
+    ]
+  },
+  {
+    "id": "studio-athletic-track-lap-foundations",
+    "version": 1,
+    "title": "Track Lap Foundations",
+    "category": "Track",
+    "goal": "Develop track-specific pacing and distance consistency",
+    "weeks": 4,
+    "sessionsPerWeek": 2,
+    "totalLevels": 8,
+    "pointsPerLevel": 100,
+    "status": "review",
+    "audience": "Adults with a comfortable running base",
+    "experience": "Beginner",
+    "sessionMinutes": 30,
+    "difficulty": 3,
+    "intensity": 3,
+    "bodyFocus": [
+      "Whole body",
+      "Legs"
+    ],
+    "equipment": [
+      "Bodyweight",
+      "Track"
+    ],
+    "trainingPhases": [
+      {
+        "name": "Technique & foundation",
+        "startWeek": 1,
+        "endWeek": 2,
+        "rpe": 3,
+        "focus": "Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed."
+      },
+      {
+        "name": "Build repeatable quality",
+        "startWeek": 3,
+        "endWeek": 4,
+        "rpe": 5,
+        "focus": "Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed."
+      }
+    ],
+    "progression": [
+      "Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed.",
+      "Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed."
+    ],
+    "activities": [
+      {
+        "id": "studio-athletic-track-lap-foundations:v1:w1:d1:workout",
+        "week": 1,
+        "day": 1,
+        "kind": "workout",
+        "title": "Track Lap Foundations · Workout A",
+        "points": 100,
+        "prescription": "Technique & foundation · target RPE 3/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Track easy running intervals",
+            "sets": 4,
+            "reps": "200 m at easy conversational effort",
+            "restSeconds": 120,
+            "tempo": "Walk or jog easily during recovery. Keep the same controlled effort each repetition; record lap times without racing."
+          },
+          {
+            "name": "Brisk walking",
+            "sets": 1,
+            "reps": "5 min easy recovery walk",
+            "restSeconds": 0
+          }
+        ],
+        "signal": {
+          "title": "Track Lap Foundations · Workout A",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      },
+      {
+        "id": "studio-athletic-track-lap-foundations:v1:w1:d4:workout",
+        "week": 1,
+        "day": 4,
+        "kind": "workout",
+        "title": "Track Lap Foundations · Workout B",
+        "points": 100,
+        "prescription": "Technique & foundation · target RPE 3/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Track easy running intervals",
+            "sets": 3,
+            "reps": "400 m at easy conversational effort",
+            "restSeconds": 180,
+            "tempo": "Walk or jog easily during recovery. Keep the same controlled effort each repetition; record lap times without racing."
+          },
+          {
+            "name": "Brisk walking",
+            "sets": 1,
+            "reps": "5 min easy recovery walk",
+            "restSeconds": 0
+          }
+        ],
+        "signal": {
+          "title": "Track Lap Foundations · Workout B",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      },
+      {
+        "id": "studio-athletic-track-lap-foundations:v1:w2:d1:workout",
+        "week": 2,
+        "day": 1,
+        "kind": "workout",
+        "title": "Track Lap Foundations · Workout A",
+        "points": 100,
+        "prescription": "Technique & foundation · target RPE 3/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Track easy running intervals",
+            "sets": 4,
+            "reps": "200 m at easy conversational effort",
+            "restSeconds": 120,
+            "tempo": "Walk or jog easily during recovery. Keep the same controlled effort each repetition; record lap times without racing."
+          },
+          {
+            "name": "Brisk walking",
+            "sets": 1,
+            "reps": "5 min easy recovery walk",
+            "restSeconds": 0
+          }
+        ],
+        "signal": {
+          "title": "Track Lap Foundations · Workout A",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      },
+      {
+        "id": "studio-athletic-track-lap-foundations:v1:w2:d4:workout",
+        "week": 2,
+        "day": 4,
+        "kind": "workout",
+        "title": "Track Lap Foundations · Workout B",
+        "points": 100,
+        "prescription": "Technique & foundation · target RPE 3/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Track easy running intervals",
+            "sets": 3,
+            "reps": "400 m at easy conversational effort",
+            "restSeconds": 180,
+            "tempo": "Walk or jog easily during recovery. Keep the same controlled effort each repetition; record lap times without racing."
+          },
+          {
+            "name": "Brisk walking",
+            "sets": 1,
+            "reps": "5 min easy recovery walk",
+            "restSeconds": 0
+          }
+        ],
+        "signal": {
+          "title": "Track Lap Foundations · Workout B",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      },
+      {
+        "id": "studio-athletic-track-lap-foundations:v1:w3:d1:workout",
+        "week": 3,
+        "day": 1,
+        "kind": "workout",
+        "title": "Track Lap Foundations · Workout A",
+        "points": 100,
+        "prescription": "Build repeatable quality · target RPE 5/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Track easy running intervals",
+            "sets": 5,
+            "reps": "200 m at easy conversational effort",
+            "restSeconds": 120,
+            "tempo": "Walk or jog easily during recovery. Keep the same controlled effort each repetition; record lap times without racing."
+          },
+          {
+            "name": "Brisk walking",
+            "sets": 1,
+            "reps": "5 min easy recovery walk",
+            "restSeconds": 0
+          }
+        ],
+        "signal": {
+          "title": "Track Lap Foundations · Workout A",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      },
+      {
+        "id": "studio-athletic-track-lap-foundations:v1:w3:d4:workout",
+        "week": 3,
+        "day": 4,
+        "kind": "workout",
+        "title": "Track Lap Foundations · Workout B",
+        "points": 100,
+        "prescription": "Build repeatable quality · target RPE 5/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Track easy running intervals",
+            "sets": 4,
+            "reps": "400 m at easy conversational effort",
+            "restSeconds": 180,
+            "tempo": "Walk or jog easily during recovery. Keep the same controlled effort each repetition; record lap times without racing."
+          },
+          {
+            "name": "Brisk walking",
+            "sets": 1,
+            "reps": "5 min easy recovery walk",
+            "restSeconds": 0
+          }
+        ],
+        "signal": {
+          "title": "Track Lap Foundations · Workout B",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      },
+      {
+        "id": "studio-athletic-track-lap-foundations:v1:w4:d1:workout",
+        "week": 4,
+        "day": 1,
+        "kind": "workout",
+        "title": "Track Lap Foundations · Workout A",
+        "points": 100,
+        "prescription": "Build repeatable quality · target RPE 5/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Track easy running intervals",
+            "sets": 5,
+            "reps": "200 m at easy conversational effort",
+            "restSeconds": 120,
+            "tempo": "Walk or jog easily during recovery. Keep the same controlled effort each repetition; record lap times without racing."
+          },
+          {
+            "name": "Brisk walking",
+            "sets": 1,
+            "reps": "5 min easy recovery walk",
+            "restSeconds": 0
+          }
+        ],
+        "signal": {
+          "title": "Track Lap Foundations · Workout A",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      },
+      {
+        "id": "studio-athletic-track-lap-foundations:v1:w4:d4:workout",
+        "week": 4,
+        "day": 4,
+        "kind": "workout",
+        "title": "Track Lap Foundations · Workout B",
+        "points": 100,
+        "prescription": "Build repeatable quality · target RPE 5/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Track easy running intervals",
+            "sets": 4,
+            "reps": "400 m at easy conversational effort",
+            "restSeconds": 180,
+            "tempo": "Walk or jog easily during recovery. Keep the same controlled effort each repetition; record lap times without racing."
+          },
+          {
+            "name": "Brisk walking",
+            "sets": 1,
+            "reps": "5 min easy recovery walk",
+            "restSeconds": 0
+          }
+        ],
+        "signal": {
+          "title": "Track Lap Foundations · Workout B",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      }
+    ],
+    "dietaryPreferences": [],
+    "exclusions": [
+      "Modify or avoid impact work when it is painful or incompatible with current readiness."
+    ],
+    "nutritionPolicy": "General training only; nutrition planning is separate.",
+    "sources": [
+      "https://www.nsca.com/education/articles/kinetic-select/plyometric-exercises/",
+      "https://worldathletics.org/personal-best/performance/be-active-track-for-beginners",
+      "https://worldathletics.org/personal-best/performance/speed-training-endurance-runners-benefits-limits"
+    ],
+    "rewards": [
+      {
+        "id": "studio-athletic-track-lap-foundations:v1:level:1",
+        "level": 1,
+        "kind": "currency",
+        "asset": "coins",
+        "amount": 50,
+        "name": "coins",
+        "fulfillment": "ready"
+      },
+      {
+        "id": "studio-athletic-track-lap-foundations:v1:level:2",
+        "level": 2,
+        "kind": "currency",
+        "asset": "coins",
+        "amount": 50,
+        "name": "coins",
+        "fulfillment": "ready"
+      },
+      {
+        "id": "studio-athletic-track-lap-foundations:v1:level:3",
+        "level": 3,
+        "kind": "currency",
+        "asset": "coins",
+        "amount": 50,
+        "name": "coins",
+        "fulfillment": "ready"
+      },
+      {
+        "id": "studio-athletic-track-lap-foundations:v1:level:4",
+        "level": 4,
+        "kind": "currency",
+        "asset": "coins",
+        "amount": 50,
+        "name": "coins",
+        "fulfillment": "ready"
+      },
+      {
+        "id": "studio-athletic-track-lap-foundations:v1:level:5",
+        "level": 5,
+        "kind": "cosmetic",
+        "asset": "studio-athletic-track-lap-foundations-milestone-5",
+        "amount": 1,
+        "name": "Training milestone",
+        "fulfillment": "design"
+      },
+      {
+        "id": "studio-athletic-track-lap-foundations:v1:level:6",
+        "level": 6,
+        "kind": "currency",
+        "asset": "coins",
+        "amount": 50,
+        "name": "coins",
+        "fulfillment": "ready"
+      },
+      {
+        "id": "studio-athletic-track-lap-foundations:v1:level:7",
+        "level": 7,
+        "kind": "currency",
+        "asset": "coins",
+        "amount": 50,
+        "name": "coins",
+        "fulfillment": "ready"
+      },
+      {
+        "id": "studio-athletic-track-lap-foundations:v1:level:8",
+        "level": 8,
+        "kind": "currency",
+        "asset": "coins",
+        "amount": 50,
+        "name": "coins",
+        "fulfillment": "ready"
+      }
+    ]
+  },
+  {
+    "id": "studio-athletic-track-800m-preparation",
+    "version": 1,
+    "title": "Track 800 m Preparation",
+    "category": "Track",
+    "goal": "Develop track-specific pacing and distance consistency",
+    "weeks": 8,
+    "sessionsPerWeek": 2,
+    "totalLevels": 16,
+    "pointsPerLevel": 100,
+    "status": "review",
+    "audience": "Adults with a comfortable running base",
+    "experience": "Beginner",
+    "sessionMinutes": 30,
+    "difficulty": 5,
+    "intensity": 5,
+    "bodyFocus": [
+      "Whole body",
+      "Legs"
+    ],
+    "equipment": [
+      "Bodyweight",
+      "Track"
+    ],
+    "trainingPhases": [
+      {
+        "name": "Technique & foundation",
+        "startWeek": 1,
+        "endWeek": 2,
+        "rpe": 3,
+        "focus": "Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed."
+      },
+      {
+        "name": "Build repeatable quality",
+        "startWeek": 3,
+        "endWeek": 4,
+        "rpe": 5,
+        "focus": "Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed."
+      },
+      {
+        "name": "Build repeatable quality",
+        "startWeek": 5,
+        "endWeek": 6,
+        "rpe": 5,
+        "focus": "Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed."
+      },
+      {
+        "name": "Consolidate quality",
+        "startWeek": 7,
+        "endWeek": 8,
+        "rpe": 4,
+        "focus": "Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed."
+      }
+    ],
+    "progression": [
+      "Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed.",
+      "Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed.",
+      "Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed.",
+      "Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed."
+    ],
+    "activities": [
+      {
+        "id": "studio-athletic-track-800m-preparation:v1:w1:d1:workout",
+        "week": 1,
+        "day": 1,
+        "kind": "workout",
+        "title": "Track 800 m Preparation · Workout A",
+        "points": 100,
+        "prescription": "Technique & foundation · target RPE 3/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Track tempo running intervals",
+            "sets": 4,
+            "reps": "200 m at controlled moderate effort",
+            "restSeconds": 120,
+            "tempo": "Walk or jog easily during recovery. Keep the same controlled effort each repetition; record lap times without racing."
+          },
+          {
+            "name": "Brisk walking",
+            "sets": 1,
+            "reps": "5 min easy recovery walk",
+            "restSeconds": 0
+          }
+        ],
+        "signal": {
+          "title": "Track 800 m Preparation · Workout A",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      },
+      {
+        "id": "studio-athletic-track-800m-preparation:v1:w1:d4:workout",
+        "week": 1,
+        "day": 4,
+        "kind": "workout",
+        "title": "Track 800 m Preparation · Workout B",
+        "points": 100,
+        "prescription": "Technique & foundation · target RPE 3/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Track tempo running intervals",
+            "sets": 3,
+            "reps": "400 m at controlled moderate effort",
+            "restSeconds": 180,
+            "tempo": "Walk or jog easily during recovery. Keep the same controlled effort each repetition; record lap times without racing."
+          },
+          {
+            "name": "Brisk walking",
+            "sets": 1,
+            "reps": "5 min easy recovery walk",
+            "restSeconds": 0
+          }
+        ],
+        "signal": {
+          "title": "Track 800 m Preparation · Workout B",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      },
+      {
+        "id": "studio-athletic-track-800m-preparation:v1:w2:d1:workout",
+        "week": 2,
+        "day": 1,
+        "kind": "workout",
+        "title": "Track 800 m Preparation · Workout A",
+        "points": 100,
+        "prescription": "Technique & foundation · target RPE 3/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Track tempo running intervals",
+            "sets": 4,
+            "reps": "200 m at controlled moderate effort",
+            "restSeconds": 120,
+            "tempo": "Walk or jog easily during recovery. Keep the same controlled effort each repetition; record lap times without racing."
+          },
+          {
+            "name": "Brisk walking",
+            "sets": 1,
+            "reps": "5 min easy recovery walk",
+            "restSeconds": 0
+          }
+        ],
+        "signal": {
+          "title": "Track 800 m Preparation · Workout A",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      },
+      {
+        "id": "studio-athletic-track-800m-preparation:v1:w2:d4:workout",
+        "week": 2,
+        "day": 4,
+        "kind": "workout",
+        "title": "Track 800 m Preparation · Workout B",
+        "points": 100,
+        "prescription": "Technique & foundation · target RPE 3/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Track tempo running intervals",
+            "sets": 3,
+            "reps": "400 m at controlled moderate effort",
+            "restSeconds": 180,
+            "tempo": "Walk or jog easily during recovery. Keep the same controlled effort each repetition; record lap times without racing."
+          },
+          {
+            "name": "Brisk walking",
+            "sets": 1,
+            "reps": "5 min easy recovery walk",
+            "restSeconds": 0
+          }
+        ],
+        "signal": {
+          "title": "Track 800 m Preparation · Workout B",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      },
+      {
+        "id": "studio-athletic-track-800m-preparation:v1:w3:d1:workout",
+        "week": 3,
+        "day": 1,
+        "kind": "workout",
+        "title": "Track 800 m Preparation · Workout A",
+        "points": 100,
+        "prescription": "Build repeatable quality · target RPE 5/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Track tempo running intervals",
+            "sets": 5,
+            "reps": "200 m at controlled moderate effort",
+            "restSeconds": 120,
+            "tempo": "Walk or jog easily during recovery. Keep the same controlled effort each repetition; record lap times without racing."
+          },
+          {
+            "name": "Brisk walking",
+            "sets": 1,
+            "reps": "5 min easy recovery walk",
+            "restSeconds": 0
+          }
+        ],
+        "signal": {
+          "title": "Track 800 m Preparation · Workout A",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      },
+      {
+        "id": "studio-athletic-track-800m-preparation:v1:w3:d4:workout",
+        "week": 3,
+        "day": 4,
+        "kind": "workout",
+        "title": "Track 800 m Preparation · Workout B",
+        "points": 100,
+        "prescription": "Build repeatable quality · target RPE 5/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Track tempo running intervals",
+            "sets": 4,
+            "reps": "400 m at controlled moderate effort",
+            "restSeconds": 180,
+            "tempo": "Walk or jog easily during recovery. Keep the same controlled effort each repetition; record lap times without racing."
+          },
+          {
+            "name": "Brisk walking",
+            "sets": 1,
+            "reps": "5 min easy recovery walk",
+            "restSeconds": 0
+          }
+        ],
+        "signal": {
+          "title": "Track 800 m Preparation · Workout B",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      },
+      {
+        "id": "studio-athletic-track-800m-preparation:v1:w4:d1:workout",
+        "week": 4,
+        "day": 1,
+        "kind": "workout",
+        "title": "Track 800 m Preparation · Workout A",
+        "points": 100,
+        "prescription": "Build repeatable quality · target RPE 5/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Track tempo running intervals",
+            "sets": 5,
+            "reps": "200 m at controlled moderate effort",
+            "restSeconds": 120,
+            "tempo": "Walk or jog easily during recovery. Keep the same controlled effort each repetition; record lap times without racing."
+          },
+          {
+            "name": "Brisk walking",
+            "sets": 1,
+            "reps": "5 min easy recovery walk",
+            "restSeconds": 0
+          }
+        ],
+        "signal": {
+          "title": "Track 800 m Preparation · Workout A",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      },
+      {
+        "id": "studio-athletic-track-800m-preparation:v1:w4:d4:workout",
+        "week": 4,
+        "day": 4,
+        "kind": "workout",
+        "title": "Track 800 m Preparation · Workout B",
+        "points": 100,
+        "prescription": "Build repeatable quality · target RPE 5/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Track tempo running intervals",
+            "sets": 4,
+            "reps": "400 m at controlled moderate effort",
+            "restSeconds": 180,
+            "tempo": "Walk or jog easily during recovery. Keep the same controlled effort each repetition; record lap times without racing."
+          },
+          {
+            "name": "Brisk walking",
+            "sets": 1,
+            "reps": "5 min easy recovery walk",
+            "restSeconds": 0
+          }
+        ],
+        "signal": {
+          "title": "Track 800 m Preparation · Workout B",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      },
+      {
+        "id": "studio-athletic-track-800m-preparation:v1:w5:d1:workout",
+        "week": 5,
+        "day": 1,
+        "kind": "workout",
+        "title": "Track 800 m Preparation · Workout A",
+        "points": 100,
+        "prescription": "Build repeatable quality · target RPE 5/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Track tempo running intervals",
+            "sets": 5,
+            "reps": "200 m at controlled moderate effort",
+            "restSeconds": 120,
+            "tempo": "Walk or jog easily during recovery. Keep the same controlled effort each repetition; record lap times without racing."
+          },
+          {
+            "name": "Brisk walking",
+            "sets": 1,
+            "reps": "5 min easy recovery walk",
+            "restSeconds": 0
+          }
+        ],
+        "signal": {
+          "title": "Track 800 m Preparation · Workout A",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      },
+      {
+        "id": "studio-athletic-track-800m-preparation:v1:w5:d4:workout",
+        "week": 5,
+        "day": 4,
+        "kind": "workout",
+        "title": "Track 800 m Preparation · Workout B",
+        "points": 100,
+        "prescription": "Build repeatable quality · target RPE 5/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Track tempo running intervals",
+            "sets": 4,
+            "reps": "400 m at controlled moderate effort",
+            "restSeconds": 180,
+            "tempo": "Walk or jog easily during recovery. Keep the same controlled effort each repetition; record lap times without racing."
+          },
+          {
+            "name": "Brisk walking",
+            "sets": 1,
+            "reps": "5 min easy recovery walk",
+            "restSeconds": 0
+          }
+        ],
+        "signal": {
+          "title": "Track 800 m Preparation · Workout B",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      },
+      {
+        "id": "studio-athletic-track-800m-preparation:v1:w6:d1:workout",
+        "week": 6,
+        "day": 1,
+        "kind": "workout",
+        "title": "Track 800 m Preparation · Workout A",
+        "points": 100,
+        "prescription": "Build repeatable quality · target RPE 5/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Track tempo running intervals",
+            "sets": 5,
+            "reps": "200 m at controlled moderate effort",
+            "restSeconds": 120,
+            "tempo": "Walk or jog easily during recovery. Keep the same controlled effort each repetition; record lap times without racing."
+          },
+          {
+            "name": "Brisk walking",
+            "sets": 1,
+            "reps": "5 min easy recovery walk",
+            "restSeconds": 0
+          }
+        ],
+        "signal": {
+          "title": "Track 800 m Preparation · Workout A",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      },
+      {
+        "id": "studio-athletic-track-800m-preparation:v1:w6:d4:workout",
+        "week": 6,
+        "day": 4,
+        "kind": "workout",
+        "title": "Track 800 m Preparation · Workout B",
+        "points": 100,
+        "prescription": "Build repeatable quality · target RPE 5/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Track tempo running intervals",
+            "sets": 4,
+            "reps": "400 m at controlled moderate effort",
+            "restSeconds": 180,
+            "tempo": "Walk or jog easily during recovery. Keep the same controlled effort each repetition; record lap times without racing."
+          },
+          {
+            "name": "Brisk walking",
+            "sets": 1,
+            "reps": "5 min easy recovery walk",
+            "restSeconds": 0
+          }
+        ],
+        "signal": {
+          "title": "Track 800 m Preparation · Workout B",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      },
+      {
+        "id": "studio-athletic-track-800m-preparation:v1:w7:d1:workout",
+        "week": 7,
+        "day": 1,
+        "kind": "workout",
+        "title": "Track 800 m Preparation · Workout A",
+        "points": 100,
+        "prescription": "Consolidate quality · target RPE 4/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Track tempo running intervals",
+            "sets": 4,
+            "reps": "200 m at controlled moderate effort",
+            "restSeconds": 120,
+            "tempo": "Walk or jog easily during recovery. Keep the same controlled effort each repetition; record lap times without racing."
+          },
+          {
+            "name": "Brisk walking",
+            "sets": 1,
+            "reps": "5 min easy recovery walk",
+            "restSeconds": 0
+          }
+        ],
+        "signal": {
+          "title": "Track 800 m Preparation · Workout A",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      },
+      {
+        "id": "studio-athletic-track-800m-preparation:v1:w7:d4:workout",
+        "week": 7,
+        "day": 4,
+        "kind": "workout",
+        "title": "Track 800 m Preparation · Workout B",
+        "points": 100,
+        "prescription": "Consolidate quality · target RPE 4/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Track tempo running intervals",
+            "sets": 3,
+            "reps": "400 m at controlled moderate effort",
+            "restSeconds": 180,
+            "tempo": "Walk or jog easily during recovery. Keep the same controlled effort each repetition; record lap times without racing."
+          },
+          {
+            "name": "Brisk walking",
+            "sets": 1,
+            "reps": "5 min easy recovery walk",
+            "restSeconds": 0
+          }
+        ],
+        "signal": {
+          "title": "Track 800 m Preparation · Workout B",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      },
+      {
+        "id": "studio-athletic-track-800m-preparation:v1:w8:d1:workout",
+        "week": 8,
+        "day": 1,
+        "kind": "workout",
+        "title": "Track 800 m Preparation · Workout A",
+        "points": 100,
+        "prescription": "Consolidate quality · target RPE 4/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Track tempo running intervals",
+            "sets": 4,
+            "reps": "200 m at controlled moderate effort",
+            "restSeconds": 120,
+            "tempo": "Walk or jog easily during recovery. Keep the same controlled effort each repetition; record lap times without racing."
+          },
+          {
+            "name": "Brisk walking",
+            "sets": 1,
+            "reps": "5 min easy recovery walk",
+            "restSeconds": 0
+          }
+        ],
+        "signal": {
+          "title": "Track 800 m Preparation · Workout A",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      },
+      {
+        "id": "studio-athletic-track-800m-preparation:v1:w8:d4:workout",
+        "week": 8,
+        "day": 4,
+        "kind": "workout",
+        "title": "Track 800 m Preparation · Workout B",
+        "points": 100,
+        "prescription": "Consolidate quality · target RPE 4/10. Warm up with easy movement and relevant technique drills before these working exercises. Progress only when every repetition stays controlled. Keep sessions on non-consecutive days; repeat or shorten the previous dose when needed. Stop or modify painful movements; finish with easy movement and gentle mobility.",
+        "exercises": [
+          {
+            "name": "Track tempo running intervals",
+            "sets": 3,
+            "reps": "400 m at controlled moderate effort",
+            "restSeconds": 180,
+            "tempo": "Walk or jog easily during recovery. Keep the same controlled effort each repetition; record lap times without racing."
+          },
+          {
+            "name": "Brisk walking",
+            "sets": 1,
+            "reps": "5 min easy recovery walk",
+            "restSeconds": 0
+          }
+        ],
+        "signal": {
+          "title": "Track 800 m Preparation · Workout B",
+          "action": "Open session",
+          "evidence": "A saved record linked to this scheduled activity; repeated logs do not create additional points"
+        }
+      }
+    ],
+    "dietaryPreferences": [],
+    "exclusions": [
+      "Modify or avoid impact work when it is painful or incompatible with current readiness."
+    ],
+    "nutritionPolicy": "General training only; nutrition planning is separate.",
+    "sources": [
+      "https://www.nsca.com/education/articles/kinetic-select/plyometric-exercises/",
+      "https://worldathletics.org/personal-best/performance/be-active-track-for-beginners",
+      "https://worldathletics.org/personal-best/performance/speed-training-endurance-runners-benefits-limits"
+    ],
+    "rewards": [
+      {
+        "id": "studio-athletic-track-800m-preparation:v1:level:1",
+        "level": 1,
+        "kind": "currency",
+        "asset": "coins",
+        "amount": 50,
+        "name": "coins",
+        "fulfillment": "ready"
+      },
+      {
+        "id": "studio-athletic-track-800m-preparation:v1:level:2",
+        "level": 2,
+        "kind": "currency",
+        "asset": "coins",
+        "amount": 50,
+        "name": "coins",
+        "fulfillment": "ready"
+      },
+      {
+        "id": "studio-athletic-track-800m-preparation:v1:level:3",
+        "level": 3,
+        "kind": "currency",
+        "asset": "coins",
+        "amount": 50,
+        "name": "coins",
+        "fulfillment": "ready"
+      },
+      {
+        "id": "studio-athletic-track-800m-preparation:v1:level:4",
+        "level": 4,
+        "kind": "currency",
+        "asset": "coins",
+        "amount": 50,
+        "name": "coins",
+        "fulfillment": "ready"
+      },
+      {
+        "id": "studio-athletic-track-800m-preparation:v1:level:5",
+        "level": 5,
+        "kind": "cosmetic",
+        "asset": "studio-athletic-track-800m-preparation-milestone-5",
+        "amount": 1,
+        "name": "Training milestone",
+        "fulfillment": "design"
+      },
+      {
+        "id": "studio-athletic-track-800m-preparation:v1:level:6",
+        "level": 6,
+        "kind": "currency",
+        "asset": "coins",
+        "amount": 50,
+        "name": "coins",
+        "fulfillment": "ready"
+      },
+      {
+        "id": "studio-athletic-track-800m-preparation:v1:level:7",
+        "level": 7,
+        "kind": "currency",
+        "asset": "coins",
+        "amount": 50,
+        "name": "coins",
+        "fulfillment": "ready"
+      },
+      {
+        "id": "studio-athletic-track-800m-preparation:v1:level:8",
+        "level": 8,
+        "kind": "currency",
+        "asset": "coins",
+        "amount": 50,
+        "name": "coins",
+        "fulfillment": "ready"
+      },
+      {
+        "id": "studio-athletic-track-800m-preparation:v1:level:9",
+        "level": 9,
+        "kind": "currency",
+        "asset": "coins",
+        "amount": 50,
+        "name": "coins",
+        "fulfillment": "ready"
+      },
+      {
+        "id": "studio-athletic-track-800m-preparation:v1:level:10",
+        "level": 10,
+        "kind": "cosmetic",
+        "asset": "studio-athletic-track-800m-preparation-milestone-10",
+        "amount": 1,
+        "name": "Training milestone",
+        "fulfillment": "design"
+      },
+      {
+        "id": "studio-athletic-track-800m-preparation:v1:level:11",
+        "level": 11,
+        "kind": "currency",
+        "asset": "coins",
+        "amount": 50,
+        "name": "coins",
+        "fulfillment": "ready"
+      },
+      {
+        "id": "studio-athletic-track-800m-preparation:v1:level:12",
+        "level": 12,
+        "kind": "currency",
+        "asset": "coins",
+        "amount": 50,
+        "name": "coins",
+        "fulfillment": "ready"
+      },
+      {
+        "id": "studio-athletic-track-800m-preparation:v1:level:13",
+        "level": 13,
+        "kind": "currency",
+        "asset": "coins",
+        "amount": 50,
+        "name": "coins",
+        "fulfillment": "ready"
+      },
+      {
+        "id": "studio-athletic-track-800m-preparation:v1:level:14",
+        "level": 14,
+        "kind": "currency",
+        "asset": "coins",
+        "amount": 50,
+        "name": "coins",
+        "fulfillment": "ready"
+      },
+      {
+        "id": "studio-athletic-track-800m-preparation:v1:level:15",
+        "level": 15,
+        "kind": "cosmetic",
+        "asset": "studio-athletic-track-800m-preparation-milestone-15",
+        "amount": 1,
+        "name": "Training milestone",
+        "fulfillment": "design"
+      },
+      {
+        "id": "studio-athletic-track-800m-preparation:v1:level:16",
+        "level": 16,
+        "kind": "currency",
+        "asset": "coins",
+        "amount": 50,
+        "name": "coins",
+        "fulfillment": "ready"
+      }
+    ]
+  }
+]

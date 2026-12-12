@@ -1,11 +1,12 @@
+import {simpleExerciseSemanticName} from "../training/walkingSemantics";
 import type {SharedProgram,ProgramActivity} from "./types";
-import {programCategory} from "./programTaxonomy";
+import {isAthleticProgram,programCategory} from "./programTaxonomy";
 type Exercise=NonNullable<ProgramActivity["exercises"]>[number];
 const movement=(text:string)=>/stationary.*cycl/i.test(text)?"Stationary cycling":/cycl|bike|ride|cadence/i.test(text)?"Cycling":/rowing|easy row|steady row/i.test(text)?"Indoor rowing":/elliptical/i.test(text)?"Elliptical":/pool.walk|water.leg/i.test(text)?"Pool walking":/swim/i.test(text)?"Swimming":/run|jog/i.test(text)?"Easy running":/hill|hike|trail/i.test(text)?"Hiking":"Brisk walking";
 const aerobic=(text:string)=>/walk|jog|run|rowing|easy row|steady row|ride|cycl|cadence|elliptical|swim|pool|water.leg|cardio|brisk repeats|long easy/i.test(text)&&!/band|lunge|step.up|sit.to.stand/.test(text);
 /** Concrete editorial prescriptions for catalog previews; user-authored routines are untouched. */
-export function withCardioProgramming(source:SharedProgram):SharedProgram {
- if(source.cardioProgrammingVersion===1||source.id.startsWith("custom-")||programCategory(source).domain!=="Cardio"||programCategory(source).label==="Athletic Training")return source;
+export function withCardioProgramming(source:SharedProgram,options?:{legacyAerobicPreview?:boolean}):SharedProgram {
+ if(source.cardioProgrammingVersion===1||source.id.startsWith("custom-")||programCategory(source).domain!=="Cardio"||isAthleticProgram(source)&&!options?.legacyAerobicPreview)return source;
  const phases=Array.from({length:Math.ceil(source.weeks/2)},(_,index)=>({name:index===0?"Aerobic foundation":index===Math.ceil(source.weeks/2)-1&&source.weeks>=6?"Consolidate":index%2?"Build duration":"Build consistency",startWeek:index*2+1,endWeek:Math.min(source.weeks,index*2+2),rpe:index===0?3:index===Math.ceil(source.weeks/2)-1?3:Math.min(5,3+Math.ceil(index/2)),focus:"Use conversational pacing. Increase duration gradually only when the prior sessions feel comfortable; repeat or shorten a week when needed."}));
  const activities=source.activities.map(activity=>{
   if(activity.kind!=="workout"||activity.id.startsWith("user-workout-"))return activity;
@@ -24,7 +25,7 @@ export function withCardioProgramming(source:SharedProgram):SharedProgram {
    if(!aerobic(exercise.name))return exercise;
    const mode=movement(`${exercise.name} ${source.title}`),budget=Math.max(5,Math.round((15+Math.min(20,step*3))/activity.exercises!.length));
    if(/interval|repeat|one.minute|cadence|run.walk|jog.*walk/i.test(exercise.name))return {...exercise,name:`${mode} intervals`,sets:Math.max(2,Math.min(6,Math.floor(budget/3))),reps:"1 min controlled effort",restSeconds:120,tempo:`Easy ${mode.toLowerCase()} throughout recovery; keep effort controlled`};
-   return {...exercise,name:exercise.name.toLowerCase().includes(mode.toLowerCase())?exercise.name:`${mode} · ${exercise.name}`,sets:1,reps:`${budget} min at conversational effort`,restSeconds:0,tempo:"Smooth, comfortable pacing"};
+   return {...exercise,name:simpleExerciseSemanticName(mode),sets:1,reps:`${budget} min at conversational effort`,restSeconds:0,tempo:"Smooth, comfortable pacing"};
   });
   const summary=exercises.map(e=>`${e.sets>1?`${e.sets} rounds × `:""}${e.name}: ${e.reps}${e.restSeconds?`; ${e.restSeconds} sec recovery`:""}`).join(". ");
   return {...activity,exercises,prescription:`${summary}. Warm up gently before the main work and cool down afterward. ${phases[Math.min(phase,phases.length-1)].focus}`};

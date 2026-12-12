@@ -1,0 +1,14 @@
+"use client";
+import {useRef,useState,type CSSProperties} from 'react';
+import {ChevronLeft,ChevronRight} from 'lucide-react';
+import MealTimeDrum from './MealTimeDrum';
+import styles from './AddMealButton.module.css';
+const slots=96;
+function slot(time:string){const [hour,minute]=time.split(':').map(Number);return Math.round((hour*60+minute)/15)%slots;}
+function value(index:number){const minutes=((index%slots+slots)%slots)*15;return `${String(Math.floor(minutes/60)).padStart(2,'0')}:${String(minutes%60).padStart(2,'0')}`;}
+function clock(time:string){const [hour,minute]=time.split(':').map(Number);return `${hour%12||12}:${String(minute).padStart(2,'0')} ${hour>=12?'PM':'AM'}`;}
+export default function MealTimePicker({time,onChange}:{time:string;onChange:(time:string)=>void}){
+ const [direction,setDirection]=useState(0),gesture=useRef<{x:number;start:number;steps:number}|null>(null),wheel=useRef(0);
+ const current=slot(time),move=(amount:number)=>{setDirection(Math.sign(amount));onChange(value(current+amount));};
+ return <div className={styles.timePicker}><button type="button" className={styles.arrow} aria-label="Meal time 15 minutes earlier" onClick={()=>move(-1)}><ChevronLeft/></button><div className={styles.timeScene} role="slider" tabIndex={0} aria-label="Meal time" aria-valuemin={0} aria-valuemax={1425} aria-valuenow={current*15} aria-valuetext={clock(time)} onKeyDown={event=>{if(['ArrowLeft','ArrowRight','Home','End','PageUp','PageDown'].includes(event.key)){event.preventDefault();if(event.key==='Home'||event.key==='End'){setDirection(event.key==='Home'?-1:1);onChange(value(event.key==='Home'?0:95));}else move(event.key==='PageUp'?-4:event.key==='PageDown'?4:event.key==='ArrowLeft'?-1:1);}}} onPointerDown={event=>{if(event.button!==0)return;gesture.current={x:event.clientX,start:current,steps:0};event.currentTarget.setPointerCapture(event.pointerId);}} onPointerMove={event=>{const start=gesture.current;if(!start)return;const steps=Math.round((start.x-event.clientX)/12);if(steps===start.steps)return;setDirection(Math.sign(steps-start.steps));start.steps=steps;onChange(value(start.start+steps));}} onPointerUp={()=>{gesture.current=null;}} onPointerCancel={()=>{gesture.current=null;}} onLostPointerCapture={()=>{gesture.current=null;}} onWheel={event=>{if(Math.abs(event.deltaX)<5||Date.now()-wheel.current<80)return;wheel.current=Date.now();move(event.deltaX>0?1:-1);}}>{[-2,-1,0,1,2].map(offset=><span key={(current+offset+slots)%slots} className={styles.timeValue} data-active={offset===0} aria-hidden="true" style={{'--offset':offset,'--depth':Math.abs(offset)} as CSSProperties}>{clock(value(current+offset))}</span>)}<MealTimeDrum time={time} direction={direction}/></div><button type="button" className={styles.arrow} aria-label="Meal time 15 minutes later" onClick={()=>move(1)}><ChevronRight/></button></div>;
+}

@@ -34,7 +34,7 @@ const hubLinks = [
       "border-amber-300/34 bg-amber-300/10 text-amber-50 shadow-[0_0_26px_rgba(250,204,21,0.16)]",
   },
   {
-    href: ROUTES.dashboard.myPlan,
+    href: ROUTES.dashboard.trainingPlans,
     icon: "📅",
     label: "Plan",
     snapshot: "Weekly map",

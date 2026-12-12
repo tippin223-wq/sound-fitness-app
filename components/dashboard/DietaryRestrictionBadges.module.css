@@ -1,0 +1,9 @@
+.restrictions{width:100%;max-width:100%;min-width:0;margin:1px 0;overflow:hidden;flex:0 0 auto;min-height:22px;padding-block:1px;box-sizing:border-box}
+.restrictions>div{display:flex;flex-wrap:nowrap;gap:4px;width:max-content;max-width:none;min-width:100%}
+.restrictions[data-overflow][data-active]>div{animation:dietChyron var(--diet-duration) ease-in-out 1 forwards}
+.restrictions:is(:hover,:focus-within)>div{animation-play-state:paused}
+.restrictions>div>span{display:flex;flex:0 0 auto;width:max-content;justify-content:center;align-items:center;gap:5px;box-sizing:border-box;padding:3px 5px;border:1px solid color-mix(in srgb,var(--diet-color) 48%,transparent);border-radius:4px;background:color-mix(in srgb,var(--diet-color) 14%,#091829);color:var(--diet-color);box-shadow:inset 0 1px 0 #ffffff18}
+.restrictions svg{width:12px;height:12px;flex:0 0 12px}
+.restrictions b{font-size:10px;line-height:12px;font-weight:800;white-space:nowrap}
+@keyframes dietChyron{0%,12%{transform:translateX(0);opacity:1}85%{transform:translateX(var(--diet-travel));opacity:1}93%,99%{transform:translateX(var(--diet-travel));opacity:0}100%{transform:translateX(0);opacity:1}}
+@media(prefers-reduced-motion:reduce){.restrictions{overflow-x:auto;scrollbar-width:none}.restrictions>div{animation:none!important}.restrictions::-webkit-scrollbar{display:none}}

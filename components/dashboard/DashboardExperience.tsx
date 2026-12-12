@@ -587,7 +587,7 @@ const DASHBOARD_SETTINGS_WHEEL_ITEMS: Array<{
   },
   {
     glow: "bg-cyan-400/35",
-    href: ROUTES.dashboard.myPlan,
+    href: ROUTES.dashboard.trainingPlans,
     icon: "challenges",
     label: "Programs",
     tint: "text-cyan-300 drop-shadow-[0_0_10px_rgba(103,232,249,0.85)]",
@@ -4795,7 +4795,7 @@ const dashboardNavigationCards: DashboardNavigationCard[] = [
       {
         icon: "Plan",
         label: "My Plan",
-        href: ROUTES.dashboard.myPlan,
+        href: ROUTES.dashboard.trainingPlans,
         state: "default",
       },
       {
@@ -13617,9 +13617,9 @@ function DashboardHeaderMenuView({
                 aria-label="Open programs and challenges"
                 className="dashboard-profile-quick-action dashboard-profile-quick-action--top-right dashboard-profile-quick-action--programs"
                 data-dashboard-tooltip="Programs and challenges"
-                href={ROUTES.dashboard.myPlan}
+                href={ROUTES.dashboard.trainingPlans}
                 onClick={() =>
-                  markDashboardDestinationVisited(ROUTES.dashboard.myPlan)
+                  markDashboardDestinationVisited(ROUTES.dashboard.trainingPlans)
                 }
                 tabIndex={dashboardProfileActionsOpen ? 0 : -1}
               >
@@ -23336,7 +23336,7 @@ export default function DashboardExperience({
   ];
   const timelineSteps: DashboardMasterPlanTimelineItem[] = [
     { title: "Goals", dateLabel: (dashboardFoundationProgress.goalsCompletion === 100 ? planEndDate : timelineDate(0)) || "Set a date", detail: dashboardFoundationProgress.goalsCompletion === 100 ? "Review your goals at the end of this plan, or update them when your needs change." : "Set your training focus and weekly targets before starting your plan.", href: ROUTES.dashboard.goals, icon: "goals", metric: dashboardFoundationProgress.goalFocus || "Choose your direction", status: dashboardFoundationProgress.goalsCompletion === 100 ? "Review goals" : "Next step", tone: "amber" },
-    { title: "Complete workouts", dateLabel: nextWorkoutDate || "Not scheduled", detail: nextWorkout ? `${nextWorkout.activity.title} · ${nextWorkout.activity.prescription}` : dashboardPlanEvidence.next?.title || "Schedule your next workout in your training plan.", href: ROUTES.dashboard.myPlan, icon: "workout", metric: activeTimelinePlanTitle || "Add a plan", status: nextWorkoutDate ? "Next workout" : "Schedule", tone: "cyan" },
+    { title: "Complete workouts", dateLabel: nextWorkoutDate || "Not scheduled", detail: nextWorkout ? `${nextWorkout.activity.title} · ${nextWorkout.activity.prescription}` : dashboardPlanEvidence.next?.title || "Schedule your next workout in your training plan.", href: ROUTES.dashboard.trainingPlans, icon: "workout", metric: activeTimelinePlanTitle || "Add a plan", status: nextWorkoutDate ? "Next workout" : "Schedule", tone: "cyan" },
     { title: "Complete assessments", dateLabel: nextAssessment?.date || "Not scheduled", detail: nextAssessment ? `${nextAssessment.activity.title} · ${nextAssessment.activity.prescription}` : "Schedule an assessment to measure your progress against your starting point.", href: ROUTES.onboarding.assessment, icon: "stats", metric: "Measure progress", status: nextAssessment ? "Next assessment" : "Schedule", tone: "sky" },
     { title: "Reassess", dateLabel: planEndDate || "Choose a plan", detail: "At plan completion, review your results, reassess your goals, and decide your next training cycle.", href: ROUTES.dashboard.goals, icon: "goals", metric: "Plan completion", status: planEndDate ? "Planned review" : "Not scheduled", tone: "emerald" },
   ];
@@ -24377,11 +24377,11 @@ export default function DashboardExperience({
   const signalTrainingAction = activeSessionTemplate
     ? { href: ROUTES.dashboard.sessionWorkout, cta: "Resume workout", next: "Continue your saved session", why: "A workout is already open; resume it before starting another." }
     : dashboardPlanEvidence.issue
-      ? { href: ROUTES.dashboard.myPlan, cta: "Review plan", next: "Review your saved plan", why: dashboardPlanEvidence.issue }
+      ? { href: ROUTES.dashboard.trainingPlans, cta: "Review plan", next: "Review your saved plan", why: dashboardPlanEvidence.issue }
       : !dashboardSummary.templateCount
         ? { href: ROUTES.workoutBuilder.home, cta: "Build workout", next: "Create your first reusable workout", why: "A saved workout can be assigned to your training plan." }
         : !dashboardPlanEvidence.title
-          ? { href: ROUTES.dashboard.myPlan, cta: "Set up plan", next: "Put your saved workouts on a schedule", why: "Choose a plan and assign workouts to the days you intend to train." }
+          ? { href: ROUTES.dashboard.trainingPlans, cta: "Set up plan", next: "Put your saved workouts on a schedule", why: "Choose a plan and assign workouts to the days you intend to train." }
           : { href: ROUTES.dashboard.sessions, cta: "View sessions", next: dashboardPlanEvidence.next?.title || "Review your training schedule", why: dashboardPlanEvidence.next ? `Next scheduled item: ${dashboardPlanEvidence.next.date}${dashboardPlanEvidence.next.time ? ` at ${dashboardPlanEvidence.next.time}` : ""}.` : "Your plan has no upcoming item in the loaded schedule. Review it before adding training." };
   const signalFuelAction = dashboardHealthEvidence.nutritionIssue
     ? { href: ROUTES.nutritionPortal.home, cta: "Review nutrition", next: "Review your nutrition records", why: dashboardHealthEvidence.nutritionIssue }
@@ -24437,7 +24437,7 @@ export default function DashboardExperience({
     },
     {
       title: "Goal Signal", icon: "goals", tone: "violet", completion: dashboardFoundationProgress.goalsCompletion, metric: "",
-      href: signalNeedsGoals ? ROUTES.dashboard.goals : signalNeedsProfile ? ROUTES.dashboard.profile : ROUTES.dashboard.myPlan,
+      href: signalNeedsGoals ? ROUTES.dashboard.goals : signalNeedsProfile ? ROUTES.dashboard.profile : ROUTES.dashboard.trainingPlans,
       cta: signalNeedsGoals ? "Set goals" : signalNeedsProfile ? "Complete profile" : "Review plan",
       description: signalNeedsGoals ? "Save your training direction and weekly targets" : signalNeedsProfile ? "Complete your training profile" : "Check that your plan matches your goals",
       rows: [
@@ -29946,7 +29946,7 @@ export default function DashboardExperience({
               <span className={memberLevelStyles.nextRewardName}>{sharedProgramProgress.issue ?? (sharedProgramProgress.program ? `${sharedProgramProgress.points} / ${sharedProgramProgress.program.totalLevels * 100} progress points` : "Your level begins with your selected plan.")}</span>
             </div>
           </div>
-          {sharedProgramProgress.program ? <LevelRewardOrbit key={`${sharedProgramProgress.program.id}:${sharedProgramProgress.program.version}`} rewards={sharedProgramProgress.program.rewards.map(reward => ({ label: `Level ${reward.level} · ${reward.name}`, detail: reward.kind === "currency" ? `${reward.amount} ${reward.asset}` : reward.fulfillment === "ready" ? "Unique milestone item" : "Milestone asset in design", icon: <span aria-hidden="true">{reward.kind === "cosmetic" ? "✦" : reward.amount}</span> }))} /> : <Link href={ROUTES.dashboard.myPlan} className="mt-4 text-cyan-200">Explore programs</Link>}
+          {sharedProgramProgress.program ? <LevelRewardOrbit key={`${sharedProgramProgress.program.id}:${sharedProgramProgress.program.version}`} rewards={sharedProgramProgress.program.rewards.map(reward => ({ label: `Level ${reward.level} · ${reward.name}`, detail: reward.kind === "currency" ? `${reward.amount} ${reward.asset}` : reward.fulfillment === "ready" ? "Unique milestone item" : "Milestone asset in design", icon: <span aria-hidden="true">{reward.kind === "cosmetic" ? "✦" : reward.amount}</span> }))} /> : <Link href={ROUTES.dashboard.trainingPlans} className="mt-4 text-cyan-200">Explore programs</Link>}
         </aside>
         <div aria-hidden="true" className={memberLevelStyles.meterAnchor}>
           <DashboardLevelMeterBar3D active={dashboardPageLevelMeterOpen} paused={!dashboardPageLevelMeterOpen} progress={sharedProgramProgress.program && sharedProgramProgress.level === sharedProgramProgress.program.totalLevels ? 100 : sharedProgramProgress.points % 100} className={memberLevelStyles.widget} />
@@ -44034,7 +44034,7 @@ export default function DashboardExperience({
     dashboardMasterPlanTimeline={dashboardMasterPlanTimeline}
     activeTimelinePlanTitle={activeTimelinePlanTitle}
     onNextTimelinePlan={() => {
-      if (!sharedProgramProgress.activePlans.length) { window.location.assign(ROUTES.dashboard.myPlan); return; }
+      if (!sharedProgramProgress.activePlans.length) { window.location.assign(ROUTES.dashboard.trainingPlans); return; }
       setTimelinePlanIndex(index => (index + 1) % sharedProgramProgress.activePlans.length);
       setActiveMasterPlanStepIndex(0);
     }}

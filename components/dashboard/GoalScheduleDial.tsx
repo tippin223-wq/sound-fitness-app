@@ -4,8 +4,8 @@ import { useRef, type ReactNode } from "react";
 import { dialAngle, dialAngleDelta, dialDragValue, dialPointValue } from "@/lib/profileDial";
 import styles from "@/app/dashboard/goals/goals.module.css";
 
-export default function GoalScheduleDial({label, unit, value, min, max, step, onChange, baseline, weeklySegments = false, centerIcon, openArc = false, arcDegrees = 300, valueDetail, inlineUnit = false, labelContent}: {
-  label: string; unit: string; value: string; min: number; max: number; step: number; onChange: (value: string) => void; baseline?: number; weeklySegments?: boolean; centerIcon?: ReactNode; openArc?: boolean; arcDegrees?: number; valueDetail?: ReactNode; inlineUnit?: boolean; labelContent?: ReactNode;
+export default function GoalScheduleDial({label, unit, value, min, max, step, onChange, baseline, weeklySegments = false, centerIcon, openArc = false, arcDegrees = 300, valueDetail, inlineUnit = false, labelContent, iconInTitle = false, titleAction, unitContent, segmentSize}: {
+  label: string; unit: string; value: string; min: number; max: number; step: number; onChange: (value: string) => void; baseline?: number; weeklySegments?: boolean; centerIcon?: ReactNode; openArc?: boolean; arcDegrees?: number; valueDetail?: ReactNode; inlineUnit?: boolean; labelContent?: ReactNode; iconInTitle?: boolean; titleAction?: ReactNode; unitContent?: ReactNode; segmentSize?: number;
 }) {
   const count = Math.ceil((max - min) / step);
   const numeric = Math.max(min, Math.min(max, Number(value) || min));
@@ -34,7 +34,7 @@ export default function GoalScheduleDial({label, unit, value, min, max, step, on
   const openArcPath=`M ${50+47*Math.cos(arcStart)} ${50+47*Math.sin(arcStart)} A 47 47 0 ${arcDegrees>180?1:0} 1 ${50+47*Math.cos(arcEnd)} ${50+47*Math.sin(arcEnd)}`;
   const targetArc = (weightPosition(numeric) + 150) / 360 * 100;
   return <div className={styles.scheduleDialControl}>
-    {baseline === undefined && <span>{labelContent ?? label}</span>}
+    {baseline === undefined && <span className={iconInTitle ? styles.scheduleDialIconTitle : undefined}>{iconInTitle && centerIcon && <span aria-hidden="true">{centerIcon}</span>}{labelContent ?? label}{titleAction && <span className={styles.scheduleDialTitleAction}>{titleAction}</span>}</span>}
     <div role="slider" tabIndex={0} aria-label={label} aria-valuemin={min} aria-valuemax={max} aria-valuenow={numeric} aria-valuetext={value ? `${numeric} ${unit}` : "Not set"} className={styles.scheduleDial}
       style={{position: "relative", background: openArc ? "transparent" : weeklySegments ? weeklyBackground : baseline === undefined ? `conic-gradient(var(--goal-dial-color, #fbbf24) ${value ? Math.max(0, (numeric - min) / (max - min)) * 100 : 0}%, #33415570 0)` : "transparent"}}
       onPointerDown={event => {
@@ -83,8 +83,12 @@ export default function GoalScheduleDial({label, unit, value, min, max, step, on
         commit(event.key==="Home"?0:event.key==="End"?count:index+(["ArrowRight","ArrowUp"].includes(event.key)?1:-1));
       }}>
       {openArc && <svg className={styles.weightDialRings} style={{transform:"none",overflow:"hidden",zIndex:2,pointerEvents:"none"}} viewBox="0 0 100 100" aria-hidden="true">
-        <path d={openArcPath} pathLength="100" fill="none" stroke="#33415599" strokeWidth="4"/>
-        <path d={openArcPath} visibility={numeric>min?"visible":"hidden"} pathLength="100" fill="none" stroke="var(--goal-dial-color,#fbbf24)" strokeWidth="4" strokeDasharray={`${Math.max(0,(numeric-min)/(max-min))*100} 100`}/>
+        {segmentSize&&segmentSize>0?Array.from({length:Math.min(40,Math.ceil(max/segmentSize))},(_,i)=>{
+          const size=Math.max(segmentSize,max/40),start=i*size,end=Math.min(max,(i+1)*size),gap=Math.min(1.4,arcDegrees*(end-start)/max*.2),from=arcStart+(arcDegrees*start/max+gap/2)*Math.PI/180,to=arcStart+(arcDegrees*end/max-gap/2)*Math.PI/180;
+          const path=`M ${50+47*Math.cos(from)} ${50+47*Math.sin(from)} A 47 47 0 0 1 ${50+47*Math.cos(to)} ${50+47*Math.sin(to)}`;
+          const fill=value?Math.max(0,Math.min(1,(numeric-start)/(end-start))):0,color=`hsl(${195-195*(i/Math.max(1,Math.ceil(max/size)-1))} 85% 65%)`;
+          return <g key={i}><path d={path} fill="none" stroke={color} strokeOpacity=".23" strokeWidth="4"/><path d={path} pathLength="100" fill="none" stroke={color} strokeWidth="4" strokeDasharray={`${fill*100} 100`} visibility={fill>0?'visible':'hidden'}/></g>;
+        }):<><path d={openArcPath} pathLength="100" fill="none" stroke="#33415599" strokeWidth="4"/><path d={openArcPath} visibility={numeric>min?"visible":"hidden"} pathLength="100" fill="none" stroke="var(--goal-dial-color,#fbbf24)" strokeWidth="4" strokeDasharray={`${Math.max(0,(numeric-min)/(max-min))*100} 100`}/></>}
       </svg>}
       {baseline !== undefined && <svg className={styles.weightDialRings} style={{transform: "rotate(120deg)"}} viewBox="0 0 100 100" aria-hidden="true">
         <circle cx="50" cy="50" r="45" pathLength="100" fill="none" stroke="#33415570" strokeWidth="6" strokeDasharray="83.3333 100" />
@@ -94,7 +98,7 @@ export default function GoalScheduleDial({label, unit, value, min, max, step, on
         <circle cx="50" cy="50" r="41" pathLength="100" fill="none" stroke="#67e8f9" strokeWidth="2" strokeDasharray="1 99" strokeDashoffset={-100 * 150 / 360} />
         <circle cx="50" cy="50" r="45" pathLength="100" fill="none" stroke="white" strokeWidth="7" strokeDasharray="1 99" strokeDashoffset={-targetArc} />
       </svg>}
-      <div>{centerIcon && <span className={styles.dialCenterIcon} aria-hidden="true">{centerIcon}</span>}{baseline !== undefined && <small>Goal weight</small>}<strong>{value ? Number(numeric.toFixed(2)) : "—"}{inlineUnit && <small>{unit}</small>}</strong>{!inlineUnit && <small>{unit}</small>}{valueDetail}</div>
+      <div>{centerIcon && !iconInTitle && <span className={styles.dialCenterIcon} aria-hidden="true">{centerIcon}</span>}{baseline !== undefined && <small>Goal weight</small>}<strong>{value ? Number(numeric.toFixed(2)) : "—"}{inlineUnit && <small>{unit}</small>}</strong>{!inlineUnit && <small onPointerDown={unitContent ? event=>event.stopPropagation() : undefined}>{unitContent ?? unit}</small>}{valueDetail}</div>
       {(baseline !== undefined || openArc) && <span className={styles.weightDialGapControls} onPointerDown={event => event.stopPropagation()}>
         <button type="button" aria-label={`Decrease ${label}`} onClick={() => commit(index-1)}>−</button>
         <button type="button" aria-label={`Increase ${label}`} onClick={() => commit(index+1)}>+</button>

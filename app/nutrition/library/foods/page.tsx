@@ -1,5 +1,2 @@
-import { NutritionModulePage } from "../../_components/NutritionPortal";
-
-export default function NutritionFoodLibraryPage() {
-  return <NutritionModulePage moduleId="library-foods" />;
-}
+import FoodLibrary from '../../_components/FoodLibrary';
+export default function NutritionFoodLibraryPage(){return <FoodLibrary/>;}

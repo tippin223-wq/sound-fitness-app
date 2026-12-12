@@ -1,3 +1,4 @@
+import {allPlanDays} from "../programs/programCalendarSchedule";
 import type { LocalWorkoutBuilderSessionTemplate } from "../localData/workoutBuilderData";
 import { planningKeys, planningOwner, planningAccountGeneration, planningRecordVersion, planningSnapshot, readPlanning, writePlanning, writePlanningValues } from "./store";
 import { assignmentCompleted, readAvailableWorkoutLogs, readWorkoutCompletionEvidence } from "./logs";
@@ -128,7 +129,7 @@ function planRecoveryIssue({ template, context }: RecoverableDraft["recovery"], 
   const inspected = inspectWorkoutPlans();
   if (inspected.issue) return "Saved workout plans need review before using this draft's assignment. Open My Plan to review the original plans; your workout and entries are preserved for export.";
   const plan = inspected.plans.find(item => item.id === context.planId);
-  const day = plan?.days.find(item => item.id === context.planDayId);
+  const day = plan?allPlanDays(plan).find(item => item.id === context.planDayId):undefined;
   const assignment = day?.assignments.find(item => item.id === context.assignmentId);
   if (!plan || plan.status === "archived" || !day || day.date !== context.planDayDate || context.templateId !== template.id || !assignment || checkCompletion && assignmentCompleted(assignment.id)
     || assignmentTemplateIssue(assignment, template)) return "This draft's plan assignment changed, was archived, or completed. The original workout and entries are preserved for review and export.";

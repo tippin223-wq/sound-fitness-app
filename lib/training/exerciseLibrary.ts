@@ -1,5 +1,6 @@
 import type { ExerciseCatalogItem } from "@/types";
 import {mobilityLibrary} from "./sessionPreparation";
+import {additionalCardioExercises} from './cardioExerciseCatalog';
 
 export type Exercise = ExerciseCatalogItem;
 
@@ -1208,6 +1209,12 @@ exerciseLibrary.push(...[
 
 exerciseLibrary.push({id:'low-landing-practice',name:'Low landing practice',librarySection:'Strength',body:'Lower Body',muscles:'Legs • Glutes • Core',pattern:'Athletic',goal:'Power',equipment:'Bodyweight',level:'Beginner',image:'',cue:'From standing, rise slightly onto your toes, then settle into a shallow athletic stance. Land softly with knees tracking over the feet and pause to regain balance. Keep the movement low and controlled; reset fully between repetitions.'});
 
+exerciseLibrary.push(
+ {id:'low-vertical-jump',name:'Low vertical jump',librarySection:'Strength',body:'Lower Body',muscles:'Legs • Glutes • Core',pattern:'Athletic',goal:'Power',equipment:'Bodyweight',level:'Beginner',image:'',cue:'Start in a shallow athletic stance. Make a small vertical jump, land softly on both feet and pause to regain balance. Reset between repetitions; keep the height comfortable and stop if landing control deteriorates.'},
+ {id:'controlled-sprint-acceleration',name:'Controlled sprint acceleration',librarySection:'Cardio',body:'Full Body',muscles:'Legs • Glutes • Core',pattern:'Conditioning',goal:'Power',equipment:'Clear running space',level:'Intermediate',image:'',cue:'Begin with a gradual warm-up. Accelerate smoothly over the prescribed distance while staying relaxed and controlled. Walk back and recover fully between repetitions; this is not an all-out speed test.'},
+ {id:'wall-acceleration-position',name:'Wall acceleration position',librarySection:'Cardio',body:'Full Body',muscles:'Legs • Glutes • Core',pattern:'Conditioning',goal:'Power',equipment:'Stable wall',level:'Beginner',image:'',cue:'Place your hands on a stable wall and lean forward with the body aligned. Lift one knee without rounding the back; lower and alternate with controlled marching. Keep the supporting leg and trunk stable.'}
+);
+
 // Shared mobility and recovery entries are available in the library and program pickers.
 // No demonstration image is claimed until a matching asset is available.
 exerciseLibrary.push(...mobilityLibrary.filter(item=>!exerciseLibrary.some(existing=>existing.name.toLowerCase()===item.name.toLowerCase())).map(item=>({id:item.id,name:item.name,librarySection:'Mobility' as const,body:'Mobility',muscles:item.areas.join(' • '),pattern:'Mobility',goal:'Mobility',equipment:'Bodyweight',level:'Beginner',image:'',cue:item.instructions.join(' ')})));
@@ -1218,6 +1225,8 @@ exerciseLibrary.push(...[
  ['recovery-upper-back-roll','Upper-back foam rolling','Upper back','Support your head and gently roll the upper back with your hips supported. Avoid rolling the neck or lower back.'],
  ['recovery-breathing','Relaxed breathing','Full body','Sit or lie comfortably. Breathe slowly without holding your breath; allow your shoulders to relax.']
 ].map(([id,name,muscles,cue])=>({id,name,librarySection:'Recovery' as const,body:'Recovery',muscles,pattern:'Recovery',goal:'Recovery',equipment:id==='recovery-breathing'?'None':'Foam roller',level:'Beginner',image:'',cue:cue+' Keep pressure comfortable and stop if painful.'})));
+
+exerciseLibrary.push(...additionalCardioExercises.filter(item=>!exerciseLibrary.some(existing=>existing.name.toLowerCase()===item.name.toLowerCase())));
 
 export const exerciseBodyParts = [
   "All",

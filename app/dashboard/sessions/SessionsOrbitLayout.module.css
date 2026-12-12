@@ -1,5 +1,5 @@
 /* Preserve the original journey orbit; constrain only its overflowing content. */
 .viewport { height: calc(100dvh - 4.48rem) !important; max-height: calc(100dvh - 4.48rem); }
 .viewport [data-sessions-hero-card] { max-height: 100%; overflow-y: auto !important; overflow-x: hidden; scrollbar-width: thin; scrollbar-color: #334155 transparent; overscroll-behavior: contain; }
-.viewport [data-sessions-hero-card] h1 { font-size: clamp(24px, 3vw, 40px); }
+.viewport [data-sessions-hero-card][aria-current='step'] {top:0;width:100%;height:100%;max-width:none;box-sizing:border-box;border:0;border-radius:0;background:none;box-shadow:none;padding:clamp(12px,2vw,24px);backdrop-filter:none;}
 .viewport [data-sessions-legacy-row-title] { display: none; }

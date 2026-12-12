@@ -1,5 +1,8 @@
 import {movementPickerIcons} from './movementPickerIcons';
 import {exerciseAnatomyRegionVisuals} from '@/lib/anatomy/exerciseAnatomyColors';
+import {Bike,Footprints,Waves,Activity,Zap,Timer,Move,ArrowUp,Flame,CircleDot,Goal,Flag,Volleyball,Target,Trophy} from 'lucide-react';
+import {programCategoryColor} from '@/lib/programs/programTaxonomy';
+const cardioIcons:Record<string,typeof Bike>={'Walking & Hiking':Footprints,Running:Activity,Cycling:Bike,Swimming:Waves,Rowing:Waves,'Mixed Cardio':Activity,Sprinting:Zap,Track:Timer,'Speed & Agility':Move,'Jump Higher':ArrowUp,'Explosive Power':Flame,Tennis:Target,Basketball:CircleDot,Football:Goal,Golf:Flag,Volleyball,Pickleball:Target,'Racquet Endurance':Trophy};
 export const exercisePickerGroupIcons:Record<string,string>={'Lower Body Compound':'core-squat','Lower Body Isolation':'core-knee-extension','Upper Push':'core-chest-press','Upper Pull':'core-row','Arm Isolation':'core-curl','Core':'core-anti-extension','Athletic':'core-sprint','Cardio':'core-sprint','Recovery':'core-breathing-bracing','Mobility':'core-mobility','Cervical Isolation':'core-neck-rotation','Integrated':'core-integrated-movement'};
-export const exercisePickerColor=(group:string)=>exerciseAnatomyRegionVisuals[group]?.selectedFill||({'Cardio':'#fb7185','Recovery':'#34d399','Mobility':'#2dd4bf','Cervical Isolation':'#7dd3fc','Integrated':'#facc15'}[group]||'#c4b5fd');
-export const exercisePickerGroupIcon=(group:string)=>movementPickerIcons[exercisePickerGroupIcons[group]||group]||movementPickerIcons.all;
+export const exercisePickerColor=(group:string)=>exerciseAnatomyRegionVisuals[group]?.selectedFill||(cardioIcons[group]?programCategoryColor({title:group,category:group}):undefined)||({'Cardio':'#fb7185','Recovery':'#34d399','Mobility':'#2dd4bf','Cervical Isolation':'#7dd3fc','Integrated':'#facc15'}[group]||'#c4b5fd');
+export const exercisePickerGroupIcon=(group:string)=>cardioIcons[group]||movementPickerIcons[exercisePickerGroupIcons[group]||group]||movementPickerIcons.all;

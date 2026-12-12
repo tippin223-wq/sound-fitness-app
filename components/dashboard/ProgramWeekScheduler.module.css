@@ -16,7 +16,7 @@
 .remaining span {display:flex;align-items:center;gap:3px;padding:3px 5px;color:#94a3b8;font-size:10px;}
 .remaining span[data-assigned='true'] {color:#6ee7b7;}
 .remaining svg {width:12px;height:12px;}
-.dialog {position:fixed;inset:0;margin:auto;width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 30px);overflow:auto;box-sizing:border-box;padding:25px 18px 16px;border:1px solid #c084fc55;border-radius:14px;background:linear-gradient(140deg,#172339f7,#160f29fa);color:#e2e8f0;backdrop-filter:blur(24px);box-shadow:0 0 35px #c084fc20,inset 0 1px #ffffff18;}
+.dialog {--scheduler-top:max(env(safe-area-inset-top,0px),clamp(12px,calc((100dvh - 760px)/2),64px));position:fixed;inset:auto;top:var(--scheduler-top);left:var(--scheduler-left,50%);transform:translateX(-50%);margin:0;width:var(--scheduler-width,min(440px,calc(100vw - 24px)));max-height:var(--scheduler-height,calc(100dvh - var(--scheduler-top) - 12px));overflow:auto;box-sizing:border-box;padding:25px 18px 16px;border:1px solid #c084fc55;border-radius:14px;background:linear-gradient(140deg,#172339f7,#160f29fa);color:#e2e8f0;backdrop-filter:blur(24px);box-shadow:0 0 35px #c084fc20,inset 0 1px #ffffff18;}
 .dialog::backdrop {background:#02061799;backdrop-filter:blur(4px);}
 .dialog h2 {display:flex;justify-content:center;align-items:center;gap:6px;font-size:18px;font-weight:850;margin:0 0 14px;}
 .dialog h2 svg {width:22px;height:22px;color:#c084fc;}
@@ -149,9 +149,9 @@
 
 .timePickerAnchor {position:relative;width:100%;z-index:6;}
 .timePickerTrigger b {font-size:18px;white-space:nowrap;}
-.dialog:has(.timePickerPopover) {overflow:visible;}
-.timePickerPopover {position:absolute;inset:auto;top:calc(100% + 7px);left:0;margin:0;width:270px;max-width:calc(100vw - 44px);max-height:min(360px,calc(100dvh - 30px));padding:16px 14px 10px;z-index:15;border-radius:11px;}
-.timePickerPopover[data-above='true'] {top:auto;bottom:calc(100% + 7px);}
+
+.timePickerPopover {position:fixed;inset:auto;top:0;left:0;margin:0;width:270px;max-width:calc(100vw - 44px);max-height:min(360px,calc(100dvh - 30px));padding:16px 14px 10px;z-index:15;border-radius:11px;}
+.timePickerPopover::backdrop {background:transparent;backdrop-filter:none;}
 .timePickerPopover .timePickerPreview {font-size:27px;line-height:32px;gap:4px;margin:0 0 8px;}
 .timePeriod {display:flex;gap:2px;margin-left:7px;}
 .timePeriod button {padding:4px;border:0;border-radius:4px;background:none;color:#64748b;font-size:10px;font-weight:800;cursor:pointer;}
@@ -294,16 +294,16 @@
 .daySessionDropdown {margin-top:-2px;}
 
 /* Reserve the ledger before the first session, keeping the day dialog stable. */
-.dialog[open] {display:flex;flex-direction:column;height:min(760px,calc(100dvh - 30px));overflow:hidden;}
+.dialog[open] {display:flex;flex-direction:column;height:var(--scheduler-height,min(680px,calc(100dvh - var(--scheduler-top) - 12px)));overflow:hidden;}
 .dialog > :not(.appointmentLedger) {flex-shrink:0;}
-.dialog .appointmentLedger {display:flex;flex-direction:column;flex:1 1 auto;min-height:90px;}
+.dialog .appointmentLedger {display:flex;flex-direction:column;flex:1 1 auto;min-height:0;}
 .ledgerContent {display:flex;flex-direction:column;flex:1 1 auto;min-height:0;}
 .ledgerContent .ledgerPageRail {flex:1 1 auto;min-height:0;}
 .ledgerPagination {flex:0 0 27px;}
 .ledgerRows > div {height:48px;box-sizing:border-box;}
 .appointmentLedger h3,.ledgerNote {flex-shrink:0;}
 .dialog footer {margin-top:6px;}
-@media(max-height:560px){.dialog[open]{overflow-y:auto;}.dialog .appointmentLedger{flex:none;height:145px;}}
+
 
 .ledgerRows > div {height:44px;padding-block:5px;}
 .timeField[data-needs-time='true'] .timePickerTrigger:not([aria-expanded='true']) {border-color:#fbbf2466;background:radial-gradient(ellipse,#fbbf2418,transparent 85%);animation:nextTimeGlow 2.4s ease-in-out infinite;}
@@ -323,3 +323,48 @@
 .available > .availableTimePages {margin-top:0;padding-bottom:0;}
 .available {margin-top:0;}
 .timeInstruction {margin-top:0;margin-bottom:4px;}
+
+.dialog footer {flex:0 0 auto;min-height:24px;}
+.dialog[data-compact='true'] {padding:19px 12px 10px;}
+.dialog[data-compact='true'] h2 {margin-bottom:5px;font-size:16px;}
+.dialog[data-compact='true'] .locationSection {margin-bottom:3px;}
+.dialog[data-compact='true'] .locationSection h3 {margin-bottom:2px;}
+.dialog[data-compact='true'] .locationCards button {min-height:48px;padding:3px 6px;gap:1px;}
+.dialog[data-compact='true'] .locationCards button svg {width:22px;height:22px;}
+.dialog[data-compact='true'] .overflowRail {padding-block:3px;}
+.dialog[data-compact='true'] .workoutChoices button {padding-block:4px;}
+.dialog[data-compact='true'] .appointmentLedger {margin-top:6px;padding-top:5px;}
+.dialog[data-compact='true'] .appointmentLedger h3 {margin-bottom:3px;font-size:11px;}
+.dialog[data-compact='true'] .ledgerNote {font-size:8px;line-height:10px;margin-top:3px;}
+
+.dialog > .schedulerControls {flex:0 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;}
+.dialog .appointmentLedger {min-height:124px;}
+.availabilityOrbit{position:relative;width:100%;min-width:0;height:61px;perspective:650px;overflow:hidden;touch-action:pan-y}
+.available .availabilityOrbit button{position:absolute;isolation:isolate;left:50%;top:6px;display:grid;place-items:center;width:98px;min-width:0;height:45px;margin-left:-49px;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:var(--location-color,#c4b5fd);transform:translate3d(calc(var(--time-offset)*94px),calc(var(--time-depth)*3px),calc(var(--time-depth)*-105px));opacity:calc(1 - var(--time-depth)*.27);transition:transform 280ms ease,opacity 280ms ease;cursor:pointer}
+.available .availabilityOrbit button[data-centered='true']{z-index:3}
+.availabilityOrbit button span{font-size:15px;font-weight:850;white-space:nowrap;text-shadow:0 2px 3px #020617}
+.availabilityOrbit button svg{position:absolute;top:2px;width:38px;height:38px;opacity:.15;z-index:-1;pointer-events:none}
+.available .availabilityOrbit button[aria-pressed='true']{border:0;background:none;box-shadow:none;color:var(--location-color,#c4b5fd)}
+.availabilityOrbit button[aria-pressed='true'] span{text-shadow:0 -1px #ffffff30,0 2px #020617,0 3px #020617,0 0 12px var(--location-color,#c4b5fd)}
+.availabilityOrbit button[aria-pressed='true']::before{content:'';position:absolute;inset:-4px -8px;z-index:-1;background:radial-gradient(ellipse,color-mix(in srgb,var(--location-color,#c4b5fd) 25%,transparent),transparent 70%);pointer-events:none}
+.availabilityOrbit button:focus-visible{outline:2px solid var(--location-color,#c4b5fd);outline-offset:-2px}
+@media(max-width:480px){.availabilityOrbit button[data-distance='2']{visibility:hidden;pointer-events:none}.available .availabilityOrbit button{transform:translate3d(calc(var(--time-offset)*101px),calc(var(--time-depth)*3px),calc(var(--time-depth)*-105px))}}
+@media(prefers-reduced-motion:reduce){.available .availabilityOrbit button{transition:none}}
+.locationCardWrap{position:relative;display:flex;flex:0 0 auto}
+.locationCardWrap>button:first-child{height:100%;padding-inline:19px}
+.locationCards .locationInfo{position:absolute;right:4px;top:4px;display:grid;place-items:center;width:18px;height:18px;min-width:18px;min-height:18px;padding:0;border:1px solid color-mix(in srgb,var(--card-color) 50%,transparent);border-radius:50%;background:linear-gradient(135deg,#ffffff30,#ffffff04);color:var(--card-color);box-shadow:inset 0 1px #ffffff50,0 2px 4px #0005}
+.locationCards .locationInfo svg{width:12px;height:12px;opacity:1}
+.locationDetails{max-height:65dvh;overflow-y:auto;scrollbar-width:thin;font-size:12px}
+.locationDetails>small{display:block;text-align:center;color:#94a3b8}
+.locationDetails p{display:flex;align-items:center;gap:5px;line-height:1.6}
+.locationDetails p svg,.locationDetails a svg{width:15px;height:15px;flex-shrink:0}
+.locationDetails h3{margin:16px 0 8px;color:var(--recap-color);font-size:13px;font-weight:850}
+.locationDetails dl{display:grid;gap:8px;margin:0}
+.locationDetails dl>div{display:grid;grid-template-columns:90px 1fr;gap:8px}
+.locationDetails dt{font-weight:800}.locationDetails dd{margin:0;color:#cbd5e1}
+.locationDetails>a{display:flex;align-items:center;justify-content:center;gap:5px;margin-top:18px;color:var(--recap-color);font-weight:800}
+
+.dialog[data-compact='true'] .locationCards .locationInfo{width:18px;height:18px;min-width:18px;min-height:18px;padding:0}.dialog[data-compact='true'] .locationCards .locationInfo svg{width:12px;height:12px}
+.workoutRecap.locationDetailsDialog{inset:auto;top:50%;left:50%;transform:translate(-50%,-50%);margin:0;height:auto;max-height:calc(100dvh - 24px);overflow:hidden}
+.locationDetailsDialog .locationDetails{flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain}
+.locationDetailsDialog h2{padding-inline:15px;overflow-wrap:anywhere}

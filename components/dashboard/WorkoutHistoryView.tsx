@@ -51,7 +51,7 @@ export default function WorkoutHistoryView({ latest = false }: { latest?: boolea
         <pre className="mt-3 max-h-80 overflow-auto whitespace-pre-wrap break-all text-xs text-slate-300">{JSON.stringify(recovery.original, null, 2)?.slice(0, 12000)}</pre>
         <p className="mt-2 text-xs text-slate-400">Preview limited to 12,000 characters. Export includes the complete collection.</p>
       </details>
-      <a href="/dashboard/my-plan" className="block text-sky-300">Open My Plan</a>
+      <a href="/dashboard/training-plans" className="block text-sky-300">Open Training Plans</a>
     </section>
   </main>;
   const dateReview = captureWorkoutDateReview();
@@ -112,7 +112,7 @@ export default function WorkoutHistoryView({ latest = false }: { latest?: boolea
         <p role="status" className="mt-2 text-sm text-slate-400">{cloud.status}</p>
         <p className="mt-2 text-sm text-slate-400">Elapsed time uses recorded start/end timestamps and may include breaks. It is shown only when both were recorded.</p>
         <div className="mt-5 flex flex-wrap gap-4">
-          <a href="/dashboard/my-plan" className="text-sky-300">Open My Plan</a>
+          <a href="/dashboard/training-plans" className="text-sky-300">Open Training Plans</a>
           <a href="/dashboard/workout-builder" className="text-sky-300">Build a Workout</a>
           <a href="/dashboard/progress" className="text-sky-300">View Progress</a>
           <a href="/dashboard/progress/journal" className="text-sky-300">Write a Journal Entry</a>

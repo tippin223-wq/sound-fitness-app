@@ -1,0 +1,11 @@
+{
+  "checkedAt": "2026-11-30T17:02:05.977Z",
+  "publicFeedStatus": 200,
+  "publishedCount": 9,
+  "adminHttpStatus": 200,
+  "adminFinalUrl": "https://thesoundfitness.app/admin/login?next=%2Fadmin",
+  "publicationAccess": "Read-only HTTP admin check; no authenticated publication access established",
+  "sharedDraftCount": 9,
+  "sharedPublicationCount": 9,
+  "sharedWrites": false
+}

@@ -38,7 +38,7 @@ export default function HabitTrackerPage() {
         <p className="text-xs uppercase tracking-widest text-sky-300">Habit Tracker</p>
         <h1 className="mt-3 text-4xl font-bold">Build habits you choose.</h1>
         <p className="mt-3 text-slate-300">Record daily answers for your own habits. Unanswered days stay Not reported. This does not mark workouts complete, send coach messages, or award points.</p>
-        <div className="mt-4 flex flex-wrap gap-4"><a href="/dashboard/progress" className="text-sky-300">View Progress</a><a href="/dashboard/progress/check-in" className="text-sky-300">Weekly Check-In</a><a href="/dashboard/my-plan" className="text-sky-300">My Plan</a></div>
+        <div className="mt-4 flex flex-wrap gap-4"><a href="/dashboard/progress" className="text-sky-300">View Progress</a><a href="/dashboard/progress/check-in" className="text-sky-300">Weekly Check-In</a><a href="/dashboard/training-plans" className="text-sky-300">Training Plans</a></div>
       </section>
       {records.issue && <p role="alert" className="rounded-2xl border border-amber-300/30 p-4 text-amber-200">{records.issue}</p>}
       <button type="button" className="text-sky-300" onClick={() => act(() => {

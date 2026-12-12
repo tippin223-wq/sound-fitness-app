@@ -41,3 +41,14 @@
 .weekSegments i[data-active='true'] {background:var(--segment-color);box-shadow:0 0 5px color-mix(in srgb,var(--segment-color) 20%,transparent);}
 
 .weekSegments i[data-current='true'] {visibility:hidden;}
+.durationControls{display:grid;grid-template-columns:26px minmax(0,1fr) 26px;align-items:center;gap:6px;width:100%}
+.difficultyControls{display:flex;align-items:center;justify-content:center;gap:12px}
+.durationControls>button,.difficultyControls>button{display:grid;place-items:center;width:26px;height:32px;padding:0;border:0;background:none;color:#d8b4fe;cursor:pointer;filter:drop-shadow(0 2px #020617)}
+.durationControls>button svg,.difficultyControls>button svg{width:24px;height:24px}
+.durationControls>button:disabled,.difficultyControls>button:disabled{opacity:.2;cursor:default}
+.filters .recommendedLabel{height:12px;line-height:12px;font-size:10px;font-weight:750;color:#fcd34d}
+.duration .rangeEnds{width:calc(100% - 64px)}
+.goalMarker{position:absolute;top:8px;z-index:3;width:7px;height:7px;transform:translateX(-50%);border-radius:50%;background:#fff1a8;outline:1px solid #fbbf24;pointer-events:none;animation:goalBlipGlow 2s ease-in-out infinite}
+.difficultyGoalMarker{pointer-events:none;animation:goalBlipGlow 2s ease-in-out infinite}
+@keyframes goalBlipGlow{0%,100%{filter:drop-shadow(0 0 2px #fbbf24);opacity:.75}50%{filter:drop-shadow(0 0 6px #fbbf24) drop-shadow(0 0 3px #fff7dc);opacity:1}}
+@media(prefers-reduced-motion:reduce){.goalMarker,.difficultyGoalMarker{animation:none;filter:drop-shadow(0 0 3px #fbbf24)}}

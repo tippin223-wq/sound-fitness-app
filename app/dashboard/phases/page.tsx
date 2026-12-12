@@ -480,7 +480,7 @@ export default function PhasesPage() {
                 {advice}
               </p>
               <div className="mt-5 grid gap-2">
-                <Link href={ROUTES.dashboard.myPlan} className="rounded-2xl bg-amber-300 px-5 py-3 text-center text-sm font-black uppercase tracking-[0.12em] text-slate-950 transition hover:bg-amber-200">
+                <Link href={ROUTES.dashboard.trainingPlans} className="rounded-2xl bg-amber-300 px-5 py-3 text-center text-sm font-black uppercase tracking-[0.12em] text-slate-950 transition hover:bg-amber-200">
                   Open My Plan
                 </Link>
                 <Link href={ROUTES.dashboard.calendar} className="rounded-2xl border border-white/10 bg-white/[0.05] px-5 py-3 text-center text-sm font-black uppercase tracking-[0.12em] text-white transition hover:border-amber-200/40">
@@ -630,7 +630,7 @@ export default function PhasesPage() {
               <Link href={ROUTES.dashboard.progress} className="min-h-[46px] rounded-2xl border border-white/10 bg-white/[0.05] px-5 py-3 text-center text-sm font-black uppercase tracking-[0.12em] text-white transition hover:border-cyan-200/40">
                 Open Progress
               </Link>
-              <Link href={ROUTES.dashboard.myPlan} className="min-h-[46px] rounded-2xl border border-white/10 bg-white/[0.05] px-5 py-3 text-center text-sm font-black uppercase tracking-[0.12em] text-white transition hover:border-cyan-200/40">
+              <Link href={ROUTES.dashboard.trainingPlans} className="min-h-[46px] rounded-2xl border border-white/10 bg-white/[0.05] px-5 py-3 text-center text-sm font-black uppercase tracking-[0.12em] text-white transition hover:border-cyan-200/40">
                 Open My Plan
               </Link>
             </div>

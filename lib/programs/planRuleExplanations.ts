@@ -6,6 +6,7 @@ export const progressionExplanations:Record<string,string>={
 };
 export const progressionStatus="Saved as your plan’s progression preference. These selections do not currently trigger automatic RPE-based weight or rep adjustments.";
 export const guardrailExplanations:Record<string,string>={
+ none:"No guardrail reminders are added to the scheduled workouts. You can still follow the exercise instructions and your existing readiness preferences.",
  technique:"Adds a workout reminder to hold or reduce the load when technique changes. It does not automatically change the weight or judge your form.",
  range:"Adds a reminder to use a comfortable, controlled range and modify painful movements. It does not set a joint-angle limit or automatically replace an exercise.",
  care:"Adds a reminder to follow the care areas and adjustments recorded in Profile. This card itself does not create a new restriction or change your readiness settings.",

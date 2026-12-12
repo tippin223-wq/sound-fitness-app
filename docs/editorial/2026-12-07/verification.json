@@ -1,0 +1,40 @@
+{
+  "checkedAt": "2026-12-07T17:05:13.637Z",
+  "tests": {
+    "passed": 5,
+    "failed": 0
+  },
+  "liveTopicCounts": {
+    "training": 2,
+    "community": 2,
+    "recovery": 3,
+    "nutrition": 1,
+    "gear": 1
+  },
+  "liveImages": [
+    {
+      "path": "/onboarding-workout-focus-photo.jpg",
+      "status": 200
+    },
+    {
+      "path": "/onboarding-location-outdoors-travel.jpg",
+      "status": 200
+    },
+    {
+      "path": "/member-preview-no-commute.jpg",
+      "status": 200
+    },
+    {
+      "path": "/member-preview-matched-plan.jpg",
+      "status": 200
+    },
+    {
+      "path": "/onboarding-equipment-dumbbells.jpg",
+      "status": 200
+    }
+  ],
+  "allPriorFieldsPreservedExceptArticleText": true,
+  "publication": false,
+  "newPublicationConsumerVerification": "Not applicable: no authenticated publishing session established; shared feed inspected read-only",
+  "featuredExclusion": "Unchanged; focused feed test passed"
+}

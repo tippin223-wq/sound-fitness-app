@@ -26726,7 +26726,7 @@ function ExerciseLibraryContent({onSectionChange}:{onSectionChange:(section:Libr
                         >
                           <TodayPlanEmptyCard
                             meta={section.todayPlanMeta}
-                            onMakePlan={() => router.push(ROUTES.dashboard.myPlan)}
+                            onMakePlan={() => router.push(ROUTES.dashboard.trainingPlans)}
                             viewMode={viewMode}
                           />
                         </div>

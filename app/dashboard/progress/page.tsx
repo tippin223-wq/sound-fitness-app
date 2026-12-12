@@ -66,7 +66,7 @@ export default function DashboardProgressPage() {
 
               <div className="mt-6 flex flex-col gap-3 sm:flex-row">
                 <a
-                  href="/dashboard/my-plan"
+                  href="/dashboard/training-plans"
                   className="rounded-2xl bg-sky-500 px-5 py-3 text-center text-sm font-semibold text-slate-950 shadow-lg shadow-sky-500/20 hover:bg-sky-400"
                 >
                   Open My Plan
@@ -321,7 +321,7 @@ export default function DashboardProgressPage() {
 
               <div className="mt-5 grid gap-3">
                 <a
-                  href="/dashboard/my-plan"
+                  href="/dashboard/training-plans"
                   className="rounded-[22px] border border-white/10 bg-slate-950/55 px-4 py-4 text-sm font-medium text-white hover:border-sky-400/40 hover:bg-sky-500/10"
                 >
                   Open My Plan

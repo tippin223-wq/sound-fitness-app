@@ -651,7 +651,7 @@ function SessionCard({
           type="button"
           className="rounded-xl border border-white/10 bg-white/[0.05] px-3 py-2 text-[10px] font-black uppercase tracking-[0.12em] text-white transition hover:bg-white/10"
         >Start assigned workout</button> : <Link
-          href={ROUTES.dashboard.myPlan}
+          href={ROUTES.dashboard.trainingPlans}
           className="rounded-xl border border-white/10 bg-white/[0.05] px-3 py-2 text-[10px] font-black uppercase tracking-[0.12em] text-white transition hover:bg-white/10"
         >
           Choose workout in My Plan
@@ -1273,7 +1273,7 @@ export default function CalendarPage() {
               </p>
               <div className="mt-4 grid gap-2">
                 <DashboardLink href={ROUTES.workoutBuilder.home}>Build Workout</DashboardLink>
-                <DashboardLink href={ROUTES.dashboard.myPlan}>View Plan</DashboardLink>
+                <DashboardLink href={ROUTES.dashboard.trainingPlans}>View Plan</DashboardLink>
                 <DashboardLink href={ROUTES.dashboard.phases}>View Phases</DashboardLink>
                 <DashboardLink href={ROUTES.dashboard.stats}>Open Stats</DashboardLink>
                 <DashboardLink href={ROUTES.dashboard.recovery}>Recovery Portal</DashboardLink>

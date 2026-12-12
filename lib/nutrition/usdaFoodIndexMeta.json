@@ -1,0 +1,11 @@
+{
+  "total": 13649,
+  "sources": {
+    "FNDDS": 5432,
+    "Foundation": 424,
+    "SR Legacy": 7793
+  },
+  "reference": "USDA FoodData Central",
+  "license": "US public-domain data; source attribution retained",
+  "downloads": "https://fdc.nal.usda.gov/download-datasets/"
+}

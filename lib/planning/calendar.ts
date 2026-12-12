@@ -1,3 +1,4 @@
+import {allPlanDays} from "../programs/programCalendarSchedule";
 import { readWorkoutPlans, startPlanWorkout } from "@/lib/localData/workoutPlanData";
 import { resolveUniqueSavedWorkoutTemplate } from "@/lib/localData/workoutBuilderData";
 import { ROUTES } from "@/lib/routes";
@@ -61,7 +62,7 @@ export function startCalendarWorkout(item: LinkedCalendarItem, editor: CalendarE
   assertCalendarEditor(editor);
   if (item.bookingId || !item.assignmentId || !item.planId || !item.planDayId || item.id !== `plan-assignment:${item.assignmentId}`) throw new Error("Choose a saved workout in My Plan before starting. Website bookings are managed through Sessions & booking.");
   const plan = readWorkoutPlans().find(plan => plan.id === item.planId);
-  const day = plan?.days.find(day => day.id === item.planDayId);
+  const day = plan?allPlanDays(plan).find(day => day.id === item.planDayId):undefined;
   const assignment = day?.assignments.find(assignment => assignment.id === item.assignmentId);
   if (!day || !assignment || day.date !== item.date || assignment.templateTitle !== item.title) throw new Error("This calendar workout changed. Refresh the calendar before starting.");
   const template = resolveUniqueSavedWorkoutTemplate(assignment.templateId);
@@ -75,7 +76,7 @@ export function startCalendarEditorWorkout(item: LinkedCalendarItem, saved: Link
   return startCalendarWorkout(item, editor);
 }
 export function plannedCalendarItems() {
-  return readWorkoutPlans().filter(plan => plan.status !== "archived").flatMap(plan => plan.days.flatMap(day => day.assignments.map(assignment => ({
+  return readWorkoutPlans().filter(plan => plan.status !== "archived").flatMap(plan => allPlanDays(plan).flatMap(day => day.assignments.map(assignment => ({
     id: `plan-assignment:${assignment.id}`, planId: plan.id, planDayId: day.id, assignmentId: assignment.id,
     date: day.date, time: assignment.time || "", title: assignment.templateTitle,
     notes: assignment.notes, linkedPlan: plan.title, linkedWorkout: assignment.templateTitle,
@@ -170,21 +171,24 @@ export function saveCalendarItems<T extends LinkedCalendarItem>(items: T[], edit
     }
     if (next.status !== item.status) throw new Error("Complete planned workouts in the workout logger. Move or remove a missed assignment instead of changing its status.");
     if (next.title !== item.title) throw new Error("Replace the assigned template in My Plan to change this workout's title.");
-    if (next.date !== item.date && !readWorkoutPlans().filter(plan => plan.status !== "archived").flatMap(plan => plan.days).some(day => day.date === next.date && day.kind !== "rest")) throw new Error("Choose a training day in an existing plan week, or create that week in My Plan first.");
+    if (next.date !== item.date && !readWorkoutPlans().filter(plan => plan.status !== "archived").flatMap(plan => allPlanDays(plan)).some(day => day.date === next.date && day.kind !== "rest")) throw new Error("Choose a training day in an existing plan week, or create that week in My Plan first.");
     if (assignmentCompleted(item.assignmentId) && (next.date !== item.date || next.time !== item.time || next.notes !== item.notes)) throw new Error("Completed workouts cannot be edited.");
   }
   const now = new Date().toISOString();
-  const scheduled = plans.filter(plan => plan.status !== "archived").flatMap(plan => plan.days.flatMap(day => day.assignments.map(assignment => {
+  const scheduled = plans.filter(plan => plan.status !== "archived").flatMap(plan => allPlanDays(plan).flatMap(day => day.assignments.map(assignment => {
     const old = previous.find(item => item.assignmentId === assignment.id)!;
     const next = byId.get(old.id);
     if (!next) return null;
     const changed = next.date !== old.date || next.time !== old.time || next.notes !== old.notes;
-    return { date: next.date, assignment: changed ? { ...assignment, time: next.time, notes: next.notes, updatedAt: now } : assignment };
+    const destinations=plans.filter(candidate=>candidate.status!=='archived'&&allPlanDays(candidate).some(day=>day.date===next.date));
+    const destination=destinations.find(candidate=>candidate.id===plan.id)||(destinations.length===1?destinations[0]:null);if(!destination)throw new Error('Choose an unambiguous saved program day before moving this workout.');
+    return { planId:destination.id,date: next.date, assignment: changed ? { ...assignment, time: next.time, notes: next.notes, updatedAt: now } : assignment };
   }))).filter(item => item !== null);
   const updatedPlans = plans.map(plan => {
     if (plan.status === "archived") return plan;
-    const days = plan.days.map(day => ({ ...day, assignments: scheduled.filter(item => item.date === day.date).map(item => item.assignment) }));
-    return { ...plan, days, updatedAt: JSON.stringify(days) === JSON.stringify(plan.days) ? plan.updatedAt : now };
+    const mapDay=(day:typeof plan.days[number])=>({...day,assignments:scheduled.filter(item=>item.date===day.date&&item.planId===plan.id).map(item=>item.assignment)});
+    const days=plan.days.map(mapDay),programDays=plan.programDays?.map(mapDay);
+    return {...plan,days,...(programDays?{programDays}:{}),updatedAt:JSON.stringify([days,programDays])===JSON.stringify([plan.days,plan.programDays])?plan.updatedAt:now};
   });
   const updatedPersonal = personal.flatMap((entry, index) => {
     // Undated legacy records were never offered for deletion by this calendar.

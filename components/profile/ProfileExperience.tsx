@@ -10926,7 +10926,7 @@ export default function ProfileExperience({ supportSection, onPendingChange }: {
       },
       // Future canonical route: /dashboard/plan. Current safe member plan route is /dashboard/my-plan.
       {
-        href: ROUTES.dashboard.myPlan,
+        href: ROUTES.dashboard.trainingPlans,
         label: "Plan",
         status: "Plans",
       },

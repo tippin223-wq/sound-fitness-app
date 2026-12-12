@@ -1,3 +1,5 @@
+import {workoutPlanType} from "../programs/planType";
+import {allPlanDays} from "../programs/programCalendarSchedule";
 import { getActiveWorkoutPlan } from "@/lib/localData/workoutPlanData";
 import { planningKeys, planningSnapshot, subscribePlanning } from "./store";
 import { validatePlanningImport } from "./importValidation";
@@ -24,11 +26,11 @@ export function readDashboardPlanEvidence(now = new Date()): DashboardPlanEviden
     || !Array.isArray(plans) || Boolean(validatePlanningImport({ [planningKeys.plans]: plans }))
     || selection != null && typeof selection !== "string";
   if (invalid) return { ...EMPTY_DASHBOARD_PLAN_EVIDENCE, issue: "Review saved plans" };
-  const active = (plans as Array<{ id: string; status?: string }>).filter(plan => plan.status === "active");
-  if (active.length > 1 || Boolean(selection) !== Boolean(active.length) || active.length === 1 && active[0].id !== selection)
+  const active = (plans as Array<{ id: string; status?: string; settings?:unknown }>).filter(plan => plan.status === "active");
+  if (new Set(active.map(workoutPlanType)).size!==active.length || Boolean(selection) !== Boolean(active.length) || active.length>0&&!active.some(plan=>plan.id===selection))
     return { ...EMPTY_DASHBOARD_PLAN_EVIDENCE, issue: "Review plan activation" };
   const plan = getActiveWorkoutPlan();
-  const assignments = plan?.days.flatMap(day => day.assignments.map(assignment => ({ day, assignment }))) || [];
+  const assignments = (plan?allPlanDays(plan):[]).flatMap(day => day.assignments.map(assignment => ({ day, assignment })));
   if (captureWorkoutHistoryRecovery().issues.length) return { ...EMPTY_DASHBOARD_PLAN_EVIDENCE, title: plan?.title || "", issue: "Review workout history" };
   const logs = readAvailableWorkoutLogs();
   const records = readWorkoutCompletionEvidence();
@@ -40,7 +42,7 @@ export function readDashboardPlanEvidence(now = new Date()): DashboardPlanEviden
     if (status === "Completed") done.add(assignment.id);
     steps.push({ id: assignment.id, date: day.date, title: assignment.templateTitle, status });
   }
-  for (const day of plan?.days || []) {
+  for (const day of plan?allPlanDays(plan):[]) {
     if (day.kind === "rest" && !day.assignments.length) steps.push({ id: day.id, date: day.date, title: day.title || "Planned recovery day", status: "Recovery scheduled" });
   }
   steps.sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));

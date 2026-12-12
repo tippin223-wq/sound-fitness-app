@@ -26,7 +26,7 @@ export default function LibraryActivityRecoveryView({ review }: { review: Librar
         <pre className="mt-3 max-h-80 overflow-auto whitespace-pre-wrap break-all text-xs text-slate-300">{JSON.stringify(review.originals, null, 2).slice(0, 12000)}</pre>
         <p className="mt-2 text-xs text-slate-400">Preview limited to 12,000 characters. Export includes the complete collections.</p>
       </details>
-      <a href={ROUTES.dashboard.plan} className="block text-cyan-200 underline">Open My Plan</a>
+      <a href={ROUTES.dashboard.plan} className="block text-cyan-200 underline">Open Training Plans</a>
     </section>
   </main>;
 }

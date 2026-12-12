@@ -22,7 +22,8 @@
 @media(min-width:640px) { .card { padding:12px 18px; } }
 
 .card.hero { border:1px solid #a5f3fc33; border-radius:28px; background:radial-gradient(ellipse at top left,#22d3ee20,transparent 60%),linear-gradient(145deg,#0b1d30,#030b17); box-shadow:inset 0 1px #cffafe22; }
-.heroContent { display:flex; flex-direction:column; gap:clamp(6px,1.3dvh,14px); max-width:900px; margin:auto; }
+.heroContent { display:flex; flex-direction:column; gap:clamp(6px,1.3dvh,14px); width:100%; max-width:none; margin:0; min-width:0; }
+.heroBody {flex:1;min-height:0;min-width:0;width:100%;overflow:visible;}
 .heroNav { display:flex; align-items:center; justify-content:space-between; gap:12px; font-size:11px; font-weight:750; color:#a5f3fc; }
 .heroNav a,.heroNav button,.heroActions a { display:inline-flex; align-items:center; gap:5px; }
 .heroNav button { border:0; background:none; color:inherit; }
@@ -46,8 +47,8 @@
 
 .card.hero { border:0; border-radius:0; background:none; box-shadow:none; }
 
-.card.hero { padding-top:38px; }
-@media(min-width:640px) { .card.hero { padding-top:38px; } }
+.card.hero { padding-top:12px;overflow:visible;transform:none; }
+@media(min-width:640px) { .card.hero { padding-top:12px; } }
 
 .heroNav > a,.heroNav > button { position:relative; isolation:isolate; }
 .heroNav > a { color:#fbbf24; }
@@ -102,7 +103,7 @@ button.programAdd { border:0; background:none; cursor:pointer; width:100%; }
 .viewport { flex:none; height:100%; width:100%; overflow-anchor:none; }
 .row { padding-top:148px; overflow-anchor:none; }
 .row[data-hero='true'] { padding-top:58px; }
-.card.hero { padding-top:38px; }
+.card.hero { padding-top:12px; }
 
 .programColumns { overflow-y:hidden; overscroll-behavior-x:contain; overflow-anchor:none; scroll-padding:0; }
 .programColumn { max-width:100%; flex-shrink:0; scroll-snap-stop:always; }
@@ -178,13 +179,15 @@ button.programAdd { border:0; background:none; cursor:pointer; width:100%; }
 .savedPlanFacts {display:flex;flex-wrap:wrap;gap:6px 18px;}.savedPlanFacts span{display:flex;align-items:center;gap:4px;font-size:11px;color:#a8b6c8;}.savedPlanFacts svg{width:13px;height:13px;color:var(--program-color);}.savedPlanFacts b{font-weight:850;color:#f8fafc;}
 .savedPlanGoal {display:grid;gap:3px;padding-top:6px;border-top:1px solid #ffffff0a;}.savedPlanGoal strong{font-size:13px;color:#fde68a;}.savedPlanGoal span,.goalTargetLine{font-size:10px;line-height:1.4;color:#cbd5e1;}.goalTargetLine{display:block;margin-top:3px;}
 
-.programSaved {padding:9px 10px;margin:3px 0 0;gap:7px;border-radius:8px 8px 0 0;text-align:left;cursor:pointer;}
+.programSaved {position:relative;isolation:isolate;padding:11px 12px;margin:3px 0 0;gap:7px;border:0;border-radius:0;text-align:left;--plan-edge:color-mix(in srgb,var(--program-color) 65%,#e0f2fe);background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--program-color) 10%,#081526) 12%,color-mix(in srgb,var(--program-color) 7%,#081526) 88%,transparent);}
+.programSaved::before {content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,transparent,var(--plan-edge) 14%,var(--plan-edge) 86%,transparent) top/100% 1px no-repeat,linear-gradient(90deg,transparent,var(--plan-edge) 14%,var(--plan-edge) 86%,transparent) bottom/100% 1px no-repeat;filter:drop-shadow(0 0 4px color-mix(in srgb,var(--program-color) 30%,transparent));}
 .savedPlanIdentity strong {font-size:14px;line-height:18px;}
 .savedPlanIdentity > svg {width:20px;height:20px;}
 .savedPlanFacts {gap:4px 14px;}
 .savedPlanFacts span {font-size:10px;}
-button.programAdd {margin-top:0;min-height:35px;border:1px solid color-mix(in srgb,var(--program-color) 25%,transparent);border-radius:7px;background:color-mix(in srgb,var(--program-color) 5%,transparent);}
-.programSaved + button.programAdd {border-top:0;border-radius:0 0 8px 8px;}
+button.programAdd {margin-top:9px;min-height:35px;padding:5px 10px;border:0;border-radius:0;background:none;box-shadow:none;align-self:center;}
+.programSaved + button.programAdd {border:0;border-radius:0;background:none;}
+.programColumn > .programSaved,.programColumn > button.programAdd {width:calc(100% + 24px);margin-left:-12px;margin-right:-12px;box-sizing:border-box;align-self:stretch;}
 .programAdd svg {width:18px;height:18px;}
 .planDetailsDialog {position:fixed;inset:auto;top:50%;left:50%;transform:translate(-50%,-50%);margin:0;width:min(620px,calc(100vw - 28px));box-sizing:border-box;max-height:calc(100dvh - 32px);overflow:auto;padding:26px 22px 20px;border:1px solid #e879f955;border-radius:13px;background:linear-gradient(140deg,#262039f5,#0b1424fa);backdrop-filter:blur(24px);color:#e2e8f0;}
 .planDetailsDialog::backdrop {background:#020617a8;backdrop-filter:blur(5px);}
@@ -220,3 +223,25 @@ button.programAdd {margin-top:0;min-height:35px;border:1px solid color-mix(in sr
 .fullLedgerRows > div {display:grid;grid-template-columns:45px 110px 45px minmax(0,1fr) 60px;align-items:center;gap:7px;padding:9px 0;border-bottom:1px solid #ffffff0d;font-size:11px;}
 .fullLedgerRows strong {font-weight:750;color:#e2e8f0;}.fullLedgerRows small{font-size:9px;color:#94a3b8;}.fullLedgerRows small[data-completed='true']{color:#6ee7b7;}
 @media(max-width:500px){.fullLedgerRows > div{grid-template-columns:35px 92px 37px minmax(0,1fr);gap:5px;font-size:10px;}.fullLedgerRows > div > small:last-child{grid-column:4;}}
+.heroActivePlans{width:100%;min-width:0}
+.heroActivePlans>header{display:grid;grid-template-columns:24px minmax(0,auto) 24px;align-items:center;justify-content:center;gap:10px}
+.heroActivePlans h3,.totalWeeklySchedule h3{margin:0;color:#e879f9;font-size:10px;font-weight:850;letter-spacing:.06em;text-transform:uppercase}
+.heroActivePlans>header>button{display:grid;place-items:center;width:24px;height:24px;padding:0;border:0;background:none;color:#f0abfc;cursor:pointer}
+.heroActivePlans>header>button svg{width:20px;height:20px}
+.heroActivePlans>header>button:disabled{opacity:.2;cursor:default}
+.heroPlanRail{display:flex;width:100%;min-width:0;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.heroPlanRail::-webkit-scrollbar{display:none}
+.heroPlanSlide{flex:0 0 100%;width:100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always}
+.heroPlanSlide .programSaved{margin:0;padding:7px 12px}
+.totalWeeklySchedule{width:100%;text-align:center;min-width:0}
+.totalWeeklySchedule h3{display:flex;align-items:center;justify-content:center;gap:5px}
+.totalWeeklySchedule h3 svg{width:15px;height:15px}
+.totalWeeklySchedule>div{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:5px 14px;margin-top:4px;font-size:10px;color:#cbd5e1}
+.totalWeeklySchedule b{font-size:16px;font-weight:900;color:#fae8ff}
+.totalWeeklySchedule a{display:flex;align-items:center;gap:3px;color:#f0abfc;font-weight:750}
+.totalWeeklySchedule a svg{width:12px;height:12px}
+.activateSavedPlan{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;padding:6px;border:0;background:none;color:#f0abfc;font-size:11px;font-weight:800;cursor:pointer}
+.activateSavedPlan svg{width:15px;height:15px;flex-shrink:0}
+.pastPlanList>div>button:first-child{display:grid;grid-template-columns:minmax(0,1fr) auto;width:100%;padding:10px;border:1px solid #ffffff20;border-radius:7px;background:#ffffff05;text-align:left;color:#fff}
+.pastPlanList>div>button:first-child>span{grid-column:1;font-size:10px;color:#cbd5e1}
+.pastPlanList>div>button:first-child>svg{grid-column:2;grid-row:1/3;width:17px;height:17px;align-self:center}

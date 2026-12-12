@@ -52,7 +52,8 @@ const patterns:Array<[PreparationArea,RegExp]> = [
  ['core',/core|plank|pallof|dead bug|bird dog|carry|crunch|sit.up/],
  ['ankles',/calf|ankle|run|jog|walk|hike|jump/],
 ];
-export function sessionPreparation(exercises:SessionExercise[]) {
+export function sessionPreparation(exercises:SessionExercise[],programId?:string) {
+ if(programId?.startsWith("custom-"))return {warmup:[],cooldown:[]};
  const scored=patterns.map(([area,pattern],index)=>({area,index,score:exercises.filter(e=>pattern.test(e.name.toLowerCase())).length})).filter(item=>item.score>0).sort((a,b)=>b.score-a.score||a.index-b.index);
  const areas=scored.length?scored.slice(0,3).map(item=>item.area):['legs','shoulders'] as PreparationArea[];
  const choose=(library:PreparationMovement[])=>{

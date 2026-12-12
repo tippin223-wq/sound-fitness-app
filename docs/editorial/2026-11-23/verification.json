@@ -1,0 +1,54 @@
+{
+  "checkedOn": "2026-11-23",
+  "published": false,
+  "sharedWrites": false,
+  "legacyLiveTopics": {
+    "training": 2,
+    "nutrition": 1,
+    "recovery": 3,
+    "gear": 1,
+    "sports": 0,
+    "community": 2
+  },
+  "livePublishedCount": 9,
+  "legacySourceLinksMissing": 9,
+  "legacyUniqueImagePaths": 5,
+  "liveImageChecks": [
+    {
+      "path": "/member-preview-matched-plan.jpg",
+      "status": 200,
+      "contentType": "image/jpeg"
+    },
+    {
+      "path": "/member-preview-no-commute.jpg",
+      "status": 200,
+      "contentType": "image/jpeg"
+    },
+    {
+      "path": "/onboarding-equipment-dumbbells.jpg",
+      "status": 200,
+      "contentType": "image/jpeg"
+    },
+    {
+      "path": "/onboarding-location-outdoors-travel.jpg",
+      "status": 200,
+      "contentType": "image/jpeg"
+    },
+    {
+      "path": "/onboarding-workout-focus-photo.jpg",
+      "status": 200,
+      "contentType": "image/jpeg"
+    }
+  ],
+  "newPhotoMatchesInPublic": [
+    "public/news/articles/weekly-2026-11-23-world-amr-awareness.jpg"
+  ],
+  "existingDraftDatesAndPhotosPreserved": true,
+  "focusedTests": {
+    "passed": 5,
+    "failed": 0,
+    "command": "node --test scripts/test-news-feed.cjs scripts/test-news-discussions.mjs scripts/test-content-publications.mjs scripts/test-content-banks.mjs"
+  },
+  "featuredCarouselExclusion": "unchanged; feed tests passed",
+  "browserEvidence": "test-results/news-admin-login-blocker-20261123.jpg"
+}

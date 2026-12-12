@@ -37646,3 +37646,17 @@ h2 .dashboard-section-heading > .dashboard-section-heading__name {
 }
 .dashboard-card-joystick-fallback svg { width: 88%; height: 88%; filter: drop-shadow(0 0 2px currentColor); }
 .dashboard-card-joystick-visual:has(> [data-webgl-ready="true"]:not([data-webgl-culled="true"])) > .dashboard-card-joystick-fallback { visibility: hidden; }
+
+/* Shared arrow depth across all four program creators and their portaled controls. */
+[data-program-creator="true"] :is(svg.lucide-chevron-left, svg.lucide-chevron-right, svg.lucide-chevron-up, svg.lucide-chevron-down, svg.lucide-chevrons-left, svg.lucide-chevrons-right, svg.lucide-arrow-left, svg.lucide-arrow-right, svg.lucide-arrow-up, svg.lucide-arrow-down),
+body:has([data-program-creator="true"]) :is(dialog[open], [popover]:popover-open) :is(svg.lucide-chevron-left, svg.lucide-chevron-right, svg.lucide-chevron-up, svg.lucide-chevron-down, svg.lucide-chevrons-left, svg.lucide-chevrons-right, svg.lucide-arrow-left, svg.lucide-arrow-right, svg.lucide-arrow-up, svg.lucide-arrow-down) {
+  stroke-width: 2.8;
+  filter: drop-shadow(0 -1px 0 color-mix(in srgb, currentColor 45%, white))
+    drop-shadow(0 2px 0 color-mix(in srgb, currentColor 45%, #111827))
+    drop-shadow(0 4px 0 #101426)
+    drop-shadow(0 5px 3px #020617a6);
+}
+[data-program-creator="true"] :is(button:disabled, [aria-disabled="true"]) :is(svg.lucide-chevron-left, svg.lucide-chevron-right, svg.lucide-chevron-up, svg.lucide-chevron-down, svg.lucide-chevrons-left, svg.lucide-chevrons-right, svg.lucide-arrow-left, svg.lucide-arrow-right, svg.lucide-arrow-up, svg.lucide-arrow-down),
+body:has([data-program-creator="true"]) :is(dialog[open], [popover]:popover-open) :is(button:disabled, [aria-disabled="true"]) :is(svg.lucide-chevron-left, svg.lucide-chevron-right, svg.lucide-chevron-up, svg.lucide-chevron-down, svg.lucide-chevrons-left, svg.lucide-chevrons-right, svg.lucide-arrow-left, svg.lucide-arrow-right, svg.lucide-arrow-up, svg.lucide-arrow-down) {
+  filter: drop-shadow(0 1px 0 #111827);
+}

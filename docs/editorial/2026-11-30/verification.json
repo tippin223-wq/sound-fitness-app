@@ -1,0 +1,43 @@
+{
+  "checkedOn": "2026-11-30",
+  "published": false,
+  "sharedWrites": false,
+  "datesCreditsLicensesAndPhotosPreserved": true,
+  "legacyLiveTopics": {
+    "training": 2,
+    "community": 2,
+    "recovery": 3,
+    "nutrition": 1,
+    "gear": 1
+  },
+  "livePublishedCount": 9,
+  "liveImageChecks": [
+    {
+      "path": "/onboarding-workout-focus-photo.jpg",
+      "status": 200
+    },
+    {
+      "path": "/onboarding-location-outdoors-travel.jpg",
+      "status": 200
+    },
+    {
+      "path": "/member-preview-no-commute.jpg",
+      "status": 200
+    },
+    {
+      "path": "/member-preview-matched-plan.jpg",
+      "status": 200
+    },
+    {
+      "path": "/onboarding-equipment-dumbbells.jpg",
+      "status": 200
+    }
+  ],
+  "sourceLinks": 16,
+  "focusedTests": {
+    "passed": 5,
+    "failed": 0
+  },
+  "featuredCarouselExclusion": "unchanged; feed tests passed",
+  "authenticatedPublicationAccess": false
+}
