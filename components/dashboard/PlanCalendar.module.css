@@ -1,0 +1,35 @@
+.trigger, .dialog button {cursor:pointer;display:flex;align-items:center;justify-content:center;color:#f8fafc;border:1px solid #ffffff30;background:#101d30;border-radius:10px}
+.trigger {width:40px;height:42px;background:#040c1de8;color:#a5f3fc}
+.trigger:hover,.dialog button:hover {border-color:#67e8f9}
+.trigger:focus-visible,.dialog button:focus-visible {outline:2px solid white;outline-offset:-3px}
+.dialog {position:fixed;inset:0;margin:auto;padding:0;width:min(680px,96vw);max-width:96vw;max-height:94dvh;overflow:hidden;border:1px solid #334155;border-radius:18px;background:#081223;color:#f1f5f9;font:14px/1.4 system-ui;text-align:left;color-scheme:dark}
+.dialog[open] {display:flex;flex-direction:column}
+.dialog::backdrop {background:#020617bc}
+.dialog header,.dialog footer {display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;background:#101d30;flex:none}
+.dialog header button,.dialog footer button {flex:none;min-height:40px;min-width:40px}
+.dialog small,.dialog h3,.details strong {color:#a5f3fc;font-size:12px;font-weight:700}
+.dialog h2 {margin:2px 0 0;font-size:17px;font-weight:700;line-height:1.25;overflow-wrap:anywhere;max-height:15dvh;overflow:auto}
+.grid,.details {overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.grid {padding:0 12px 12px;scroll-padding-top:34px}
+.labels,.row {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.labels {position:sticky;top:0;padding:8px 0;background:#081223;color:#cbd5e1;font-size:12px}
+.dialog h3 {margin:8px 0 5px}
+.row button {flex-direction:column;padding:8px 0;min-height:48px;font-size:13px}
+.row span {font-size:11px;text-transform:capitalize;color:#a5f3fc}
+.row span[data-rest=true] {color:#94a3b8}
+.row button[aria-pressed=true] {border-color:#67e8f9;background:#164e63}
+.details {max-height:22dvh;overflow-wrap:anywhere;font-size:13px;color:#cbd5e1}
+.details p {margin:4px 0 0;color:white;font-weight:600}
+.dialog footer button {gap:4px;padding:0 10px;background:#a5f3fc;color:#082f49;font-weight:700}
+@media(max-width:520px){
+  .grid {padding:0 5px 8px}
+  .row,.labels {gap:2px}
+  .row button {font-size:clamp(9px,2.7vw,12px);border-radius:6px}
+  .row span {font-size:clamp(8px,2.25vw,11px)}
+  .dialog header,.dialog footer {padding:8px}
+  .dialog footer {flex-direction:column;align-items:stretch}
+}
+@media(max-height:450px){
+  .dialog header,.dialog footer {padding:4px 8px;flex-direction:row}
+  .dialog h2 {font-size:13px;max-height:2.5em}
+}

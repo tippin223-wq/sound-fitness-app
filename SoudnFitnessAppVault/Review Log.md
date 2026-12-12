@@ -1,5 +1,9 @@
 # Review Log
 
+## Plan review calendar — 2026-12-12
+
+- Keep the calendar in the shared program review header for all program types. Show every week from the current program, including rest days. Use the plan start date when available and numbered days otherwise. The nutrition direction dial sits on a dark background to the left of the calendar.
+
 ## Realistic avatar foundation, branded shirt and material refinement — 2026-10-19
 
 - User selected the realistic clothed sports-character reference and authorized a free-asset implementation. Replaced the visible procedural body with pinned CC0 MakeHuman adult male/female geometry and the authored male_casualsuit06 shirt/pants. Preserved native UVs, existing joint controls, colors, accessories, blinking, idle motion, reduced-motion behavior, and all 70 muscle selections. Authored surfaces participate in body-part picking.
