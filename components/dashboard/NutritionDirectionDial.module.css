@@ -2,8 +2,20 @@
 .dial>.icon{position:absolute!important;top:23px!important;left:calc(50% - 11px)!important;width:22px!important;height:22px!important;transform:none!important}.dial .choice svg{width:16px!important;height:16px!important}.dial>svg{width:86px!important;height:48px!important}.dial .choice span{font-size:9px!important}.dial small{font-size:8px!important}
 
 .dial {
-  background: rgba(3, 9, 20, .9);
-  border-radius: 14px;
-  box-shadow: inset 0 0 0 1px #ffffff26, 0 2px 8px #0004;
+  isolation: isolate;
+  text-shadow: 0 1px 3px #000, 0 0 5px #020617;
   padding-bottom: 5px;
 }
+.dial::before {
+  content: "";
+  position: absolute;
+  inset: -16px -21px;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse closest-side, color-mix(in srgb, var(--direction-color) 21%, transparent), transparent 96%),
+    radial-gradient(ellipse closest-side, #020617fa 26%, #020617ce 63%, transparent 100%);
+}
+.dial .choice {min-height: 22px}
+.dial .choice button {display:grid;place-items:center;min-height:22px}
+.dial .choice svg {filter:drop-shadow(0 1px 2px #000)}

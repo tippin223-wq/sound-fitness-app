@@ -1,5 +1,14 @@
 .trigger, .dialog button {cursor:pointer;display:flex;align-items:center;justify-content:center;color:#f8fafc;border:1px solid #ffffff30;background:#101d30;border-radius:10px}
-.trigger {width:40px;height:42px;background:#040c1de8;color:#a5f3fc}
+.trigger {
+  width:40px;
+  height:42px;
+  background:linear-gradient(145deg,#ffffff35,#a5f3fc0c 54%,#67e8f925),#07152866;
+  backdrop-filter:blur(12px) saturate(150%);
+  border-color:#d9faff59;
+  box-shadow:inset 0 1px 0 #ffffff45,inset 0 -1px 3px #67e8f92b,0 3px 8px #02061744;
+  color:#c1f6ff;
+}
+.trigger svg {filter:drop-shadow(0 1px 2px #020617)}
 .trigger:hover,.dialog button:hover {border-color:#67e8f9}
 .trigger:focus-visible,.dialog button:focus-visible {outline:2px solid white;outline-offset:-3px}
 .dialog {position:fixed;inset:0;margin:auto;padding:0;width:min(680px,96vw);max-width:96vw;max-height:94dvh;overflow:hidden;border:1px solid #334155;border-radius:18px;background:#081223;color:#f1f5f9;font:14px/1.4 system-ui;text-align:left;color-scheme:dark}

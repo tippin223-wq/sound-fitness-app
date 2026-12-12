@@ -484,11 +484,25 @@
 .weekEditMenu small {width:100%;padding-left:23px;color:#94a3b8;font-size:10px;}
 .weekEditMenu button:disabled {opacity:.3;cursor:default;}
 
-.programBanner .titleRow {justify-content:center;padding-right:34px;}
+.programBanner .titleRow {justify-content:center;padding-right:0;}
 .programBanner .titleRow h2 {flex:0 1 auto;width:fit-content;}
 .programBanner .titleRow > button:not(.backArrow) {position:static;transform:none;flex-shrink:0;}
-.programBanner .titleRow > .resetProgram {position:absolute;right:5px;top:50%;transform:translateY(-50%);border:0;background:none;padding:3px;color:#fbbf24;cursor:pointer;}
-.resetProgram svg {width:18px;height:18px;}
+.resetSlot {display:grid;place-items:center;width:40px;height:42px}
+.resetProgram {
+  display:grid;
+  place-items:center;
+  width:100%;
+  height:100%;
+  padding:0;
+  border:0;
+  color:#ffdb78;
+  cursor:pointer;
+  background:radial-gradient(ellipse closest-side,#f59e0b52,#d9770626 58%,transparent),
+             radial-gradient(ellipse closest-side,#020617ec 24%,#020617ae 52%,transparent);
+}
+.resetProgram:hover {color:#fff3c4}
+.resetProgram:focus-visible {outline:2px solid #fde68a;border-radius:50%}
+.resetProgram svg {width:20px;height:20px;filter:drop-shadow(0 1px 2px #000) drop-shadow(0 0 4px #fbbf2480)}
 .resetDialog {position:fixed;inset:auto;top:50%;left:50%;transform:translate(-50%,-50%);margin:0;box-sizing:border-box;width:min(390px,calc(100vw - 30px));max-height:calc(100dvh - 32px);overflow:auto;border:1px solid #e879f966;border-radius:14px;padding:25px;background:linear-gradient(140deg,#25203af5,#091321fa);backdrop-filter:blur(24px);color:#e2e8f0;text-align:center;}
 .resetDialog::backdrop {background:#020617a8;backdrop-filter:blur(5px);}
 .resetDialog > svg {width:30px;height:30px;margin:auto;color:#e879f9;}
