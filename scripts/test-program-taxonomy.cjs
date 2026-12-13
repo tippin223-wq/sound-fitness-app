@@ -43,3 +43,12 @@ test('individual sports filter independently and combine without including every
 test('running, sprinting and track are separate; new athletic goals have authored previews',()=>{for(const label of ['Running','Sprinting','Track','Jump Higher','Explosive Power']){const matching=programs.filter(p=>matchesProgramCategory(p,'Cardio',[label]));assert.ok(matching.length>0,label);assert.ok(matching.every(p=>programCategory(p).label===label),label);}assert.equal(programCategory(programs.find(p=>p.title==='Acceleration Technique Basics')).label,'Sprinting');const authored=require('../lib/programs/catalog.athletic.json');assert.deepEqual(authored,require('./expand-athletic-programs.cjs')());for(const p of authored){assert.equal(p.activities.length,p.weeks*2);assert.equal(p.status,'review');assert.equal(p.rewards.length,p.totalLevels);assert.ok(p.trainingPhases.length>=2);assert.equal(new Set(p.activities.map(a=>a.id)).size,p.activities.length);assert.ok(p.activities.every(a=>a.exercises.length>=2));}});
 
 test('cardio category groups progress from everyday training to sport-specific goals with no duplicates',()=>{const groups=mod.exports.cardioCategoryGroups;assert.equal(groups[0].title,'Cardio & Endurance');assert.equal(groups.at(-1).title,'Sport-Specific Training');const labels=groups.flatMap(group=>group.labels);assert.equal(labels.length,new Set(labels).size);assert.deepEqual([...labels].sort(),[...domainCategories.Cardio].sort());assert.ok(groups[1].labels.includes('Jump Higher'));assert.ok(groups[0].labels.includes('Running'));assert.ok(groups[2].labels.includes('Track'));});
+
+test('the nutrition question starts at sustainable eating and respects previous choices',()=>{
+ const {initialNutritionDirection}=mod.exports;
+ assert.equal(initialNutritionDirection(),'Sustainable Eating');
+ assert.equal(initialNutritionDirection([]),'Sustainable Eating');
+ assert.equal(initialNutritionDirection(['Hydration']),'Sustainable Eating');
+ for(const goal of domainCategories.Nutrition)assert.equal(initialNutritionDirection([goal]),goal);
+ assert.equal(initialNutritionDirection(['Hydration','Gentle Gain']),'Gentle Gain');
+});

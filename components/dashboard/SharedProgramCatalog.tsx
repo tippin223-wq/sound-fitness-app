@@ -18,7 +18,7 @@ import filterStyles from "./ProgramCategoryFilters.module.css";
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import {useProfile} from "@/components/profile/ProfileProvider";
 import {programPhoto,programDifficulty,programIntensity,profileTrainingIntensity,programTimelineNote,programTimelineOffset} from "@/lib/programs/programPresentation";
-import {nutritionDirection,cardioCategoryGroups,categoryDescriptions,categoryTrainingSummaries,domainCategories,programCategory,matchesProgramCategory,recommendedProgramCategories,matchesProgramDetails,programFilterMetadata,type CatalogProgram} from "@/lib/programs/programTaxonomy";
+import {initialNutritionDirection,cardioCategoryGroups,categoryDescriptions,categoryTrainingSummaries,domainCategories,programCategory,matchesProgramCategory,recommendedProgramCategories,matchesProgramDetails,programFilterMetadata,type CatalogProgram} from "@/lib/programs/programTaxonomy";
 import {buildProgramPages} from "@/lib/programs/catalogPages";
 import {filterCatalog,type CatalogFilters} from "@/lib/programs/filterCatalog";
 import { supabase } from "@/lib/supabaseClient";
@@ -54,10 +54,16 @@ export default function SharedProgramCatalog({directions=[],onChoose,onFiltersCh
 
   const allowedLabels=domainCategories[programType];
   const recommendedCategories=programType==="Cardio"?[]:recommendedProgramCategories(programType,directions);
-  const [filters,setFilters]=useState<string[]>(programType==="Nutrition"?[...new Set((initialCategories||[]).map(nutritionDirection).filter((label):label is string=>Boolean(label)))]:initialCategories ?? []);
+  const startingFilters=()=>programType==="Nutrition"?[initialNutritionDirection(initialCategories)]:initialCategories ?? [];
+  const [filters,setFilters]=useState<string[]>(startingFilters);
   const [browsingCategories,setBrowsingCategories]=useState(!startInResults);
-  useEffect(()=>{if(programType!=='Nutrition')return;const next=[...new Set(filters.map(nutritionDirection).filter((label):label is string=>Boolean(label)))];if(next.join('|')!==filters.join('|')){setFilters(next);onFiltersChange?.(next);}else if(initialCategories?.some(label=>nutritionDirection(label)!==label))onFiltersChange?.(next);},[programType,filters.join('|')]);
-  const changeFilters=(next:string[])=>{setFilters(next);if(!next.length)setBrowsingCategories(true);onFiltersChange?.(next);};
+  const changeFilters=(next:string[])=>{
+    const selected=programType==="Nutrition"?[initialNutritionDirection(next)]:next;
+    setFilters(selected);
+    if(!next.length)setBrowsingCategories(true);
+    onFiltersChange?.(selected);
+  };
+
 
   const categoryArtwork:Record<string,{Icon:typeof Apple;color:string;photo:string}>={
     "Build Muscle":{Icon:BicepsFlexed,color:"#c084fc",photo:"/onboarding-equipment-dumbbells.jpg"},
@@ -167,7 +173,14 @@ export default function SharedProgramCatalog({directions=[],onChoose,onFiltersCh
     document.addEventListener("pointerdown",outside,true);document.addEventListener("keydown",escape,true);
     return()=>{document.removeEventListener("pointerdown",outside,true);document.removeEventListener("keydown",escape,true);};
   },[filterMenuOpen]);
-  useEffect(()=>{setFilters(initialCategories ?? []);setBrowsingCategories(!startInResults);const first=groupedCategories.findIndex(item=>recommendedCategories.includes(item.label));highlightCategory(first<0?0:first);},[directions.join("|"),programType]);
+  useEffect(()=>{
+    const next=startingFilters();
+    setFilters(next);
+    if(programType==="Nutrition"&&initialCategories?.join("|")!==next.join("|"))onFiltersChange?.(next);
+    setBrowsingCategories(!startInResults);
+    const first=groupedCategories.findIndex(item=>recommendedCategories.includes(item.label));
+    highlightCategory(first<0?0:first);
+  },[directions.join("|"),programType]);
   const [programs,setPrograms]=useState<Array<{program_id:string;version:number;title:string;weeks:number;sessionsPerWeek?:number;workoutCount?:number;difficulty?:number;intensity?:number;totalLevels:number;status:string;category?:string;goal?:string;equipment?:string[];audience?:string;sessionMinutes?:number;experience?:string;split?:string;emphasis?:string[];bodyFocus?:string[];specializedNeeds?:string[];dietaryPreferences?:string[];supportedDietaryPreferences?:string[]}>>([]);
   const [plan,setPlan]=useState<SharedProgram|null>(null);
   const [selected,setSelected]=useState<string>("");

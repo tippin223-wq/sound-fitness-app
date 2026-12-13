@@ -4,6 +4,13 @@ export function nutritionDirection(label:string):string|null{
  if(domainCategories.Nutrition.includes(label))return label;
  return ['Nutrition Foundations','Weight Maintenance','Training Fuel & Performance','Meal Planning & Preparation'].includes(label)?'Sustainable Eating':null;
 }
+export function initialNutritionDirection(categories:string[]=[]):string {
+ for(const category of categories){
+  const direction=nutritionDirection(category);
+  if(direction)return direction;
+ }
+ return 'Sustainable Eating';
+}
 export type CatalogProgram={title:string;category?:string;goal?:string;audience?:string;equipment?:string[];sessionMinutes?:number;split?:string;emphasis?:string[];experience?:string;bodyFocus?:string[];specializedNeeds?:string[];effort?:string;setting?:string;sessionUse?:string;movementIntensity?:string;supportedDietaryPreferences?:string[];dietaryPreferences?:string[];prep?:string;budget?:string;tracking?:string};
 export const domainCategories:Record<ProgramDomain,string[]>={
  Strength:["Build Muscle","Build Strength","General Fitness","Muscular Endurance","Powerlifting"],
