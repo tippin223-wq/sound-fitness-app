@@ -123,3 +123,16 @@ svg.photo {padding:16px;background:#1a3146}
 }
 .entry[data-featured=true] {background:linear-gradient(90deg,transparent,#164e6355);box-shadow:inset -3px 0 #5eead4;padding-right:8px}
 .entry[data-featured=true] small {color:#5eead4}
+.month button:has(.cellPhoto) {isolation:isolate;overflow:hidden;text-shadow:0 1px 3px #000}
+.cellPhoto,.month button:has(.cellPhoto)::before {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;pointer-events:none}
+.month button:has(.cellPhoto)::before {content:"";z-index:-1;background:linear-gradient(180deg,#020617b8,transparent 47%,#020617ed)}
+.month button:has(.cellPhoto) small {color:var(--band);text-shadow:0 1px 3px #000,0 0 4px #020617}
+.month button:has(.cellPhoto) .daily,.month button:has(.cellPhoto) em {color:white;font-weight:650}
+.month button:has(.cellPhoto)[aria-pressed=true] {outline:2px solid #98eaff;outline-offset:-2px}
+.month button:has(.cellPhoto):focus-visible {outline:3px solid white;outline-offset:-3px}
+.month button:hover .cellPhoto {filter:brightness(1.18)}
+.hydration {display:flex;align-items:flex-start;gap:10px;padding:14px 0;font-size:13px;line-height:1.45;color:#bdcde0}
+.hydration svg,.hydration strong {color:#a5f3fc;flex:none}
+@media(max-width:520px){
+  .month button:has(.cellPhoto)::before {background:linear-gradient(#020617b8,#02061738 44%,#020617ed)}
+}

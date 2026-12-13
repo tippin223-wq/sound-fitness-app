@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { ChevronRight, Utensils, X } from "lucide-react";
+import { ChevronRight, Droplets, Utensils, X } from "lucide-react";
 import { dishTitle, findMealDish, matchingPhotoRecipe } from "@/lib/nutrition/mealDishes";
 import { calorieText, mealIngredientRows, mealNutrition } from "@/lib/nutrition/mealNutrition";
 import { programMeals } from "@/lib/nutrition/programMeals";
@@ -54,9 +54,27 @@ export function MealHighlight({ menu }: { menu: Menu }) {
   </div>;
 }
 
-export function DayMeals({ menu, label, other, onClose, onView }: {
+function Hydration({ activity, waterGoal }: { activity: ProgramActivity; waterGoal?: number }) {
+  const saved = activity.hydrationOunces;
+  const amount = saved || waterGoal;
+  const standard = activity.prescription.startsWith("Follow your saved hydration target");
+  return <div className={styles.hydration}>
+    <Droplets size={21} aria-hidden="true" />
+    <div>
+      <strong>{amount && amount > 0
+        ? `${saved ? "Daily hydration" : "Linked water goal"} · ${amount} fl oz (${(amount * 0.0295735).toFixed(2)} L)`
+        : "Track your fluids"}</strong>
+      <div>{standard || !activity.prescription
+        ? "Log what you drink throughout the day. Follow your personal fluid guidance and avoid forcing extra water."
+        : activity.prescription}</div>
+    </div>
+  </div>;
+}
+
+export function DayMeals({ menu, waterGoal, label, other, onClose, onView }: {
   menu: Menu;
   label: string;
+  waterGoal?: number;
   other: ProgramActivity[];
   onClose: () => void;
   onView?: () => void;
@@ -77,7 +95,9 @@ export function DayMeals({ menu, label, other, onClose, onView }: {
           <div>{calorieText(meal.calories)}</div>
         </div>
       </div>)}
-      {other.map(activity => <p key={activity.id}>{activity.title}</p>)}
+      {other.map(activity => activity.kind === "hydration"
+        ? <Hydration key={activity.id} activity={activity} waterGoal={waterGoal} />
+        : <p key={activity.id}>{activity.title}</p>)}
     </div>
     <footer>
       <small>{menu.total == null ? "First meal highlighted" : "Highest-calorie meal highlighted"}</small>

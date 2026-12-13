@@ -3,7 +3,7 @@ import {useState} from 'react';
 import {createPortal} from 'react-dom';
 import {Info,X,Flame} from 'lucide-react';
 import styles from './NutritionProgramReview.module.css';
-export type NutritionDayTargets={targetCalories?:string;targetProtein?:string;targetCarbs?:string;targetFat?:string;targetFiber?:string};
+export type NutritionDayTargets={waterGoal?:string;targetCalories?:string;targetProtein?:string;targetCarbs?:string;targetFat?:string;targetFiber?:string};
 export default function NutritionDayInfo({day,calories,targets}:{day:number;calories?:number;targets?:NutritionDayTargets}){
  const [open,setOpen]=useState(false),[tab,setTab]=useState('Macros');
  const amount=(value:string|number|undefined,unit:string)=>value!==undefined&&value!==''&&Number.isFinite(Number(value))&&Number(value)>=0?`≈ ${Number(value).toLocaleString()} ${unit}`:'Not available';
