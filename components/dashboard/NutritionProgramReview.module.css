@@ -42,3 +42,11 @@
 .ingredientName{display:grid;grid-template-columns:17px 32px minmax(0,1fr);align-items:center;gap:5px}.ingredientPhoto,.ingredientPhotoPlaceholder{display:block;box-sizing:border-box;width:32px;height:32px;aspect-ratio:1;object-fit:cover;flex-shrink:0;border:1px solid #c084fc45;border-radius:3px;background:#111a2c;box-shadow:0 2px 5px #02061766}.ingredientPhotoPlaceholder{background:linear-gradient(145deg,#1d2840,#101827)}.ingredientText{display:flex;flex-direction:column;min-width:0;gap:1px}.ingredientText>.ingredientCalories{margin-left:0;margin-top:0}.dishIngredients .ingredientTrack>ul{list-style:none;padding-left:0}.dishIngredients .ingredientTrack>ul>li{min-height:32px}.ingredientName>.ingredientInfo{align-self:center}@container(max-height:360px){.ingredientName{grid-template-columns:17px 27px minmax(0,1fr);gap:4px}.ingredientPhoto,.ingredientPhotoPlaceholder{width:27px;height:27px}.dishIngredients .ingredientTrack>ul>li{min-height:27px}}
 
 .ingredientPhotoPlaceholder{display:grid;place-items:center;color:#94a3b8}.ingredientPhotoPlaceholder svg{width:17px;height:17px}
+
+.dishContent>.mealHeading {flex-direction:column;gap:4px}
+.dishTitleRow {display:flex;align-items:center;justify-content:center;gap:7px;max-width:100%}
+.dishTitleRow>button {flex-shrink:0}
+.dishCalories {
+ text-align:center;color:#f0d5ff;font-size:12px;font-weight:750;
+ line-height:15px;font-variant-numeric:tabular-nums;text-shadow:0 1px 4px #020617;
+}
