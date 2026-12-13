@@ -68,7 +68,7 @@
 
 .weekNavigation {position:relative;}
 .weekOption {display:flex;align-items:center;flex:0 0 auto;}
-.weekTabs .weekInfo {display:grid;place-items:center;width:26px;height:30px;flex:none;padding:0;border:0;background:none;color:var(--review-color);}
+.mealWeek .weekInfo, .weekTabs .weekInfo {display:grid;place-items:center;width:26px;height:30px;flex:none;padding:0;border:0;background:none;color:var(--review-color);}
 .weekTabs .weekInfo svg {width:15px;height:15px;}
 .weekProgressionPopup {position:absolute;top:100%;left:0;right:0;z-index:20;margin:0;padding:14px 34px 14px 14px;border:1px solid color-mix(in srgb,var(--review-color) 35%,transparent);border-radius:7px;background:linear-gradient(135deg,color-mix(in srgb,var(--review-color) 12%,#0b1423),#07111ff8);box-shadow:0 12px 30px #0008;}
 .progressClose {position:absolute;right:5px;top:5px;display:grid;place-items:center;width:26px;height:26px;padding:3px;border:0;background:none;color:var(--review-color);cursor:pointer;}
@@ -1145,3 +1145,22 @@
   .review[data-nutrition] .planTools {gap:2px}
   .review[data-nutrition] .resetSlot {width:34px}
 }
+
+.mealNavigation {
+ position:relative;z-index:5;display:flex;align-items:center;gap:6px;
+ padding:4px 6px;background:#0c1828;border-bottom:1px solid #92efff26;
+}
+.mealWeek {position:relative;display:flex;align-items:center}
+.mealWeek>button:first-child {
+ display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:4px;
+ min-height:46px;padding:4px clamp(6px,2cqi,18px);border-radius:7px;
+ border:1px solid #92efff40;background:linear-gradient(#203d50,#102438);
+ color:#92efff;font-size:14px;font-weight:750;cursor:pointer;
+}
+.mealWeek svg {width:16px;height:16px}
+.mealWeek small {grid-column:1/-1;color:#cbd5e1;font-size:10px;font-weight:500}
+.mealNavigation>.weekEditMenu {left:6px;transform:none;max-height:min(55dvh,420px);overflow:auto}
+.mealWeekOptions {margin-bottom:6px;border-bottom:1px solid #ffffff26}
+.mealWeekOptions button {justify-content:space-between;min-height:40px;border-radius:5px}
+.mealWeekOptions span {color:#cbd5e1;font-size:11px}
+.mealWeekOptions button:is([aria-current],:hover) {background:#92efff22;color:#92efff}
