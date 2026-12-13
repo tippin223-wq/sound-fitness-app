@@ -27,8 +27,8 @@
 .centerChoice{position:absolute;left:22%;right:22%;bottom:13%;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;padding:0;border:0;background:none;color:var(--nutrition-color);cursor:pointer}
 .centerChoice>svg{width:44px;height:44px;filter:drop-shadow(0 2px #020617) drop-shadow(0 0 9px color-mix(in srgb,var(--nutrition-color) 30%,transparent));animation:nutritionIconEnter .22s ease-out}
 .centerChoice>strong{font-size:17px;line-height:20px;color:#f8fafc;font-weight:850;text-align:center;text-wrap:balance}
-.directionLabels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;max-width:340px;margin:-9px auto 7px}
-.directionLabels>button{padding:4px 0;border:0;border-bottom:2px solid transparent;background:none;font-size:9px;line-height:12px;font-weight:750;cursor:pointer}
+.directionLabels{display:grid;grid-template-columns:1fr 1fr 1.4fr 1fr 1fr;gap:2px;max-width:360px;margin:3px auto 7px}
+.directionLabels>button{min-width:0;min-height:38px;white-space:pre-line;padding:4px 0;border:0;border-bottom:2px solid transparent;background:none;font-size:10px;line-height:13px;font-weight:750;cursor:pointer}
 .directionLabels>button[aria-pressed='true']{border-bottom-color:currentColor;text-shadow:0 0 8px currentColor}
 .directionReference{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 6px;max-width:360px;margin:0 auto;text-align:center}
 .directionReference>span{font-size:12px;line-height:17px;color:#e2e8f0}

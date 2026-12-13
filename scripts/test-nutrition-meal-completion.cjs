@@ -155,3 +155,14 @@ test('all five portion levels scale from the core menu and survive saving',()=>{
   assert.ok(Math.abs(nutritionMenuCalories(plan)/calories-(.9+index*.05))<.0001,goal);
  }
 });
+
+test('nutrition category choices match the plan dial and keep their selected portions',()=>{
+ const {domainCategories,nutritionDirection,categoryDescriptions}=load('lib/programs/programTaxonomy.ts');
+ const {eatingDirections}=load('lib/nutrition/portionLevels.ts');
+ assert.deepEqual(domainCategories.Nutrition,eatingDirections);
+ for(const label of eatingDirections){
+  assert.equal(nutritionDirection(label),label);
+  assert.ok(categoryDescriptions[label]);
+ }
+ assert.equal(nutritionDirection('Weight Maintenance'),'Sustainable Eating');
+});

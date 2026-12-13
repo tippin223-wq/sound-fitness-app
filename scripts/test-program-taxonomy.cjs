@@ -10,11 +10,24 @@ test('powerlifting includes three-lift foundations without relabeling every stre
  assert.equal(matchesProgramCategory(foundation,'Strength',['Powerlifting']),true);
  for(const label of domainCategories.Strength){const summary=mod.exports.categoryTrainingSummaries[label];assert.ok(summary?.reps&&summary.exercises,label);}
 });
-test('all 180 programs have exactly one valid domain/category and remain accessible',()=>{assert.equal(programs.length,180);for(const p of programs){const result=programCategory(p);assert.ok(domainCategories[result.domain].includes(result.label),p.title);assert.equal(Object.keys(domainCategories).filter(d=>matchesProgramCategory(p,d,[])).length,1,p.title);}});
+test('all 180 programs have exactly one valid domain/category and remain accessible',()=>{assert.equal(programs.length,180);for(const p of programs){const result=programCategory(p);if(result.domain==='Nutrition'&&result.label==='Hydration')assert.ok(matchesProgramCategory(p,'Nutrition',['Hydration']));
+ else assert.ok(domainCategories[result.domain].includes(result.label),p.title);assert.equal(Object.keys(domainCategories).filter(d=>matchesProgramCategory(p,d,[])).length,1,p.title);}});
 test('strength, cardio, recovery and nutrition stay separated by actual purpose',()=>{for(const [title,domain,label] of [['Cycling Off-Bike Strength','Strength','Build Strength'],['Swimming Dryland Foundation','Strength','General Fitness'],['Stationary Bike Aerobic Base','Cardio','Cycling'],['Running Endurance','Cardio','Running'],['Supported Balance & Strength','Recovery','Balance & Stability'],['Nutrition for Muscle Gain','Nutrition','Muscle Gain'],['Hydration Habit Foundations','Nutrition','Hydration']]){const p=programs.find(x=>x.title===title);assert.ok(p);assert.deepEqual(programCategory(p),{domain,label},title);}});
 test('recommendations map saved goals to new labels without creating categories',()=>{assert.deepEqual(recommendedProgramCategories('Strength',['Strength']),['Build Strength']);assert.ok(recommendedProgramCategories('Nutrition',['Build Muscle']).includes('Muscle Gain'));for(const d of Object.keys(domainCategories))assert.ok(recommendedProgramCategories(d,['Lose Fat','Build Muscle','Conditioning']).every(c=>domainCategories[d].includes(c)));});
 test('specialized needs require explicit evidence and unknown filter metadata stays unknown',()=>{assert.equal(matchesProgramDetails({title:'Strength Foundations'},{specialized:'prenatal'}),false);assert.equal(matchesProgramDetails({title:'Prenatal Strength'},{specialized:'prenatal'}),true);assert.equal(matchesProgramDetails({title:'Strength Foundations'},{sessionLength:'medium'}),false);assert.equal(programFilterMetadata({title:'Glute Building Foundations'}).experience,'Beginner');assert.deepEqual(programFilterMetadata({title:'Glute Building Foundations'}).bodyFocus,['Glutes']);});
-test('category totals equal catalog size',()=>{let total=0;for(const domain of Object.keys(domainCategories))for(const label of domainCategories[domain])total+=programs.filter(p=>matchesProgramCategory(p,domain,[label])).length;assert.equal(total,180);});
+test('only nutrition menus are shared across portion settings, with hydration separate',()=>{
+ const matched=new Set();
+ for(const p of programs){
+  const {domain,label}=programCategory(p);
+  const labels=domainCategories[domain].filter(choice=>matchesProgramCategory(p,domain,[choice]));
+  if(domain==='Nutrition'){
+   assert.deepEqual(labels,label==='Hydration'?[]:domainCategories.Nutrition,p.title);
+   if(label==='Hydration')assert.ok(matchesProgramCategory(p,domain,['Hydration']));
+  }else assert.deepEqual(labels,[label],p.title);
+  matched.add(p.id);
+ }
+ assert.equal(matched.size,180);
+});
 
 
 test('muscular endurance has at least ten distinct programs with different focuses',()=>{const endurance=programs.filter(p=>matchesProgramCategory(p,'Strength',['Muscular Endurance']));assert.ok(endurance.length>=10);assert.equal(new Set(endurance.map(p=>p.id)).size,endurance.length);assert.equal(new Set(endurance.map(p=>p.title)).size,endurance.length);});

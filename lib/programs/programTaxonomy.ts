@@ -1,15 +1,15 @@
 export type ProgramDomain="Strength"|"Cardio"|"Recovery"|"Nutrition";
 export function nutritionDirection(label:string):string|null{
  if(label==='Hydration')return null;
- if(label==='Fat Loss'||label==='Muscle Gain')return label;
- return ['Sustainable Eating','Nutrition Foundations','Weight Maintenance','Training Fuel & Performance','Meal Planning & Preparation'].includes(label)?'Sustainable Eating':null;
+ if(domainCategories.Nutrition.includes(label))return label;
+ return ['Nutrition Foundations','Weight Maintenance','Training Fuel & Performance','Meal Planning & Preparation'].includes(label)?'Sustainable Eating':null;
 }
 export type CatalogProgram={title:string;category?:string;goal?:string;audience?:string;equipment?:string[];sessionMinutes?:number;split?:string;emphasis?:string[];experience?:string;bodyFocus?:string[];specializedNeeds?:string[];effort?:string;setting?:string;sessionUse?:string;movementIntensity?:string;supportedDietaryPreferences?:string[];dietaryPreferences?:string[];prep?:string;budget?:string;tracking?:string};
 export const domainCategories:Record<ProgramDomain,string[]>={
  Strength:["Build Muscle","Build Strength","General Fitness","Muscular Endurance","Powerlifting"],
  Cardio:["Walking & Hiking","Running","Cycling","Swimming","Rowing","Mixed Cardio","Sprinting","Track","Speed & Agility","Jump Higher","Explosive Power","Tennis","Basketball","Football","Golf","Volleyball","Pickleball","Racquet Endurance"],
  Recovery:["Mobility","Flexibility","Active Recovery","Warm-ups & Cooldowns","Balance & Stability","Relaxation & Breathing","Sleep & Rest"],
- Nutrition:["Fat Loss","Sustainable Eating","Muscle Gain"],
+ Nutrition:["Fat Loss","Gentle Loss","Sustainable Eating","Gentle Gain","Muscle Gain"],
 };
 export const cardioCategoryGroups=[
  {title:'Cardio & Endurance',color:'#4ade80',labels:['Walking & Hiking','Mixed Cardio','Cycling','Running','Swimming','Rowing']},
@@ -119,6 +119,8 @@ export const categoryDescriptions:Record<string,string>={
  "Sleep & Rest":"Routines centered on rest, sleep habits and planned reductions in training workload.",
  "Sustainable Eating":"Balanced everyday eating, weight maintenance, and repeatable meal-planning and preparation habits. Training-day fueling can support this direction or a weight-change goal.",
  "Nutrition Foundations":"General eating habits, portions and meal consistency. Start here when you want practical foundations without a specialized weight-change focus.",
+ "Gentle Loss":"Uses 95% of the core menu portions for a smaller reduction than Fat Loss.",
+ "Gentle Gain":"Uses 105% of the core menu portions for a smaller increase than Muscle Gain.",
  "Fat Loss":"Nutrition habits and targets organized around a fat-loss goal. Strength training that supports the goal stays in the Strength section.",
  "Muscle Gain":"Nutrition habits organized around supporting muscle growth, including regular meals and protein. Muscle-building workouts stay in Strength.",
  "Weight Maintenance":"Sustainable eating habits organized around maintaining body weight rather than deliberately gaining or losing it.",
@@ -141,7 +143,7 @@ export const categoryTrainingSummaries:Record<string,{focus:string;reps:string;e
 };
 
 export function programCategoryColor(program:CatalogProgram){
- const colors:Record<string,string>={"Build Muscle":"#c084fc","Build Strength":"#38bdf8","General Fitness":"#6ee7b7","Muscular Endurance":"#fb923c","Walking & Hiking":"#4ade80",Running:"#fb7185",Cycling:"#fb923c",Swimming:"#38bdf8",Rowing:"#2dd4bf","Mixed Cardio":"#fbbf24","Speed & Agility":"#a78bfa","Athletic Training":"#f97316",Sprinting:"#f87171",Track:"#60a5fa","Jump Higher":"#facc15","Explosive Power":"#fb923c",Tennis:"#a3e635",Basketball:"#fb923c",Football:"#38bdf8",Golf:"#4ade80",Volleyball:"#c4b5fd",Pickleball:"#2dd4bf","Racquet Endurance":"#f9a8d4",Mobility:"#2dd4bf",Flexibility:"#a78bfa","Active Recovery":"#6ee7b7","Warm-ups & Cooldowns":"#fb923c","Balance & Stability":"#fbbf24","Relaxation & Breathing":"#93c5fd","Sleep & Rest":"#c084fc","Nutrition Foundations":"#4ade80","Sustainable Eating":"#2dd4bf","Fat Loss":"#fb7185","Muscle Gain":"#c084fc","Weight Maintenance":"#93c5fd","Training Fuel & Performance":"#fbbf24","Meal Planning & Preparation":"#fb923c",Hydration:"#38bdf8"};
+ const colors:Record<string,string>={"Build Muscle":"#c084fc","Build Strength":"#38bdf8","General Fitness":"#6ee7b7","Muscular Endurance":"#fb923c","Walking & Hiking":"#4ade80",Running:"#fb7185",Cycling:"#fb923c",Swimming:"#38bdf8",Rowing:"#2dd4bf","Mixed Cardio":"#fbbf24","Speed & Agility":"#a78bfa","Athletic Training":"#f97316",Sprinting:"#f87171",Track:"#60a5fa","Jump Higher":"#facc15","Explosive Power":"#fb923c",Tennis:"#a3e635",Basketball:"#fb923c",Football:"#38bdf8",Golf:"#4ade80",Volleyball:"#c4b5fd",Pickleball:"#2dd4bf","Racquet Endurance":"#f9a8d4",Mobility:"#2dd4bf",Flexibility:"#a78bfa","Active Recovery":"#6ee7b7","Warm-ups & Cooldowns":"#fb923c","Balance & Stability":"#fbbf24","Relaxation & Breathing":"#93c5fd","Sleep & Rest":"#c084fc","Nutrition Foundations":"#4ade80","Sustainable Eating":"#6ee7b7","Fat Loss":"#fb7185","Gentle Loss":"#fdba74","Gentle Gain":"#fde68a","Muscle Gain":"#fbbf24","Weight Maintenance":"#93c5fd","Training Fuel & Performance":"#fbbf24","Meal Planning & Preparation":"#fb923c",Hydration:"#38bdf8"};
  return programCategory(program).label === "Powerlifting" ? "#f87171" : colors[programCategory(program).label] || "#e879f9";
 }
 
