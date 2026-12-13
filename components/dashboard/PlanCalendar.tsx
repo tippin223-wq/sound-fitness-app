@@ -1,9 +1,10 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { CalendarDays, ChevronLeft, ChevronRight, X } from "lucide-react";
-import { programMeals } from "@/lib/nutrition/programMeals";
+import { calendarMenu, DayMeals, MealHighlight } from "./CalendarMeals";
+import { calorieText } from "@/lib/nutrition/mealNutrition";
 import type { ProgramActivity, SharedProgram } from "@/lib/programs/types";
 import styles from "./PlanCalendar.module.css";
 
@@ -32,13 +33,17 @@ function CalendarDialog({ program, startDate, activeDay, reviewDays, onSelect, o
   const start = new Date(startDate + "T12:00:00");
   const dated = Number.isFinite(start.getTime());
   const [view, setView] = useState<"month" | "week">(dated ? "month" : "week");
-  const byDay = new Map<number, ProgramActivity[]>();
-  for (const activity of program.activities) {
-    const day = (activity.week - 1) * 7 + activity.day;
-    const items = byDay.get(day) ?? [];
-    items.push(activity);
-    byDay.set(day, items);
-  }
+  const [mealsOpen, setMealsOpen] = useState(false);
+  const byDay = useMemo(() => {
+    const grouped = new Map<number, ProgramActivity[]>();
+    for (const activity of program.activities) {
+      const day = (activity.week - 1) * 7 + activity.day;
+      const items = grouped.get(day) ?? [];
+      items.push(activity);
+      grouped.set(day, items);
+    }
+    return new Map([...grouped].map(([day, items]) => [day, { items, menu: calendarMenu(items) }]));
+  }, [program.activities]);
   const dates = Array.from({ length: program.weeks * 7 }, (_, index) => {
     if (!dated) return null;
     const date = new Date(start);
@@ -46,7 +51,13 @@ function CalendarDialog({ program, startDate, activeDay, reviewDays, onSelect, o
     return date;
   });
   const selectedDate = dates[selected - 1];
-  const activities = byDay.get(selected) ?? [];
+  const activities = byDay.get(selected)?.items ?? [];
+  const selectedMenu = byDay.get(selected)?.menu;
+  const canView = reviewDays.includes(selected);
+  const viewDay = () => {
+    dialog.current?.close();
+    onSelect(selected);
+  };
   const short = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" });
   const full = new Intl.DateTimeFormat("en-US", { dateStyle: "full" });
 
@@ -110,40 +121,53 @@ function CalendarDialog({ program, startDate, activeDay, reviewDays, onSelect, o
           const date = dates[day - 1];
           if (day < firstDay || day > lastDay) return <div key={day} aria-hidden="true" />;
           if (day < 1 || day > dates.length) return <div key={day}>{day - monthStart + 1}</div>;
-          const items = byDay.get(day) ?? [];
+          const items = byDay.get(day)?.items ?? [];
+          const menu = byDay.get(day)?.menu;
+          const daily = menu?.total == null ? "—" : Math.round(menu.total).toLocaleString("en-US");
           const first = items.find(a => a.kind === "workout" || a.kind === "meal") ?? items[0];
           const programWeek = Math.ceil(day / 7);
           const showWeek = (day - 1) % 7 === 0 || day === monthStart;
           return <button key={day} type="button" data-day={day} data-band={(programWeek - 1) % 4}
             aria-pressed={selected === day}
-            aria-label={["Day " + day, date && full.format(date), "Program week " + programWeek, ...items.map(a => a.title), !first && "Rest"].filter(Boolean).join(", ")}
-            onClick={() => setSelected(day)}>
+            aria-label={["Day " + day, date && full.format(date), "Program week " + programWeek, ...(menu ? [menu.highlight.title, calorieText(menu.total)] : items.map(a => a.title)), !first && "Rest"].filter(Boolean).join(", ")}
+            aria-haspopup={menu ? "dialog" : undefined}
+            onClick={() => { setSelected(day); setMealsOpen(Boolean(menu)); }}>
             {monthView ? <>
               <strong>{date?.getDate()}</strong>
               {showWeek && <small>W{programWeek}</small>}
-              <span data-rest={!first}>{first?.kind ?? "Rest"}</span>
+              {menu ? <span className={styles.daily}>{daily} <em>kcal</em></span> : <span data-rest={!first}>{first?.kind ?? "Rest"}</span>}
             </> : <>
               <strong>{date ? date.toLocaleDateString("en-US", {weekday:"short"}) : "Day " + (index + 1)}</strong>
               {date && <span>{short.format(date)}</span>}
-              <span data-rest={!first}>{items.map(item => item.title).join(" · ") || "Rest day"}</span>
+              {menu ? <>
+                <MealHighlight menu={menu} />
+                <div className={styles.weekTotal}>{daily} kcal<small>Day total</small></div>
+              </> : <span data-rest={!first}>{items.map(item => item.title).join(" · ") || "Rest day"}</span>}
             </>}
           </button>;
         })}
       </div>
     </div>
-    <footer>
+    {selectedMenu && !monthView ? null : selectedMenu ? <footer className={styles.summary}>
+      <button type="button" aria-haspopup="dialog" onClick={() => setMealsOpen(true)}>
+        <MealHighlight menu={selectedMenu} />
+        <div className={styles.dayTotal}>
+          <small>Week {week} · {selectedDate ? short.format(selectedDate) : "Day " + selected}</small>
+          <strong>{calorieText(selectedMenu.total)}</strong>
+          <div>All meals <ChevronRight size={14} /></div>
+        </div>
+      </button>
+    </footer> : <footer>
       <div className={styles.details} key={selected} aria-live="polite">
         <strong>Week {week} · Day {selected}{selectedDate && " · " + full.format(selectedDate)}</strong>
         {!activities.length && <p>Rest day</p>}
-        {activities.map(activity => <div key={activity.id}>
-          <p>{activity.title}</p>
-          {activity.kind === "meal" && programMeals(activity).map(meal => <div key={meal.index}>{meal.text}</div>)}
-        </div>)}
+        {activities.map(activity => <p key={activity.id}>{activity.title}</p>)}
       </div>
-      {reviewDays.includes(selected) && <button type="button" onClick={() => {
-        dialog.current?.close();
-        onSelect(selected);
-      }}>View day {selected} <ChevronRight size={16} /></button>}
-    </footer>
+      {canView && <button type="button" onClick={viewDay}>View day {selected} <ChevronRight size={16} /></button>}
+    </footer>}
+    {selectedMenu && mealsOpen && <DayMeals menu={selectedMenu}
+      label={`Week ${week} · Day ${selected}${selectedDate ? " · " + full.format(selectedDate) : ""}`}
+      other={activities.filter(a => a.kind !== "meal")}
+      onClose={() => setMealsOpen(false)} onView={canView ? viewDay : undefined} />}
   </dialog>;
 }

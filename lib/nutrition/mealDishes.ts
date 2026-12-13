@@ -18,3 +18,10 @@ export function mealDishSearchText(dish:MealDish){
  if(ids.has('turkey-ground'))tags.push('turkey');
  return `${dish.title} ${dish.description} ${dish.ingredients.join(' ')} ${tags.join(' ')}`.toLowerCase();
 }
+
+/** Portion changes keep the photo. Ingredient substitutions can change the dish. */
+export function matchingPhotoRecipe(recipe: MealDish | undefined, rows: MealIngredient[] | undefined) {
+  const ingredients = (items: MealIngredient[]) =>
+    [...new Set(items.filter(item => item.foodId !== "water").map(item => item.foodId))].sort().join(",");
+  return recipe && rows && ingredients(rows) === ingredients(recipe.ingredientItems) ? recipe : undefined;
+}

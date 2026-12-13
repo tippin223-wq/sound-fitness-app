@@ -3,7 +3,7 @@ import Image from 'next/image';
 import {programMeals as meals,substituteMealDish} from '@/lib/nutrition/programMeals';
 import {mealIngredientKey,mealIngredientRows,mealNutrition,calorieText} from '@/lib/nutrition/mealNutrition';
 import MealIngredientsEditor from './MealIngredientsEditor';
-import {findMealDish,dishTitle} from '@/lib/nutrition/mealDishes';
+import {findMealDish,dishTitle,matchingPhotoRecipe} from '@/lib/nutrition/mealDishes';
 import {useMemo,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {ChevronRight,Sunrise,Sun,Apple,Moon,UtensilsCrossed,Pencil,X} from 'lucide-react';
@@ -32,7 +32,7 @@ export default function NutritionProgramReview({program,programDay,planStartDate
  const ingredientRows=activity&&selected?mealIngredientRows(activity,selected.index,recipe):undefined;
  const nutrients=mealNutrition(ingredientRows);
  const sourceReference=ingredientRows?.find(row=>row.foodReference)?.foodReference;
- const photoRecipe=recipe&&[...new Set(ingredientRows?.filter(row=>row.foodId!=='water').map(row=>row.foodId))].sort().join(',')===[...new Set(recipe.ingredientItems.filter(row=>row.foodId!=='water').map(row=>row.foodId))].sort().join(',')?recipe:undefined;
+ const photoRecipe=matchingPhotoRecipe(recipe,ingredientRows);
  const title=selected?`${mealName} ${letter(variants[selected.index].indexOf(selected.text))}`:'Daily meal plan';
  return <section className={styles.review} aria-label="Nutrition program meals">
   {photoRecipe&&<figure className={styles.dishPhoto}><Image unoptimized key={photoRecipe.id} src={photoRecipe.image.src} alt={photoRecipe.image.alt} width={1024} height={683} sizes="(max-width: 760px) 100vw, 760px" loading="lazy"/><figcaption>Illustrative image</figcaption></figure>}

@@ -75,3 +75,51 @@
   .dialog header,.dialog footer {padding:4px 8px;flex-direction:row}
   .dialog h2 {font-size:13px;max-height:2.5em}
 }
+
+.month button .daily {font-size:12px;color:#e0f2fe;font-variant-numeric:tabular-nums;text-transform:none}
+.daily em {font-size:10px;font-style:normal;color:#abc3d8}
+.dialog .summary {padding:0}
+.dialog .summary button {width:100%;justify-content:space-between;background:transparent;color:white;text-align:left;padding:12px 14px;gap:12px;border:none;border-radius:0}
+.dialog .summary button:hover {background:#192c43}
+.highlight,.entry {display:flex;align-items:center;gap:12px;font-size:13px;font-weight:500;color:#becee1;min-width:0}
+.highlight strong,.entry strong {display:block;font-size:14px;color:white;margin:2px 0;overflow-wrap:anywhere}
+.highlight strong {display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.photo {width:78px;height:64px;object-fit:cover;border-radius:8px;flex:none}
+svg.photo {padding:16px;background:#1a3146}
+.dayTotal,.weekTotal {text-align:right;flex:none;font-size:14px;font-variant-numeric:tabular-nums}
+.dayTotal strong,.weekTotal small {display:block}
+.dayTotal div {display:flex;align-items:center;justify-content:flex-end;gap:2px;font-size:12px;color:#a5f3fc;margin-top:4px}
+.week .highlight {flex:1;gap:9px}
+.week .highlight .photo {width:64px;height:54px}
+.week .highlight strong {font-size:13px}
+.week button:has(.highlight) {padding:8px}
+.meals {position:fixed;inset:0;margin:auto;padding:0;width:min(520px,93vw);max-height:90dvh;background:#091525;color:#fff;border:1px solid #41536a;border-radius:18px;overflow:hidden}
+.meals[open] {display:flex;flex-direction:column}
+.meals::backdrop {background:#010713b5;backdrop-filter:blur(4px)}
+.meals .list {overflow:auto;overscroll-behavior:contain;padding:0 16px}
+.entry {padding:12px 0;border-bottom:1px solid #28394e}
+.entry .photo {width:100px;height:78px}
+.list p {padding:12px 0;color:#bdcde0;font-size:13px}
+.meals footer {flex-direction:row}
+.meals footer small {color:#b0c3d9;font-weight:500}
+@media(max-width:560px){
+  .month button .daily {font-size:10px;line-height:1.05}
+  .daily em {display:block;font-size:9px}
+  .month button:has(.daily) {min-height:59px}
+  .highlight,.week .highlight {gap:6px;font-size:11px}
+  .highlight strong,.week .highlight strong {font-size:12px}
+  .highlight small,.dayTotal small,.weekTotal small {font-size:10px}
+  .photo,.week .highlight .photo {width:44px;height:48px}
+  .dayTotal,.weekTotal {font-size:11px}
+  .dialog .summary button {padding:10px 6px;gap:6px}
+  .week button:has(.highlight) {display:grid;grid-template-columns:42px 1fr 60px;gap:0 5px;padding:7px 4px}
+  .week button:has(.highlight)>strong {align-self:end}
+  .week button:has(.highlight)>span {grid-column:1;align-self:start;font-size:11px}
+  .week .highlight {grid-column:2;grid-row:1/3}
+  .weekTotal {grid-column:3;grid-row:1/3}
+  .entry .photo {width:72px;height:68px}
+  .entry strong {font-size:13px}
+  .meals .list {padding:0 10px}
+}
+.entry[data-featured=true] {background:linear-gradient(90deg,transparent,#164e6355);box-shadow:inset -3px 0 #5eead4;padding-right:8px}
+.entry[data-featured=true] small {color:#5eead4}
