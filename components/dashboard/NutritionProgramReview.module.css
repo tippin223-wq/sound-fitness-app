@@ -43,10 +43,12 @@
 
 .ingredientPhotoPlaceholder{display:grid;place-items:center;color:#94a3b8}.ingredientPhotoPlaceholder svg{width:17px;height:17px}
 
-.dishContent>.mealHeading {flex-direction:column;gap:4px}
-.dishTitleRow {display:flex;align-items:center;justify-content:center;gap:7px;max-width:100%}
+.dishContent>.mealHeading {gap:8px}
+.dishTitleRow {min-width:0;display:flex;align-items:center;justify-content:center;gap:7px;max-width:100%}
 .dishTitleRow>button {flex-shrink:0}
+.dishTitleRow h3 {min-width:0;overflow-wrap:anywhere}
 .dishCalories {
+ flex:none;white-space:nowrap;
  text-align:center;color:#f0d5ff;font-size:12px;font-weight:750;
  line-height:15px;font-variant-numeric:tabular-nums;text-shadow:0 1px 4px #020617;
 }
