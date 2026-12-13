@@ -58,20 +58,23 @@
 .pickerGrid{grid-auto-rows:minmax(126px,auto);flex:0 1 auto}.pickerGrid>button{min-height:126px}.pickerGrid img{height:72px;min-height:72px;flex-shrink:0}.pickerGrid strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-height:27px}
 
 .singleDay {
- flex:1;min-width:0;display:flex;justify-content:space-between;align-items:center;
- max-width:460px;margin-inline:auto;
+ --day-width:210px;
+ flex:1;min-width:0;display:grid;align-items:center;justify-content:center;
+ grid-template-columns:auto minmax(0,var(--day-width)) auto;
+ font-variant-numeric:tabular-nums;
 }
 .singleDay>button {
  flex:none;display:grid;place-items:center;width:clamp(32px,6cqi,44px);height:46px;
  padding:0;background:none;border:none;color:#92efff;cursor:pointer;
 }
 .singleDay>button:disabled {opacity:.25;cursor:default}
-.singleDay .dayHeader {display:flex;justify-content:center;width:auto;gap:clamp(4px,2cqi,16px)}
+.singleDay .dayHeader {display:flex;justify-content:center;width:auto;gap:clamp(4px,2cqi,10px)}
 .singleDay .dayText>div:first-child {display:flex;flex-wrap:wrap;justify-content:center;gap:0 9px;font-size:13px;line-height:17px;color:white}
 .singleDay .dayCalories {font-size:11px;line-height:16px;gap:5px}
 .singleDay .dayCalories>button {width:18px!important;height:18px!important;flex-basis:18px!important}
 .singleDay .dayCalories>button svg {width:14px;height:14px}
-@container (max-width:420px) {
+@container (max-width:460px) {
+ .singleDay {--day-width:134px}
  .singleDay .dayText>div:first-child {flex-direction:column;text-align:center;font-size:11px;line-height:14px}
  .singleDay .dayCalories {font-size:9px;gap:1px}
 }

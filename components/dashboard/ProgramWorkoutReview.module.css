@@ -1147,13 +1147,14 @@
 }
 
 .mealNavigation {
+ container-type:inline-size;
  position:relative;z-index:5;display:flex;align-items:center;gap:6px;
  padding:4px 6px;background:#0c1828;border-bottom:1px solid #92efff26;
 }
 .mealWeek {position:relative;display:flex;align-items:center}
 .mealWeek>button:first-child {
  display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:4px;
- min-height:46px;padding:4px clamp(6px,2cqi,18px);border-radius:7px;
+ width:clamp(84px,18cqi,104px);min-height:46px;padding:4px 5px;border-radius:7px;
  border:1px solid #92efff40;background:linear-gradient(#203d50,#102438);
  color:#92efff;font-size:14px;font-weight:750;cursor:pointer;
 }
