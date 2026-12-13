@@ -16,6 +16,6 @@ export default function PlanPreview() {
         {plans.map(p=><option key={p.id} value={p.id}>{p.title}</option>)}
       </select>
     </div>
-    <ProgramWorkoutReview key={program.id} initialProgram={program} programId={program.id} version={program.version} onLoad={setProgram} onProgramChange={setProgram} hasProgramChanges={program!==original} onResetProgram={()=>setProgram(original)} planStartDate="2026-12-14" />
+    <ProgramWorkoutReview key={program.id} initialProgram={program} programId={program.id} version={program.version} onLoad={setProgram} onProgramChange={setProgram} hasProgramChanges={program!==original} onResetProgram={()=>setProgram(original)} planStartDate="2026-12-17" />
   </main>
 }

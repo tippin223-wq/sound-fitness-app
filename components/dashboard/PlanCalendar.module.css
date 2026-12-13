@@ -19,26 +19,59 @@
 .dialog small,.dialog h3,.details strong {color:#a5f3fc;font-size:12px;font-weight:700}
 .dialog h2 {margin:2px 0 0;font-size:17px;font-weight:700;line-height:1.25;overflow-wrap:anywhere;max-height:15dvh;overflow:auto}
 .grid,.details {overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
-.grid {padding:0 12px 12px;scroll-padding-top:34px}
-.labels,.row {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
-.labels {position:sticky;top:0;padding:8px 0;background:#081223;color:#cbd5e1;font-size:12px}
-.dialog h3 {margin:8px 0 5px}
-.row button {flex-direction:column;padding:8px 0;min-height:48px;font-size:13px}
-.row span {font-size:11px;text-transform:capitalize;color:#a5f3fc}
-.row span[data-rest=true] {color:#94a3b8}
-.row button[aria-pressed=true] {border-color:#67e8f9;background:#164e63}
+.toolbar {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px 4px;flex:none}
+.switcher,.navigation {display:flex;align-items:center;gap:4px}
+.switcher {background:#020918;padding:3px;border-radius:10px}
+.toolbar button {min-height:34px;border:0;background:transparent;color:#cbd5e1;font-weight:600;font-size:13px;padding:0 12px}
+.toolbar button:hover:enabled {background:#1e324a}
+.toolbar button:disabled {opacity:.32;cursor:default}
+.switcher button[aria-pressed=true] {background:#19485c;color:#c4f6ff;border-radius:7px}
+.navigation button {padding:0;width:36px}
+.navigation h3 {font-size:14px;color:white;min-width:158px;text-align:center;margin:0}
+.grid {padding:0 14px 12px;scroll-padding-top:32px}
+.labels,.month {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center}
+.labels {position:sticky;z-index:1;top:0;padding:7px 0;background:#081223;color:#cbd5e1;font-size:12px}
+.month,.week {border:1px solid #2a3b52;background:#2a3b52;gap:1px;overflow:hidden;border-radius:8px}
+.grid button {--band:#5eead4;border-radius:0;border:none;background:#101d30}
+.grid button[data-band="1"] {--band:#c4a7ff}
+.grid button[data-band="2"] {--band:#fdb87a}
+.grid button[data-band="3"] {--band:#7dc9ff}
+.month button,.month>div {position:relative;display:flex;align-items:flex-start;flex-direction:column;justify-content:space-between;padding:6px 7px 9px;min-height:clamp(48px,7.5dvh,72px);font-size:14px}
+.month>div {background:#0a1526;color:#728399}
+.month button::after {content:"";position:absolute;inset:auto 0 0;height:3px;background:var(--band)}
+.month button small {position:absolute;right:5px;top:7px;font-size:10px;color:var(--band)}
+.month button span {font-size:11px;text-transform:capitalize;color:#cee1f5}
+.week {display:grid;margin-top:8px}
+.week button {justify-content:start;text-align:left;gap:12px;min-height:44px;padding:8px 12px;border-left:3px solid var(--band);font-size:13px}
+.week strong {min-width:36px;color:var(--band)}
+.week span:first-of-type:not(:last-child) {min-width:48px;color:#bdcde0}
+.week span:last-child {overflow-wrap:anywhere}
+.grid span[data-rest=true] {color:#95a7bc}
+.grid button:hover {background:#1c314b}
+.grid button[aria-pressed=true] {background:#14435a;box-shadow:inset 0 0 0 2px #98eaff}
 .details {max-height:22dvh;overflow-wrap:anywhere;font-size:13px;color:#cbd5e1}
 .details p {margin:4px 0 0;color:white;font-weight:600}
 .dialog footer button {gap:4px;padding:0 10px;background:#a5f3fc;color:#082f49;font-weight:700}
 @media(max-width:520px){
   .grid {padding:0 5px 8px}
-  .row,.labels {gap:2px}
-  .row button {font-size:clamp(9px,2.7vw,12px);border-radius:6px}
-  .row span {font-size:clamp(8px,2.25vw,11px)}
+  .toolbar {flex-direction:column;padding:6px 4px 0;gap:2px}
+  .navigation {width:100%;justify-content:space-between}
+  .month button,.month>div {padding:4px 1px 6px;align-items:center;font-size:12px;min-height:56px}
+  .month button small {position:static;font-size:9px;line-height:1}
+  .month button span {font-size:clamp(8px,2.3vw,11px);margin-top:auto}
+  .week button {font-size:12px;gap:6px;padding:6px}
   .dialog header,.dialog footer {padding:8px}
   .dialog footer {flex-direction:column;align-items:stretch}
+  .details {max-height:15dvh}
+  .month button,.month>div {min-height:clamp(47px,7.5dvh,56px)}
 }
-@media(max-height:450px){
+@media(max-height:600px) and (min-width:521px){
+  .week button {min-height:34px;padding-block:4px}
+  .details {max-height:14dvh}
+  .month button,.month>div {min-height:39px;padding-block:2px 5px}
+  .month button small {top:4px}
+}
+@media(max-height:500px){
   .dialog header,.dialog footer {padding:4px 8px;flex-direction:row}
   .dialog h2 {font-size:13px;max-height:2.5em}
 }
