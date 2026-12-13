@@ -2,9 +2,8 @@ import type {SharedProgram} from '../programs/types';
 import {programMeals} from './programMeals';
 import {findMealDish} from './mealDishes';
 import {mealFoods,mealNutrition,mealIngredientKey,mealIngredientRows} from './mealNutrition';
-export const eatingDirections=['Fat Loss','Sustainable Eating','Muscle Gain'] as const;
-export type EatingDirection=typeof eatingDirections[number];
-const portions={'Fat Loss':.9,'Sustainable Eating':1,'Muscle Gain':1.1};
+import {portionPercent,type EatingDirection} from './portionLevels';
+export {eatingDirections,type EatingDirection} from './portionLevels';
 export function coreNutritionTitle(title:string){
  if(/^Nutrition (for Fat Loss|for Muscle Gain|Maintenance)$/.test(title))return 'Everyday Nutrition';
  return / (Fat Loss|Sustainable Eating|Muscle Gain)$/.test(title)?title.replace(/ (Fat Loss|Sustainable Eating|Muscle Gain)$/, ' Kitchen'):title;
@@ -21,7 +20,7 @@ export function coreNutritionCatalog<T extends {title:string;category?:string}>(
 /** Relative menu-portion presets, not individualized calorie prescriptions. Existing edits scale proportionally. */
 export function setNutritionDirection(program:SharedProgram,direction:EatingDirection):SharedProgram{
  const previous=program.nutritionDirection||'Sustainable Eating';
- const ratio=portions[direction]/portions[previous];
+ const ratio=portionPercent[direction]/portionPercent[previous];
  return {...program,title:coreNutritionTitle(program.title).trim(),nutritionDirection:direction,activities:program.activities.map(activity=>{
   if(activity.kind!=='meal'||ratio===1)return activity;
   const mealIngredients={...activity.mealIngredients};

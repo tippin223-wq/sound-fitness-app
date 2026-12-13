@@ -1,11 +1,13 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),ts=require('typescript');
-function load(file){const api={};new Function('exports','require',ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}).outputText)(api,name=>require(path.resolve(path.dirname(file),name)));return api;}
+const cache=new Map();
+function load(file){file=path.resolve(file);if(cache.has(file))return cache.get(file);const result={};cache.set(file,result);new Function('exports','require',ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}).outputText)(result,name=>{const target=path.resolve(path.dirname(file),name);return name.endsWith('.json')?require(target):load(target+'.ts');});return result;}
 const {dietaryNutritionPrograms:programs}=load('lib/programs/dietaryNutritionPrograms.ts');
 const taxonomy=load('lib/programs/programTaxonomy.ts');
+const {coreNutritionCatalog,eatingDirections}=load('lib/nutrition/nutritionProgramDirection.ts');
 test('each restriction has eleven cuisine programs in every calorie direction',()=>{
  assert.equal(programs.length,33);assert.equal(new Set(programs.map(p=>p.id)).size,33);
- for(const restriction of ['Vegetarian','Vegan','Pescatarian','Gluten-free','Dairy-free','Nut-free','Halal','Kosher'])for(const direction of ['Fat Loss','Sustainable Eating','Muscle Gain']){
-  const matches=programs.filter(p=>p.supportedDietaryPreferences.includes(restriction)&&taxonomy.matchesProgramCategory(p,'Nutrition',[direction]));assert.equal(matches.length,11,`${restriction}/${direction}`);assert.equal(new Set(matches.map(p=>p.weeks)).size,3);assert.ok(matches.every(p=>taxonomy.matchesProgramDetails(p,{dietary:restriction})));
+ for(const restriction of ['Vegetarian','Vegan','Pescatarian','Gluten-free','Dairy-free','Nut-free','Halal','Kosher'])for(const direction of eatingDirections){
+  const matches=coreNutritionCatalog(programs).filter(p=>p.supportedDietaryPreferences.includes(restriction)&&taxonomy.matchesProgramCategory(p,'Nutrition',[direction]));assert.equal(matches.length,11,`${restriction}/${direction}`);assert.equal(new Set(matches.map(p=>p.weeks)).size,3);assert.ok(matches.every(p=>taxonomy.matchesProgramDetails(p,{dietary:restriction})));
  }
 });
 test('programs have real rotating daily meals, hydration, and weekly reviews with stable budgets',()=>{

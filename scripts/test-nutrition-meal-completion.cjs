@@ -139,3 +139,19 @@ test('protein variety includes beef, seafood, dairy, shakes and distinct cooked 
  assert.ok(recipes.find(d=>d.id==='eggs-over-easy').instructions.some(step=>step.includes('pasteurized')));
  assert.ok(mealDishSearchText(recipes.find(d=>d.id==='spinach-tomato-omelet')).includes('eggs'));assert.ok(mealDishSearchText(recipes.find(d=>d.id==='tomato-cod-potato-plate')).includes('fish'));
 });
+
+test('all five portion levels scale from the core menu and survive saving',()=>{
+ const {eatingDirections,setNutritionDirection,nutritionMenuCalories}=load('lib/nutrition/nutritionProgramDirection.ts');
+ const {workoutChangesBetween,applyWorkoutChanges,parseWorkoutChanges}=load('lib/programs/workoutSlots.ts');
+ const base=withNutritionMealPlans(dietaryNutritionPrograms[0]);
+ const calories=nutritionMenuCalories(base);
+ assert.ok(calories>0);
+ assert.equal(eatingDirections.length,5);
+ let plan=base;
+ for(const [index,goal] of eatingDirections.entries()){
+  const next=setNutritionDirection(plan,goal);
+  plan=applyWorkoutChanges(base,parseWorkoutChanges(JSON.stringify(workoutChangesBetween(base,next))));
+  assert.equal(plan.nutritionDirection,goal);
+  assert.ok(Math.abs(nutritionMenuCalories(plan)/calories-(.9+index*.05))<.0001,goal);
+ }
+});
