@@ -59,7 +59,7 @@
 
 .singleDay {
  --day-width:210px;
- flex:1;min-width:0;display:grid;align-items:center;justify-content:center;
+ min-width:0;display:grid;align-items:center;justify-content:center;
  grid-template-columns:auto minmax(0,var(--day-width)) auto;
  font-variant-numeric:tabular-nums;
 }
