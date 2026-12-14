@@ -12,7 +12,6 @@ import MealDetailsInfo from './MealDetailsInfo';
 import MealOrbitCarousel from './MealOrbitCarousel';
 import AddMealButton from './AddMealButton';
 import MealIngredientPages from './MealIngredientPages';
-import reviewStyles from './ProgramWorkoutReview.module.css';
 import styles from './NutritionProgramReview.module.css';
 const names=['Breakfast','Lunch','Dinner','Snack'];
 const mealIcons={Breakfast:Sunrise,Lunch:Sun,Dinner:Moon,Snack:Apple};
@@ -41,6 +40,6 @@ export default function NutritionProgramReview({program,programDay,onChange,onPr
   </section>
 
   {today.filter(activity=>activity.kind==='review'||activity.kind==='lesson').map(item=><details key={item.id}><summary>{item.title}</summary><p>{item.prescription}</p></details>)}
-  {onProceed&&<div className={`${reviewStyles.sessionExerciseActions} ${styles.mealProceedRow}`}><button className={reviewStyles.reviewProceed} type="button" disabled={proceedDisabled} onClick={onProceed}>Proceed <ChevronRight/></button></div>}
+  {onProceed&&<button className={styles.mealProceed} type="button" disabled={proceedDisabled} onClick={onProceed}>Proceed <ChevronRight/></button>}
  </section>;
 }
