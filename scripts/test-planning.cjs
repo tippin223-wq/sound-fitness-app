@@ -10819,3 +10819,20 @@ test('multiple program types save active in the same week without hiding the str
  assert.equal(plans.readWorkoutPlans().find(p=>p.id===strength.id).status,'active');
  assert.equal(load('lib/planning/dashboardPlanEvidence.ts').readDashboardPlanEvidence().issue,'');
 });
+
+test('nutrition plans save and update without creating workouts or replacing active strength',()=>{
+ goals.saveGoalsRecord(sampleGoals());
+ const strength=plans.createWorkoutPlan({status:'active',title:'Existing strength'}).plan;
+ const input={planId:null,title:'Daily meals',goal:'Strength',weekStartDate:dates.localDate(),
+  settings:{programType:'Nutrition',programDurationWeeks:4,split:'',weeklyTarget:'7 days',primaryFocus:'Sustainable Eating',secondaryFocus:'',progression:'',phase:'',notes:'',catalogProgramId:'nutrition-protein-quick',workoutChanges:'{"removed":[],"added":[]}'},
+  trainingDays:[],editor:plans.capturePlanEditor(),assignMatches:false,templates:[],profile:{}};
+ assert.throws(()=>plans.saveWorkoutPlanConfiguration({...input,settings:{...input.settings,programType:'Strength'}}),/weekday/);
+ const saved=plans.saveWorkoutPlanConfiguration(input).plan;
+ assert.equal(saved.status,'active');
+ assert.ok(saved.days.every(day=>!day.assignments.length));
+ assert.equal(plans.getActiveWorkoutPlanId(),strength.id);
+ const changed=plans.saveWorkoutPlanConfiguration({...input,editor:plans.capturePlanEditor(saved),planId:saved.id,settings:{...input.settings,notes:'Prep on Sundays'}}).plan;
+ assert.equal(changed.settings.notes,'Prep on Sundays');
+ assert.equal(changed.settings.catalogProgramId,input.settings.catalogProgramId);
+ assert.equal(changed.settings.workoutChanges,input.settings.workoutChanges);
+});

@@ -706,13 +706,16 @@ export function saveWorkoutPlanConfiguration(input: {
   if (!input.title.trim()) throw new Error("Enter a plan name.");
   const goal = normalizeGoalId(input.goal);
   if (!goal) throw new Error("Choose a supported plan goal.");
-  if (!input.trainingDays.length || input.trainingDays.length > 7 || new Set(input.trainingDays.map(day => day.day)).size !== input.trainingDays.length || input.trainingDays.some(day => !DAY_NAMES.includes(day.day as LocalPlanDayName))) throw new Error("Choose a different valid weekday for each training slot.");
+  const nutrition = workoutPlanType({settings:input.settings}) === "Nutrition";
+  if (nutrition && (input.trainingDays.length || input.scheduledWorkouts || input.assignMatches)) throw new Error("Nutrition plans cannot schedule workouts.");
+  if ((!nutrition && !input.trainingDays.length) || input.trainingDays.length > 7 || new Set(input.trainingDays.map(day => day.day)).size !== input.trainingDays.length || input.trainingDays.some(day => !DAY_NAMES.includes(day.day as LocalPlanDayName))) throw new Error("Choose a different valid weekday for each training slot.");
   if (input.trainingDays.some(day => Object.hasOwn(day, "title") && typeof day.title !== "string") || Object.hasOwn(input.settings, "createdBy") && typeof input.settings.createdBy !== "string") throw new Error("Workout day names and Created By must be text.");
   if (input.trainingDays.some(day => typeof day.focus !== "string" || typeof day.notes !== "string")) throw new Error("Workout day focus and notes must be text.");
   const weeklyTarget = input.settings.weeklyTarget;
-  if (weeklyTarget != null && (typeof weeklyTarget !== "string" || !(input.scheduledWorkouts?/^[1-9]\d* workouts?$/:/^[1-7] workouts?$/).test(weeklyTarget) || Number(weeklyTarget.split(" ")[0]) !== (input.scheduledWorkouts?.length??input.trainingDays.length))) throw new Error("Weekly target must match the number of selected training days. Review the schedule before saving.");
+  if (!nutrition && weeklyTarget != null && (typeof weeklyTarget !== "string" || !(input.scheduledWorkouts?/^[1-9]\d* workouts?$/:/^[1-7] workouts?$/).test(weeklyTarget) || Number(weeklyTarget.split(" ")[0]) !== (input.scheduledWorkouts?.length??input.trainingDays.length))) throw new Error("Weekly target must match the number of selected training days. Review the schedule before saving.");
   const plans = requireValidWorkoutPlans();
   const existing = input.planId ? plans.find(plan => plan.id === input.planId) : undefined;
+  if (existing && nutrition !== (workoutPlanType(existing) === "Nutrition")) throw new Error("Open the matching plan type before editing this plan.");
   if (input.planId && !existing) throw new Error("This plan is no longer available. Refresh My Plan before saving.");
   if (existing?.status === "archived") throw new Error("Restore the archived week before editing it.");
   if (existing && validatePlanningImport({ [planningKeys.plans]: [existing] })) throw new Error("Review the plan's saved dates and assignments before saving. The original week is preserved.");
@@ -778,13 +781,13 @@ export function saveWorkoutPlanConfiguration(input: {
   const nextPlans = existing ? replacePlan(plans, plan) : [plan, ...plans];
   let savedPlans = nextPlans;
   const activeId = getActiveWorkoutPlanId();
-  if(input.scheduledWorkouts){
-    const templates=[...readWorkoutBuilderTemplates(),...input.scheduledWorkouts.map(slot=>slot.template)];
-    if(validatePlanningImport({[planningKeys.templates]:templates}))throw new Error("The saved workout library needs review. Your existing workouts and plan are preserved.");
+  if(input.scheduledWorkouts || nutrition){
+    const templates=input.scheduledWorkouts ? [...readWorkoutBuilderTemplates(),...input.scheduledWorkouts.map(slot=>slot.template)] : undefined;
+    if(templates && validatePlanningImport({[planningKeys.templates]:templates}))throw new Error("The saved workout library needs review. Your existing workouts and plan are preserved.");
     const primary=nextPlans.find(item=>item.id===activeId&&item.status==="active");
     savedPlans=nextPlans.map(item=>item.id===id?{...item,status:"active" as const,updatedAt:now}:item.status==="active"&&workoutPlanType(item)===workoutPlanType(plan)?{...item,status:"draft" as const,updatedAt:now}:item);
     if(validatePlanningImport({[planningKeys.plans]:savedPlans}))throw new Error("Review saved plan dates and assignments before activating this program.");
-    commitPlanValues({[planningKeys.plans]:savedPlans,[planningKeys.templates]:templates,...(!primary||workoutPlanType(primary)===workoutPlanType(plan)?{[planningKeys.active]:id}:{})});
+    commitPlanValues({[planningKeys.plans]:savedPlans,...(templates?{[planningKeys.templates]:templates}:{}),...(!primary||workoutPlanType(primary)===workoutPlanType(plan)?{[planningKeys.active]:id}:{})});
   }else if (nextPlans.some(item => item.id === activeId && item.status === "active")) writeWorkoutPlans(nextPlans);
   else savedPlans = persistActivePlan(nextPlans, id, now);
   const savedPlan = savedPlans.find(item => item.id === id)!;
