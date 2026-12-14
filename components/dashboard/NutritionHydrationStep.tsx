@@ -11,15 +11,58 @@ const maximum = nutritionTargetLimits.waterGoal;
 const clamp = (value:number) => Math.min(maximum, Math.max(1, value));
 const arc = 'M24 160 A136 136 0 0 1 296 160';
 
+const gallonOunces = 128;
 const bottleOunces = 16.9;
 const isValid = (value:number) => Number.isInteger(value)&&value>=1&&value<=maximum;
 
-function bottleEstimate(ounces:number){
-  const quarters = Math.round(4*ounces/bottleOunces);
-  if(!quarters)return 'Less than ¼ bottle';
+function HydrationEstimate({ounces}:{ounces:number}){
+  const gallons = Math.floor(ounces/gallonOunces);
+  const remainder = ounces%gallonOunces;
+  const gallonLabel = `${gallons} gallon${gallons===1?'':'s'}`;
+  const quarters = Math.round(4*remainder/bottleOunces);
   const whole = Math.floor(quarters/4);
   const fraction = ['', '¼', '½', '¾'][quarters%4];
-  return `About ${whole||''}${fraction} ${quarters<=4?'bottle':'bottles'}`;
+  const bottles = quarters
+    ? `${gallons?'about':'About'} ${whole||''}${fraction} ${quarters<=4?'bottle':'bottles'}`
+    : gallons?'less than ¼ bottle':'Less than ¼ bottle';
+  return <>
+    <WaterRow gallons={gallons} remainder={remainder} quarters={quarters}/>
+    <strong>{gallons ? gallonLabel+(remainder?' + '+bottles:'') : bottles}</strong>
+    <span>{remainder?`${bottleOunces} fl oz (500 mL) per bottle`:`${ounces} US fl oz`}</span>
+  </>;
+}
+
+function WaterRow({gallons,remainder,quarters}:{gallons:number;remainder:number;quarters:number}){
+  const id = useId();
+  // Match the rounded label so 17 fl oz shows one bottle without a sliver of a second.
+  const bottles = remainder ? Math.max(1,Math.ceil(quarters/4)) : 0;
+  const width = gallons*48+bottles*28;
+  const outline = 'M9 6h10v4c0 4 5 5 5 10v22q0 4-4 4H8q-4 0-4-4V20c0-5 5-6 5-10Z';
+  return <svg className={styles.waterRow} aria-hidden="true" viewBox={`0 0 ${width} 48`} width={width}>
+    <defs>
+      <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+        <stop stopColor="#67e8f9"/><stop offset="1" stopColor="#0284ee"/>
+      </linearGradient>
+      <clipPath id={id+'-body'}><path d={outline}/></clipPath>
+    </defs>
+    {Array.from({length:gallons},(_,i)=><g key={'jug'+i} transform={`translate(${i*48} 0)`}>
+      <path d="M10 6h13v5h8q5 0 8 6l4 9v15q0 5-5 5H9q-5 0-5-5V22q0-6 6-10ZM26 15v9h12l-4-7q-1-2-4-2Z"
+        fillRule="evenodd" fill={`url(#${id})`} stroke="#bae6fd" strokeWidth="1.5"/>
+      <rect x="9" y="1" width="15" height="5" rx="2" fill="#a5f3fc"/>
+      <text x="23" y="39" fontSize="11" fontWeight="900" fill="#082f49" textAnchor="middle">1 gal</text>
+    </g>)}
+    {Array.from({length:bottles},(_,i)=>{
+      const level = Math.min(1,remainder/bottleOunces-i);
+      const y = 46-40*level;
+      return <g key={'bottle'+i} transform={`translate(${gallons*48+i*28} 0)`}>
+        <path d={outline} fill="#13344c"/>
+        <path d={`M2 ${y}q6 -2 12 0t12 0v42H2Z`} clipPath={`url(#${id}-body)`} fill={`url(#${id})`}/>
+        <path d={outline} fill="none" stroke="#a5f3fc" strokeWidth="1.5"/>
+        <rect x="8" y="1" width="12" height="5" rx="1.5" fill="#a5f3fc"/>
+        <path d="M5 23h18M5 34h18M8 19v21" stroke="#fff" strokeOpacity=".45" strokeWidth="1.5" strokeLinecap="round"/>
+      </g>;
+    })}
+  </svg>;
 }
 
 function WaterDial({value, onSelect}:{value:number; onSelect:(amount:number)=>void}) {
@@ -99,8 +142,7 @@ export default function NutritionHydrationStep({program,recommendation,fromGoal,
       </label>
     </div>
     <div className={styles.estimate} aria-live="polite" aria-atomic="true">
-      {valid?<><strong>{bottleEstimate(amount)}</strong>
-        <span>{bottleOunces} fl oz (500 mL) per bottle</span></>:
+      {valid?<HydrationEstimate ounces={amount}/>:
         <span>{`Enter a whole number from 1 to ${maximum}.`}</span>}
     </div>
     <div className={styles.hint}>
