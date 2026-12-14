@@ -40,7 +40,12 @@
 }
 .attachedTime {top:10px;font-size:12px;line-height:18px;font-weight:750;font-variant-numeric:tabular-nums}
 .card[data-active=true] .attachedTime {font-size:14px;font-weight:900;color:#ffecff}
-.card strong {bottom:3px;font-size:12px;line-height:17px;font-weight:800}
+.card strong {bottom:3px;display:flex;justify-content:center;align-items:baseline;gap:5px;font-size:12px;line-height:17px;font-weight:800}
+.card strong small {font-size:10px;font-weight:650;color:#e9d5ff;font-variant-numeric:tabular-nums}
+@container (max-width:450px) {
+ .card strong {font-size:11px;gap:4px}
+ .card strong small {font-size:9px}
+}
 .tools{display:flex;align-items:center;flex:0 0 auto;gap:3px}.tools button{display:grid;place-items:center;width:25px;height:28px;padding:2px;border:0;background:none;color:#d8b4fe;cursor:pointer;filter:drop-shadow(0 2px #020617)}.tools button svg{width:18px;height:18px}.tools button:last-child{color:#6ee7b7}.tools button:last-child svg{width:23px;height:23px;stroke-width:2.5}@media(prefers-reduced-motion:reduce){.card{transition:none}}
 
 .timeDrum{position:absolute;z-index:11;left:0;right:0;top:32px;height:9px;perspective:500px;perspective-origin:50% 50%;overflow:hidden;pointer-events:none;mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}.timeCylinder{position:absolute;left:50%;top:50%;width:1px;height:9px;transform-style:preserve-3d;transition:transform .28s cubic-bezier(.22,.68,.22,1);will-change:transform}.drumTick{position:absolute;left:0;top:3px;width:1px;height:4px;background:linear-gradient(#e9d5ffaa,#a78bfa66);transform:rotateY(var(--tick-angle)) translateZ(96px);transform-origin:50% 50%;backface-visibility:hidden;box-shadow:0 1px 1px #02061799}.drumTick[data-hour=true]{top:0;height:8px;width:2px;background:linear-gradient(#f5d0fe,#c084fcaa)}.drumNeedle{position:absolute;left:50%;top:0;bottom:0;width:2px;transform:translateX(-50%);background:#e879f9;box-shadow:0 0 6px #e879f955}@media(prefers-reduced-motion:reduce){.timeCylinder{transition:none}}
