@@ -1,6 +1,6 @@
 "use client";
 import {useId, useState, type PointerEvent} from 'react';
-import {Check, ChevronRight, ExternalLink} from 'lucide-react';
+import {ChevronRight, ExternalLink} from 'lucide-react';
 import {nutritionTargetLimits} from '@/lib/planning/nutritionTargetLimits';
 import type {SharedProgram} from '@/lib/programs/types';
 import HydrationLogo from './HydrationLogo';
@@ -10,6 +10,17 @@ import styles from './NutritionHydrationStep.module.css';
 const maximum = nutritionTargetLimits.waterGoal;
 const clamp = (value:number) => Math.min(maximum, Math.max(1, value));
 const arc = 'M24 160 A136 136 0 0 1 296 160';
+
+const bottleOunces = 16.9;
+const isValid = (value:number) => Number.isInteger(value)&&value>=1&&value<=maximum;
+
+function bottleEstimate(ounces:number){
+  const quarters = Math.round(4*ounces/bottleOunces);
+  if(!quarters)return 'Less than ¼ bottle';
+  const whole = Math.floor(quarters/4);
+  const fraction = ['', '¼', '½', '¾'][quarters%4];
+  return `About ${whole||''}${fraction} ${quarters<=4?'bottle':'bottles'}`;
+}
 
 function WaterDial({value, onSelect}:{value:number; onSelect:(amount:number)=>void}) {
   const gradient = useId();
@@ -62,36 +73,40 @@ export default function NutritionHydrationStep({program,recommendation,fromGoal,
   const saved = days[0]?.hydrationOunces;
   const [draft,setDraft] = useState(String(saved??recommendation));
   const amount = Number(draft);
-  const valid = Number.isInteger(amount)&&amount>=1&&amount<=maximum;
-  const confirmed = valid&&days.length>0&&days.every(day=>day.hydrationOunces===amount);
-  function apply(){
-    if(!valid||confirmed)return;
-    onChange({...program,activities:program.activities.map(a=>a.kind==='hydration'?{...a,hydrationOunces:amount}:a)});
+  const valid = isValid(amount);
+  const selected = valid&&days.length>0&&days.every(day=>day.hydrationOunces===amount);
+  function select(value:string){
+    setDraft(value);
+    const ounces = Number(value);
+    if(!isValid(ounces)||days.every(day=>day.hydrationOunces===ounces))return;
+    onChange({...program,activities:program.activities.map(a=>a.kind==='hydration'?{...a,hydrationOunces:ounces}:a)});
   }
   return <section className={styles.panel} aria-label="Hydration plan">
     <div className={styles.heading}>
       <h3><HydrationLogo viewBox="0 5 24 15" aria-hidden="true"/>Daily hydration</h3>
       <PlanRuleInfo title="Hydration recommendation" description={fromGoal?'Uses the hydration target from your linked goal. Adjust for your own needs and any individual fluid guidance.':'64 US fluid ounces (about 1.89 litres) is the app’s editable starting value. General NHS guidance suggests 6–8 cups or glasses of fluid daily. Needs vary with activity and conditions. Follow any individual fluid guidance.'}/>
     </div>
-    <button type="button" className={styles.goal} onClick={()=>setDraft(String(recommendation))}>
+    <button type="button" className={styles.goal} onClick={()=>select(String(recommendation))}>
       {fromGoal?'Your goal':'Suggested starting point'} <b>{recommendation} fl oz / day</b>
     </button>
     <div className={styles.dial}>
-      <WaterDial value={clamp(Math.round(amount||recommendation))} onSelect={n=>setDraft(String(n))}/>
+      <WaterDial value={clamp(Math.round(amount||recommendation))} onSelect={n=>select(String(n))}/>
       <label className={styles.amount}>
         <input aria-label="Daily hydration in fluid ounces" type="number" inputMode="numeric" min="1" max={maximum}
-          step="1" value={draft} aria-invalid={!valid} onChange={event=>setDraft(event.target.value)}
-          onKeyDown={event=>{if(event.key==='Enter'){event.preventDefault();apply();}}}/>
+          step="1" value={draft} aria-invalid={!valid} onChange={event=>select(event.target.value)}
+          onKeyDown={event=>{if(event.key==='Enter'){event.preventDefault();event.currentTarget.blur();}}}/>
         fl oz / day
       </label>
     </div>
-    <div className={styles.hint} aria-live="polite">
-      {!valid?`Enter a whole number from 1 to ${maximum}.`:confirmed?'Applied to every day of your plan.':'Drag the dial or enter a daily amount.'}
+    <div className={styles.estimate} aria-live="polite" aria-atomic="true">
+      {valid?<><strong>{bottleEstimate(amount)}</strong>
+        <span>{bottleOunces} fl oz (500 mL) per bottle</span></>:
+        <span>{`Enter a whole number from 1 to ${maximum}.`}</span>}
     </div>
-    <button type="button" className={styles.apply} disabled={!valid||confirmed} onClick={apply}>
-      {confirmed?<><Check size={20}/>Amount applied</>:'Use this amount'}
-    </button>
+    <div className={styles.hint}>
+      {selected?'Applied to every day of your plan.':'Tap the target, drag the dial or type an amount.'}
+    </div>
     <a className={styles.guide} href="https://www.nhs.uk/live-well/eat-well/food-guidelines-and-food-labels/water-drinks-nutrition/" target="_blank" rel="noreferrer">Hydration guidance <ExternalLink size={15}/></a>
-    <button type="button" className={styles.proceed} disabled={!ready||!confirmed} onClick={onProceed}>Proceed<ChevronRight/></button>
+    <button type="button" className={styles.proceed} disabled={!ready||!selected} onClick={onProceed}>Proceed<ChevronRight/></button>
   </section>;
 }
