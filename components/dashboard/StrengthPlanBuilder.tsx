@@ -163,10 +163,6 @@ const dayNames = [
 export default function StrengthPlanBuilder({embedded=false,programType="Strength",onReturnToMenu}:{onReturnToMenu?:()=>void;embedded?:boolean;programType?:"Strength"|"Cardio"|"Nutrition"|"Recovery"}) {
   const planBuilderSteps=programBuilderSteps(programType);
   const restoredPlanBuilderStep=(value:string):Step=>{const restored=restoreBuilderStep(value);return restored;};
-  const dietaryRail=useRef<HTMLDivElement>(null);
-  const [dietaryPage,setDietaryPage]=useState(0);
-  const dietaryPageCount=Math.ceil(dietaryRestrictionChoices.length/4);
-  const showDietaryPage=(page:number)=>{const next=Math.max(0,Math.min(dietaryPageCount-1,page));setDietaryPage(next);const rail=dietaryRail.current;if(rail)rail.scrollTo({left:next*rail.clientWidth,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});};
   const [availablePrograms,setAvailablePrograms]=useState<Array<CatalogProgram & {sessionsPerWeek?:number;weeks?:number;difficulty?:number}>|null>(null);
   const [splitInfo,setSplitInfo]=useState<string|null>(null);
   const [catalogCategories,setCatalogCategories]=useState<string[]|undefined>(undefined);
@@ -174,7 +170,6 @@ export default function StrengthPlanBuilder({embedded=false,programType="Strengt
   const goalsIssue = savedGoalsIssue(readPlanning(planningKeys.goals, {}));
   const planRecovery = inspectWorkoutPlans();
   const [step, setStep] = useState<Step>("choose-plan");
-  useEffect(()=>{if(step==='structure'&&programType==='Nutrition'){setDietaryPage(0);dietaryRail.current?.scrollTo({left:0,behavior:'instant'});}},[step,programType]);
   const [reviewProgram,setReviewProgram]=useState<SharedProgram|null>(null);
   const [completedSteps,setCompletedSteps]=useState<Step[]>([]);
   const [saved, setSaved] = useState(false);
@@ -602,7 +597,21 @@ export default function StrengthPlanBuilder({embedded=false,programType="Strengt
 
             </div>}
 
-            {step==='structure'&&programType==='Nutrition'&&<div className={modalStyles.dietaryStep}><h3>Dietary restrictions</h3><p>Select all that apply. If none apply, continue.</p><div className={modalStyles.dietaryBrowser}><button type="button" className={modalStyles.dietaryArrow} aria-label="Previous dietary restrictions" disabled={dietaryPage===0} onClick={()=>showDietaryPage(dietaryPage-1)}><ChevronLeft/></button><div ref={dietaryRail} className={modalStyles.dietaryRail} onScroll={event=>{const rail=event.currentTarget;event.stopPropagation();if(rail.clientWidth)setDietaryPage(Math.round(rail.scrollLeft/rail.clientWidth));}}>{Array.from({length:dietaryPageCount},(_,page)=><div className={modalStyles.dietaryCards} key={page}>{dietaryRestrictionChoices.slice(page*4,page*4+4).map((option,index)=>{const {Icon,color}=dietaryRestrictionVisuals[page*4+index],selected=parseDietaryRestrictions(plan.dietaryRestrictions),active=selected.includes(option);return <button type="button" key={option} style={{'--diet-color':color} as CSSProperties} aria-pressed={active} onClick={()=>update('dietaryRestrictions',JSON.stringify(active?selected.filter(value=>value!==option):[...selected,option]))}><Icon aria-hidden="true"/><span>{option}</span><small>({dietaryProgramCount(option)??"…"} programs)</small></button>;})}</div>)}</div><button type="button" className={modalStyles.dietaryArrow} aria-label="Next dietary restrictions" disabled={dietaryPage===dietaryPageCount-1} onClick={()=>showDietaryPage(dietaryPage+1)}><ChevronRight/></button></div><button type="button" className={modalStyles.browseStructureMatches} disabled={!currentStepReady} onClick={()=>visitStep('preferences')}>{parseDietaryRestrictions(plan.dietaryRestrictions).length?'Continue':'None apply — Continue'}<ChevronRight/></button></div>}
+            {step==='structure'&&programType==='Nutrition'&&<div className={modalStyles.dietaryStep}><h3>Dietary restrictions</h3><p>Select all that apply. If none apply, continue.</p>
+              <div className={modalStyles.dietaryChoices}>
+                {dietaryRestrictionChoices.map((option,index)=>{
+                  const {Icon,color}=dietaryRestrictionVisuals[index];
+                  const selected=parseDietaryRestrictions(plan.dietaryRestrictions);
+                  const active=selected.includes(option);
+                  return <button type="button" key={option} style={{'--diet-color':color} as CSSProperties}
+                    aria-pressed={active} onClick={()=>update('dietaryRestrictions',JSON.stringify(active?selected.filter(value=>value!==option):[...selected,option]))}>
+                    <Icon aria-hidden="true"/>
+                    <span>{option}</span>
+                    <small>({dietaryProgramCount(option)??"…"} programs)</small>
+                  </button>;
+                })}
+              </div>
+              <button type="button" className={modalStyles.browseStructureMatches} disabled={!currentStepReady} onClick={()=>visitStep('preferences')}>{parseDietaryRestrictions(plan.dietaryRestrictions).length?'Continue':'None apply — Continue'}<ChevronRight/></button></div>}
             {step === "preferences" && <div className={modalStyles.durationStep}><ProgramDurationFilters weeks={plan.programWeeks} difficulty={plan.programDifficulty} recommendation={preferenceRecommendation} goal={linkedBankGoal?.title||recommendationGoal?.planDirections?.join(" + ")||selectedDirection} onWeeks={value=>update("programWeeks",value)} onDifficulty={value=>update("programDifficulty",value)}/><div className={modalStyles.programPathChoices}><div className={modalStyles.browseStructureGroup}><button type="button" className={modalStyles.browseStructureMatches} disabled={!currentStepReady} onClick={()=>visitStep("select-program")}>Browse available programs<ChevronRight aria-hidden="true"/></button><small aria-live="polite">({availableProgramCount??"…"} programs available)</small></div><span className={modalStyles.programPathOr}>or</span><button type="button" className={modalStyles.buildCustomProgram} disabled={!catalogCategories?.length} onClick={()=>{const program=createCustomProgram(`custom-${crypto.randomUUID()}`,splitLabel(plan.split),programType==="Nutrition"?7:weeklyWorkoutCount||structureRecommendation.sessions,plan.goal,catalogCategories?.[0]||programType);setReviewProgram(program);setTrainingDays([...program.activities.map(activity=>({day:dayNames[activity.day-1],title:activity.title,focus:plan.primaryFocus,notes:""})),...dayNames.filter(day=>!program.activities.some(activity=>dayNames[activity.day-1]===day)).map(day=>({day,title:"",focus:plan.primaryFocus,notes:""}))]);setPlan(current=>({...current,weeklyTarget:`${program.sessionsPerWeek} workouts`,weeklyWorkoutSchedule:"",locationSchedule:"",workoutChanges:"",customProgram:JSON.stringify(program),catalogProgramId:"",catalogProgramVersion:"",exerciseChoices:"",sessionExercises:"",planName:program.title}));setCompletedSteps(["choose-plan","structure","preferences","select-program"]);setStep("review-plan");setSaved(false);}}><Plus aria-hidden="true"/><span>Build your own program</span></button></div></div>}
 
             {step === "execution" && programType==="Nutrition" && loadedProgram && <NutritionHydrationStep program={loadedProgram} recommendation={Number(linkedBankGoal?.snapshot?.waterGoal)||64} fromGoal={Boolean(Number(linkedBankGoal?.snapshot?.waterGoal))} onChange={program=>{if(!baseLoadedProgram)return;setPlan(current=>({...current,workoutChanges:JSON.stringify(workoutChangesBetween(baseLoadedProgram,program))}));setSaved(false);}} onProceed={()=>visitStep("rules")} ready={currentStepReady}/>}
@@ -757,4 +766,3 @@ export default function StrengthPlanBuilder({embedded=false,programType="Strengt
     </main>
   );
 }
-
