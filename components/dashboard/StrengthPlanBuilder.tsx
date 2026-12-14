@@ -7,7 +7,7 @@ import {activePriorityAreas} from "@/lib/planning/goalPriorityDistribution";
 import Link from "next/link";
 import {createPortal} from "react-dom";
 import {recommendLocationSchedule,parseLocationSchedule} from "@/lib/planning/locationTrainingSchedule";
-import { Carrot,Leaf,Fish,WheatOff,MilkOff,NutOff,MoonStar,CookingPot,CircleSlash,ShieldCheck,Save,Plus,Info,X,LayoutGrid,Sparkles,BookOpen,Repeat2,Trophy,Footprints,Bike,Waves,Apple,Wind,BedDouble,StretchHorizontal,Timer,Droplets,ShoppingBasket,ChevronLeft,ChevronRight,UserRound,CalendarDays,Target,Dumbbell,ClipboardList,Layers,ArrowUpDown,Split,Shuffle,SlidersHorizontal,BicepsFlexed,Flame,Scale,HeartPulse,PersonStanding,Activity,HeartHandshake,TrendingUp } from "lucide-react";
+import { Carrot,Leaf,Fish,WheatOff,MilkOff,NutOff,MoonStar,CookingPot,CircleSlash,ShieldCheck,Save,Plus,Info,X,LayoutGrid,Sparkles,BookOpen,Repeat2,Trophy,Footprints,Bike,Waves,Apple,Wind,BedDouble,StretchHorizontal,Timer,ShoppingBasket,ChevronLeft,ChevronRight,UserRound,CalendarDays,Target,Dumbbell,ClipboardList,Layers,ArrowUpDown,Split,Shuffle,SlidersHorizontal,BicepsFlexed,Flame,Scale,HeartPulse,PersonStanding,Activity,HeartHandshake,TrendingUp } from "lucide-react";
 import modalStyles from "./StrengthPlanBuilder.module.css";
 import { type CSSProperties, useMemo, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
@@ -19,6 +19,7 @@ import {parseSessionExercises} from "@/lib/programs/sessionExercises";
 import {parseProgramExerciseChoices} from "@/lib/programs/exerciseChoices";
 import ProgramWorkoutReview from "./ProgramWorkoutReview";
 import {programCategory,programCategoryColor,programSplitMetadata,matchesProgramCategory,matchesProgramDetails,type CatalogProgram} from "@/lib/programs/programTaxonomy";
+import HydrationLogo from "./HydrationLogo";
 import NutritionHydrationStep from "./NutritionHydrationStep";
 import {planBuilderSteps as allPlanBuilderSteps,programBuilderSteps,canNavigatePlanStep,restoredPlanBuilderStep as restoreBuilderStep} from "@/lib/programs/planBuilderSteps";
 import {applyWorkoutChanges,parseWorkoutChanges,workoutChangesBetween} from "@/lib/programs/workoutSlots";
@@ -531,7 +532,7 @@ export default function StrengthPlanBuilder({embedded=false,programType="Strengt
   const canVisitStep=(target:Step)=>!embedded||canNavigatePlanStep(target,step,unlockedSteps,hasChosenProgram,currentStepReady,planBuilderSteps);
   const visitStep=(target:Step)=>{if(!canVisitStep(target))return;if(planBuilderSteps.indexOf(target)===planBuilderSteps.indexOf(step)+1&&currentStepReady)setCompletedSteps(current=>current.includes(step)?current:[...current,step]);setStep(target);};
   const chosenCategory=loadedProgram?programCategory(loadedProgram).label:"";
-  const chosenIcons:Record<string,typeof BookOpen>={"Build Muscle":BicepsFlexed,"Build Strength":Dumbbell,"General Fitness":HeartPulse,"Muscular Endurance":Repeat2,Powerlifting:Trophy,"Walking & Hiking":Footprints,Running:Activity,Cycling:Bike,Swimming:Waves,Rowing:Activity,"Mixed Cardio":HeartPulse,"Speed & Agility":TrendingUp,Sprinting:TrendingUp,Track:Activity,"Jump Higher":TrendingUp,"Explosive Power":Flame,Tennis:Activity,Basketball:Activity,Football:Activity,Golf:Target,Volleyball:Activity,Pickleball:Activity,"Racquet Endurance":Repeat2,Mobility:PersonStanding,Flexibility:StretchHorizontal,"Active Recovery":HeartHandshake,"Warm-ups & Cooldowns":Timer,"Balance & Stability":PersonStanding,"Relaxation & Breathing":Wind,"Sleep & Rest":BedDouble,"Nutrition Foundations":Apple,"Fat Loss":Flame,"Gentle Loss":Flame,"Sustainable Eating":Apple,"Gentle Gain":BicepsFlexed,"Muscle Gain":BicepsFlexed,"Weight Maintenance":Scale,"Training Fuel & Performance":Activity,"Meal Planning & Preparation":ShoppingBasket,Hydration:Droplets};
+  const chosenIcons:Record<string,typeof BookOpen>={"Build Muscle":BicepsFlexed,"Build Strength":Dumbbell,"General Fitness":HeartPulse,"Muscular Endurance":Repeat2,Powerlifting:Trophy,"Walking & Hiking":Footprints,Running:Activity,Cycling:Bike,Swimming:Waves,Rowing:Activity,"Mixed Cardio":HeartPulse,"Speed & Agility":TrendingUp,Sprinting:TrendingUp,Track:Activity,"Jump Higher":TrendingUp,"Explosive Power":Flame,Tennis:Activity,Basketball:Activity,Football:Activity,Golf:Target,Volleyball:Activity,Pickleball:Activity,"Racquet Endurance":Repeat2,Mobility:PersonStanding,Flexibility:StretchHorizontal,"Active Recovery":HeartHandshake,"Warm-ups & Cooldowns":Timer,"Balance & Stability":PersonStanding,"Relaxation & Breathing":Wind,"Sleep & Rest":BedDouble,"Nutrition Foundations":Apple,"Fat Loss":Flame,"Gentle Loss":Flame,"Sustainable Eating":Apple,"Gentle Gain":BicepsFlexed,"Muscle Gain":BicepsFlexed,"Weight Maintenance":Scale,"Training Fuel & Performance":Activity,"Meal Planning & Preparation":ShoppingBasket,Hydration:HydrationLogo};
   const ReviewIcon=chosenIcons[chosenCategory] || BookOpen;
   const archivedDrafts = readPlanDraftArchives();
   const inputClass =
@@ -583,7 +584,7 @@ export default function StrengthPlanBuilder({embedded=false,programType="Strengt
                   }`}
                 >
                   {embedded && step===key && <span className={modalStyles.stepParticles} aria-hidden="true"><i/><i/><i/></span>}
-                  {embedded ? (()=>{const Icon=({"choose-plan":ClipboardList,"select-program":BookOpen,"review-plan":ReviewIcon,structure:CalendarDays,preferences:Timer,focus:Target,execution:programType==="Nutrition"?Droplets:Dumbbell,rules:SlidersHorizontal})[key as Step];return <Icon aria-hidden="true"/>;})() : label}
+                  {embedded ? (()=>{const Icon=({"choose-plan":ClipboardList,"select-program":BookOpen,"review-plan":ReviewIcon,structure:CalendarDays,preferences:Timer,focus:Target,execution:programType==="Nutrition"?HydrationLogo:Dumbbell,rules:SlidersHorizontal})[key as Step];return <Icon aria-hidden="true"/>;})() : label}
                 </button>
               ))}
             </div>

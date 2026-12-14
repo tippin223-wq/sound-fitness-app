@@ -59,3 +59,5 @@
 .dishCalories>span {display:block;color:#a7f3d0;font-size:11px}
 .dishContent .dishCalories {white-space:normal;max-width:90px}
 .ingredientText>.ingredientCalories {color:#d8c5ff;white-space:normal}
+
+.mealHeading .hydrationLogo{width:54px;height:32px;color:#67e8f9;filter:drop-shadow(0 2px 0 #075985) drop-shadow(0 0 6px #22d3ee66)}
