@@ -3,9 +3,10 @@ import { useState } from "react";
 import ProgramWorkoutReview from "@/components/dashboard/ProgramWorkoutReview";
 import { withNutritionMealPlans } from "@/lib/programs/nutritionMealPlans";
 import type { SharedProgram } from "@/lib/programs/types";
+import {highProteinPrograms} from "@/lib/programs/highProteinPrograms";
 import catalog from "@/lib/programs/catalog.v1.json";
 
-const plans = (catalog as unknown as SharedProgram[]).filter(p => ["nutrition","strength","recovery","mobility","cardio"].includes(p.category));
+const plans = (catalog as unknown as SharedProgram[]).filter(p => ["nutrition","strength","recovery","mobility","cardio"].includes(p.category)).concat(highProteinPrograms);
 export default function PlanPreview() {
   const [original, setOriginal] = useState(() => withNutritionMealPlans(plans.find(p => p.category==="nutrition")!));
   const [program, setProgram] = useState(original);

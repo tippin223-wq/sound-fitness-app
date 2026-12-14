@@ -78,3 +78,5 @@
  .singleDay .dayText>div:first-child {flex-direction:column;text-align:center;font-size:11px;line-height:14px}
  .singleDay .dayCalories {font-size:9px;gap:1px}
 }
+.singleDay .dayCalories>span {text-align:center;white-space:normal}
+.singleDay .dayCalories b {display:block;color:#a7f3d0}

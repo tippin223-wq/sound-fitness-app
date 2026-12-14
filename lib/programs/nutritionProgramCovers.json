@@ -294,5 +294,29 @@
       "src": "/images/meals/ginger-tofu-rice-bowl.webp",
       "alt": "Ginger tofu rice bowl — representative plant-based meal from this program"
     }
+  },
+  "High-Protein Quick Prep": {
+    "src": "/images/meals/cottage-cheese-berry-bowl.webp",
+    "alt": "Cottage cheese berry bowl prepared from the listed recipe ingredients",
+    "plant": {
+      "src": "/images/meals/roasted-tofu-carrot-quinoa-bowl.webp",
+      "alt": "Roasted tofu carrot quinoa bowl prepared from the listed recipe ingredients"
+    }
+  },
+  "High-Protein Plant Kitchen": {
+    "src": "/images/meals/mushroom-tofu-soup-with-rice.webp",
+    "alt": "Mushroom tofu soup with rice prepared from the listed recipe ingredients",
+    "plant": {
+      "src": "/images/meals/warm-corn-edamame-snack-bowl.webp",
+      "alt": "Warm corn edamame snack bowl prepared from the listed recipe ingredients"
+    }
+  },
+  "High-Protein Variety": {
+    "src": "/images/meals/turkey-pinto-breakfast-hash.webp",
+    "alt": "Turkey and pinto breakfast hash prepared from the listed recipe ingredients",
+    "plant": {
+      "src": "/images/meals/mushroom-cabbage-edamame-rice-pot.webp",
+      "alt": "Mushroom cabbage edamame rice pot prepared from the listed recipe ingredients"
+    }
   }
 }

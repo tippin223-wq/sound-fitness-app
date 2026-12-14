@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { ChevronRight, Droplets, Utensils, X } from "lucide-react";
 import { dishTitle, findMealDish, matchingPhotoRecipe } from "@/lib/nutrition/mealDishes";
-import { calorieText, mealIngredientRows, mealNutrition } from "@/lib/nutrition/mealNutrition";
+import { calorieText, proteinText, mealIngredientRows, mealNutrition } from "@/lib/nutrition/mealNutrition";
 import { programMeals } from "@/lib/nutrition/programMeals";
 import type { ProgramActivity } from "@/lib/programs/types";
 import styles from "./PlanCalendar.module.css";
@@ -15,6 +15,7 @@ export function calendarMenu(activities: ProgramActivity[]) {
     return programMeals(activity).map(({ index, text }) => {
       const recipe = findMealDish(text);
       const rows = mealIngredientRows(activity, index, recipe);
+      const nutrients = mealNutrition(rows);
       const extra = activity.extraMeals?.[index - 4];
       return {
         key: activity.id + "-" + index,
@@ -22,7 +23,7 @@ export function calendarMenu(activities: ProgramActivity[]) {
         time: extra?.time || activity.mealTimes?.[names[index]] || defaults[index] || "16:00",
         title: dishTitle(text),
         image: matchingPhotoRecipe(recipe, rows)?.image,
-        calories: mealNutrition(rows)?.calories,
+        calories: nutrients?.calories, protein: nutrients?.protein,
       };
     });
   }).sort((a, b) => a.time.localeCompare(b.time));
@@ -31,7 +32,9 @@ export function calendarMenu(activities: ProgramActivity[]) {
     sum == null || meal.calories == null ? null : sum + meal.calories, 0);
   const highlight = total == null ? meals[0] : meals.reduce((best, meal) =>
     (meal.calories ?? 0) > (best.calories ?? 0) ? meal : best);
-  return { meals, highlight, total };
+  const protein = meals.reduce<number | null>((sum, meal) =>
+    sum == null || meal.protein == null ? null : sum + meal.protein, 0);
+  return { meals, highlight, total, protein };
 }
 
 type Menu = NonNullable<ReturnType<typeof calendarMenu>>;
@@ -49,7 +52,7 @@ export function MealHighlight({ menu }: { menu: Menu }) {
     <div>
       <small>Highlight · {meal.name}</small>
       <strong>{meal.title}</strong>
-      <div>{calorieText(meal.calories)}</div>
+      <div>{calorieText(meal.calories)} · {proteinText(meal.protein)}</div>
     </div>
   </div>;
 }
@@ -83,7 +86,7 @@ export function DayMeals({ menu, waterGoal, label, other, onClose, onView }: {
     ref={node => { if (node && !node.open) node.showModal(); }}
     onCancel={event => event.stopPropagation()} onClose={event => { event.stopPropagation(); onClose(); }}>
     <header>
-      <div><small>{label}</small><h2>Daily total · {calorieText(menu.total)}</h2></div>
+      <div><small>{label}</small><h2>Daily total · {calorieText(menu.total)} · {proteinText(menu.protein)}</h2></div>
       <button type="button" aria-label="Close meals" onClick={e => e.currentTarget.closest("dialog")?.close()}><X /></button>
     </header>
     <div className={styles.list}>
@@ -92,7 +95,7 @@ export function DayMeals({ menu, waterGoal, label, other, onClose, onView }: {
         <div>
           <small>{meal.name} · {meal.time}{meal === menu.highlight && " · Highlight"}</small>
           <strong>{meal.title}</strong>
-          <div>{calorieText(meal.calories)}</div>
+          <div>{calorieText(meal.calories)} · {proteinText(meal.protein)}</div>
         </div>
       </div>)}
       {other.map(activity => activity.kind === "hydration"

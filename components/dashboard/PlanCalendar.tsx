@@ -5,7 +5,7 @@ import Image from "next/image";
 import { createPortal } from "react-dom";
 import { CalendarDays, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { calendarMenu, DayMeals, MealHighlight } from "./CalendarMeals";
-import { calorieText } from "@/lib/nutrition/mealNutrition";
+import { calorieText, proteinText } from "@/lib/nutrition/mealNutrition";
 import type { ProgramActivity, SharedProgram } from "@/lib/programs/types";
 import styles from "./PlanCalendar.module.css";
 
@@ -98,7 +98,7 @@ function CalendarDialog({ program, waterGoal, startDate, activeDay, reviewDays, 
     onKeyDown={event => { if (event.key === "Escape") event.stopPropagation(); }}
     onClick={event => event.stopPropagation()}>
     <header>
-      <div><small>Plan calendar · {program.weeks} {program.weeks === 1 ? "week" : "weeks"}</small>
+      <div><small>Plan calendar · {program.weeks} {program.weeks === 1 ? "week" : "weeks"}{monthView&&selectedMenu?" · P = protein":""}</small>
         <h2>{program.title}</h2></div>
       <button type="button" aria-label="Close calendar" onClick={() => dialog.current?.close()}><X /></button>
     </header>
@@ -131,7 +131,7 @@ function CalendarDialog({ program, waterGoal, startDate, activeDay, reviewDays, 
           const showWeek = (day - 1) % 7 === 0 || day === monthStart;
           return <button key={day} type="button" data-day={day} data-band={(programWeek - 1) % 4}
             aria-pressed={selected === day}
-            aria-label={["Day " + day, date && full.format(date), "Program week " + programWeek, ...(menu ? [menu.highlight.title, calorieText(menu.total)] : items.map(a => a.title)), !first && "Rest"].filter(Boolean).join(", ")}
+            aria-label={["Day " + day, date && full.format(date), "Program week " + programWeek, ...(menu ? [menu.highlight.title, calorieText(menu.total), proteinText(menu.protein)] : items.map(a => a.title)), !first && "Rest"].filter(Boolean).join(", ")}
             title={menu ? "Highlight · " + menu.highlight.title : undefined}
             aria-haspopup={menu ? "dialog" : undefined}
             onClick={() => { setSelected(day); setMealsOpen(Boolean(menu)); }}>
@@ -140,13 +140,13 @@ function CalendarDialog({ program, waterGoal, startDate, activeDay, reviewDays, 
                 alt="" width={100} height={80} className={styles.cellPhoto} />}
               <strong>{date?.getDate()}</strong>
               {showWeek && <small>W{programWeek}</small>}
-              {menu ? <span className={styles.daily}>{daily} <em>kcal</em></span> : <span data-rest={!first}>{first?.kind ?? "Rest"}</span>}
+              {menu ? <span className={styles.daily}>{daily} <em>kcal</em><b className={styles.cellProtein}>{menu.protein==null?"—":Math.round(menu.protein)+"g P"}</b></span> : <span data-rest={!first}>{first?.kind ?? "Rest"}</span>}
             </> : <>
               <strong>{date ? date.toLocaleDateString("en-US", {weekday:"short"}) : "Day " + (index + 1)}</strong>
               {date && <span>{short.format(date)}</span>}
               {menu ? <>
                 <MealHighlight menu={menu} />
-                <div className={styles.weekTotal}>{daily} kcal<small>Day total</small></div>
+                <div className={styles.weekTotal}>{daily} kcal<small>{proteinText(menu.protein)}</small><small>Day total</small></div>
               </> : <span data-rest={!first}>{items.map(item => item.title).join(" · ") || "Rest day"}</span>}
             </>}
           </button>;
@@ -158,7 +158,7 @@ function CalendarDialog({ program, waterGoal, startDate, activeDay, reviewDays, 
         <MealHighlight menu={selectedMenu} />
         <div className={styles.dayTotal}>
           <small>Week {week} · {selectedDate ? short.format(selectedDate) : "Day " + selected}</small>
-          <strong>{calorieText(selectedMenu.total)}</strong>
+          <strong>{calorieText(selectedMenu.total)}</strong><strong>{proteinText(selectedMenu.protein)}</strong>
           <div>All meals <ChevronRight size={14} /></div>
         </div>
       </button>

@@ -41,7 +41,7 @@ export default function NutritionDirectionDial({program,onChange}:{program:Share
       }}>
       {eatingDirections.map((label,i)=>{
         const start = Math.PI+i*step+.08, end = Math.PI+(i+1)*step-.08;
-        return <path key={label} d={`M ${50+44*Math.cos(start)} ${50+44*Math.sin(start)} A 44 44 0 0 1 ${50+44*Math.cos(end)} ${50+44*Math.sin(end)}`}
+        return <path key={label} d={`M ${(50+44*Math.cos(start)).toFixed(3)} ${(50+44*Math.sin(start)).toFixed(3)} A 44 44 0 0 1 ${(50+44*Math.cos(end)).toFixed(3)} ${(50+44*Math.sin(end)).toFixed(3)}`}
           stroke={appearance[label].color} strokeWidth={i===index?7:4} opacity={i===index?1:.4} fill="none" strokeLinecap="round"/>;
       })}
     </svg>

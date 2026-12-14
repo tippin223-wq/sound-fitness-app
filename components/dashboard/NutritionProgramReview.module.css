@@ -52,3 +52,6 @@
  text-align:center;color:#f0d5ff;font-size:12px;font-weight:750;
  line-height:15px;font-variant-numeric:tabular-nums;text-shadow:0 1px 4px #020617;
 }
+.dishCalories>span {display:block;color:#a7f3d0;font-size:11px}
+.dishContent .dishCalories {white-space:normal;max-width:90px}
+.ingredientText>.ingredientCalories {color:#d8c5ff;white-space:normal}

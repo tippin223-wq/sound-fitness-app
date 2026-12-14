@@ -17,3 +17,12 @@ export function validFoodSnapshot(value:unknown):value is NonNullable<MealIngred
  const row=value as Record<string,unknown>,nutrients=row.per100g as Record<string,unknown>|undefined;
  return typeof row.name==='string'&&row.name.length<=500&&typeof row.dataset==='string'&&row.dataset.length<=300&&(row.url===undefined||typeof row.url==='string'&&row.url.startsWith('https://'))&&!!nutrients&&Object.keys(reference[0].per100g).every(key=>nutrients[key]===null||typeof nutrients[key]==='number'&&Number.isFinite(nutrients[key])&&(nutrients[key] as number)>=0&&(nutrients[key] as number)<=1000000);
 }
+
+export function proteinText(grams:number|null|undefined,precision=0){
+ if(grams==null)return 'Protein unavailable';
+ if(grams>0&&grams<0.1)return '<0.1 g protein';
+ return grams.toLocaleString(undefined,{maximumFractionDigits:precision})+' g protein';
+}
+export function nutritionText(values?:Pick<FoodNutrients,'calories'|'protein'>){
+ return calorieText(values?.calories)+' · '+proteinText(values?.protein,1);
+}

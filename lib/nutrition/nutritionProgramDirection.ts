@@ -32,14 +32,23 @@ export function setNutritionDirection(program:SharedProgram,direction:EatingDire
  })};
 }
 
-export function nutritionMenuCalories(program:SharedProgram,day?:number,week?:number):number|null{
- const meals=program.activities.filter(a=>a.kind==='meal'&&(day===undefined||(a.week-1)*7+a.day===day)&&(week===undefined||a.week===week));
- if(!meals.length)return null;
- let total=0;
- for(const activity of meals)for(const meal of programMeals(activity)){
-  const calories=mealNutrition(mealIngredientRows(activity,meal.index,findMealDish(meal.text)))?.calories;
-  if(calories===undefined||calories===null)return null;
-  total+=calories;
+export function nutritionMenuTotals(program:SharedProgram,day?:number,week?:number){
+ let calories:number|null=0,protein:number|null=0;
+ let count=0;
+ for(const activity of program.activities){
+  if(activity.kind!=='meal'||(day!==undefined&&(activity.week-1)*7+activity.day!==day)||(week!==undefined&&activity.week!==week))continue;
+  const meals=programMeals(activity);
+  if(!meals.length)return {calories:null,protein:null};
+  for(const meal of meals){
+   const values=mealNutrition(mealIngredientRows(activity,meal.index,findMealDish(meal.text)));
+   calories=calories==null||values?.calories==null?null:calories+values.calories;
+   protein=protein==null||values?.protein==null?null:protein+values.protein;
+   count++;
+  }
  }
- return total;
+ return count?{calories,protein}:{calories:null,protein:null};
+}
+
+export function nutritionMenuCalories(program:SharedProgram,day?:number,week?:number){
+ return nutritionMenuTotals(program,day,week).calories;
 }

@@ -136,3 +136,5 @@ svg.photo {padding:16px;background:#1a3146}
 @media(max-width:520px){
   .month button:has(.cellPhoto)::before {background:linear-gradient(#020617b8,#02061738 44%,#020617ed)}
 }
+.month button .cellProtein {display:block;font-size:10px;line-height:12px;color:#a7f3d0;text-transform:none}
+.weekTotal small:first-child {color:#a7f3d0}

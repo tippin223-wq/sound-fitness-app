@@ -96,7 +96,7 @@ test('routine dish edits and additions update every matching occurrence only',()
 test('new cuisine recipes offer real protein-focused meals and programs have unique covers',()=>{
  const dishes=require('../lib/nutrition/dishCatalog.json'),nutrition=load('lib/nutrition/mealNutrition.ts'),covers=require('../lib/programs/nutritionProgramCovers.json'),{programPhoto}=load('lib/programs/programPresentation.ts');
  const cuisines=['American','Mexican','Italian','French','North African','Indian','Middle Eastern','Caribbean'];for(const cuisine of cuisines){const recipes=dishes.filter(d=>d.cuisine===cuisine);assert.ok(recipes.length>=4);assert.ok(recipes.every(d=>nutrition.mealNutrition(d.ingredientItems).protein>=25));assert.equal(dietaryNutritionPrograms.filter(p=>p.title.startsWith(cuisine+' ')).length,3);}
- assert.equal(Object.keys(covers).length,37);assert.equal(new Set(Object.values(covers).map(v=>v.src)).size,37);assert.equal(new Set(Object.values(covers).map(v=>v.plant.src)).size,37);
+ assert.equal(Object.keys(covers).length,40);assert.equal(new Set(Object.values(covers).map(v=>v.src)).size,40);assert.equal(new Set(Object.values(covers).map(v=>v.plant.src)).size,40);
  for(const [title,cover]of Object.entries(covers)){assert.deepEqual(programPhoto({title,category:'Nutrition',dietaryPreferences:['Vegan']}),cover.plant);assert.equal(programPhoto({title,category:'Nutrition',dietaryPreferences:['Omnivore']}).src,cover.src);}
  const {mealDishMatchesDiet}=load('lib/nutrition/mealDiet.ts');assert.ok(!mealDishMatchesDiet(findMealDish('Chicken rice and vegetable bowl'),['Vegan']));assert.ok(mealDishMatchesDiet(findMealDish('Ginger tofu rice bowl'),['Vegan']));
 });
@@ -165,4 +165,47 @@ test('nutrition category choices match the plan dial and keep their selected por
   assert.ok(categoryDescriptions[label]);
  }
  assert.equal(nutritionDirection('Weight Maintenance'),'Sustainable Eating');
+});
+
+test('protein plans use measured main meals, rotate dishes and respect restrictions',()=>{
+ const {highProteinPrograms}=load('lib/programs/highProteinPrograms.ts');
+ const {mealNutrition}=load('lib/nutrition/mealNutrition.ts');
+ const {mealDishMatchesDiet}=load('lib/nutrition/mealDiet.ts');
+ assert.deepEqual(highProteinPrograms.map(p=>p.weeks),[4,6,8]);
+ for(const source of highProteinPrograms)for(const diet of [[],['Vegan'],['Vegetarian','Dairy-free'],['Gluten-free','Nut-free'],['Pescatarian'],['Halal'],['Kosher']]){
+  const plan=withNutritionMealPlans(source,diet);
+  const days=plan.activities.filter(a=>a.kind==='meal');
+  assert.equal(days.length,plan.weeks*7);
+  const routines=new Map();
+  for(const activity of days){
+   const slots=programMeals(activity);
+   assert.equal(slots.length,4);
+   assert.equal(new Set(slots.map(s=>s.text)).size,4);
+   for(const slot of slots){
+    const recipe=findMealDish(slot.text);
+    assert.ok(mealDishMatchesDiet(recipe,plan.dietaryPreferences),recipe.title);
+    assert.ok(mealNutrition(recipe.ingredientItems).protein>=(slot.index===3?15:25),recipe.title);
+   }
+   routines.set(activity.prescription,(routines.get(activity.prescription)||0)+1);
+  }
+  assert.ok(Math.max(...routines.values())<=4,plan.title+' '+diet);
+ }
+});
+test('day and week protein include portion changes and handle incomplete data independently',()=>{
+ const {highProteinPrograms}=load('lib/programs/highProteinPrograms.ts');
+ const {nutritionMenuTotals,setNutritionDirection}=load('lib/nutrition/nutritionProgramDirection.ts');
+ const {mealNutrition}=load('lib/nutrition/mealNutrition.ts');
+ const plan=structuredClone(highProteinPrograms[0]);
+ const daily=Array.from({length:7},(_,i)=>nutritionMenuTotals(plan,i+1));
+ const week=nutritionMenuTotals(plan,undefined,1);
+ assert.ok(Math.abs(week.protein-daily.reduce((s,d)=>s+d.protein,0))<.001);
+ assert.ok(Math.abs(nutritionMenuTotals(setNutritionDirection(plan,'Gentle Gain'),1).protein/daily[0].protein-1.05)<.0001);
+ const a=plan.activities.find(a=>a.kind==='meal');
+ const recipe=findMealDish(programMeals(a)[0].text);
+ const values=mealNutrition(recipe.ingredientItems);
+ a.mealIngredients={Breakfast:[{id:'a',foodId:'custom-example',grams:100,label:'Sample',foodReference:{name:'Sample',dataset:'Custom',per100g:{...values,protein:null}}}]};
+ assert.equal(nutritionMenuTotals(plan,1).protein,null);
+ assert.equal(nutritionMenuTotals(plan,1).calories,daily[0].calories);
+ assert.equal(nutritionMenuTotals(plan,undefined,1).protein,null);
+ assert.deepEqual(nutritionMenuTotals(plan,2),daily[1]);
 });

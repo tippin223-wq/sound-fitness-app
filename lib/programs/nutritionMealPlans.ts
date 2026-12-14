@@ -1,5 +1,6 @@
 import type {SharedProgram,ProgramActivity} from './types';
 import {dietaryNutritionPrograms,nutritionRoutineMeals,nutritionCuisineIndex} from './dietaryNutritionPrograms';
+import {adaptProteinMenu} from './highProteinPrograms';
 import {programCategory} from './programTaxonomy';
 import {programMeals,substituteMealDish} from '../nutrition/programMeals';
 import {findMealDish} from '../nutrition/mealDishes';
@@ -11,6 +12,7 @@ export function withNutritionMealPlans(program:SharedProgram,restrictions:string
  // member has not added a separate restriction in this editor.
  if(!restrictions.length&&!program.dietaryPreferences.some(value=>value.toLowerCase()==='omnivore')&&program.dietaryPreferences.length<8)restrictions=program.dietaryPreferences;
  restrictions=restrictions.map(value=>['Vegan','Vegetarian','Pescatarian','Dairy-free','Halal','Kosher'].find(name=>name.toLowerCase()===value.toLowerCase())||value);
+ if(!preserveEdits&&restrictions.length&&program.id.startsWith('nutrition-protein-'))return adaptProteinMenu(program,restrictions);
  const template=dietaryNutritionPrograms.find(item=>item.category===programCategory(program).label)||dietaryNutritionPrograms[0];
  let changed=false;
  const activities=[...program.activities];

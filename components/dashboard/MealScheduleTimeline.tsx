@@ -1,5 +1,6 @@
 "use client";
-import {nutritionMenuCalories} from "@/lib/nutrition/nutritionProgramDirection";
+import {proteinText,calorieText} from "@/lib/nutrition/mealNutrition";
+import {nutritionMenuTotals} from "@/lib/nutrition/nutritionProgramDirection";
 import {useMemo} from 'react';
 import {ChevronLeft,ChevronRight} from 'lucide-react';
 import type {SharedProgram} from '@/lib/programs/types';
@@ -14,7 +15,7 @@ export default function MealScheduleTimeline({program,programDay:day,startDate,n
  onProgramChange?:(program:SharedProgram)=>void; hasPrevious:boolean; hasNext:boolean; onStep:(direction:number)=>void;
 }){
  const routines=useMemo(()=>mealRoutineLabels(program),[program.activities,program.weeks]);
- const menuCalories=nutritionMenuCalories(program,day);
+ const menu=nutritionMenuTotals(program,day);
  const date=startDate?new Date(`${startDate}T12:00:00`):null;
  const dated=date&&Number.isFinite(date.getTime())?date:null;
  if(dated)dated.setDate(dated.getDate()+day-1);
@@ -28,8 +29,8 @@ export default function MealScheduleTimeline({program,programDay:day,startDate,n
      {dated&&<span style={{color:monthColors[dated.getMonth()]}}>{dated.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}</span>}
     </div>
     <div className={routineStyles.dayCalories}>
-     <span>{menuCalories!==null?`≈ ${Math.round(menuCalories).toLocaleString()} kcal`:'Calories unavailable'}</span>
-     <NutritionDayInfo day={day} calories={menuCalories??undefined} targets={nutritionTargets}/>
+     <span>{calorieText(menu.calories)}<b>{proteinText(menu.protein)}</b></span>
+     <NutritionDayInfo day={day} calories={menu.calories??undefined} protein={menu.protein??undefined} targets={nutritionTargets}/>
     </div>
    </div>
   </div>
