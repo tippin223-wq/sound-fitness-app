@@ -42,7 +42,16 @@
   opacity: .4;
   animation: crestAuraBreath var(--crest-aura-duration, 4800ms) cubic-bezier(.45, 0, .55, 1) var(--crest-aura-delay, 0ms) infinite;
 }
+.crest[data-ready="true"] { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .crest[data-ready="true"] { animation: crestEnter 180ms ease-out both; }
+}
+@keyframes crestEnter {
+  from { opacity: 0; transform: scale(.97); }
+  to { opacity: 1; transform: scale(1); }
+}
 .crest {
+  opacity: 0;
   grid-area: 1 / 1;
   align-self: center;
   width: clamp(112px, 30vw, 160px);
