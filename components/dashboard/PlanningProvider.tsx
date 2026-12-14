@@ -1,5 +1,5 @@
 "use client";
-import Image from "next/image";
+import DashboardLoadingCrest from "./DashboardLoadingCrest";
 import { usePathname, useRouter } from "next/navigation";
 import ViewportPortal from "./ViewportPortal";
 import loadingStyles from "./DashboardLoading.module.css";
@@ -105,7 +105,7 @@ export default function PlanningProvider({ children }: { children: ReactNode }) 
     return () => window.removeEventListener("beforeunload", protectPendingProfile);
   }, []);
   if (!ready) return <ViewportPortal><div ref={syncPreloaderAura} className={loadingStyles.page}>
-    <Image src="/sound-crest-avatar.png" alt="Sound Fitness" width={160} height={160} priority unoptimized className={loadingStyles.crest} />
+    <DashboardLoadingCrest />
     <p role="status" className={loadingStyles.label}>{startupError || "Getting your dashboard ready"}</p>
     {startupError && <button type="button" className="rounded-lg border border-cyan-200/40 px-4 py-2 text-sm" onClick={() => window.location.reload()}>Retry loading account</button>}
   </div></ViewportPortal>;

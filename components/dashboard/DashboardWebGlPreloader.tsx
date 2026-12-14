@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
+import DashboardLoadingCrest from "./DashboardLoadingCrest";
 import ViewportPortal from "./ViewportPortal";
 import loadingStyles from "./DashboardLoading.module.css";
 import { syncPreloaderAura } from "./preloaderAura";
@@ -140,7 +140,7 @@ export default function DashboardWebGlPreloader() {
 
   return <ViewportPortal><div ref={syncPreloaderAura} className={`${loadingStyles.page} ${loading ? "" : loadingStyles.complete}`}
     role={loading ? "status" : undefined} aria-live="polite" aria-hidden={!loading}>
-    <Image src="/sound-crest-avatar.png" alt="Sound Fitness" width={160} height={160} priority unoptimized className={loadingStyles.crest} />
+    <DashboardLoadingCrest />
     <span className={loadingStyles.label}>Getting your dashboard ready</span>
   </div></ViewportPortal>;
 }
