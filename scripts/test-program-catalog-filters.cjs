@@ -1,5 +1,14 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),ts=require('typescript');
-const cache={};function load(name){if(cache[name])return cache[name];const mod={exports:{}};cache[name]=mod.exports;new Function('require','exports','module',ts.transpileModule(fs.readFileSync(`lib/programs/${name}.ts`,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText)(id=>load(id.replace('./','')),mod.exports,mod);return mod.exports;}
+const path=require('node:path'),cache=new Map();
+function load(name,base=path.resolve('lib/programs')){
+ const file=path.resolve(base,name);
+ if(file.endsWith('.json'))return require(file);
+ if(cache.has(file))return cache.get(file);
+ const api={};cache.set(file,api);
+ const js=ts.transpileModule(fs.readFileSync(file+'.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020,esModuleInterop:true}}).outputText;
+ new Function('require','exports',js)(id=>load(id,path.dirname(file)),api);
+ return api;
+}
 const {filterCatalog}=load('filterCatalog');
 const programs=[{title:'Long strength',weeks:12,sessionsPerWeek:4,status:'review'},{title:'Short strength',weeks:4,sessionsPerWeek:2,status:'published'},{title:'Nutrition',weeks:8,sessionsPerWeek:0,status:'review'},{title:'Unknown frequency',weeks:8,status:'review'}];
 const defaults={duration:'all',frequency:'all',search:'',sort:'name'};
@@ -16,3 +25,10 @@ test('recommendations choose an available duration near the goal timeline withou
 test('duration recommendations cap at sixteen while longer programs remain browsable',()=>{const data=[{title:'Sixteen',weeks:16,difficulty:5,status:'review'},{title:'Twenty',weeks:20,difficulty:5,status:'review'}];assert.equal(preferences.recommendProgramPreferences(data,180,'Intermediate',['Build Muscle']).weeks,16);assert.equal(filterCatalog(data,{...defaults,sort:'preferences',weeks:'16'}).length,2);assert.equal(preferences.recommendProgramPreferences([],365,undefined,[]).weeks,16);});
 
 test('weekly sessions prioritize the closest schedule without changing the available count',()=>{const data=[{title:'Two',weeks:8,difficulty:5,sessionsPerWeek:2,status:'review'},{title:'Three',weeks:8,difficulty:5,sessionsPerWeek:3,status:'review'},{title:'Six',weeks:8,difficulty:5,sessionsPerWeek:6,status:'review'}];assert.deepEqual(filterCatalog(data,{...defaults,sort:'preferences',frequency:'3'}).map(p=>p.title),['Three','Two','Six']);assert.deepEqual(filterCatalog(data,{...defaults,sort:'preferences',frequency:'7'}).map(p=>p.title),['Six','Three','Two']);for(let days=1;days<=7;days++)assert.equal(filterCatalog(data,{...defaults,sort:'preferences',frequency:String(days)}).length,3);assert.equal(filterCatalog(data,{...defaults,sort:'preferences',frequency:'all'}).length,3);});
+
+test('nutrition recommendations select a whole difficulty step while retaining precise menu scores',()=>{
+ const menu={title:'High-Protein Plant Kitchen',category:'nutrition',weeks:6,nutritionDifficultyScore:5.6};
+ assert.deepEqual(preferences.recommendProgramPreferences([menu],42,'Intermediate',[]),{weeks:6,difficulty:6});
+ assert.equal(menu.nutritionDifficultyScore,5.6);
+ assert.equal(preferences.programPreferenceDistance(menu,'6','any'),0);
+});

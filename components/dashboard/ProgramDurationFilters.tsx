@@ -4,7 +4,7 @@ import {Activity,CalendarDays,Sparkles,ChevronLeft,ChevronRight} from "lucide-re
 import {dialAngle,dialAngleDelta,dialDragValue,dialPointValue} from "@/lib/profileDial";
 import styles from "./ProgramDurationFilters.module.css";
 export default function ProgramDurationFilters({weeks,difficulty,recommendation,goal,onWeeks,onDifficulty}:{weeks:string;difficulty:string;recommendation:{weeks:number;difficulty:number};goal:string;onWeeks:(value:string)=>void;onDifficulty:(value:string)=>void}){
- const value=Number(difficulty)||0,duration=Math.min(16,Number(weeks)||recommendation.weeks);
+ const value=Number(difficulty||recommendation.difficulty)||0,duration=Math.min(16,Number(weeks)||recommendation.weeks);
  const weekColors=["#38bdf8","#22d3ee","#2dd4bf","#34d399","#4ade80","#84cc16","#a3e635","#d9e441","#facc15","#fbbf24","#fb923c","#f97316","#fb7185","#f43f5e","#ef4444","#dc2626"];
  const difficultyColors=["#38bdf8","#22d3ee","#2dd4bf","#4ade80","#a3e635","#facc15","#fb923c","#fb7185","#ef4444","#dc2626"];
  const color=difficultyColors[Math.max(0,value-1)];

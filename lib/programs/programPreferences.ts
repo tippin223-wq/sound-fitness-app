@@ -16,5 +16,5 @@ export function recommendProgramPreferences(programs:ProgramPreferenceSummary[],
  const base=({Beginner:3,Returning:4,Intermediate:5,Advanced:7,"Competitive Athlete":8} as Record<string,number>)[experience||""]??4;
  const targetDifficulty=Math.min(8,base+(directions.some(goal=>["Strength","Performance"].includes(goal))?1:0));
  const candidates=programs.filter(p=>Number.isInteger(p.weeks)&&p.weeks!>=1&&p.weeks!<=16).slice().sort((a,b)=>Math.abs(a.weeks!-targetWeeks)-Math.abs(b.weeks!-targetWeeks)||Math.abs(programDifficulty(a)-targetDifficulty)-Math.abs(programDifficulty(b)-targetDifficulty)||a.title.localeCompare(b.title));
- return {weeks:candidates[0]?.weeks??Math.round(targetWeeks),difficulty:candidates[0]?programDifficulty(candidates[0]):targetDifficulty};
+ return {weeks:candidates[0]?.weeks??Math.round(targetWeeks),difficulty:candidates[0]?Math.round(programDifficulty(candidates[0])):targetDifficulty};
 }
