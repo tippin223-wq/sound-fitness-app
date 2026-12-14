@@ -1168,3 +1168,9 @@
 .mealWeekOptions button:is([aria-current],:hover) {background:#92efff22;color:#92efff}
 .mealWeek small b,.mealWeekOptions span b {display:block;color:#a7f3d0;font-weight:650}
 .mealWeekOptions span {text-align:right}
+.mealWeek .proteinComparison,.mealWeekOptions .proteinComparison {
+ display:block;color:#e0f2fe;font-size:10px;line-height:1.25;font-weight:600;text-wrap:balance;
+}
+@container (max-width:520px) {
+ .mealWeek .proteinComparison {font-size:9px}
+}

@@ -52,3 +52,13 @@ export function nutritionMenuTotals(program:SharedProgram,day?:number,week?:numb
 export function nutritionMenuCalories(program:SharedProgram,day?:number,week?:number){
  return nutritionMenuTotals(program,day,week).calories;
 }
+
+/** Compare planned portions with seven days of the linked goal, before rounding. */
+export function weeklyProteinComparison(scheduled:number|null,dailyGoal?:string){
+ const daily=Number(dailyGoal);
+ if(scheduled==null||!Number.isFinite(scheduled)||!Number.isFinite(daily)||daily<=0)return null;
+ const difference=scheduled-daily*7;
+ const grams=Math.round(Math.abs(difference));
+ if(!grams)return 'At goal';
+ return `≈ ${grams.toLocaleString()} g ${difference>0?'above':'below'} goal`;
+}

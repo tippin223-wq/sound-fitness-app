@@ -209,3 +209,13 @@ test('day and week protein include portion changes and handle incomplete data in
  assert.equal(nutritionMenuTotals(plan,undefined,1).protein,null);
  assert.deepEqual(nutritionMenuTotals(plan,2),daily[1]);
 });
+
+test('weekly protein compares scheduled grams to seven daily targets and skips unknowns',()=>{
+ const {weeklyProteinComparison}=load('lib/nutrition/nutritionProgramDirection.ts');
+ assert.equal(weeklyProteinComparison(665,'100'),'≈ 35 g below goal');
+ assert.equal(weeklyProteinComparison(741.7,'100'),'≈ 42 g above goal');
+ assert.equal(weeklyProteinComparison(700,'100'),'At goal');
+ assert.equal(weeklyProteinComparison(699.8,'100'),'At goal');
+ assert.equal(weeklyProteinComparison(null,'100'),null);
+ for(const target of [undefined,'','0','-3','unknown'])assert.equal(weeklyProteinComparison(700,target),null);
+});

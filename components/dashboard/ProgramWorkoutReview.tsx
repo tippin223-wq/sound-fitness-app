@@ -6,7 +6,7 @@ import PlanCalendar from "./PlanCalendar";
 import NutritionDirectionDial from "./NutritionDirectionDial";
 import NutritionProgramDifficulty from "./NutritionProgramDifficulty";
 import {calorieText,proteinText} from "@/lib/nutrition/mealNutrition";
-import {nutritionMenuTotals,nutritionMenuCalories,coreNutritionTitle} from "@/lib/nutrition/nutritionProgramDirection";
+import {weeklyProteinComparison,nutritionMenuTotals,nutritionMenuCalories,coreNutritionTitle} from "@/lib/nutrition/nutritionProgramDirection";
 import {withNutritionMealPlans} from "@/lib/programs/nutritionMealPlans";
 import type {NutritionDayTargets} from "./NutritionDayInfo";
 import MealScheduleTimeline from "./MealScheduleTimeline";
@@ -94,11 +94,12 @@ export default function ProgramWorkoutReview({initialProgram,programId,version,p
  const weeklyIntensity=programIntensityTimeline(program);
  const weeklyTotals=Array.from({length:program.weeks},(_,index)=>{
   const activities=program.activities.filter(activity=>activity.week===index+1);
-  if(isNutrition){const totals=nutritionMenuTotals(program,undefined,index+1);return {text:calorieText(totals.calories),protein:proteinText(totals.protein),description:'Sum of the scheduled meal ingredient portions for this week.'};}
+  if(isNutrition){const totals=nutritionMenuTotals(program,undefined,index+1);return {text:calorieText(totals.calories),protein:proteinText(totals.protein),comparison:weeklyProteinComparison(totals.protein,nutritionTargets?.targetProtein),description:'Sum of the scheduled meal ingredient portions for this week.'};}
   const loads=activities.filter(activity=>activity.kind==='workout').map(activity=>sessionWorkload(activity,sessionExercises,program.id)).filter((load):load is NonNullable<typeof load>=>load!==null);
   if(programCategory(program).domain==='Strength')return {text:`${loads.reduce((sum,load)=>sum+load.sets,0).toLocaleString()} sets`,description:'Total main-workout sets planned this week, including your exercise edits. Warm-up and cool-down sets are excluded.'};
   return {text:`≈ ${Math.round(loads.reduce((sum,load)=>sum+load.seconds,0)/60).toLocaleString()} min`,description:'Estimated total training time this week, including warm-ups, cool-downs, rests and transitions. Includes your exercise edits.'};
  });
+ const activeWeekTotal=weeklyTotals[week-1];
  const phaseCount=programCategory(program).domain==="Nutrition"?(program.trainingPhases?.length||0):program.trainingPhases?.length||Array.from({length:program.weeks},(_,index)=>weekProgression(program,index+1).phase).filter((phase,index,phases)=>index===0||phase!==phases[index-1]).length;
  const goDay=(direction:number)=>{const next=Math.max(0,Math.min(days.length-1,(requestedDay.current ?? dayIndex)+direction));if(scrollTimer.current)clearTimeout(scrollTimer.current);requestedDay.current=next;setDayIndex(next);setWeek(Math.floor(((days[next] || 1)-1)/7)+1);const el=dayRail.current;if(el)el.scrollTo({left:next*el.clientWidth,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});};
  const addDay=(day:number)=>{if(!onProgramChange)return;const source=workouts.find(a=>(a.week-1)*7+a.day===days[dayIndex])||workouts.find(a=>a.week===week);const id=crypto.randomUUID(),next=addIndividualTrainingDay(program,week,day,id,source?.id);if(next===program)return;const added=next.activities.find(a=>a.id===`user-workout-day-${id}`)!;if(source)for(const suffix of ['',':warmup',':cooldown']){const edit=sessionExercises[source.id+suffix];if(edit)onSessionExercises?.(added.id+suffix,structuredClone(edit));}onProgramChange(next);setAddDayOpen(false);const nextDays=[...new Set(next.activities.filter(a=>isNutrition?['meal','hydration','lesson','review'].includes(a.kind):a.kind==='workout').map(a=>(a.week-1)*7+a.day))].sort((a,b)=>a-b),index=nextDays.indexOf((week-1)*7+day);requestedDay.current=index;setDayIndex(index);requestAnimationFrame(()=>{const rail=dayRail.current;if(rail)rail.scrollTo({left:index*rail.clientWidth,behavior:'instant'});});};
@@ -116,9 +117,11 @@ export default function ProgramWorkoutReview({initialProgram,programId,version,p
     nutritionTargets={nutritionTargets} onProgramChange={onProgramChange}
     hasPrevious={dayIndex>0} hasNext={dayIndex<days.length-1} onStep={direction=>{setWeekMenuOpen(false);goDay(direction);}}/>}
   {isNutrition?<div className={styles.mealWeek}>
-   <button type="button" aria-label={`Choose week, Week ${week}`} aria-expanded={weekMenuOpen} onClick={()=>setWeekMenuOpen(open=>!open)}>
+   <button type="button" aria-label={`Choose week, Week ${week}`} aria-description={[activeWeekTotal?.text,activeWeekTotal?.protein,activeWeekTotal?.comparison].filter(Boolean).join(", ")} aria-expanded={weekMenuOpen} onClick={()=>setWeekMenuOpen(open=>!open)}>
     Week {week}<ChevronDown aria-hidden="true"/>
-    <small>{weeklyTotals[week-1]?.text}<b>{weeklyTotals[week-1]?.protein}</b></small>
+    <small>{activeWeekTotal?.text}<b>{activeWeekTotal?.protein}</b>
+     {activeWeekTotal?.comparison&&<span className={styles.proteinComparison}>{activeWeekTotal.comparison}</span>}
+    </small>
    </button>
    {navigationPhase(week)&&<button ref={progressTrigger} type="button" className={styles.weekInfo} aria-label={`Week ${week} progression information`} aria-expanded={progressOpen} onClick={()=>setProgressOpen(open=>!open)}><Info/></button>}
   </div>:<><button type="button" className={styles.browseArrow} aria-label="Previous program week" disabled={week===1} onClick={()=>chooseWeek(week-1)}><ChevronLeft aria-hidden="true"/></button><div ref={weekRail} className={styles.weekTabs} aria-label="Program weeks">{Array.from({length:program.weeks},(_,index)=><span className={styles.weekOption} style={{'--phase-color':navigationColor(index+1)} as import('react').CSSProperties} title={weekProgression(program,index+1).phase} data-week={index+1} key={index}><button type="button" aria-current={week===index+1?"step":undefined} aria-expanded={week===index+1&&onProgramChange?weekMenuOpen:undefined} aria-haspopup={week===index+1&&onProgramChange?"true":undefined} onClick={()=>{if(week===index+1&&onProgramChange)setWeekMenuOpen(open=>!open);else {setWeekMenuOpen(false);chooseWeek(index+1);}}}>{!isNutrition&&<span className={styles.weekRpe} aria-label={weeklyIntensity[index]?.rpe!==null?`Planned RPE ${weeklyIntensity[index]?.rpe}/10`:'RPE not specified'} style={{'--week-rpe-color':(weeklyIntensity[index]?.rpe||0)>=8?'#fb7185':(weeklyIntensity[index]?.rpe||0)>=6?'#fbbf24':'#7dd3fc'} as import('react').CSSProperties}><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11"/><circle cx="14" cy="14" r="11" pathLength="100" strokeDasharray={`${(weeklyIntensity[index]?.rpe||0)*10} 100`}/></svg><b>{weeklyIntensity[index]?.rpe??'–'}</b><small className={styles.weekRpeLabel}>RPE</small></span>}<span className={styles.weekLabel}>Week {index+1}<small title={weeklyTotals[index].description}>{weeklyTotals[index].text}</small></span>{week===index+1&&onProgramChange&&<ChevronDown className={styles.weekMenuArrow} aria-hidden="true"/>}</button>{week===index+1 && (!isNutrition||navigationPhase(week)) && <button ref={progressTrigger} type="button" className={styles.weekInfo} aria-label={`Week ${week} progression information`} aria-expanded={progressOpen} aria-haspopup="dialog" onClick={()=>setProgressOpen(open=>!open)}><Info aria-hidden="true"/></button>}</span>)}{onProgramChange&&<button type="button" className={styles.addProgramWeek} aria-label="Add week to end of program" title="Add week to end" disabled={program.weeks>=52} onClick={()=>addWeek(program.weeks,program.weeks)}><Plus/></button>}</div><button type="button" className={styles.browseArrow} aria-label="Next program week" disabled={week===program.weeks} onClick={()=>chooseWeek(week+1)}><ChevronRight aria-hidden="true"/></button></>}
@@ -126,7 +129,9 @@ export default function ProgramWorkoutReview({initialProgram,programId,version,p
     {weeklyTotals.map((total,i)=><button type="button" key={i} aria-current={week===i+1?"step":undefined}
       disabled={!days.some(day=>Math.ceil(day/7)===i+1)}
       onClick={()=>{setWeekMenuOpen(false);if(week!==i+1)chooseWeek(i+1);}}>
-      Week {i+1}<span>{total.text}<b>{total.protein}</b></span>
+      Week {i+1}<span>{total.text}<b>{total.protein}</b>
+       {total.comparison&&<span className={styles.proteinComparison}>{total.comparison}</span>}
+      </span>
     </button>)}
    </div>}
    {onProgramChange&&<><strong>Week {week}</strong><button type="button" disabled={program.weeks>=52} onClick={()=>addWeek(week,week)}><Plus aria-hidden="true"/>Add week <small>Insert after week {week}</small></button><button type="button" disabled={program.weeks<=1} onClick={()=>{const next=removeProgramWeek(program,week);onProgramChange(next);setWeekMenuOpen(false);chooseWeek(Math.min(week,next.weeks));}}><Trash2 aria-hidden="true"/>Delete week {week}</button>
