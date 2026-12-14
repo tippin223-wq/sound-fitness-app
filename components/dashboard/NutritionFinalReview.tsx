@@ -3,7 +3,7 @@ import {useMemo} from 'react';
 import {Check, Pencil} from 'lucide-react';
 import type {SharedProgram} from '@/lib/programs/types';
 import {nutritionMenuTotals} from '@/lib/nutrition/nutritionProgramDirection';
-import styles from './NutritionFinalReview.module.css';
+import styles from './PlanFinalReview.module.css';
 
 type Props = {
   program:SharedProgram;

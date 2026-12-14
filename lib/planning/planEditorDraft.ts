@@ -11,7 +11,7 @@ export type PlanFormDraft = {
   savedPlanId: string | null; weekStartDate: string;
   plan: { nutritionPerformanceFuel?:string;dietaryRestrictions?:string;planGuardrails?:string;weeklyWorkoutSchedule?:string;programWeeks?:string;programDifficulty?:string;workoutChanges?:string;customProgram?:string;sessionExercises?:string;exerciseChoices?:string;catalogProgramId?:string;catalogProgramVersion?:string;planPreset?:string; locationSchedule?:string; linkedGoalId?:string; planName: string; createdBy: string; goal: string; phase: string; split: string; weeklyTarget: string; primaryFocus: string; secondaryFocus: string; progression: string; notes: string };
   trainingDays: Array<{ day: string; title: string; focus: string; notes: string }>;
-  assignMatches: boolean; step: "choose-plan" | "select-program" | "review-plan" | "identity" | "structure" | "preferences" | "focus" | "execution" | "rules";
+  assignMatches: boolean; step: "choose-plan" | "select-program" | "review-plan" | "identity" | "structure" | "preferences" | "focus" | "execution" | "rules" | "final-review";
 };
 type SavedDraft = { schemaVersion: 1; form: PlanFormDraft; editor: PlanEditor; templatesVersion: string };
 export type PlanDraftEditor = { account: string | null; generation: number; version: string; templatesVersion: string; reviewed?: boolean };
@@ -26,7 +26,7 @@ function validDraft(value: unknown): value is SavedDraft {
   if (!record(value) || value.schemaVersion !== 1 || !record(value.form) || !record(value.editor) || typeof value.templatesVersion !== "string") return false;
   const { form, editor } = value;
   return (form.savedPlanId === null || typeof form.savedPlanId === "string") && typeof form.weekStartDate === "string"
-    && typeof form.assignMatches === "boolean" && typeof form.step === "string" && ["choose-plan", "select-program", "review-plan", "identity", "structure", "preferences", "focus", "execution", "rules"].includes(form.step)
+    && typeof form.assignMatches === "boolean" && typeof form.step === "string" && ["choose-plan", "select-program", "review-plan", "identity", "structure", "preferences", "focus", "execution", "rules", "final-review"].includes(form.step)
     && record(form.plan) && validSessionExercises(form.plan.sessionExercises) && ["planName", "createdBy", "goal", "phase", "split", "weeklyTarget", "primaryFocus", "secondaryFocus", "progression", "notes"].every(key => typeof (form.plan as Record<string, unknown>)[key] === "string")
     && Array.isArray(form.trainingDays) && form.trainingDays.length <= 7 && form.trainingDays.every(day => record(day) && ["day", "title", "focus", "notes"].every(key => typeof day[key] === "string"))
     && typeof editor.account === "string" && ["plansVersion", "goalsVersion", "profileVersion"].every(key => typeof editor[key] === "string")

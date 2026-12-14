@@ -1,4 +1,4 @@
-export const planBuilderSteps=["choose-plan","structure","preferences","select-program","review-plan","execution","rules"] as const;
+export const planBuilderSteps=["choose-plan","structure","preferences","select-program","review-plan","execution","rules","final-review"] as const;
 export type PlanBuilderStep=typeof planBuilderSteps[number];
 
 export function canNavigatePlanStep(target:PlanBuilderStep,current:PlanBuilderStep,completed:readonly PlanBuilderStep[],hasProgram:boolean,currentReady:boolean,steps:readonly PlanBuilderStep[]=planBuilderSteps){
@@ -12,4 +12,7 @@ export function canNavigatePlanStep(target:PlanBuilderStep,current:PlanBuilderSt
 /** Older drafts can retain their data while the timing UI is deferred. */
 export function restoredPlanBuilderStep(step:string):PlanBuilderStep{return step==="focus"?"execution":step==="identity"?"structure":planBuilderSteps.includes(step as PlanBuilderStep)?step as PlanBuilderStep:"choose-plan";}
 
-export function programBuilderSteps(programType:string):readonly PlanBuilderStep[]{return planBuilderSteps;}
+const nutritionSteps=planBuilderSteps.filter(step=>step!=="rules");
+export function programBuilderSteps(programType:string):readonly PlanBuilderStep[]{
+ return programType==="Nutrition"?nutritionSteps:planBuilderSteps;
+}
