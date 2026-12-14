@@ -19,23 +19,18 @@ function HydrationEstimate({ounces}:{ounces:number}){
   const gallons = Math.floor(ounces/gallonOunces);
   const remainder = ounces%gallonOunces;
   const gallonLabel = `${gallons} gallon${gallons===1?'':'s'}`;
-  const quarters = Math.round(4*remainder/bottleOunces);
-  const whole = Math.floor(quarters/4);
-  const fraction = ['', '¼', '½', '¾'][quarters%4];
-  const bottles = quarters
-    ? `${gallons?'about':'About'} ${whole||''}${fraction} ${quarters<=4?'bottle':'bottles'}`
-    : gallons?'less than ¼ bottle':'Less than ¼ bottle';
+  const count = Math.round(10*remainder/bottleOunces)/10;
+  const bottles = `${gallons?'about':'About'} ${count} ${count===1?'bottle':'bottles'}`;
+  const estimate = gallons ? gallonLabel+(remainder?' + '+bottles:'') : bottles;
   return <>
-    <WaterRow gallons={gallons} remainder={remainder} quarters={quarters}/>
-    <strong>{gallons ? gallonLabel+(remainder?' + '+bottles:'') : bottles}</strong>
+    <WaterRow gallons={gallons} remainder={remainder} bottles={Math.ceil(count)}/>
+    <strong>{estimate} per day</strong>
     <span>{remainder?`${bottleOunces} fl oz (500 mL) per bottle`:`${ounces} US fl oz`}</span>
   </>;
 }
 
-function WaterRow({gallons,remainder,quarters}:{gallons:number;remainder:number;quarters:number}){
+function WaterRow({gallons,remainder,bottles}:{gallons:number;remainder:number;bottles:number}){
   const id = useId();
-  // Match the rounded label so 17 fl oz shows one bottle without a sliver of a second.
-  const bottles = remainder ? Math.max(1,Math.ceil(quarters/4)) : 0;
   const width = gallons*48+bottles*28;
   const outline = 'M9 6h10v4c0 4 5 5 5 10v22q0 4-4 4H8q-4 0-4-4V20c0-5 5-6 5-10Z';
   return <svg className={styles.waterRow} aria-hidden="true" viewBox={`0 0 ${width} 48`} width={width}>
@@ -145,9 +140,7 @@ export default function NutritionHydrationStep({program,recommendation,fromGoal,
       {valid?<HydrationEstimate ounces={amount}/>:
         <span>{`Enter a whole number from 1 to ${maximum}.`}</span>}
     </div>
-    <div className={styles.hint}>
-      {selected?'Applied to every day of your plan.':'Tap the target, drag the dial or type an amount.'}
-    </div>
+    {!selected&&valid&&<div className={styles.hint}>Tap the target, drag the dial or type an amount.</div>}
     <a className={styles.guide} href="https://www.nhs.uk/live-well/eat-well/food-guidelines-and-food-labels/water-drinks-nutrition/" target="_blank" rel="noreferrer">Hydration guidance <ExternalLink size={15}/></a>
     <button type="button" className={styles.proceed} disabled={!ready||!selected} onClick={onProceed}>Proceed<ChevronRight/></button>
   </section>;
