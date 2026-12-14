@@ -472,7 +472,7 @@
   {
     "id": "lemon-herb-chickpea-and-potato-tray-bake",
     "title": "Lemon herb chickpea and potato tray bake",
-    "description": "Golden potatoes and chickpeas with lemon and oregano.",
+    "description": "Greek-inspired lemon potatoes roasted with oregano, chickpeas and zucchini.",
     "servings": 1,
     "ingredients": [
       "3/4 cup cooked chickpeas",
@@ -3786,7 +3786,7 @@
     "id": "quinoa-zucchini-tomato-stuffed-peppers",
     "title": "Quinoa zucchini tomato stuffed peppers",
     "cuisine": "Mediterranean",
-    "description": "Quinoa zucchini tomato stuffed peppers. A measured, single-serving recipe.",
+    "description": "Inspired by Greek gemista, these peppers are filled with quinoa, lentils, zucchini and tomato.",
     "servings": 1,
     "mealTypes": [
       "Lunch"
@@ -6738,7 +6738,7 @@
     "id": "strawberry-greek-yogurt-oat-cup",
     "title": "Strawberry Greek-yogurt oat cup",
     "cuisine": "American",
-    "description": "American-inspired, protein-focused meal with measured ingredients.",
+    "description": "A strawberries and cream cup with layers of oats and fresh fruit.",
     "servings": 1,
     "mealTypes": [
       "Snack"
@@ -6770,9 +6770,8 @@
     ],
     "measuredIngredients": true,
     "instructions": [
-      "Measure one example serving. All meat, fish, eggs, grains and beans use cooked/prepared weights; vegetables use edible raw weights unless indicated otherwise.",
-      "Wash and cut the fruit or vegetables and herbs into bite-size pieces. Drain excess surface water.",
-      "Weigh the plain Greek yogurt into a bowl. Layer or fold through the listed fruit, vegetables, oats, citrus juice, herbs and spices only.",
+      "Hull the washed strawberries and mash half into a sauce.",
+      "Layer the yogurt, oats and sauce in a glass and finish with the remaining sliced strawberries.",
       "Serve chilled. Cover and refrigerate any leftovers promptly."
     ],
     "instructionBasis": "Original cuisine-inspired example recipe; not a claim of regional authenticity. USDA SR Legacy reference foods. Cooking safety: https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures",
@@ -7368,7 +7367,7 @@
     "id": "lemon-berry-greek-yogurt",
     "title": "Lemon berry Greek yogurt",
     "cuisine": "Italian",
-    "description": "Italian-inspired, protein-focused meal with measured ingredients.",
+    "description": "Tart lemon cream with a fresh berry swirl.",
     "servings": 1,
     "mealTypes": [
       "Snack"
@@ -7407,9 +7406,8 @@
     ],
     "measuredIngredients": true,
     "instructions": [
-      "Measure one example serving. All meat, fish, eggs, grains and beans use cooked/prepared weights; vegetables use edible raw weights unless indicated otherwise.",
-      "Wash and cut the fruit or vegetables and herbs into bite-size pieces. Drain excess surface water.",
-      "Weigh the plain Greek yogurt into a bowl. Layer or fold through the listed fruit, vegetables, oats, citrus juice, herbs and spices only.",
+      "Whisk the lemon juice into the yogurt.",
+      "Crush the raspberries with a fork, swirl through the cream and scatter blueberries on top.",
       "Serve chilled. Cover and refrigerate any leftovers promptly."
     ],
     "instructionBasis": "Original cuisine-inspired example recipe; not a claim of regional authenticity. USDA SR Legacy reference foods. Cooking safety: https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures",
@@ -7677,7 +7675,7 @@
     "id": "apple-cinnamon-greek-yogurt-bowl",
     "title": "Apple cinnamon Greek-yogurt bowl",
     "cuisine": "French",
-    "description": "French-inspired, protein-focused meal with measured ingredients.",
+    "description": "A crunchy apple pie bowl with cinnamon and oats.",
     "servings": 1,
     "mealTypes": [
       "Snack"
@@ -7716,9 +7714,8 @@
     ],
     "measuredIngredients": true,
     "instructions": [
-      "Measure one example serving. All meat, fish, eggs, grains and beans use cooked/prepared weights; vegetables use edible raw weights unless indicated otherwise.",
-      "Wash and cut the fruit or vegetables and herbs into bite-size pieces. Drain excess surface water.",
-      "Weigh the plain Greek yogurt into a bowl. Layer or fold through the listed fruit, vegetables, oats, citrus juice, herbs and spices only.",
+      "Core the washed apple.",
+      "Grate half into the yogurt with half the cinnamon. Dice the rest and scatter over the top with oats and the remaining cinnamon.",
       "Serve chilled. Cover and refrigerate any leftovers promptly."
     ],
     "instructionBasis": "Original cuisine-inspired example recipe; not a claim of regional authenticity. USDA SR Legacy reference foods. Cooking safety: https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures",
@@ -7998,7 +7995,7 @@
     "id": "orange-cinnamon-greek-yogurt",
     "title": "Orange cinnamon Greek yogurt",
     "cuisine": "North African",
-    "description": "North African-inspired, protein-focused meal with measured ingredients.",
+    "description": "A chilled orange cream cup with a dusting of cinnamon.",
     "servings": 1,
     "mealTypes": [
       "Snack"
@@ -8030,9 +8027,8 @@
     ],
     "measuredIngredients": true,
     "instructions": [
-      "Measure one example serving. All meat, fish, eggs, grains and beans use cooked/prepared weights; vegetables use edible raw weights unless indicated otherwise.",
-      "Wash and cut the fruit or vegetables and herbs into bite-size pieces. Drain excess surface water.",
-      "Weigh the plain Greek yogurt into a bowl. Layer or fold through the listed fruit, vegetables, oats, citrus juice, herbs and spices only.",
+      "Peel and segment the orange.",
+      "Squeeze a few segments into the yogurt and whisk until creamy. Top with the remaining segments and cinnamon.",
       "Serve chilled. Cover and refrigerate any leftovers promptly."
     ],
     "instructionBasis": "Original cuisine-inspired example recipe; not a claim of regional authenticity. USDA SR Legacy reference foods. Cooking safety: https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures",
@@ -9005,7 +9001,7 @@
     "id": "banana-cinnamon-greek-yogurt-parfait",
     "title": "Banana cinnamon Greek-yogurt parfait",
     "cuisine": "Caribbean",
-    "description": "Caribbean-inspired, protein-focused meal with measured ingredients.",
+    "description": "Banana cream pie–inspired layers of yogurt, cinnamon and oats.",
     "servings": 1,
     "mealTypes": [
       "Snack"
@@ -9044,9 +9040,8 @@
     ],
     "measuredIngredients": true,
     "instructions": [
-      "Measure one example serving. All meat, fish, eggs, grains and beans use cooked/prepared weights; vegetables use edible raw weights unless indicated otherwise.",
-      "Wash and cut the fruit or vegetables and herbs into bite-size pieces. Drain excess surface water.",
-      "Weigh the plain Greek yogurt into a bowl. Layer or fold through the listed fruit, vegetables, oats, citrus juice, herbs and spices only.",
+      "Mash half the banana into the yogurt with cinnamon.",
+      "Layer with oats and the remaining sliced banana in a glass.",
       "Serve chilled. Cover and refrigerate any leftovers promptly."
     ],
     "instructionBasis": "Original cuisine-inspired example recipe; not a claim of regional authenticity. USDA SR Legacy reference foods. Cooking safety: https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures",
@@ -9701,7 +9696,7 @@
     "id": "cottage-cheese-berry-bowl",
     "title": "Cottage cheese berry bowl",
     "cuisine": "Everyday",
-    "description": "Cottage cheese, mixed berries and oats for a quick chilled meal.",
+    "description": "Whipped berry cheesecake bowl with an oat crumb.",
     "servings": 1,
     "foodCategory": "Dish",
     "mealTypes": [
@@ -9742,9 +9737,9 @@
     ],
     "measuredIngredients": true,
     "instructions": [
-      "Measure one example serving. Grains and beans use prepared weights; vegetables use raw edible weights. Raw egg weights exclude shells. Keep dairy chilled and follow ingredient storage instructions.",
-      "Wash the berries and slice the strawberries. Weigh the cottage cheese into a bowl.",
-      "Add the berries and measured rolled oats. Serve chilled; use labeled gluten-free oats if required."
+      "Pulse the oats into coarse crumbs and set aside.",
+      "Blend the cottage cheese until silky, spoon over the crumbs and top with washed, sliced strawberries and blueberries.",
+      "Serve chilled. Cover and refrigerate any leftovers promptly."
     ],
     "instructionBasis": "Original cuisine-inspired example recipe, not a claim of regional authenticity. Cooking safety: https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures and https://www.fda.gov/Food/ResourcesForYou/Consumers/ucm077342.htm",
     "portionNote": "One example serving; amounts are not automatically scaled to your calorie target. Adjust ingredients and portions to your needs. Prepared meat, fish, grains and bean weights are used in the nutrition calculation.",
@@ -9904,7 +9899,7 @@
     "id": "chocolate-banana-protein-shake",
     "title": "Chocolate banana protein shake",
     "cuisine": "Everyday",
-    "description": "A cocoa-banana shake with protein from yogurt and milk.",
+    "description": "A chocolate milkshake sweetened with ripe banana.",
     "servings": 1,
     "foodCategory": "Shake",
     "mealTypes": [
@@ -9946,8 +9941,9 @@
     "measuredIngredients": true,
     "instructions": [
       "Measure one example serving. Grains and beans use prepared weights; vegetables use raw edible weights. Raw egg weights exclude shells. Keep dairy chilled and follow ingredient storage instructions.",
-      "Peel the banana and weigh the edible fruit. Put milk and yogurt in a blender, then add banana and unsweetened cocoa powder.",
-      "Blend for 45\u201360 seconds until fully smooth, scraping down with the blender switched off if needed. Add water if a thinner texture is preferred.",
+      "Peel and weigh a ripe banana. For a thicker shake, use pre-frozen banana slices.",
+      "Put milk and yogurt in a blender, then add banana and unsweetened cocoa powder.",
+      "Blend for 45–60 seconds until fully smooth, scraping down with the blender switched off if needed. Add water if a thinner texture is preferred.",
       "Pour the entire recipe into a glass and serve promptly. No protein powder or added sugar is required; protein comes from the yogurt and milk."
     ],
     "instructionBasis": "Original cuisine-inspired example recipe, not a claim of regional authenticity. Cooking safety: https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures and https://www.fda.gov/Food/ResourcesForYou/Consumers/ucm077342.htm",

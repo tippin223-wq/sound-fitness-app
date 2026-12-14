@@ -482,15 +482,15 @@
   },
   "High-Protein Quick Prep": {
     "days": 28,
-    "routineCount": 7,
+    "routineCount": 28,
     "flavorCount": 7,
     "maxDishRepeat": 8,
-    "averageCalories": 1511.540714285714,
-    "carbPercent": 44.88486024430135,
-    "fatPercent": 26.52031772689834,
-    "saturatedFatPercent": 4.556880543362331,
-    "activeMinutes": 42.57142857142857,
-    "elapsedMinutes": 73.14285714285714,
+    "averageCalories": 1553.3439285714285,
+    "carbPercent": 45.40537655744072,
+    "fatPercent": 26.35295628348335,
+    "saturatedFatPercent": 4.696797908107464,
+    "activeMinutes": 42.82142857142857,
+    "elapsedMinutes": 73.67857142857143,
     "completeRecipes": true
   },
   "High-Protein Plant Kitchen": {

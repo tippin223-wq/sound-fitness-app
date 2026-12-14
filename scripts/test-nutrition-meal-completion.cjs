@@ -219,3 +219,17 @@ test('weekly protein compares scheduled grams to seven daily targets and skips u
  assert.equal(weeklyProteinComparison(null,'100'),null);
  for(const target of [undefined,'','0','-3','unknown'])assert.equal(weeklyProteinComparison(700,target),null);
 });
+test('Quick Prep rotates seven sweet snacks each week and keeps breakfast distinct',()=>{
+ const plan=load('lib/programs/highProteinPrograms.ts').highProteinPrograms[0];
+ for(let week=1;week<=plan.weeks;week++){
+  const snacks=plan.activities.filter(a=>a.kind==='meal'&&a.week===week).map(a=>{
+   const meals=programMeals(a);
+   const snack=findMealDish(meals[3].text);
+   assert.notEqual(meals[0].text,meals[3].text);
+   assert.ok(snack.prep.activeMinutes<=5);
+   assert.match(snack.title,/chocolate|berry|strawberry|apple|banana|orange/i);
+   return snack.id;
+  });
+  assert.equal(new Set(snacks).size,7);
+ }
+});

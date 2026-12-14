@@ -5,7 +5,7 @@ import {dietaryNutritionPrograms} from './dietaryNutritionPrograms';
 import type {SharedProgram} from './types';
 
 const styles = [
- {key:'quick',title:'High-Protein Quick Prep',weeks:4,focus:'Choose meals with less hands-on preparation time.'},
+ {key:'quick',title:'High-Protein Quick Prep',weeks:4,focus:'Quick meals with a sweet, high-protein snack when your dietary preferences allow.'},
  {key:'plant',title:'High-Protein Plant Kitchen',weeks:6,focus:'Rotate tofu, beans, lentils and edamame throughout the week.'},
  {key:'variety',title:'High-Protein Variety',weeks:8,focus:'Try a different combination of protein sources each day.'},
 ] as const;
@@ -18,9 +18,18 @@ function menu(style:Style,restrictions:readonly string[]){
  const pools=slots.map(slot=>proteins.filter(({dish,grams})=>
    grams>=(slot==='Snack'?15:25)&&dish.mealTypes.includes(slot)&&mealDishMatchesDiet(dish,diet)
  ).sort((a,b)=>style.key==='quick'?(a.dish.prep?.activeMinutes??Infinity)-(b.dish.prep?.activeMinutes??Infinity):b.grams-a.grams));
+ // Reserve dessert before choosing breakfast because shakes can fill both slots.
+ const desserts=style.key==='quick'?[
+  'chocolate-banana-protein-shake','strawberry-greek-yogurt-oat-cup',
+  'apple-cinnamon-greek-yogurt-bowl','cottage-cheese-berry-bowl',
+  'banana-cinnamon-greek-yogurt-parfait','lemon-berry-greek-yogurt','orange-cinnamon-greek-yogurt',
+ ].flatMap(id=>pools[3].filter(({dish})=>dish.id===id)):[];
  return (day:number)=>{
   const used=new Set<string>();
+  const dessert=desserts.length?desserts[day%desserts.length].dish:undefined;
+  if(dessert)used.add(dessert.id);
   return pools.map((pool,i)=>{
+   if(i===3&&dessert)return dessert.title;
    const size=style.key==='quick'?Math.min(pool.length,7):pool.length;
    const start=(day+Math.floor(day/size)+i*3)%size;
    const pick=pool.slice(start,size).concat(pool.slice(0,start)).find(({dish})=>!used.has(dish.id))??pool[start];
