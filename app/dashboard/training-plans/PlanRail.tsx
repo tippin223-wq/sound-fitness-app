@@ -34,23 +34,25 @@ export default function PlanRail({type,plans,renderPlan,add,pause}:Props){
     return ()=>observer.disconnect();
   },[]);
   return <div className={styles.planGroup}>
-    {plans.length>0&&<>
+    {plans.length>0&&<div className={styles.planFrame}>
       <div className={styles.planTabs} role="group" aria-label={type+" plans"}>
-        <button type="button" aria-label={"Previous "+type+" plan"} disabled={!index} onClick={()=>move(index-1)}><ChevronLeft/></button>
         {plans.map((plan,i)=><button type="button" key={plan.id} aria-pressed={i===index} title={plan.title} onClick={()=>move(i)}>Plan {i+1}</button>)}
-        <button type="button" aria-label={"Next "+type+" plan"} disabled={index>=plans.length-1} onClick={()=>move(index+1)}><ChevronRight/></button>
       </div>
-      <div className={styles.heroPlanRail} ref={rail} onScroll={event=>{
-        event.stopPropagation();
-        const el=event.currentTarget;
-        if(el.clientWidth){
-          position.current=Math.max(0,Math.min(plans.length-1,Math.round(el.scrollLeft/el.clientWidth)));
-          setIndex(position.current);
-        }
-      }}>
-        {plans.map((plan,i)=><div key={plan.id} inert={i!==index} className={styles.heroPlanSlide}>{renderPlan(plan)}</div>)}
+      <div className={styles.planBody}>
+        {plans.length>1&&<button className={styles.planArrow} type="button" aria-label={"Previous "+type+" plan"} disabled={!index} onClick={()=>move(index-1)}><ChevronLeft/></button>}
+        <div className={styles.heroPlanRail} ref={rail} onScroll={event=>{
+          event.stopPropagation();
+          const el=event.currentTarget;
+          if(el.clientWidth){
+            position.current=Math.max(0,Math.min(plans.length-1,Math.round(el.scrollLeft/el.clientWidth)));
+            setIndex(position.current);
+          }
+        }}>
+          {plans.map((plan,i)=><div key={plan.id} inert={i!==index} className={styles.heroPlanSlide}>{renderPlan(plan)}</div>)}
+        </div>
+        {plans.length>1&&<button className={styles.planArrow} type="button" aria-label={"Next "+type+" plan"} disabled={index>=plans.length-1} onClick={()=>move(index+1)}><ChevronRight/></button>}
       </div>
-    </>}
+    </div>}
     <div className={styles.slotActions}>
       {!full&&<button type="button" aria-haspopup="dialog" onClick={add}><Plus/>{plans.length?"Add":"Build"} {type.toLowerCase()} plan</button>}
       {pause&&current&&<button type="button" onClick={()=>pause(current)}>Pause plan</button>}

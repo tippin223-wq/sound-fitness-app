@@ -176,8 +176,8 @@
 .savedPlanFacts {display:flex;flex-wrap:wrap;gap:6px 18px;}.savedPlanFacts span{display:flex;align-items:center;gap:4px;font-size:11px;color:#a8b6c8;}.savedPlanFacts svg{width:13px;height:13px;color:var(--program-color);}.savedPlanFacts b{font-weight:850;color:#f8fafc;}
 .savedPlanGoal {display:grid;gap:3px;padding-top:6px;border-top:1px solid #ffffff0a;}.savedPlanGoal strong{font-size:13px;color:#fde68a;}.savedPlanGoal span,.goalTargetLine{font-size:10px;line-height:1.4;color:#cbd5e1;}.goalTargetLine{display:block;margin-top:3px;}
 
-.programSaved {position:relative;isolation:isolate;padding:11px 12px;margin:3px 0 0;gap:7px;border:0;border-radius:0;text-align:left;--plan-edge:color-mix(in srgb,var(--program-color) 65%,#e0f2fe);background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--program-color) 10%,#081526) 12%,color-mix(in srgb,var(--program-color) 7%,#081526) 88%,transparent);}
-.programSaved::before {content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,transparent,var(--plan-edge) 14%,var(--plan-edge) 86%,transparent) top/100% 1px no-repeat,linear-gradient(90deg,transparent,var(--plan-edge) 14%,var(--plan-edge) 86%,transparent) bottom/100% 1px no-repeat;filter:drop-shadow(0 0 4px color-mix(in srgb,var(--program-color) 30%,transparent));}
+.planFrame {position:relative;isolation:isolate;margin-top:3px;--plan-edge:color-mix(in srgb,var(--program-color) 65%,#e0f2fe);background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--program-color) 10%,#081526) 12%,color-mix(in srgb,var(--program-color) 7%,#081526) 88%,transparent);}
+.planFrame::before {content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,transparent,var(--plan-edge) 14%,var(--plan-edge) 86%,transparent) top/100% 1px no-repeat,linear-gradient(90deg,transparent,var(--plan-edge) 14%,var(--plan-edge) 86%,transparent) bottom/100% 1px no-repeat;filter:drop-shadow(0 0 4px color-mix(in srgb,var(--program-color) 30%,transparent));}
 .savedPlanIdentity strong {font-size:14px;line-height:18px;}
 .savedPlanIdentity > svg {width:20px;height:20px;}
 .savedPlanFacts {gap:4px 14px;}
@@ -221,7 +221,12 @@
 .heroPlanRail{display:flex;width:100%;min-width:0;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
 .heroPlanRail::-webkit-scrollbar{display:none}
 .heroPlanSlide{flex:0 0 100%;width:100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always}
-.heroPlanSlide .programSaved{margin:0;padding:7px 12px}
+.planBody {display:flex;align-items:center;min-width:0}
+.planArrow {display:grid;place-items:center;align-self:stretch;flex:0 0 clamp(24px,6vw,36px);padding:0;border:0;background:none;color:var(--program-color);cursor:pointer}
+.planArrow svg {width:20px;height:20px;filter:drop-shadow(0 0 5px currentColor)}
+.planArrow:disabled {opacity:.25;cursor:default}
+.heroPlanSlide .programSaved{margin:0;padding:7px 4px;border:0;background:none}
+.heroPlanRail:only-child .programSaved {padding-inline:12px}
 .totalWeeklySchedule{width:100%;text-align:center;min-width:0}
 .totalWeeklySchedule h3{display:flex;align-items:center;justify-content:center;gap:5px}
 .totalWeeklySchedule h3 svg{width:15px;height:15px}
@@ -263,10 +268,9 @@
 .typeTabs button[aria-pressed=true] svg {filter:drop-shadow(0 0 6px currentColor)}
 .planGroup {min-width:0}
 .programColumn>.planGroup {margin-inline:-12px}
-.planTabs {gap:3px;margin-top:3px}
+.planTabs {gap:3px;padding-top:2px}
 .planTabs button {border-bottom:2px solid transparent;min-width:32px}
-.planTabs button:disabled {opacity:.23;cursor:default}
-.planTabs svg,.slotActions svg {width:17px;height:17px}
+.slotActions svg {width:17px;height:17px}
 .slotActions {gap:6px;flex-wrap:wrap}
 .slotActions button {color:var(--program-color)}
 .slotActions button:not([aria-haspopup]) {color:#b4c5d8}
