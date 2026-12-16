@@ -10811,7 +10811,13 @@ test('multiple program types save active in the same week without hiding the str
  assert.equal(plans.readWorkoutPlans().find(p=>p.id===strength.id).status,'active');
  assert.equal(plans.getActiveWorkoutPlanId(),strength.id);
  assert.equal(load('lib/planning/dashboardPlanEvidence.ts').readDashboardPlanEvidence().issue,'');
- assert.throws(()=>plans.saveWorkoutPlanConfiguration({...input,editor:plans.capturePlanEditor()}),/already exists/);
+ const addCardio=n=>plans.saveWorkoutPlanConfiguration({...input,title:'Cardio '+n,editor:plans.capturePlanEditor(),scheduledWorkouts:input.scheduledWorkouts.map(slot=>({...slot,template:{...slot.template,id:slot.template.id+n}}))}).plan;
+ const second=addCardio(2),third=addCardio(3);
+ const beforeFourth=store.planningSnapshot();
+ assert.throws(()=>addCardio(4),/Pause one/);
+ assert.equal(store.planningSnapshot(),beforeFourth);
+ assert.equal(load('lib/planning/dashboardPlanEvidence.ts').readDashboardPlanEvidence().issue,'');
+ for(const plan of [strength,cardio,second,third])assert.equal(plans.readWorkoutPlans().find(p=>p.id===plan.id).status,'active');
  const inactive=plans.updateWorkoutPlan(cardio.id,{status:'draft'});
  assert.ok(inactive);
  plans.setActiveWorkoutPlan(cardio.id);

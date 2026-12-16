@@ -1,4 +1,3 @@
-import {workoutPlanType} from "../programs/planType";
 import {allPlanDays} from "../programs/programCalendarSchedule";
 import { getActiveWorkoutPlan } from "@/lib/localData/workoutPlanData";
 import { planningKeys, planningSnapshot, subscribePlanning } from "./store";
@@ -27,7 +26,7 @@ export function readDashboardPlanEvidence(now = new Date()): DashboardPlanEviden
     || selection != null && typeof selection !== "string";
   if (invalid) return { ...EMPTY_DASHBOARD_PLAN_EVIDENCE, issue: "Review saved plans" };
   const active = (plans as Array<{ id: string; status?: string; settings?:unknown }>).filter(plan => plan.status === "active");
-  if (new Set(active.map(workoutPlanType)).size!==active.length || Boolean(selection) !== Boolean(active.length) || active.length>0&&!active.some(plan=>plan.id===selection))
+  if (Boolean(selection) !== Boolean(active.length) || active.length>0&&!active.some(plan=>plan.id===selection))
     return { ...EMPTY_DASHBOARD_PLAN_EVIDENCE, issue: "Review plan activation" };
   const plan = getActiveWorkoutPlan();
   const assignments = (plan?allPlanDays(plan):[]).flatMap(day => day.assignments.map(assignment => ({ day, assignment })));

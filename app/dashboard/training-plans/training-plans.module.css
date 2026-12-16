@@ -82,8 +82,6 @@
 .programColumn header svg { width:28px; height:28px; filter:drop-shadow(0 2px 0 #020617) drop-shadow(0 0 8px color-mix(in srgb,var(--program-color) 40%,transparent)); }
 .programColumn h2 { font-size:16px; font-weight:900; }
 .programColumn p { font-size:12px; line-height:1.5; color:#cbd5e1; margin:12px 0; }
-.programAdd { display:flex; align-items:center; justify-content:center; gap:5px; min-height:44px; margin-top:auto; font-size:11px; font-weight:800; color:var(--program-color); }
-.programAdd svg { width:22px; height:22px; }
 .programSaved { display:grid; gap:3px; padding-block:8px; }
 .programSaved small { font-size:9px; color:var(--program-color); text-transform:uppercase; }
 .programSaved strong { font-size:12px; color:#ecfeff; }
@@ -92,7 +90,6 @@
 .programColumns::-webkit-scrollbar { display:none; }
 .programColumn { flex:0 0 100%; box-sizing:border-box; min-width:0; scroll-snap-align:start; }
 
-button.programAdd { border:0; background:none; cursor:pointer; width:100%; }
 .builderClose { position:fixed; top:7px; right:14px; z-index:10; width:36px; height:36px; border:0; background:none; color:#a5f3fc; font-size:30px; cursor:pointer; }
 
 .strengthBuilderDialog::backdrop { background:#02061766; backdrop-filter:blur(4px); }
@@ -185,10 +182,6 @@ button.programAdd { border:0; background:none; cursor:pointer; width:100%; }
 .savedPlanIdentity > svg {width:20px;height:20px;}
 .savedPlanFacts {gap:4px 14px;}
 .savedPlanFacts span {font-size:10px;}
-button.programAdd {margin-top:9px;min-height:35px;padding:5px 10px;border:0;border-radius:0;background:none;box-shadow:none;align-self:center;}
-.programSaved + button.programAdd {border:0;border-radius:0;background:none;}
-.programColumn > .programSaved,.programColumn > button.programAdd {width:calc(100% + 24px);margin-left:-12px;margin-right:-12px;box-sizing:border-box;align-self:stretch;}
-.programAdd svg {width:18px;height:18px;}
 .planDetailsDialog {position:fixed;inset:auto;top:50%;left:50%;transform:translate(-50%,-50%);margin:0;width:min(620px,calc(100vw - 28px));box-sizing:border-box;max-height:calc(100dvh - 32px);overflow:auto;padding:26px 22px 20px;border:1px solid #e879f955;border-radius:13px;background:linear-gradient(140deg,#262039f5,#0b1424fa);backdrop-filter:blur(24px);color:#e2e8f0;}
 .planDetailsDialog::backdrop {background:#020617a8;backdrop-filter:blur(5px);}
 .planDetailsClose {position:absolute;top:8px;right:10px;padding:0 4px;border:0;background:none;color:#cbd5e1;font-size:23px;cursor:pointer;}
@@ -224,11 +217,7 @@ button.programAdd {margin-top:9px;min-height:35px;padding:5px 10px;border:0;bord
 .fullLedgerRows strong {font-weight:750;color:#e2e8f0;}.fullLedgerRows small{font-size:9px;color:#94a3b8;}.fullLedgerRows small[data-completed='true']{color:#6ee7b7;}
 @media(max-width:500px){.fullLedgerRows > div{grid-template-columns:35px 92px 37px minmax(0,1fr);gap:5px;font-size:10px;}.fullLedgerRows > div > small:last-child{grid-column:4;}}
 .heroActivePlans{width:100%;min-width:0}
-.heroActivePlans>header{display:grid;grid-template-columns:24px minmax(0,auto) 24px;align-items:center;justify-content:center;gap:10px}
-.heroActivePlans h3,.totalWeeklySchedule h3{margin:0;color:#e879f9;font-size:10px;font-weight:850;letter-spacing:.06em;text-transform:uppercase}
-.heroActivePlans>header>button{display:grid;place-items:center;width:24px;height:24px;padding:0;border:0;background:none;color:#f0abfc;cursor:pointer}
-.heroActivePlans>header>button svg{width:20px;height:20px}
-.heroActivePlans>header>button:disabled{opacity:.2;cursor:default}
+.totalWeeklySchedule h3{margin:0;color:#e879f9;font-size:10px;font-weight:850;letter-spacing:.06em;text-transform:uppercase}
 .heroPlanRail{display:flex;width:100%;min-width:0;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
 .heroPlanRail::-webkit-scrollbar{display:none}
 .heroPlanSlide{flex:0 0 100%;width:100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always}
@@ -257,3 +246,30 @@ button.programAdd {margin-top:9px;min-height:35px;padding:5px 10px;border:0;bord
  .mealPlanRow .sessionsRemaining {grid-row:span 2}
  .mealDetailsAction {grid-column:2}
 }
+
+.heroBody {overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.typeTabs,.planTabs,.slotActions {display:flex;align-items:center;justify-content:center;min-width:0}
+.typeTabs {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:430px;margin:0 auto}
+.typeTabs button,.planTabs button,.slotActions button {
+  display:flex;align-items:center;justify-content:center;gap:4px;min-height:34px;
+  border:0;padding:0 8px;background:none;color:#a3b4c9;font-size:11px;font-weight:750;cursor:pointer;
+}
+.typeTabs button {flex-direction:column;gap:3px;padding:6px 0;border-bottom:2px solid #33415566;font-size:clamp(10px,2.65vw,12px)}
+.typeTabs svg {width:20px;height:20px}
+.typeTabs button[aria-pressed=true],.planTabs button[aria-pressed=true] {
+  color:var(--program-color);border-color:var(--program-color);
+  background:radial-gradient(ellipse at bottom,color-mix(in srgb,var(--program-color) 19%,transparent),transparent 75%);
+}
+.typeTabs button[aria-pressed=true] svg {filter:drop-shadow(0 0 6px currentColor)}
+.planGroup {min-width:0}
+.programColumn>.planGroup {margin-inline:-12px}
+.planTabs {gap:3px;margin-top:3px}
+.planTabs button {border-bottom:2px solid transparent;min-width:32px}
+.planTabs button:disabled {opacity:.23;cursor:default}
+.planTabs svg,.slotActions svg {width:17px;height:17px}
+.slotActions {gap:6px;flex-wrap:wrap}
+.slotActions button {color:var(--program-color)}
+.slotActions button:not([aria-haspopup]) {color:#b4c5d8}
+.heroPlanSlide {box-sizing:border-box}
+.heroPlanSlide .programSaved {width:100%;box-sizing:border-box}
+@media(max-height:700px){.typeTabs button{padding:3px 0}.planTabs button,.slotActions button{min-height:30px}}

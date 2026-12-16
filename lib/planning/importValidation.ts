@@ -1,4 +1,4 @@
-import {workoutPlanType} from "../programs/planType";
+import {workoutPlanType,isProgramPlan,withinPlanLimit} from "../programs/planType";
 import {validSessionExercises} from "../programs/sessionExercises";
 import { validExerciseSemanticMetadata } from "./exerciseSemanticMetadata";
 import { validWorkoutTargets } from "./workoutTargets";
@@ -91,13 +91,13 @@ export function validatePlanningImport(values: Record<string, unknown>): string 
           && objects(day.assignments) && uniqueIds(day.assignments) && day.assignments.every(item => text(item.id) && text(item.templateTitle)
             && optionalText(item, ["templateId", "templateContentVersion", "focus", "notes", "time"]))));
       if (valid && objects(value)) {
-        const plans = value as Array<Record<string, unknown> & { days: Array<{ assignments: Record<string, unknown>[] }> }>;
+        const plans = value as Array<Record<string, unknown> & { settings?: unknown; status?: unknown; days: Array<{ assignments: Record<string, unknown>[] }> }>;
         const allDays=plans.flatMap(plan=>[...plan.days,...((Array.isArray(plan.programDays)?plan.programDays:[]) as Array<{assignments:Record<string,unknown>[]}>)]);
         valid = plans.every(plan => consistentPlanCalendar(plan, plan.days)&&consistentProgramCalendar(plan))
           && uniqueIds(allDays)
           && uniqueIds(allDays.flatMap(day=>day.assignments));
-        const occupiedWeeks = plans.filter(plan => plan.status !== "archived").map(plan => `${plan.weekStartDate}:${workoutPlanType({settings:plan.settings})}`);
-        valid = valid && new Set(occupiedWeeks).size === occupiedWeeks.length;
+        const occupiedWeeks = plans.filter(plan => plan.status !== "archived" && !isProgramPlan(plan)).map(plan => `${plan.weekStartDate}:${workoutPlanType({settings:plan.settings})}`);
+        valid = valid && withinPlanLimit(plans) && new Set(occupiedWeeks).size === occupiedWeeks.length;
       }
     } else if (key === "soundFitnessPlanningLogs") {
       valid = objects(value) && uniqueIds(value) && value.every(log => text(log.id) && text(log.title) && Number.isFinite(activityTimestamp(log.completedAt))

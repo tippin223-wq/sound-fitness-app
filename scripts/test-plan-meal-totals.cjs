@@ -6,16 +6,22 @@ function load(name){
  new Function('exports','require',compiled.outputText)(api,path=>load(path.slice(2)));
  return api;
 }
-const {planMealTotals}=load('planMealTotals');
+const {planMealTotals,mealLogCounts}=load('planMealTotals');
 const start='2026-12-28';
 const day={week:1,day:1,kind:'meal',prescription:'Breakfast: Eggs. Lunch: Salad. Dinner: Rice. Optional snack to meet your target: Berries.'};
 test('counts scheduled portions and extra snacks across weeks, excluding hydration',()=>{
  const menu=[day,{...day,kind:'hydration'},{...day,week:2,extraMeals:[{type:'Snack',dish:'Yogurt'}]}];
- assert.deepEqual(planMealTotals(menu,start,[]),{weekly:"4–5",total:9,remaining:9});
+ assert.deepEqual(planMealTotals(menu,start,[]),{min:4,max:5,weekly:"4–5",total:9,remaining:9});
  const logs=[{date:start,kind:'Lunch'},{date:start,kind:'Lunch'},{date:start,kind:'Other'},{date:'2027-01-04',kind:'Snack'},{date:'2027-01-04',kind:'Snack'},{date:'2027-01-05',kind:'Breakfast'}];
  assert.equal(planMealTotals(menu,start,logs).remaining,6);
 });
 test('a partial menu has only the meals actually listed',()=>{
  const menu=[{...day,prescription:'Dinner: Soup.'}];
  assert.equal(planMealTotals(menu,start,[{date:start,kind:'Dinner'}]).remaining,0);
+});
+
+test('overlapping menus share a single log without double credit',()=>{
+ const logs=mealLogCounts([{date:start,kind:'Dinner'}]);
+ assert.equal(planMealTotals([day],start,logs).remaining,3);
+ assert.equal(planMealTotals([day],start,logs).remaining,4);
 });

@@ -1,4 +1,5 @@
 "use client";
+import {workoutPlanType,MAX_ACTIVE_PLANS_PER_TYPE} from "@/lib/programs/planType";
 import {withNutritionMealPlans} from "@/lib/programs/nutritionMealPlans";
 import {readCustomExercises} from "@/lib/localData/workoutData";
 import type {ExerciseCatalogItem} from "@/types";
@@ -276,7 +277,7 @@ export default function StrengthPlanBuilder({embedded=false,programType="Strengt
   useEffect(() => () => { autosaveRef.current?.flush(); autosaveRef.current?.stop(); }, []);
 
   useEffect(() => {
-    const id = new URLSearchParams(window.location.search).get("plan");
+    const id = embedded?null:new URLSearchParams(window.location.search).get("plan");
     const inspected = inspectWorkoutPlans();
     const existing = inspected.plans.find(item => item.id === id);
     editorRef.current = capturePlanEditor(existing);
@@ -549,7 +550,7 @@ export default function StrengthPlanBuilder({embedded=false,programType="Strengt
 
   return (
     <main data-program-creator="true" data-embedded={embedded || undefined} className={`${embedded ? modalStyles.embedded : ""} min-h-screen bg-[radial-gradient(circle_at_top,_rgba(56,189,248,0.16),_transparent_30%),linear-gradient(180deg,#020617_0%,#0f172a_100%)] text-white`}>
-      {celebrationTitle&&<TrainingPlanSavedDialog nutrition={isNutrition} title={celebrationTitle} onClose={()=>setCelebrationTitle(null)} onCreateAnother={createAnotherTrainingPlan} onReturn={()=>{setCelebrationTitle(null);if(onReturnToMenu)onReturnToMenu();else window.location.assign("/dashboard/training-plans");}}/>}
+      {celebrationTitle&&<TrainingPlanSavedDialog nutrition={isNutrition} title={celebrationTitle} onClose={()=>setCelebrationTitle(null)} onCreateAnother={planRecovery.plans.filter(item=>item.status==="active"&&workoutPlanType(item)===programType).length<MAX_ACTIVE_PLANS_PER_TYPE?createAnotherTrainingPlan:undefined} onReturn={()=>{setCelebrationTitle(null);if(onReturnToMenu)onReturnToMenu();else window.location.assign("/dashboard/training-plans");}}/>}
       {splitInfo && createPortal(<dialog className={modalStyles.splitInfoDialog} aria-label={`About ${splitInfo}`} ref={node=>{if(node&&!node.open)node.showModal();}} onCancel={()=>setSplitInfo(null)} onClick={event=>{if(event.target===event.currentTarget)setSplitInfo(null);}}><button type="button" className={modalStyles.splitInfoClose} aria-label="Close split explanation" onClick={()=>setSplitInfo(null)}><X/></button><h2>{(()=>{const Icon=[PersonStanding,ArrowUpDown,Split,StretchHorizontal,LayoutGrid][choices.split.indexOf(splitInfo)] || LayoutGrid;return <Icon aria-hidden="true"/>;})()}<span>{splitInfo}</span></h2><p>{splitDescriptions[splitInfo]}</p></dialog>,document.body)}
       {embedded && <nav className={modalStyles.stepNav} aria-label={programType+" plan questions"}><button type="button" aria-label="Previous plan question" disabled={step === "choose-plan"} onClick={()=>setStep((planBuilderSteps)[Math.max(0,planBuilderSteps.indexOf(step)-1)])}><ChevronLeft/></button><span className={modalStyles.stepStatus} aria-live="polite"><strong>{({"choose-plan":"Choose your categories","select-program":"Choose your program","review-plan":programType==="Nutrition"?"Meal plan":customProgram?"Build your program":"Review your plan",structure:programType==="Nutrition"?"Dietary restrictions":"Weekly structure",preferences:"Duration & difficulty",focus:"Training focus",execution:programType==="Nutrition"?"Hydration":"Schedule workouts",rules:"Progression rules","final-review":"Final review"})[step]}</strong><small>Question {planBuilderSteps.indexOf(step)+1} of {planBuilderSteps.length}</small></span><button type="button" aria-label="Next plan question" disabled={step === "final-review" || !currentStepReady} onClick={()=>{setCompletedSteps(current=>current.includes(step)?current:[...current,step]);setStep((planBuilderSteps)[Math.min(planBuilderSteps.length-1,planBuilderSteps.indexOf(step)+1)]);}}><ChevronRight/></button></nav>}
       {planRecovery.issue && <aside role="alert" className="rounded-2xl border border-amber-300/30 p-4 text-amber-200">

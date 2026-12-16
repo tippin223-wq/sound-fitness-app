@@ -1,4 +1,4 @@
-import {workoutPlanType} from "../programs/planType";
+import {workoutPlanType,isProgramPlan,withinPlanLimit,MAX_ACTIVE_PLANS_PER_TYPE} from "../programs/planType";
 import {allPlanDays,withProgramCalendarSchedule} from "../programs/programCalendarSchedule";
 import {validSessionExercises} from "@/lib/programs/sessionExercises";
 import { readWorkoutBuilderTemplates, resolveUniqueSavedWorkoutTemplate, workoutTemplateContentVersion, prepareWorkoutSessionTemplate, type LocalWorkoutBuilderTemplate } from "@/lib/localData/workoutBuilderData";
@@ -263,14 +263,24 @@ export const writeWorkoutPlans = (plans: LocalWeeklyPlan[]) => {
   writeLocalArray(LOCAL_WORKOUT_PLAN_STORAGE_KEYS.plans, plans);
 };
 
+function activateProgram(plans:LocalWeeklyPlan[],selected:LocalWeeklyPlan,now:string){
+  const next=plans.map(item=>{
+    if(item.id===selected.id)return {...item,status:"active" as const,updatedAt:now};
+    // Manual weekly plans still replace the previous manual week.
+    if(item.status==="active"&&!isProgramPlan(selected)&&!isProgramPlan(item))return {...item,status:"draft" as const,updatedAt:now};
+    return item;
+  });
+  if(!withinPlanLimit(next))throw new Error(`Pause one of your ${MAX_ACTIVE_PLANS_PER_TYPE} active ${workoutPlanType(selected)} plans before adding another.`);
+  return next;
+}
+
 const persistActivePlan = (plans: LocalWeeklyPlan[], activeId: string, now: string) => {
   requireValidWorkoutPlans();
   if (validatePlanningImport({ [planningKeys.plans]: plans })) throw new Error("Review the plan's saved dates and assignments before activating it. The original weeks are preserved.");
   requireSavedGoals();
   const activatingPlan = plans.find(plan => plan.id === activeId);
   if (!activatingPlan || planGoalsNeedReview(activatingPlan)) throw new Error("Review current saved Goals against this plan and mark them reviewed before activating it. Your active plan is preserved.");
-  const next = plans.map(plan => plan.id === activeId ? { ...plan, status: "active" as const, updatedAt: now }
-    : plan.status === "active" && workoutPlanType(plan)===workoutPlanType(activatingPlan) ? { ...plan, status: "draft" as const, updatedAt: now } : plan);
+  const next = activateProgram(plans,activatingPlan,now);
   if (validatePlanningImport({ [planningKeys.plans]: next })) throw new Error("Review the plan's saved dates and assignments before activating it. The original weeks are preserved.");
   commitPlanValues({ [planningKeys.plans]: next, [planningKeys.active]: activeId });
   return next;
@@ -331,7 +341,7 @@ export const updateWorkoutPlan = (
       }
     }
   }
-  if (updates.status && updates.status !== "archived" && readWorkoutPlans().some(plan => plan.id !== planId && plan.status !== "archived" && plan.weekStartDate === existingPlan.weekStartDate && workoutPlanType(plan)===workoutPlanType(existingPlan))) throw new Error("Another plan already occupies this week. Archive it before restoring this one.");
+  if (!isProgramPlan(existingPlan) && updates.status && updates.status !== "archived" && readWorkoutPlans().some(plan => !isProgramPlan(plan) && plan.id !== planId && plan.status !== "archived" && plan.weekStartDate === existingPlan.weekStartDate && workoutPlanType(plan)===workoutPlanType(existingPlan))) throw new Error("Another plan already occupies this week. Archive it before restoring this one.");
 
   const updatedPlan: LocalWeeklyPlan = {
     ...existingPlan,
@@ -350,7 +360,7 @@ export const updateWorkoutPlan = (
   let updatedPlans = replacePlan(plans, updatedPlan);
   if (validatePlanningImport({ [planningKeys.plans]: updatedPlans })) throw new Error("Review the plan's saved dates and assignments before saving. The original weeks are preserved.");
   if (updates.status === "active") updatedPlans = persistActivePlan(updatedPlans, planId, updatedPlan.updatedAt);
-  else commitPlanValues({ [planningKeys.plans]: updatedPlans, ...(updates.status !== undefined && getActiveWorkoutPlanId() === planId ? { [planningKeys.active]: null } : {}) });
+  else commitPlanValues({ [planningKeys.plans]: updatedPlans, ...(updates.status !== undefined && getActiveWorkoutPlanId() === planId ? { [planningKeys.active]: updatedPlans.find(item=>item.status==="active")?.id??null } : {}) });
 
   return { plan: updatedPlan, plans: updatedPlans };
 };
@@ -364,7 +374,7 @@ export const deleteWorkoutPlan = (planId: string) => {
   if (readWorkoutCompletionEvidence().some(log => log.planId === planId || Boolean(log.assignmentId && assignmentIds.has(log.assignmentId)))) throw new Error("Weeks with completed workouts remain in your plan history. Archive this week instead.");
   const updatedPlans = plans.filter((plan) => plan.id !== planId);
 
-  commitPlanValues({ [planningKeys.plans]: updatedPlans, ...(getActiveWorkoutPlanId() === planId ? { [planningKeys.active]: null } : {}) });
+  commitPlanValues({ [planningKeys.plans]: updatedPlans, ...(getActiveWorkoutPlanId() === planId ? { [planningKeys.active]: updatedPlans.find(item=>item.status==="active")?.id??null } : {}) });
 
   return { plan: deletedPlan, plans: updatedPlans };
 };
@@ -728,7 +738,7 @@ export function saveWorkoutPlanConfiguration(input: {
   if (!existing) {
     const currentWeek = getStartOfWeekDate();
     if (weekStartDate < currentWeek || weekStartDate > addDays(currentWeek, 21)) throw new Error("Create plans within the next four weeks. Previous weeks remain available in history.");
-    if (plans.some(plan => plan.weekStartDate === weekStartDate && plan.status !== "archived" && workoutPlanType(plan)===workoutPlanType({settings:input.settings}))) throw new Error("A plan of this type already exists for this week. Edit the existing plan.");
+    if (!isProgramPlan({settings:input.settings}) && plans.some(plan => !isProgramPlan(plan) && plan.weekStartDate === weekStartDate && plan.status !== "archived" && workoutPlanType(plan)===workoutPlanType({settings:input.settings}))) throw new Error("A plan of this type already exists for this week. Edit the existing plan.");
   }
   const now = new Date().toISOString();
   const id = existing?.id || createLocalId("plan");
@@ -785,7 +795,7 @@ export function saveWorkoutPlanConfiguration(input: {
     const templates=input.scheduledWorkouts ? [...readWorkoutBuilderTemplates(),...input.scheduledWorkouts.map(slot=>slot.template)] : undefined;
     if(templates && validatePlanningImport({[planningKeys.templates]:templates}))throw new Error("The saved workout library needs review. Your existing workouts and plan are preserved.");
     const primary=nextPlans.find(item=>item.id===activeId&&item.status==="active");
-    savedPlans=nextPlans.map(item=>item.id===id?{...item,status:"active" as const,updatedAt:now}:item.status==="active"&&workoutPlanType(item)===workoutPlanType(plan)?{...item,status:"draft" as const,updatedAt:now}:item);
+    savedPlans=activateProgram(nextPlans,plan,now);
     if(validatePlanningImport({[planningKeys.plans]:savedPlans}))throw new Error("Review saved plan dates and assignments before activating this program.");
     commitPlanValues({[planningKeys.plans]:savedPlans,...(templates?{[planningKeys.templates]:templates}:{}),...(!primary||workoutPlanType(primary)===workoutPlanType(plan)?{[planningKeys.active]:id}:{})});
   }else if (nextPlans.some(item => item.id === activeId && item.status === "active")) writeWorkoutPlans(nextPlans);
