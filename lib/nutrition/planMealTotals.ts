@@ -1,0 +1,33 @@
+import type {MealEntry} from '../planning/mealValidation';
+import type {ProgramActivity} from '../programs/types';
+import {programMeals} from './programMeals';
+
+const kinds = ['Breakfast','Lunch','Dinner','Snack'];
+
+// Logs have no plan ID. Consume each matching date and meal type only once,
+// even when multiple snacks or duplicate log entries exist on the same day.
+export function planMealTotals(activities:readonly ProgramActivity[],start:string,logs:readonly Pick<MealEntry,'date'|'kind'>[]){
+  const counts = new Map<string,number>();
+  for(const log of logs){
+    const key = log.date+log.kind;
+    counts.set(key,(counts.get(key)??0)+1);
+  }
+  let total=0,completed=0;
+  const weekly=new Map<number,number>();
+  for(const activity of activities){
+    if(activity.kind!=='meal'||typeof activity.prescription!=='string') continue;
+    const day = new Date(start+'T00:00:00Z');
+    day.setUTCDate(day.getUTCDate()+(activity.week-1)*7+activity.day-1);
+    const date = day.toISOString().slice(0,10);
+    for(const meal of programMeals(activity)){
+      const key = date+(kinds[meal.index]??activity.extraMeals?.[meal.index-4]?.type);
+      total++;
+      weekly.set(activity.week,(weekly.get(activity.week)??0)+1);
+      const available=counts.get(key)??0;
+      if(available){completed++;counts.set(key,available-1);}
+    }
+  }
+  const values=Array.from(weekly.values());
+  const min=total?Math.min(...values):0,max=total?Math.max(...values):0;
+  return {total,weekly:min===max?String(min):min+"–"+max,remaining:total-completed};
+}

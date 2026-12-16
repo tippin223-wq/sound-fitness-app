@@ -245,3 +245,15 @@ button.programAdd {margin-top:9px;min-height:35px;padding:5px 10px;border:0;bord
 .pastPlanList>div>button:first-child{display:grid;grid-template-columns:minmax(0,1fr) auto;width:100%;padding:10px;border:1px solid #ffffff20;border-radius:7px;background:#ffffff05;text-align:left;color:#fff}
 .pastPlanList>div>button:first-child>span{grid-column:1;font-size:10px;color:#cbd5e1}
 .pastPlanList>div>button:first-child>svg{grid-column:2;grid-row:1/3;width:17px;height:17px;align-self:center}
+.programSaved:has(.mealPlanRow) {container-type:inline-size}
+.mealPlanRow {width:100%;display:grid;grid-template-columns:64px minmax(0,1fr) auto;align-items:center;gap:10px;border:0;padding:0;background:none;text-align:left;cursor:pointer}
+.mealIdentity {display:grid;gap:5px;min-width:0}
+.mealIdentity strong,.mealDetailsAction {display:flex;align-items:center;gap:5px}
+.mealIdentity strong {font-size:14px;line-height:1.25;overflow-wrap:anywhere}
+.mealIdentity strong svg,.mealDetailsAction svg {width:17px;height:17px;color:var(--program-color,#4ade80);flex:none}
+.mealDetailsAction {color:#86efac;font-size:12px;font-weight:750}
+@container (max-width:410px){
+ .mealPlanRow {grid-template-columns:60px minmax(0,1fr);gap:4px 10px}
+ .mealPlanRow .sessionsRemaining {grid-row:span 2}
+ .mealDetailsAction {grid-column:2}
+}

@@ -54,3 +54,4 @@
 .dialog[data-view='workouts']>.backToPlan{margin:0 34px 0 0;color:#a5f3fc;min-height:26px}
 .closeWorkoutView{position:absolute;right:12px;top:10px;display:grid;place-items:center;width:28px;height:28px;padding:3px;border:0;background:none;color:#a5f3fc;cursor:pointer;z-index:5}
 .closeWorkoutView svg{width:21px;height:21px}
+.mealDetailsHeading {position:relative;display:grid;place-items:center;min-height:30px;color:#86efac;font-size:14px;font-weight:800}
