@@ -78,9 +78,13 @@
 
 .programColumns { display:grid; grid-template-columns:repeat(4,minmax(190px,1fr)); gap:14px; overflow-x:auto; overscroll-behavior-x:contain; scroll-snap-type:x proximity; padding:8px 2px 16px; margin-bottom:12px; scrollbar-width:thin; scrollbar-color:#67e8f960 transparent; }
 .programColumn { display:flex; flex-direction:column; min-width:0; min-height:240px; padding:16px 12px; border-top:2px solid var(--program-color); background:radial-gradient(ellipse at top,color-mix(in srgb,var(--program-color) 13%,transparent),transparent 75%); scroll-snap-align:start; }
-.programColumn header { display:flex; align-items:center; justify-content:center; gap:8px; color:var(--program-color); }
+.programColumn header { display:grid; grid-template-columns:38px minmax(0,1fr) 38px; align-items:center; width:min(100%,344px); margin-inline:auto; color:var(--program-color); }
+.programColumn header button { display:grid; place-items:center; min-height:42px; padding:0; border:0; background:none; color:inherit; cursor:pointer; }
+.programColumn header button:disabled { opacity:.38; cursor:default; }
+.programColumn header button svg { width:24px; height:24px; stroke-width:2.5; }
 .programColumn header svg { width:28px; height:28px; filter:drop-shadow(0 2px 0 #020617) drop-shadow(0 0 8px color-mix(in srgb,var(--program-color) 40%,transparent)); }
-.programColumn h2 { font-size:16px; font-weight:900; }
+.programColumn h2 { display:flex; align-items:center; justify-content:center; gap:7px; margin:0; text-align:center; text-wrap:balance; font-size:16px; line-height:1.2; font-weight:900; }
+.programColumn h2 svg { flex:none; }
 .programColumn p { text-align:center;font-size:12px; line-height:1.5; color:#cbd5e1; margin:12px 0; }
 .programSaved { display:grid; gap:3px; padding-block:8px; }
 .programSaved small { font-size:9px; color:var(--program-color); text-transform:uppercase; }
@@ -98,7 +102,7 @@
 .tabs { position:absolute; top:0; left:0; right:0; z-index:20; pointer-events:none; }
 .tabs > * { pointer-events:auto; }
 .viewport { flex:none; height:100%; width:100%; overflow-anchor:none; }
-.row { padding-top:148px; overflow-anchor:none; }
+.row { padding-top:112px; overflow-anchor:none; }
 .row[data-hero='true'] { padding-top:58px; }
 .card.hero { padding-top:12px; }
 
