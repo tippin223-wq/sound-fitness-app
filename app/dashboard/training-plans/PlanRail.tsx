@@ -39,7 +39,7 @@ export default function PlanRail({type,plans,renderPlan,add,pause}:Props){
         {plans.map((plan,i)=><button type="button" key={plan.id} aria-pressed={i===index} title={plan.title} onClick={()=>move(i)}>Plan {i+1}</button>)}
       </div>
       <div className={styles.planBody}>
-        <button className={styles.planArrow} type="button" aria-label={"Previous "+type+" plan"} disabled={plans.length===1} onClick={()=>move(index-1)}><ChevronLeft/></button>
+        {plans.length>1&&<button className={styles.planArrow} type="button" aria-label={"Previous "+type+" plan"} onClick={()=>move(index-1)}><ChevronLeft/></button>}
         <div className={styles.heroPlanRail} ref={rail} onScroll={event=>{
           event.stopPropagation();
           const el=event.currentTarget;
@@ -50,7 +50,7 @@ export default function PlanRail({type,plans,renderPlan,add,pause}:Props){
         }}>
           {plans.map((plan,i)=><div key={plan.id} inert={i!==index} className={styles.heroPlanSlide}>{renderPlan(plan)}</div>)}
         </div>
-        <button className={styles.planArrow} type="button" aria-label={"Next "+type+" plan"} disabled={plans.length===1} onClick={()=>move(index+1)}><ChevronRight/></button>
+        {plans.length>1&&<button className={styles.planArrow} type="button" aria-label={"Next "+type+" plan"} onClick={()=>move(index+1)}><ChevronRight/></button>}
       </div>
     </div>}
     <div className={styles.slotActions}>

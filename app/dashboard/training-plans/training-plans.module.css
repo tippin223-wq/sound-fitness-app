@@ -78,7 +78,7 @@
 
 .programColumns { display:grid; grid-template-columns:repeat(4,minmax(190px,1fr)); gap:14px; overflow-x:auto; overscroll-behavior-x:contain; scroll-snap-type:x proximity; padding:8px 2px 16px; margin-bottom:12px; scrollbar-width:thin; scrollbar-color:#67e8f960 transparent; }
 .programColumn { display:flex; flex-direction:column; min-width:0; min-height:240px; padding:16px 12px; border-top:2px solid var(--program-color); background:radial-gradient(ellipse at top,color-mix(in srgb,var(--program-color) 13%,transparent),transparent 75%); scroll-snap-align:start; }
-.programColumn header { display:grid; grid-template-columns:38px minmax(0,1fr) 38px; align-items:center; width:min(100%,344px); margin-inline:auto; color:var(--program-color); }
+.programColumn header { display:grid; grid-template-columns:32px minmax(0,auto) 32px; align-items:center; width:fit-content; max-width:100%; column-gap:4px; margin-inline:auto; color:var(--program-color); }
 .programColumn header button { display:grid; place-items:center; min-height:42px; padding:0; border:0; background:none; color:inherit; cursor:pointer; }
 .programColumn header button:disabled { opacity:.38; cursor:default; }
 .programColumn header button svg { width:24px; height:24px; stroke-width:2.5; }
@@ -226,11 +226,11 @@
 .heroPlanRail{display:flex;width:100%;min-width:0;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
 .heroPlanRail::-webkit-scrollbar{display:none}
 .heroPlanSlide{flex:0 0 100%;width:100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always}
-.planBody {display:flex;align-items:center;min-width:0}
-.planArrow {display:grid;place-items:center;align-self:stretch;flex:0 0 clamp(32px,7vw,48px);padding:0;border:0;background:none;color:var(--program-color);cursor:pointer}
+.planBody {display:flex;align-items:center;min-width:0;justify-content:center}
+.planBody:has(.planArrow) .heroPlanRail {max-width:244px}
+.planArrow {display:grid;place-items:center;align-self:stretch;flex:0 0 32px;padding:0;border:0;background:none;color:var(--program-color);cursor:pointer}
 .planArrow svg {width:26px;height:26px;stroke-width:2.7;filter:drop-shadow(0 0 6px currentColor)}
-.planArrow:disabled {opacity:.7;cursor:default}
-.planArrow:enabled:hover {color:white}
+.planArrow:hover {color:white}
 .heroPlanSlide .programSaved{margin:0;padding:7px 4px;border:0;background:none}
 .totalWeeklySchedule{width:100%;text-align:center;min-width:0}
 .totalWeeklySchedule h3{display:flex;align-items:center;justify-content:center;gap:5px}
