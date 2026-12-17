@@ -14,7 +14,7 @@ export default function SavedMealPlanRow({plan,meals,weeks,issue,onOpen}:{
       <span className={styles.mealIdentity}>
         <strong><Apple aria-hidden="true"/>{plan.title}</strong>
         <span className={styles.savedPlanFacts}>
-          {meals?.total?<span><Utensils aria-hidden="true"/><b>{meals.total}</b> meals</span>:null}
+          {meals?.total&&(issue||meals.remaining!==meals.total)?<span><Utensils aria-hidden="true"/><b>{meals.total}</b> total meals</span>:null}
           {weeks&&<span><CalendarDays aria-hidden="true"/><b>{weeks}</b> {weeks===1?'week':'weeks'}</span>}
         </span>
       </span>
