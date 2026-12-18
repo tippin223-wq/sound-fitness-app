@@ -8,7 +8,7 @@ import {parseWorkoutChanges} from "@/lib/programs/workoutSlots";
 import {savedMenu} from "@/lib/nutrition/savedMenu";
 import TrainingCalendar from "./TrainingCalendar";
 import PlanRail from "./PlanRail";
-import {workoutPlanType} from "@/lib/programs/planType";
+import {occupiesPlanSlot,workoutPlanType} from "@/lib/programs/planType";
 import {inspectMealHistory} from "@/lib/planning/meals";
 import {localDate} from "@/lib/planning/dates";
 import {dailyScheduledMeals,mealLogCounts,planMealTotals} from "@/lib/nutrition/planMealTotals";
@@ -111,7 +111,7 @@ export default function TrainingPlansPage() {
   const records = ready ? inspectWorkoutPlans() : null;
   const plan = records ? resolveActiveWorkoutPlan(records.plans, getActiveWorkoutPlanId()) : null;
   const [definitions,setDefinitions]=useState<Record<string,SharedProgram>>({});
-  const durationRequests=JSON.stringify((records?.plans||[]).filter(item=>planProgramWeeks(item)===null||(item.status==="active"&&item.settings?.programType==="Nutrition"&&item.settings.catalogProgramId&&!parseWorkoutChanges(item.settings.workoutChanges).weekLayout)).map(item=>({id:item.settings!.catalogProgramId!,version:item.settings?.catalogProgramVersion||"1"})));
+  const durationRequests=JSON.stringify((records?.plans||[]).filter(item=>planProgramWeeks(item)===null||(occupiesPlanSlot(item)&&item.settings?.programType==="Nutrition"&&item.settings.catalogProgramId&&!parseWorkoutChanges(item.settings.workoutChanges).weekLayout)).map(item=>({id:item.settings!.catalogProgramId!,version:item.settings?.catalogProgramVersion||"1"})));
   useEffect(()=>{const controller=new AbortController();const requests=JSON.parse(durationRequests) as Array<{id:string;version:string}>;const unique=[...new Map(requests.map(item=>[`${item.id}:${item.version}`,item])).values()];void Promise.all(unique.map(async item=>{try{const response=await fetch(`/api/program-catalog?id=${encodeURIComponent(item.id)}&version=${encodeURIComponent(item.version)}`,{signal:controller.signal});if(!response.ok)return;const data=await response.json();const weeks=data.definition?.weeks;if(Number.isInteger(weeks)&&weeks>0&&weeks<=52&&!controller.signal.aborted)setDefinitions(current=>({...current,[`${item.id}:${item.version}`]:data.definition}));}catch{}}));return()=>controller.abort();},[durationRequests]);
   const totals=(item:NonNullable<typeof plan>)=>planSessionTotals(item,definitions[`${item.settings?.catalogProgramId}:${item.settings?.catalogProgramVersion||"1"}`]?.weeks,assignmentCompleted);
   const goalTargetSummary=(snapshot:Partial<GoalState>|null|undefined)=>[
@@ -120,7 +120,7 @@ export default function TrainingPlansPage() {
     Number(snapshot?.targetWeeklySessions)>0?`${snapshot?.targetWeeklySessions} sessions/week`:null,
   ].filter(Boolean).join(" · ");
   const [pastPlanType,setPastPlanType]=useState<string|null>(null);
-  const pastPlans=records?.plans.filter(item=>item.status!=="active"&&(item.settings?.programType||"Strength")===pastPlanType).sort((a,b)=>b.weekStartDate.localeCompare(a.weekStartDate))||[];
+  const pastPlans=records?.plans.filter(item=>!occupiesPlanSlot(item)&&(item.settings?.programType||"Strength")===pastPlanType).sort((a,b)=>b.weekStartDate.localeCompare(a.weekStartDate))||[];
   const [ledgerPlanId,setLedgerPlanId]=useState<string|null>(null);
   const ledgerPlan=records?.plans.find(item=>item.id===ledgerPlanId);
   const ledgerRows=ledgerPlan?planSessionLedger(ledgerPlan,totals(ledgerPlan).weeks||1):[];
@@ -145,24 +145,33 @@ export default function TrainingPlansPage() {
   };
   const [activationIssue,setActivationIssue]=useState('');
   const activateSavedPlan=(id:string)=>{try{setActiveWorkoutPlan(id);setPastPlanType(null);setActivationIssue('');}catch(error){setActivationIssue(error instanceof Error?error.message:'Plan could not be activated.');}};
-  const activePlans=records?.plans.filter(item=>item.status==="active")||[];
+  const slottedPlans=records?.plans.filter(occupiesPlanSlot)||[];
+  const activePlans=slottedPlans.filter(item=>item.status==="active");
   const initialized=useRef(false);
   useEffect(()=>{
     if(!records||initialized.current)return;
     initialized.current=true;
-    const initial=plan||records.plans.find(item=>item.status==="active");
+    const initial=plan||activePlans[0]||slottedPlans[0];
     const index=initial?programTabs.findIndex(tab=>tab.label===workoutPlanType(initial)):0;
     if(index>0)setProgramIndex(index);
   },[records,plan]);
   const nutrition=activePlans.filter(item=>workoutPlanType(item)==="Nutrition");
   const workouts=activePlans.filter(item=>workoutPlanType(item)!=="Nutrition");
-  const history=nutrition.length?inspectMealHistory():null;
+  const savedMenus=slottedPlans.filter(item=>workoutPlanType(item)==="Nutrition");
+  const history=savedMenus.length?inspectMealHistory():null;
   const logs=mealLogCounts(history?.meals??[]);
   // An unlinked log goes to the oldest matching menu first.
   const menus=new Map(nutrition.slice().sort((a,b)=>a.createdAt.localeCompare(b.createdAt)).map(item=>{
     const menu=savedMenu(item,definitions[`${item.settings?.catalogProgramId}:${item.settings?.catalogProgramVersion||"1"}`]);
     return [item.id,menu?{activities:menu.activities,weeks:menu.weeks,meals:planMealTotals(menu.activities,item.weekStartDate,logs)}:null];
   }));
+  // Paused menus keep their details without consuming active plans' meal logs.
+  const displayMenus=new Map(menus);
+  for(const item of savedMenus){
+    if(item.status!=="paused")continue;
+    const menu=savedMenu(item,definitions[`${item.settings?.catalogProgramId}:${item.settings?.catalogProgramVersion||"1"}`]);
+    if(menu)displayMenus.set(item.id,{activities:menu.activities,weeks:menu.weeks,meals:planMealTotals(menu.activities,item.weekStartDate,history?.meals??[])});
+  }
   const minMeals=Array.from(menus.values()).reduce((sum,value)=>sum+(value?.meals.min??0),0);
   const maxMeals=Array.from(menus.values()).reduce((sum,value)=>sum+(value?.meals.max??0),0);
   const weeklyMeals=Array.from(menus.values()).includes(null)?"—":minMeals===maxMeals?minMeals:minMeals+"–"+maxMeals;
@@ -182,18 +191,19 @@ export default function TrainingPlansPage() {
   const levels=Math.max(4,...bars.map(bar=>Math.ceil(bar.value??0)));
   const weeklyMinutes=workouts.reduce((sum,item)=>sum+parseWeeklyWorkoutSchedule(item.settings?.weeklyWorkoutSchedule||'').reduce((minutes,slot)=>minutes+slot.durationMinutes,0),0);
   const renderActivePlan=(activePlan:NonNullable<typeof plan>,Icon:typeof Dumbbell)=>{const settings=activePlan.settings;
-    if(settings?.programType==="Nutrition")return <SavedMealPlanRow plan={activePlan} {...menus.get(activePlan.id)} issue={Boolean(history?.issue)} onOpen={()=>setPlanDetailsId(activePlan.id)}/>;
+    if(settings?.programType==="Nutrition")return <SavedMealPlanRow plan={activePlan} {...displayMenus.get(activePlan.id)} issue={Boolean(history?.issue)} onOpen={()=>setPlanDetailsId(activePlan.id)}/>;
     const sessionTotals=totals(activePlan);return <div className={styles.programSaved}><div className={styles.programSavedTop}><div className={styles.sessionsRemaining}><b>{sessionTotals.remaining??"…"}</b><span><small>sessions remaining</small><button type="button" className={styles.sessionsLedgerInfo} aria-label="View full program session ledger" aria-haspopup="dialog" onClick={()=>setLedgerPlanId(activePlan.id)}><Info aria-hidden="true"/></button></span></div><button type="button" className={styles.programSavedMain} aria-label={`View ${activePlan.title} plan details`} aria-haspopup="dialog" onClick={()=>setPlanDetailsId(activePlan.id)}><div className={styles.savedPlanIdentity}><div><small><Icon aria-hidden="true"/>Active {programLabel(activePlan.settings?.programType||"Strength").toLowerCase()} plan</small><strong>{activePlan.title}</strong></div></div><div className={styles.savedPlanFacts}><span><CalendarDays aria-hidden="true"/><b>{sessionTotals.weekly}</b> {sessionTotals.weekly===1?"session":"sessions"}/week</span>{sessionTotals.weeks&&<span><CalendarDays aria-hidden="true"/><b>{sessionTotals.weeks}</b> {sessionTotals.weeks===1?"week":"weeks"}</span>}{settings?.split&&<span><ClipboardList aria-hidden="true"/>{settings.split}</span>}</div></button></div></div>;};
   const renderPlans=(tab:typeof programTabs[number])=>{
-    const plans=activePlans.filter(item=>workoutPlanType(item)===tab.label);
+    const plans=slottedPlans.filter(item=>workoutPlanType(item)===tab.label);
     return <PlanRail key={tab.label+plans.map(item=>item.id).join(",")} type={tab.label} plans={plans}
       renderPlan={item=>renderActivePlan(item,tab.icon)}
       add={()=>{setBuilderType(tab.label as typeof builderType);setStrengthBuilderOpen(true);}}
-      pause={item=>{
+      changeStatus={(item,status)=>{
         try{
-          updateWorkoutPlan(item.id,{status:"draft"});
+          if(status==="active")setActiveWorkoutPlan(item.id);
+          else updateWorkoutPlan(item.id,{status});
           setActivationIssue("");
-        }catch(error){setActivationIssue(error instanceof Error?error.message:"Could not pause this plan.");}
+        }catch(error){setActivationIssue(error instanceof Error?error.message:"Could not update this plan.");}
       }}/>;
   };
   const selectedType=programTabs[programIndex];

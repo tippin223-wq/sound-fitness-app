@@ -11,10 +11,10 @@ type Props={
   plans:LocalWeeklyPlan[];
   renderPlan:(plan:LocalWeeklyPlan)=>ReactNode;
   add:()=>void;
-  pause?:(plan:LocalWeeklyPlan)=>void;
+  changeStatus:(plan:LocalWeeklyPlan,status:"active"|"paused"|"draft")=>void;
 };
 
-export default function PlanRail({type,plans,renderPlan,add,pause}:Props){
+export default function PlanRail({type,plans,renderPlan,add,changeStatus}:Props){
   const rail=useRef<HTMLDivElement>(null);
   const [index,setIndex]=useState(0);
   const position=useRef(0);
@@ -36,7 +36,7 @@ export default function PlanRail({type,plans,renderPlan,add,pause}:Props){
   return <div className={styles.planGroup}>
     {plans.length>0&&<div className={styles.planFrame}>
       <div className={styles.planTabs} role="group" aria-label={type+" plans"}>
-        {plans.map((plan,i)=><button type="button" key={plan.id} aria-pressed={i===index} title={plan.title} onClick={()=>move(i)}>Plan {i+1}</button>)}
+        {plans.map((plan,i)=><button type="button" key={plan.id} aria-pressed={i===index} title={plan.title} onClick={()=>move(i)}>Plan {i+1}{plan.status==="paused"&&<small className={styles.pausedLabel}>Paused</small>}</button>)}
       </div>
       <div className={styles.planBody}>
         {plans.length>1&&<button className={styles.planArrow} type="button" aria-label={"Previous "+type+" plan"} onClick={()=>move(index-1)}><ChevronLeft/></button>}
@@ -55,7 +55,10 @@ export default function PlanRail({type,plans,renderPlan,add,pause}:Props){
     </div>}
     <div className={styles.slotActions}>
       {!full&&<button type="button" aria-haspopup="dialog" onClick={add}><Plus/>{plans.length?"Add":"Build"} {type.toLowerCase()} plan</button>}
-      {pause&&current&&<button type="button" onClick={()=>pause(current)}>Pause plan</button>}
+      {current?.status==="paused"?<>
+        <button type="button" onClick={()=>changeStatus(current,"active")}>Resume plan</button>
+        <button type="button" onClick={()=>changeStatus(current,"draft")}>Move to past plans</button>
+      </>:current&&<button type="button" onClick={()=>changeStatus(current,"paused")}>Pause plan</button>}
     </div>
   </div>;
 }

@@ -297,6 +297,8 @@
 
 .planGroup {min-width:0}
 .programColumn>.planGroup {margin-inline:-12px}
+.planTabs button:has(.pausedLabel) {flex-direction:column;gap:1px}
+.pausedLabel {color:#fcd48a;font-size:11px;line-height:1.1;font-weight:600}
 .planTabs {gap:3px;padding-top:2px}
 .planTabs button {border-bottom:2px solid transparent;min-width:32px}
 .slotActions svg {width:17px;height:17px}

@@ -20,7 +20,7 @@ export const LOCAL_WORKOUT_PLAN_STORAGE_KEYS = {
 } as const;
 
 export type LocalPlanMode = "custom" | "coach" | "hybrid";
-export type LocalPlanStatus = "draft" | "active" | "archived";
+export type LocalPlanStatus = "draft" | "active" | "paused" | "archived";
 export type LocalPlanDayName =
   | "Monday"
   | "Tuesday"
@@ -229,7 +229,7 @@ const normalizeTitle = (title?: string) =>
 const assertPlanSaveFields = (input: object) => {
   if (!input || typeof input !== "object" || Array.isArray(input)) throw new Error("Review the plan fields before saving. The original weeks are preserved.");
   const fields = input as Record<string, unknown>;
-  for (const [key, allowed] of [["status", ["draft", "active", "archived"]], ["mode", ["custom", "coach", "hybrid"]]] as const) {
+  for (const [key, allowed] of [["status", ["draft", "active", "paused", "archived"]], ["mode", ["custom", "coach", "hybrid"]]] as const) {
     if (Object.hasOwn(fields, key) && (typeof fields[key] !== "string" || !(allowed as readonly string[]).includes(fields[key]))) throw new Error(`Choose a supported plan ${key} before saving. The original weeks are preserved.`);
   }
   if (Object.hasOwn(fields, "title") && typeof fields.title !== "string") throw new Error("Plan title must be text. The original weeks are preserved.");
@@ -270,7 +270,7 @@ function activateProgram(plans:LocalWeeklyPlan[],selected:LocalWeeklyPlan,now:st
     if(item.status==="active"&&!isProgramPlan(selected)&&!isProgramPlan(item))return {...item,status:"draft" as const,updatedAt:now};
     return item;
   });
-  if(!withinPlanLimit(next))throw new Error(`Pause one of your ${MAX_ACTIVE_PLANS_PER_TYPE} active ${workoutPlanType(selected)} plans before adding another.`);
+  if(!withinPlanLimit(next))throw new Error(`Move one of your ${MAX_ACTIVE_PLANS_PER_TYPE} ${workoutPlanType(selected)} plans to past plans before adding another.`);
   return next;
 }
 
@@ -413,7 +413,7 @@ export const resolveActiveWorkoutPlan = (plans: LocalWeeklyPlan[], activePlanId:
   activePlanId ? plans.find(plan => plan.id === activePlanId && plan.status === "active") || null : null;
 
 export const workoutPlanStatusLabel = (plan: LocalWeeklyPlan, activePlanId: string | null) =>
-  plan.status === "archived" ? "Archived" : plan.status === "active"
+  plan.status === "paused" ? "Paused" : plan.status === "archived" ? "Archived" : plan.status === "active"
     ? plan.id === activePlanId ? "Active" : "Review activation" : "Draft";
 
 export const getActiveWorkoutPlan = () => {
@@ -528,7 +528,7 @@ export const duplicatePlanToNextWeek = (
   const sourcePlan = plans.find((plan) => plan.id === planId);
 
   if (!sourcePlan) return null;
-  if (input.status !== undefined && (typeof input.status !== "string" || !["draft", "active", "archived"].includes(input.status))) throw new Error("Choose a supported plan status before duplicating it. The original weeks are preserved.");
+  if (input.status !== undefined && (typeof input.status !== "string" || !["draft", "active", "paused", "archived"].includes(input.status))) throw new Error("Choose a supported plan status before duplicating it. The original weeks are preserved.");
   if (validatePlanningImport({ [planningKeys.plans]: [sourcePlan] })) throw new Error("Review this plan's saved dates and assignments before duplicating it. The original week is preserved.");
 
   const now = new Date().toISOString();
@@ -619,6 +619,7 @@ export function startPlanWorkout(planId: string, dayId: string, assignmentId: st
   const day = plan?allPlanDays(plan).find(item => item.id === dayId):undefined;
   const assignment = day?.assignments.find(item => item.id === assignmentId);
   if (!plan || !day || !assignment) throw new Error("This workout assignment changed. Refresh My Plan before starting.");
+  if (plan.status === "paused") throw new Error("Resume this plan before starting its workouts.");
   if (plan.status === "archived") throw new Error("Restore this week before starting its workouts.");
   if (assignmentCompleted(assignmentId)) throw new Error("This workout is already completed. Review it in History.");
   if (!template.id || assignment.templateId !== template.id || !template.exercises?.length) throw new Error("This assignment needs its current saved workout before starting.");

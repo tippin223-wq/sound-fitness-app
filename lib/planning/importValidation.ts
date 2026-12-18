@@ -19,7 +19,7 @@ function consistentPlanCalendar(plan: Record<string, unknown>, days: Record<stri
   const start = new Date(`${plan.weekStartDate}T12:00:00`);
   const end = new Date(start); end.setDate(end.getDate() + 6);
   if (start.getDay() !== 1 || days.length > 7 || new Set(days.map(day => day.date)).size !== days.length) return false;
-  if (plan.status != null && !oneOf(plan.status, ["draft", "active", "archived"])) return false;
+  if (plan.status != null && !oneOf(plan.status, ["draft", "active", "paused", "archived"])) return false;
   if (plan.mode != null && !oneOf(plan.mode, ["custom", "coach", "hybrid"])) return false;
   return days.every(day => {
     const date = String(day.date);
