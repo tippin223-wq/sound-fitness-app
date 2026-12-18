@@ -33,7 +33,12 @@ import { ROUTES } from "@/lib/routes";
 
 const directionIcons = {"Build Muscle":BicepsFlexed,"Lose Fat":Flame,Strength:Dumbbell,Maintain:Scale,"General Health":HeartPulse,Mobility:PersonStanding,Conditioning:Activity,Recovery:HeartHandshake,Performance:TrendingUp};
 
-const programTabs=[{label:"Strength",icon:Dumbbell,color:"#38bdf8"},{label:"Cardio",icon:Activity,color:"#fb923c"},{label:"Nutrition",icon:Apple,color:"#4ade80"},{label:"Recovery",icon:HeartPulse,color:"#c084fc"}];
+const programTabs=[
+  {label:"Strength",icon:Dumbbell,color:"#38bdf8",description:"Workouts, weekly sessions and progressive strength targets."},
+  {label:"Cardio",icon:Activity,color:"#fb923c",description:"Cardio, conditioning, speed, agility and sport-specific training."},
+  {label:"Nutrition",icon:Apple,color:"#4ade80",description:"Calorie, macro and hydration targets that support your goal."},
+  {label:"Recovery",icon:HeartPulse,color:"#c084fc",description:"Mobility, recovery and readiness alongside your training."},
+];
 const programLabel=(value:string)=>value==="Cardio"?"Cardio & Athletic Training":value;
 
 const sections = [
@@ -81,17 +86,10 @@ export default function TrainingPlansPage() {
   const [programIndex,setProgramIndex]=useState(0);
   const [builderType,setBuilderType]=useState<"Strength"|"Cardio"|"Nutrition"|"Recovery">("Strength");
   const [strengthBuilderOpen,setStrengthBuilderOpen]=useState(false);
-  const programRail=useRef<HTMLDivElement>(null);
-
-  const programScrollTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
-  useEffect(()=>()=>{if(programScrollTimer.current)clearTimeout(programScrollTimer.current);},[]);
-  const chooseProgram=(index:number)=>{
-    const next=Math.max(0,Math.min(3,index));
-    if(programScrollTimer.current)clearTimeout(programScrollTimer.current);
-    setProgramIndex(next);
-    const el=programRail.current;
-    if(el)el.scrollTo({left:next*el.clientWidth,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
-  };
+  const chooseProgram=(index:number)=>setProgramIndex(Math.max(0,Math.min(programTabs.length-1,index)));
+  const swipeStart=useRef<{x:number;y:number}|null>(null);
+  const lastWheel=useRef(0);
+  const insidePlanRail=(target:EventTarget)=>target instanceof Element&&Boolean(target.closest("."+styles.heroPlanRail)?.parentElement?.querySelector("."+styles.planArrow));
   const rail = useRef<HTMLDivElement>(null);
   const tabs = useRef<HTMLDivElement>(null);
   useEffect(()=>{const el=tabs.current,tab=el?.children[0] as HTMLElement|undefined;if(el&&tab)el.scrollTo({left:tab.offsetLeft-el.offsetLeft-(el.clientWidth-tab.offsetWidth)/2,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});},[active]);
@@ -109,11 +107,7 @@ export default function TrainingPlansPage() {
     initialized.current=true;
     const initial=plan||records.plans.find(item=>item.status==="active");
     const index=initial?programTabs.findIndex(tab=>tab.label===workoutPlanType(initial)):0;
-    if(index>0){
-      setProgramIndex(index);
-      const el=programRail.current;
-      if(el)el.scrollLeft=index*el.clientWidth;
-    }
+    if(index>0)setProgramIndex(index);
   },[records,plan]);
   const nutrition=activePlans.filter(item=>workoutPlanType(item)==="Nutrition");
   const workouts=activePlans.filter(item=>workoutPlanType(item)!=="Nutrition");
@@ -178,16 +172,44 @@ export default function TrainingPlansPage() {
               <section className={styles.totalWeeklySchedule} aria-label="Total weekly schedule"><h3><CalendarDays aria-hidden="true"/>Total weekly schedule</h3><div>{(!nutrition.length||workouts.length>0)&&<span><b>{weeklySessions}</b> sessions/week</span>}{nutrition.length>0&&<span><b>{weeklyMeals}</b> meals/week</span>}{weeklyMinutes>0&&<span><b>{weeklyMinutes}</b> minutes/week</span>}<Link href={ROUTES.dashboard.calendar}>View calendar<ChevronRight aria-hidden="true"/></Link></div></section>
 
               <div className={styles.planDetails}>{plan ? <>{activePlans.length>1?<span><ClipboardList aria-hidden="true"/><strong>{activePlans.length}</strong> active plans</span>:plan.settings?.programType==="Nutrition"?null:<span><Dumbbell aria-hidden="true"/><strong>{totals(plan).total??"…"}</strong> planned sessions</span>}<Link href={ROUTES.dashboard.calendar}>Review your schedule <ChevronRight aria-hidden="true"/></Link></> : <><span><Dumbbell aria-hidden="true"/>Compare programs by split, difficulty and duration.</span><button type="button" onClick={()=>choose(1)}>Find your program <ChevronRight aria-hidden="true"/></button></>}</div>
-            </div> : index === 1 ? <><div ref={programRail} className={styles.programColumns} aria-label="Program types" onScroll={event=>{event.stopPropagation();const el=event.currentTarget;if(programScrollTimer.current)clearTimeout(programScrollTimer.current);programScrollTimer.current=setTimeout(()=>{if(el.clientWidth)setProgramIndex(Math.max(0,Math.min(3,Math.round(el.scrollLeft/el.clientWidth))));},120);}}>{[
-              {title:"Strength",Icon:Dumbbell,color:"#38bdf8",description:"Workouts, weekly sessions and progressive strength targets."},
-              {title:"Cardio",Icon:Activity,color:"#fb923c",description:"Cardio, conditioning, speed, agility and sport-specific training."},
-              {title:"Nutrition",Icon:Apple,color:"#4ade80",description:"Calorie, macro and hydration targets that support your goal."},
-              {title:"Recovery",Icon:HeartPulse,color:"#c084fc",description:"Mobility, recovery and readiness alongside your training."},
-            ].map(({title,Icon,color,description},typeIndex)=><section key={title} className={styles.programColumn} style={{"--program-color":color} as import("react").CSSProperties}><header>
-              <button type="button" aria-label="Previous program type" disabled={typeIndex===0} onClick={()=>chooseProgram(typeIndex-1)}><ChevronLeft aria-hidden="true"/></button>
-              <h2><Icon aria-hidden="true"/>{programLabel(title)}</h2>
-              <button type="button" aria-label="Next program type" disabled={typeIndex===programTabs.length-1} onClick={()=>chooseProgram(typeIndex+1)}><ChevronRight aria-hidden="true"/></button>
-            </header><p>{description}</p>{renderPlans(programTabs[typeIndex],true)}{activationIssue&&title===selectedType.label&&<p role="alert">{activationIssue}</p>}<button type="button" className={styles.viewPastPlans} aria-haspopup="dialog" onClick={()=>{setActivationIssue("");setPastPlanType(title);}}><Archive aria-hidden="true"/>View past plans</button></section>)}</div></> : index === 2 ? <div className="space-y-5"><p className="text-sm leading-relaxed text-slate-300">Use the existing planner to assign workouts, set training days and manage progression. Your saved plans remain the source for scheduled sessions.</p><div className="flex flex-wrap gap-3"><Link href={ROUTES.dashboard.createMyPlan} className={action}><CalendarDays className="h-4 w-4" />Build your week</Link><Link href={ROUTES.dashboard.calendar} className={action}>Open calendar</Link><Link href={ROUTES.dashboard.sessions} className={action}>Open Sessions</Link></div></div> : <div className="grid gap-3 sm:grid-cols-2">{[{label:"Sessions",icon:Dumbbell,href:ROUTES.dashboard.sessions,detail:"Workouts, training days and progression."},{label:"Fuel",icon:Apple,href:ROUTES.nutritionPortal.home,detail:"Nutrition direction, meals and hydration."},{label:"Performance",icon:Target,href:ROUTES.performance.home,detail:"Cardio, benchmarks and personal records."},{label:"Recovery",icon:HeartPulse,href:ROUTES.dashboard.recovery,detail:"Recovery, mobility and check-ins."}].map(domain => <Link key={domain.label} href={domain.href} className="rounded-2xl border border-white/10 bg-white/[.025] p-4 hover:border-cyan-100/40"><domain.icon className="mb-3 h-6 w-6 text-cyan-200" /><h2 className="font-black">{domain.label}</h2><p className="mt-2 text-xs leading-relaxed text-slate-400">{domain.detail}</p></Link>)}</div>}
+            </div> : index === 1 ? <div className={styles.programColumns} role="group" aria-label="Program types"
+              style={{"--program-color":selectedType.color} as import("react").CSSProperties}
+              onTouchStart={event=>{
+                const touch=event.touches[0];
+                swipeStart.current=event.touches.length===1&&!insidePlanRail(event.target)?{x:touch.clientX,y:touch.clientY}:null;
+              }}
+              onTouchCancel={()=>{swipeStart.current=null;}}
+              onTouchEnd={event=>{
+                const start=swipeStart.current;
+                swipeStart.current=null;
+                if(!start)return;
+                const touch=event.changedTouches[0];
+                const dx=touch.clientX-start.x,dy=touch.clientY-start.y;
+                if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.4)chooseProgram(programIndex+(dx<0?1:-1));
+              }}
+              onWheel={event=>{
+                if(insidePlanRail(event.target)||Math.abs(event.deltaX)<=Math.abs(event.deltaY))return;
+                const now=Date.now();
+                if(now-lastWheel.current>180)chooseProgram(programIndex+Math.sign(event.deltaX));
+                lastWheel.current=now;
+              }}>
+              <header>
+                <button type="button" aria-label="Previous program type" disabled={programIndex===0} onClick={()=>chooseProgram(programIndex-1)}><ChevronLeft aria-hidden="true"/></button>
+                <div className={styles.programTitles} aria-live="polite">
+                  {programTabs.map(({label,icon:Icon},i)=><h2 key={label} aria-hidden={i!==programIndex}><Icon aria-hidden="true"/>{programLabel(label)}</h2>)}
+                </div>
+                <button type="button" aria-label="Next program type" disabled={programIndex===programTabs.length-1} onClick={()=>chooseProgram(programIndex+1)}><ChevronRight aria-hidden="true"/></button>
+              </header>
+              <div className={styles.programPanels}>
+                {programTabs.map((tab,i)=><section key={tab.label} aria-hidden={i!==programIndex} inert={i!==programIndex} className={styles.programColumn}
+                  style={{"--program-color":tab.color} as import("react").CSSProperties}>
+                  <p>{tab.description}</p>
+                  {renderPlans(tab,true)}
+                  {activationIssue&&i===programIndex&&<p role="alert">{activationIssue}</p>}
+                  <button type="button" className={styles.viewPastPlans} aria-haspopup="dialog" onClick={()=>{setActivationIssue("");setPastPlanType(tab.label);}}><Archive aria-hidden="true"/>View past plans</button>
+                </section>)}
+              </div>
+            </div> : index === 2 ? <div className="space-y-5"><p className="text-sm leading-relaxed text-slate-300">Use the existing planner to assign workouts, set training days and manage progression. Your saved plans remain the source for scheduled sessions.</p><div className="flex flex-wrap gap-3"><Link href={ROUTES.dashboard.createMyPlan} className={action}><CalendarDays className="h-4 w-4" />Build your week</Link><Link href={ROUTES.dashboard.calendar} className={action}>Open calendar</Link><Link href={ROUTES.dashboard.sessions} className={action}>Open Sessions</Link></div></div> : <div className="grid gap-3 sm:grid-cols-2">{[{label:"Sessions",icon:Dumbbell,href:ROUTES.dashboard.sessions,detail:"Workouts, training days and progression."},{label:"Fuel",icon:Apple,href:ROUTES.nutritionPortal.home,detail:"Nutrition direction, meals and hydration."},{label:"Performance",icon:Target,href:ROUTES.performance.home,detail:"Cardio, benchmarks and personal records."},{label:"Recovery",icon:HeartPulse,href:ROUTES.dashboard.recovery,detail:"Recovery, mobility and check-ins."}].map(domain => <Link key={domain.label} href={domain.href} className="rounded-2xl border border-white/10 bg-white/[.025] p-4 hover:border-cyan-100/40"><domain.icon className="mb-3 h-6 w-6 text-cyan-200" /><h2 className="font-black">{domain.label}</h2><p className="mt-2 text-xs leading-relaxed text-slate-400">{domain.detail}</p></Link>)}</div>}
           </div>
         </div></section>)}
       </div>
