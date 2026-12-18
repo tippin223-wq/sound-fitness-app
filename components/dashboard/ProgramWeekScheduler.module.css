@@ -28,7 +28,7 @@
 .workoutChoices svg {width:21px;height:21px;color:#c084fc;}
 .workoutChoices b {font-size:17px;}
 .workoutChoices small {font-size:8px;}
-.fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+.fields {display:grid;grid-template-columns:repeat(3,max-content);justify-content:center;align-items:end;gap:10px;}
 .fields label {display:grid;gap:3px;font-size:10px;color:#c4b5fd;min-width:0;}
 .fields input,.fields select {box-sizing:border-box;min-width:0;width:100%;padding:7px;border:1px solid #ffffff20;border-radius:5px;background:#0b1526;color:#e2e8f0;color-scheme:dark;font-size:12px;}
 .available {margin-top:10px;}
@@ -80,7 +80,6 @@
 .locationCards button span {font-size:10px;line-height:13px;font-weight:750;text-align:center;}
 .locationCards button[aria-pressed='true'] {border-color:var(--card-color);background:radial-gradient(ellipse,color-mix(in srgb,var(--card-color) 16%,transparent),transparent);box-shadow:inset 0 1px #ffffff18,0 0 15px color-mix(in srgb,var(--card-color) 18%,transparent);}
 .locationCards button[aria-pressed='true'] svg {opacity:1;filter:drop-shadow(1px 2px #020617) drop-shadow(0 0 5px color-mix(in srgb,var(--card-color) 40%,transparent));}
-.fields {gap:12px;align-items:start;}
 .timeField > span,.durationField > label {display:flex;align-items:center;justify-content:center;gap:4px;color:#ddd6fe;font-size:10px;line-height:15px;font-weight:800;margin-bottom:4px;}
 .timeField > span svg,.durationField > label svg {width:13px;height:13px;color:var(--location-color);}
 .fields .timeField {gap:0;}
@@ -198,10 +197,15 @@
 
 .locationSection {margin-bottom:2px;}
 .locationSection + .available {margin-top:0;margin-bottom:8px;}
-.fields {grid-template-columns:minmax(0,1fr) minmax(0,1fr) 30px;gap:8px;align-items:end;}
-.confirmTime {display:grid;place-items:center;align-self:end;width:30px;height:44px;padding:3px;border:0;background:radial-gradient(ellipse,#34d39928,transparent 70%);color:#6ee7b7;cursor:pointer;filter:drop-shadow(0 2px 1px #064e3b);}
-.confirmTime svg {width:25px;height:25px;}
-.confirmTime:disabled {opacity:.25;cursor:default;filter:none;}
+.confirmTime {
+ display:grid;place-items:center;width:46px;height:44px;margin-bottom:-5px;padding:0;
+ border:0;border-radius:50%;background:radial-gradient(ellipse,#34d39950,transparent 72%);
+ color:#86efc3;cursor:pointer;
+}
+.confirmTime svg {width:32px;height:32px;stroke-width:3;filter:drop-shadow(0 2px 1px #064e3b) drop-shadow(0 0 5px #34d39988);}
+.confirmTime:disabled {opacity:.45;background:none;cursor:default;}
+.confirmTime:disabled svg {filter:none;}
+.confirmTime:focus-visible {outline:2px solid currentColor;}
 
 .available .overflowCards {margin-top:3px;padding-bottom:0;}
 .available .availableTimes {display:flex;flex-wrap:nowrap;gap:5px;overflow-x:auto;scrollbar-width:none;padding:2px 0;}
@@ -256,7 +260,6 @@
 .fields .timePickerTrigger,.fields .minuteControl {height:32px;min-height:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;}
 .fields .timePickerTrigger {gap:5px;}
 .fields .minuteControl {display:flex;align-items:center;justify-content:center;}
-.fields .confirmTime {height:32px;}
 
 .availableTimeSlider {position:relative;display:flex;justify-content:flex-start;gap:5px;width:100%;min-width:0;box-sizing:border-box;overflow-x:auto;overflow-y:hidden;padding:3px;scroll-padding-inline:3px;scrollbar-width:none;overscroll-behavior-x:contain;}
 .availableTimeSlider::-webkit-scrollbar {display:none;}
@@ -265,7 +268,6 @@
 @media(prefers-reduced-motion:reduce){.availableTimeSlider{scroll-behavior:auto;}}
 
 .fields .timePickerTrigger,.fields .minuteControl {height:34px;padding:1px 5px;border:1px solid #ffffff12;border-radius:5px;background:linear-gradient(135deg,#ffffff06,#ffffff02);box-shadow:inset 0 1px #ffffff08;}
-.fields .confirmTime {height:34px;}
 
 /* Fit whole compact chips across the entire rail; move continuously one chip at a time. */
 .available .availableTimeSlider button {flex:0 0 calc((100% - (var(--visible-times,5) - 1)*5px)/var(--visible-times,5));min-width:0;scroll-snap-align:start;}
@@ -337,7 +339,7 @@
 .dialog[data-compact='true'] .appointmentLedger h3 {margin-bottom:3px;font-size:11px;}
 .dialog[data-compact='true'] .ledgerNote {font-size:8px;line-height:10px;margin-top:3px;}
 
-.dialog > .schedulerControls {flex:0 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;}
+.dialog > .schedulerControls {container-type:inline-size;flex:0 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;}
 .dialog .appointmentLedger {min-height:124px;}
 .availabilityOrbit{position:relative;width:100%;min-width:0;height:61px;perspective:650px;overflow:hidden;touch-action:pan-y}
 .available .availabilityOrbit button{position:absolute;isolation:isolate;left:50%;top:6px;display:grid;place-items:center;width:98px;min-width:0;height:45px;margin-left:-49px;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:var(--location-color,#c4b5fd);transform:translate3d(calc(var(--time-offset)*94px),calc(var(--time-depth)*3px),calc(var(--time-depth)*-105px));opacity:calc(1 - var(--time-depth)*.27);transition:transform 280ms ease,opacity 280ms ease;cursor:pointer}
@@ -368,3 +370,21 @@
 .workoutRecap.locationDetailsDialog{inset:auto;top:50%;left:50%;transform:translate(-50%,-50%);margin:0;height:auto;max-height:calc(100dvh - 24px);overflow:hidden}
 .locationDetailsDialog .locationDetails{flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain}
 .locationDetailsDialog h2{padding-inline:15px;overflow-wrap:anywhere}
+
+/* Keep the time, three-digit duration and confirmation on one line. */
+.fields {padding-block-end:5px;}
+.fields .minuteControl > button {padding:0;}
+@container (max-width:350px) {
+ .fields {gap:5px;}
+ .fields .timePickerTrigger > svg:first-child {display:none;}
+ .fields .timePickerTrigger b,.fields .minuteControl input {font-size:16px;}
+ .fields .timePickerTrigger[aria-label='Choose start time'] b {font-size:12px;}
+ .fields .minuteControl,.fields .timePickerTrigger {padding-inline:3px;}
+}
+@container (max-width:305px) {
+ .fields .minuteControl small {display:none;}
+ .durationField > label::after {content:"(min)";}
+ .fields .timePickerTrigger {gap:2px;}
+ .fields .timePickerTrigger[aria-label='Choose start time'] b {font-size:11px;}
+ .fields .minuteControl > button {width:24px;}
+}
