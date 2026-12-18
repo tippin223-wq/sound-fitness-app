@@ -1083,9 +1083,9 @@ exerciseLibrary.push(...[
 ].map(([id,name,muscles,cue])=>({id,name,librarySection:'Recovery' as const,body:'Recovery',muscles,pattern:'Recovery',goal:'Recovery',equipment:id==='recovery-breathing'?'None':'Foam roller',level:'Beginner',image:'',cue:cue+' Keep pressure comfortable and stop if painful.'})));
 
 exerciseLibrary.push(...[
- ['recovery-cold-pack','Wrapped ice pack check','Cold pack','Wrap the pack in a towel. Avoid direct skin contact, reduced sensation and poor circulation. Stop for pain, numbness or skin color changes.'],
+ ['recovery-cold-pack','Towel-wrapped ice pack','Cold pack','Rest a towel-wrapped cold pack lightly on the supported area for up to five minutes. Never apply ice directly to skin. Skip cold with reduced sensation or poor circulation. Check the skin often and remove the pack immediately for pain, numbness or color changes.'],
  ['recovery-elevation','Supported leg elevation','Pillows','Rest your calves on pillows without pressure behind the knees. Stop for discomfort or tingling.'],
- ['recovery-sleeve','Compression sleeve fit check','Compression sleeve','Check that the sleeve allows comfortable movement. Remove it for pain, tingling, numbness or skin color changes.'],
+ ['recovery-sleeve','Compression sleeve knee extensions','Compression sleeve','Sit on a stable chair in a comfortable knee sleeve. Slowly straighten the leg within a comfortable range, then lower the foot. Remove the sleeve for pain, tingling, numbness or color changes. A sleeve does not stabilize an injured joint.'],
  ['recovery-compression-care','Injury compression care check','Prescribed support','Follow your clinician’s instructions for fit and timing. Remove and seek advice for increased pain, coldness, numbness or discoloration.'],
 ].map(([id,name,equipment,cue])=>({id,name,equipment,cue,librarySection:'Recovery' as const,body:'Recovery',muscles:'Recovery',pattern:'Recovery',goal:'Recovery',level:'Beginner',image:''})));
 

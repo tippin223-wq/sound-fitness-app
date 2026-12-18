@@ -25,20 +25,30 @@ test('flexibility routines have complete weekly schedules and use library stretc
 });
 
 test('recovery modalities save only their own steps, with separate compression use cases',()=>{
- const {recoveryModalities}=load('lib/programs/recoveryModalities.ts');
+ const {recoveryModalities,legacyRecoveryModalities}=load('lib/programs/recoveryModalities.ts');
  const {matchesProgramCategory,isBrowsableProgram}=load('lib/programs/programTaxonomy.ts');
  const {materializeProgramSchedule}=load('lib/programs/materializeProgramSchedule.ts');
  const {exerciseLibrary}=load('lib/training/exerciseLibrary.ts');
  const {estimateSessionMinutes}=load('lib/programs/sessionDuration.ts');
- assert.deepEqual(recoveryModalities.map(p=>p.category),['Foam Rolling','Cold Therapy','Leg Elevation','Compression','Compression']);
+ assert.equal(recoveryModalities.filter(p=>p.category==="Cold Therapy").length,3);
+ assert.equal(recoveryModalities.filter(p=>p.category==="Compression").length,2);
+ assert.equal(legacyRecoveryModalities.find(p=>p.id==="recovery-modality-cold-pack").title,"Ice Pack Safety Check");
+ assert.equal(new Set(recoveryModalities.map(p=>p.id)).size,recoveryModalities.length);
  for(const p of recoveryModalities){
   assert.ok(isBrowsableProgram(p)&&matchesProgramCategory(p,'Recovery',[p.category]));
   const activity=p.activities[0];
   const [saved]=materializeProgramSchedule(p,[{workoutId:activity.id,day:'Monday',time:'09:00'}],{},{},exerciseLibrary,resolveProgramExercise,()=>p.id,'2026-11-27T12:00:00Z');
   assert.deepEqual(saved.template.exercises.map(e=>e.name),activity.exercises.map(e=>e.name));
-  assert.ok(saved.template.exercises.every(e=>e.id.startsWith('recovery-')));
-  assert.ok(estimateSessionMinutes(activity,{},p.id)<10);
-  if(p.category==='Compression'||p.category==='Cold Therapy')assert.doesNotMatch(activity.exercises[0].reps,/min|sec/);
+  assert.equal(p.activities.length,p.weeks*p.sessionsPerWeek);
+  assert.doesNotMatch(JSON.stringify(p),/check|review routine|care review/i);
+  assert.ok(saved.template.exercises.every(e=>e.id&&e.workoutTargets.sets==="1"&&/\d+ (min|sec|slow reps)/.test(e.workoutTargets.reps)),p.title);
+  assert.ok(estimateSessionMinutes(activity,{},p.id)>=3,p.title);
+  if(p.category==="Cold Therapy"){
+   const cold=saved.template.exercises.filter(e=>e.id==="recovery-cold-pack");
+   assert.equal(cold.length,1);
+   assert.match(cold[0].workoutTargets.reps,/^5 min on one/);
+  }
+  if(p.category==="Compression")assert.ok(saved.template.exercises.some(e=>e.id==="recovery-sleeve"));
  }
 });
 

@@ -12,7 +12,7 @@ type Routine={
 };
 
 const sprains="https://www.nhs.uk/conditions/sprains-and-strains/";
-const routines:Routine[]=[
+const originalRoutines:Routine[]=[
   {
     slug:"foam-rolling",category:"Foam Rolling",title:"Full-Body Foam Rolling",equipment:["Foam roller"],days:[1,4],
     guidance:"Roll slowly over muscle with light pressure. Avoid bones, joints and injured areas. Stop if you feel pain or tingling.",
@@ -41,18 +41,69 @@ const routines:Routine[]=[
   },
 ];
 
-export const recoveryModalities:SharedProgram[]=routines.map(({slug,category,title,equipment,guidance,steps,days,source})=>{
+const coldPack="Towel-wrapped ice pack";
+const sleeve="Compression sleeve knee extensions";
+const coldEquipment=["Cold pack","Towel"];
+const sleeveSource="https://orthoinfo.aaos.org/en/treatment/knee-braces/";
+const routines:Routine[]=[
+  {...originalRoutines[0],guidance:"Roll the calves, thighs, glutes and upper back in one pass."},
+  {
+    slug:"lower-body-roll",category:"Foam Rolling",title:"Lower-Body Foam Roll",equipment:["Foam roller"],days:[1,4],
+    guidance:"Two minutes of rolling for the calves and thighs.",
+    steps:[["Calf foam rolling","30 sec per side"],["Quadriceps foam rolling","30 sec per side"]],
+    source:originalRoutines[0].source,
+  },
+  {
+    slug:"knee-ice",category:"Cold Therapy",title:"Seated Knee Ice Pack",equipment:[...coldEquipment,"Chair"],days:[1],
+    guidance:"One five-minute cold pack session with the knee supported.",
+    steps:[[coldPack,"5 min on one knee"]],source:sprains,
+  },
+  {
+    slug:"thigh-ice",category:"Cold Therapy",title:"Thigh Ice Pack & Rest",equipment:coldEquipment,days:[1],
+    guidance:"Five minutes on one thigh followed by two minutes of rest without the pack.",
+    steps:[[coldPack,"5 min on one thigh"],["Relaxed breathing","2 min without pack"]],source:sprains,
+  },
+  {
+    slug:"ice-elevation",category:"Cold Therapy",title:"Knee Ice Pack & Elevation",equipment:[...coldEquipment,"Pillows"],days:[1],
+    guidance:"Five minutes of cooling followed by five minutes with the legs elevated.",
+    steps:[[coldPack,"5 min on one knee"],["Supported leg elevation","5 min without pack"]],source:sprains,
+  },
+  {...originalRoutines[2],guidance:"Five minutes of supported rest with the legs raised."},
+  {
+    slug:"elevation-ankles",category:"Leg Elevation",title:"Ankle Circles & Leg Elevation",equipment:["Pillows"],days:[1,4],
+    guidance:"Gentle ankle circles followed by a supported five-minute rest.",
+    steps:[["Seated ankle circles","30 sec per side"],["Supported leg elevation","5 min"]],source:sprains,
+  },
+  {
+    slug:"sleeve-mobility",category:"Compression",title:"Knee Sleeve Mobility",equipment:["Compression sleeve","Chair"],days:[1,4],
+    guidance:"Two rounds of seated knee extensions with ankle circles between rounds.",
+    steps:[[sleeve,"8 slow reps"],["Seated ankle circles","30 sec per side"],[sleeve,"8 slow reps"]],source:sleeveSource,
+  },
+  {
+    slug:"sleeve-walk",category:"Compression",title:"Knee Sleeve Walking Routine",equipment:["Compression sleeve","Chair"],days:[1,4],
+    guidance:"Seated knee extensions followed by a short, easy walk in the sleeve.",
+    steps:[[sleeve,"8 slow reps"],["Walking","5 min at easy pace"]],source:sleeveSource,
+  },
+];
+
+function buildRoutine({slug,category,title,equipment,guidance,steps,days,source}:Routine,legacy=false):SharedProgram{
   const id="recovery-modality-"+slug;
   const weeks=4;
+  const version=legacy?1:2;
+  const sequence=steps.map(([name,dose])=>name+" · "+dose).join(" → ");
   const activities=Array.from({length:weeks},(_,i)=>days.map(day=>({
-    id:`${id}:v1:w${i+1}:d${day}:workout`,week:i+1,day,title,kind:"workout" as const,points:100,prescription:guidance,
+    id:`${id}:v${version}:w${i+1}:d${day}:workout`,week:i+1,day,title,kind:"workout" as const,points:100,prescription:legacy?guidance:sequence,
     exercises:steps.map(([name,reps])=>({name,reps,exerciseType:"recovery" as const,sets:1,restSeconds:0})),
-    signal:{title,action:"Review routine",evidence:"Record the check or routine once, without increasing pressure or duration."},
+    signal:legacy?{title,action:"Review routine",evidence:"Record the check or routine once, without increasing pressure or duration."}:{title,action:"Start routine",evidence:sequence},
   }))).flat();
-  return {id,category,title,version:1,status:"review",weeks,sessionsPerWeek:days.length,goal:guidance,
+  return {id,category,title,version,status:"review",weeks,sessionsPerWeek:days.length,goal:guidance,
     audience:"Adults looking for a gentle recovery routine.",equipment,activities,progression:[guidance],
     trainingPhases:[{name:"Recovery routine",startWeek:1,endWeek:weeks,rpe:1,focus:guidance}],
     dietaryPreferences:[],exclusions:[],nutritionPolicy:"Use your saved nutrition targets.",sources:[source],
     totalLevels:activities.length,pointsPerLevel:100,
-    rewards:activities.map((_,i)=>({id:id+":v1:level:"+(i+1),level:i+1,kind:"currency",asset:"coins",amount:50,name:"coins",fulfillment:"ready"}))};
-});
+    rewards:activities.map((_,i)=>({id:id+":v"+version+":level:"+(i+1),level:i+1,kind:"currency",asset:"coins",amount:50,name:"coins",fulfillment:"ready"}))};
+}
+
+// Older saved plans still request their exact version by ID.
+export const legacyRecoveryModalities=originalRoutines.map(routine=>buildRoutine(routine,true));
+export const recoveryModalities=routines.map(routine=>buildRoutine(routine));
