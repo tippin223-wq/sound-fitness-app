@@ -21,7 +21,7 @@ type Props = {
   edits: SessionExerciseEdits;
   choices: Record<string,ProgramExerciseChoice>;
   progression: string;
-  reminders: string[];
+  reminders?: string[];
   notes: string;
   onNotes: (value:string)=>void;
   edit: (step:"review-plan"|"execution"|"rules")=>void;
@@ -43,7 +43,7 @@ export default function TrainingFinalReview({program,title,goal,weekStart,schedu
   const minutes = week.reduce((total,slot)=>total+slot.durationMinutes,0);
   const letters = workoutVariations(program);
   const locations = scheduleLocations(profile);
-  const rules = planGuardrails.filter(rule=>reminders.includes(rule.id)).map(rule=>rule.label);
+  const rules = planGuardrails.filter(rule=>reminders?.includes(rule.id)).map(rule=>rule.label);
   const date = (value:string)=>new Date(value+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
 
   return <section className={styles.review} aria-label="Training plan summary">
@@ -82,7 +82,7 @@ export default function TrainingFinalReview({program,title,goal,weekStart,schedu
       <button type="button" onClick={()=>edit("rules")} aria-label="Edit progression rules">Progression rules <Pencil size={16}/></button>
       <dl className={styles.details}>
         <div><dt>Progression</dt><dd>{progression||"Choose a style"}</dd></div>
-        <div><dt>Reminders</dt><dd>{rules.join(", ")||(reminders.includes("none")?"None":"Choose reminders")}</dd></div>
+        {reminders&&<div><dt>Reminders</dt><dd>{rules.join(", ")||(reminders.includes("none")?"None":"Choose reminders")}</dd></div>}
         {goal&&<div><dt>Linked goal</dt><dd>{goal}</dd></div>}
       </dl>
     </div>

@@ -16,3 +16,28 @@ test('glute foundation prescription and RPE change by phase, with easier final b
  assert.deepEqual(week(1).exercises,week(2).exercises);assert.notEqual(week(1).exercises[0].sets,week(3).exercises[0].sets);
  assert.match(week(5).exercises[0].tempo,/2-second/);assert.ok(program.trainingPhases.at(-1).rpe<program.trainingPhases[2].rpe);
 });
+
+test('recovery recommendations match timed holds or repeated movements without plan reminders',()=>{
+ const {programRuleRecommendations:recommend}=load('programRuleRecommendations');
+ const {progressionExplanations}=load('planRuleExplanations');
+ const mobility=phasedProgramPreview(catalog.find(p=>p.title==='Mobility Foundations'));
+ const stretch={title:'Gentle stretches',category:'Flexibility',activities:[{kind:'workout',exercises:[{reps:'20–30 sec per side'}]}]};
+ assert.equal(recommend(stretch).progression,'Add Hold Time');
+ assert.equal(recommend(mobility).progression,'Add Reps');
+ for(const p of [mobility,stretch]){
+  const rules=recommend(p);
+  assert.deepEqual(rules.guardrails,[]);
+  assert.deepEqual(rules.recoveryOptions,['Add Hold Time','Add Reps','Maintain']);
+  for(const style of rules.recoveryOptions){
+   assert.ok(progressionExplanations[style]);
+   assert.doesNotMatch(progressionExplanations[style],/weight|load|resistance/i);
+  }
+ }
+ for(const activity of mobility.activities.filter(a=>a.kind==='workout'))assert.doesNotMatch(activity.prescription,/weight|load|resistance/i);
+ for(const category of ['Cold Therapy','Compression','Leg Elevation','Foam Rolling']){
+  const rules=recommend({...stretch,category});
+  assert.equal(rules.progression,'Maintain');
+  assert.deepEqual(rules.recoveryOptions,['Maintain']);
+ }
+ assert.equal(recommend({...stretch,category:'Build Strength'}).progression,'Add Weight First');
+});

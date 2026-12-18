@@ -487,3 +487,11 @@
   flex-shrink:1;
   min-width:0;
 }
+.recoveryProgression {
+ max-width:40ch;
+ margin:12px auto 0;
+ text-align:center;
+ color:#dbeafe;
+ font-size:13px;
+ line-height:1.5;
+}

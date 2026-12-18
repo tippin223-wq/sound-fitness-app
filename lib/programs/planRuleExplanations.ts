@@ -1,4 +1,7 @@
 export const progressionExplanations:Record<string,string>={
+ "Add Hold Time":"When a stretch feels comfortable, add 5 seconds to its hold within the prescribed range. For example, move from 20 to 25 seconds. Keep the same number of reps.",
+ "Add Reps":"For repeated movements, add one slow rep per set within the prescribed range. For example, move from 6 to 7 reps per side. Keep the same hold time.",
+ "Maintain":"Keep the prescribed times and reps. Focus on comfort and control each session.",
  "Add Reps First":"Prioritize increasing repetitions at the same weight within the exercise’s prescribed range. Review technique, effort and recovery before progressing further.",
  "Add Weight First":"Prioritize the smallest practical weight increase once the prescribed repetitions are repeatable at the intended effort. If effort or technique worsens, hold the load instead.",
  "Double Progression":"Use both reps and weight in sequence: build repetitions within the prescribed range at the same weight. Once all sets reach the top of that range with controlled technique and the intended effort, increase weight slightly and return toward the lower end. This does not mean increasing both on every workout.",
