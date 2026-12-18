@@ -1,10 +1,10 @@
-import type {ProgramActivity} from "./types";
-import {sessionExerciseRows,type SessionExerciseEdits} from "./sessionExercises";
-import {sessionPreparation} from "../training/sessionPreparation";
-export function sessionWorkload(activity:ProgramActivity,edits:SessionExerciseEdits={},programId?:string){
- const rows=sessionExerciseRows(activity.exercises||[],edits[activity.id]);if(!rows.length)return null;
- const prep=sessionPreparation(rows.map(row=>row.exercise),programId),warm=sessionExerciseRows(prep.warmup,edits[`${activity.id}:warmup`]),cool=sessionExerciseRows(prep.cooldown,edits[`${activity.id}:cooldown`]);
+import type {ProgramActivity,SharedProgram} from "./types";
+import type {SessionExerciseEdits} from "./sessionExercises";
+import {workoutSections} from "./workoutSections";
+export function sessionWorkload(activity:ProgramActivity,edits:SessionExerciseEdits={},programId?:string|SharedProgram){
+ const {main:rows,warmup:warm,cooldown:cool,recovery}=workoutSections(programId,activity,edits);
+ if(!rows.length)return null;
  const duration=(exercise:{sets:number;reps:string;restSeconds:number;intervals?:import("../training/exerciseIntervals").ExerciseInterval[];setTargets?:import("../training/exerciseSets").ExerciseSetTarget[]})=>{if(exercise.setTargets?.length&&!exercise.intervals?.length)return exercise.setTargets.reduce((sum,item,index)=>{const match=item.reps.match(/(\d+(?:\.\d+)?)\s*[–-]\s*(\d+(?:\.\d+)?)/),amount=match?(Number(match[1])+Number(match[2]))/2:Number(item.reps.match(/\d+(?:\.\d+)?/)?.[0]||8),work=/min/i.test(item.reps)?amount*60:/sec/i.test(item.reps)?amount:amount*4,sides=/per side|each side|each leg|each arm/.test(item.reps)?2:1;return sum+work*sides+(index<exercise.setTargets!.length-1?item.restSeconds:0);},0)+45;if(exercise.intervals?.length)return exercise.intervals.reduce((sum,item,index)=>sum+item.durationSeconds+(index<exercise.intervals!.length-1?item.restSeconds:0),0)+45;const range=exercise.reps.match(/(\d+(?:\.\d+)?)\s*[–-]\s*(\d+(?:\.\d+)?)/),first=Number(exercise.reps.match(/\d+(?:\.\d+)?/)?.[0]||8),amount=range?(Number(range[1])+Number(range[2]))/2:first,sides=/per side|each side|each leg|each arm/.test(exercise.reps)?2:1,work=/\bmin(?:ute)?s?\b/i.test(exercise.reps)?amount*60:/\bsec(?:ond)?s?\b/i.test(exercise.reps)?amount:amount*4;return exercise.sets*work*sides+Math.max(0,exercise.sets-1)*exercise.restSeconds+45;};
- return {seconds:[...warm,...rows,...cool].reduce((sum,row)=>sum+duration(row.exercise),0)+(programId?.startsWith("recovery-modality-")?0:600),sets:rows.reduce((sum,row)=>sum+row.exercise.sets,0)};
+ return {seconds:[...warm,...rows,...cool].reduce((sum,row)=>sum+duration(row.exercise),0)+(recovery?0:600),sets:rows.reduce((sum,row)=>sum+row.exercise.sets,0)};
 }
-export function estimateSessionMinutes(activity:ProgramActivity,edits:SessionExerciseEdits={},programId?:string){const workload=sessionWorkload(activity,edits,programId);return workload?Math.round(workload.seconds/60):undefined;}
+export function estimateSessionMinutes(activity:ProgramActivity,edits:SessionExerciseEdits={},programId?:string|SharedProgram){const workload=sessionWorkload(activity,edits,programId);return workload?Math.round(workload.seconds/60):undefined;}

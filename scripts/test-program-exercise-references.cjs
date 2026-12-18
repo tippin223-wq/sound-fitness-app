@@ -99,3 +99,48 @@ test('calendar photos follow the edited main workout and selected variation',()=
  assert.equal(calendarWorkout([{kind:'recovery'}],data),undefined);
  assert.equal(calendarWorkout([],data),undefined);
 });
+
+test('every browsable workout saves at least two exercises per section or five for recovery alone',()=>{
+ const {completeCatalogSessions}=load('lib/programs/sessionMinimums.ts');
+ const {workoutMinimumIssue}=load('lib/programs/workoutSections.ts');
+ const {programCategory,isBrowsableProgram}=load('lib/programs/programTaxonomy.ts');
+ const {withCardioProgramming}=load('lib/programs/cardioProgramming.ts');
+ const {phasedProgramPreview}=load('lib/programs/trainingPhases.ts');
+ const {materializeProgramSchedule}=load('lib/programs/materializeProgramSchedule.ts');
+ const {exerciseLibrary}=load('lib/training/exerciseLibrary.ts');
+ const core=load('lib/training/coreMovementPatternCards.ts');
+ const library=[...exerciseLibrary,...core.CORE_MOVEMENT_PATTERN_CARD_DEFINITIONS.map(core.coreMovementPatternCardToExercise)];
+ const sources=['v1','expansion','endurance','athletic','splits'].flatMap(n=>require('../lib/programs/catalog.'+n+'.json'))
+  .concat(load('lib/programs/flexibilityPrograms.ts').flexibilityPrograms,load('lib/programs/recoveryModalities.ts').recoveryModalities);
+ const refs=new Map();
+ const resolve=name=>{if(!refs.has(name))refs.set(name,resolveProgramExercise(name));return refs.get(name);};
+ for(const source of sources.filter(isBrowsableProgram)){
+  const raw=withCardioProgramming(phasedProgramPreview(source));
+  const p=completeCatalogSessions(raw);
+  assert.equal(completeCatalogSessions(p),p);
+  const domain=programCategory(p).domain;
+  if(domain==='Nutrition'){assert.equal(raw,p);continue;}
+  assert.equal(workoutMinimumIssue(p,{}),'',p.title);
+  for(const activity of p.activities.filter(a=>a.kind==='workout')){
+   const [saved]=materializeProgramSchedule(p,[{workoutId:activity.id,day:'Monday',time:'09:00'}],{},{},library,resolve,()=>p.id,'2026-11-27T12:00:00Z');
+   const rows=saved.template.exercises;
+   const count=label=>rows.filter(e=>e.workoutTargets.notes.startsWith(label)).length;
+   if(domain==='Recovery'){
+    assert.equal(count('Main workout'),rows.length);
+    assert.ok(rows.length>=5,p.title);
+    if(p.category==='Cold Therapy')assert.equal(rows.filter(e=>e.id==='recovery-cold-pack').length,1);
+   }else for(const section of ['Warm-up','Main workout','Cool-down'])assert.ok(count(section)>=2,p.title+' '+section);
+  }
+ }
+});
+
+test('review reports an incomplete edited section and ignores recovery preparation edits',()=>{
+ const {workoutMinimumIssue,workoutSections}=load('lib/programs/workoutSections.ts');
+ const {completeCatalogSessions}=load('lib/programs/sessionMinimums.ts');
+ const p=completeCatalogSessions(load('lib/programs/recoveryModalities.ts').recoveryModalities[0]);
+ const a=p.activities[0];
+ assert.match(workoutMinimumIssue(p,{[a.id]:{removed:[1],added:[]}}),/5 exercises in the recovery/);
+ assert.equal(workoutSections(p,a,{[a.id+':warmup']:{added:[{name:'Squat'}],removed:[]}}).warmup.length,0);
+ const q={...p,id:'strength',category:'Build Strength',activities:[a]};
+ for(const phase of ['warmup','cooldown'])assert.match(workoutMinimumIssue(q,{[a.id+':'+phase]:{removed:[0,1,2],added:[]}}),/2 exercises/);
+});

@@ -60,6 +60,11 @@ export function sessionPreparation(exercises:SessionExercise[],programId?:string
   const chosen:PreparationMovement[]=[];
   for(const area of areas){const item=library.find(item=>item.areas.includes(area)&&!chosen.includes(item));if(item)chosen.push(item);}
   for(const item of library.filter(item=>item.areas.some(area=>areas.includes(area)))){if(chosen.length>=2)break;if(!chosen.includes(item))chosen.push(item);}
+  // Shoulder-only sessions have just one direct stretch. Include a supported lat reach.
+  if(chosen.length<2&&areas.includes("shoulders")){
+   const reach=library.find(item=>item.id==="mobility-lat");
+   if(reach&&!chosen.includes(reach))chosen.push(reach);
+  }
   return chosen;
  };
  return {warmup:choose(bodyweightWarmupLibrary),cooldown:choose(mobilityLibrary)};

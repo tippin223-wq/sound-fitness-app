@@ -1,7 +1,7 @@
 import {sessionWorkload} from "./sessionDuration";
 import {exerciseWorkload} from '../training/exerciseWorkload';
 import type {ProgramExerciseChoice} from './exerciseChoices';
-import {sessionPreparation} from '../training/sessionPreparation';
+import {workoutSections} from './workoutSections';
 import {sessionExerciseRows,type SessionExerciseEdits} from './sessionExercises';
 import type {SharedProgram} from './types';
 import {programDifficulty,programIntensity} from './programPresentation';
@@ -10,7 +10,7 @@ export function programWorkload(program:SharedProgram,edits:SessionExerciseEdits
  const days=new Map<string,{seconds:number;sets:number}>();
  let weightedRpe=0,ratedSets=0;
  for(const activity of (program.activities||[]).filter(activity=>activity.kind==='workout')){
-  const workload=sessionWorkload(activity,edits,program.id);if(!workload)continue;
+  const workload=sessionWorkload(activity,edits,program);if(!workload)continue;
   const {sets,seconds}=workload;
   const key=`${activity.week}:${activity.day}`,day=days.get(key)||{seconds:0,sets:0};
   day.seconds+=seconds;day.sets+=sets;days.set(key,day);
@@ -61,12 +61,9 @@ export function programExerciseSummary(program:SharedProgram,edits:SessionExerci
  type Section='warmup'|'main'|'cooldown';
  const totals=new Map<string,{name:string;section:Section;appearances:number;sets:number}>();
  for(const activity of program.activities.filter(activity=>activity.kind==='workout')){
-  const main=sessionExerciseRows(activity.exercises||[],edits[activity.id]);
-  const preparation=sessionPreparation(main.map(row=>row.exercise),program.id);
+  const {main,warmup,cooldown}=workoutSections(program,activity,edits);
   const sections:Array<{section:Section;rows:ReturnType<typeof sessionExerciseRows>}>= [
-   {section:'warmup',rows:sessionExerciseRows(preparation.warmup,edits[`${activity.id}:warmup`])},
-   {section:'main',rows:main},
-   {section:'cooldown',rows:sessionExerciseRows(preparation.cooldown,edits[`${activity.id}:cooldown`])},
+   {section:'warmup',rows:warmup},{section:'main',rows:main},{section:'cooldown',rows:cooldown},
   ];
   for(const {section,rows} of sections){
    const seen=new Set<string>();
