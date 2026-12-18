@@ -237,8 +237,9 @@
 .totalWeeklySchedule{width:100%;text-align:center;min-width:0}
 .totalWeeklySchedule h3{display:flex;align-items:center;justify-content:center;gap:5px}
 .totalWeeklySchedule h3 svg{width:15px;height:15px}
-.totalWeeklySchedule>div{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:5px clamp(5px,calc(10vw - 27px),14px);margin-top:4px;font-size:10px;color:#cbd5e1}
-.totalWeeklySchedule b{font-size:16px;font-weight:900;color:#fae8ff}
+.totalWeeklySchedule>div{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:5px clamp(8px,4vw,26px);margin-top:4px;font-size:10px;color:#cbd5e1}
+.totalWeeklySchedule>div>span{display:grid;justify-items:center;gap:1px;line-height:13px}
+.totalWeeklySchedule b{font-size:17px;line-height:19px;font-weight:900;font-variant-numeric:tabular-nums;color:#fae8ff}
 .totalWeeklySchedule a{display:flex;align-items:center;gap:3px;color:#f0abfc;font-weight:750}
 .totalWeeklySchedule a svg{width:12px;height:12px}
 .activateSavedPlan{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;padding:6px;border:0;background:none;color:#f0abfc;font-size:11px;font-weight:800;cursor:pointer}
@@ -269,12 +270,13 @@
 .typeTabs button:is(:hover,:focus-visible) {background:#ffffff09}
 .typeTabs button:focus-visible {outline:1px solid currentColor}
 .typeTabs svg {filter:drop-shadow(0 1px 5px color-mix(in srgb,currentColor 35%,transparent))}
-.activeCount {font-size:10px;line-height:12px;color:#cbd5e1;font-weight:600;margin-top:-2px}
+.activeCount {display:inline-flex;align-items:center;gap:4px;font-size:10px;line-height:15px;color:#cbd5e1;font-weight:600;margin-top:-2px}
+.activeCount b {display:grid;place-items:center;min-width:15px;height:15px;border-radius:50%;color:var(--program-color);background:color-mix(in srgb,currentColor 16%,transparent);font-size:12px;font-weight:850;font-variant-numeric:tabular-nums}
 .scheduleBar {
   --plot:clamp(48px,calc(10dvh - 13px),71px);
   --step:calc(var(--plot) / var(--levels));
   display:flex;flex-direction:column-reverse;align-items:center;
-  width:100%;height:calc(var(--plot) + 8px);padding-bottom:5px;margin:3px 0 1px;
+  width:100%;height:calc(var(--plot) + 8px);padding-bottom:5px;margin:0 0 1px;
   background:radial-gradient(ellipse 48% 95% at bottom,color-mix(in srgb,currentColor 14%,transparent),transparent);
   border-bottom:1px solid color-mix(in srgb,currentColor 30%,transparent);
 }

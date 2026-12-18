@@ -246,7 +246,7 @@ export default function TrainingPlansPage() {
                       aria-label={`${label}, ${activeCount} active ${activeCount===1?"plan":"plans"}, ${value===null?"schedule unavailable":number+" "+unit}. Choose program`}
                       onClick={()=>{chooseProgram(i);choose(1);}}>
                       <Icon aria-hidden="true"/>{label}
-                      <span className={styles.activeCount}>{activeCount} active</span>
+                      <span className={styles.activeCount}><b>{activeCount}</b> active</span>
                       <span className={styles.scheduleBar} aria-hidden="true">
                         {Array.from({length:Math.ceil(value??0)},(_,level)=>
                           <i key={level} style={{"--fill":Math.min(1,(value??0)-level)*100+"%"} as import("react").CSSProperties}/>)}
