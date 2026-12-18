@@ -27,7 +27,7 @@
 .heroNav { display:flex; align-items:center; justify-content:space-between; gap:12px; font-size:11px; font-weight:750; color:#a5f3fc; }
 .heroNav a,.heroNav button,.heroActions a { display:inline-flex; align-items:center; gap:5px; }
 .heroNav button { border:0; background:none; color:inherit; }
-.heroNav svg,.heroActions svg { width:17px; height:17px; }
+.heroNav > a svg,.heroActions svg { width:17px; height:17px; }
 .memberIdentity { display:flex; align-items:center; gap:12px; }
 .memberPhoto { width:60px; height:60px; flex-shrink:0; display:grid; place-items:center; border-radius:50%; overflow:hidden; box-shadow:0 0 16px #22d3ee25; }
 .memberPhoto img { width:100%; height:100%; object-fit:cover; }
@@ -61,20 +61,20 @@
 .activeGoalArtwork svg[data-secondary='true'] { color:#fb7185; }
 
 .tabs > .heroNav { box-sizing:border-box; width:100%; max-width:none; margin-left:0; padding:4px 12px 4px 90px; min-height:44px; }
-.heroNav > .backGoalsLink,.heroNav > .exploreProgramsLink { display:inline-flex; align-items:center; justify-content:center; gap:5px; min-height:36px; padding:0; border:0; background:none; line-height:18px; white-space:nowrap; font-size:11px; font-weight:800; }
-.heroNav > .backGoalsLink > svg,.heroNav > .exploreProgramsLink > svg { flex-shrink:0; width:16px; height:16px; }
+.heroNav > .backGoalsLink { display:inline-flex; align-items:center; justify-content:center; gap:5px; min-height:36px; padding:0; border:0; background:none; line-height:18px; white-space:nowrap; font-size:11px; font-weight:800; }
+.heroNav > .backGoalsLink > svg { flex-shrink:0; width:16px; height:16px; }
 .navigationLabel { position:relative; isolation:isolate; display:inline-flex; align-items:center; min-height:36px; }
 .navigationLabel > span { position:relative; z-index:1; }
 .heroNav .navigationBackdropIcon { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:40px; height:40px; opacity:.3; pointer-events:none; z-index:-1; filter:drop-shadow(0 -1px 0 #ffffff66) drop-shadow(0 0 7px currentColor); transition:opacity 180ms ease; }
 .heroNav > :is(a,button):is(:hover,:focus-visible) .navigationBackdropIcon { opacity:.65; }
-@media(max-width:420px) { .tabs > .heroNav { padding-left:82px; padding-right:4px; gap:6px; } .heroNav > .backGoalsLink,.heroNav > .exploreProgramsLink { gap:3px; font-size:10px; } }
+@media(max-width:420px) { .tabs > .heroNav { padding-left:82px; padding-right:4px; gap:6px; } .heroNav > .backGoalsLink { gap:3px; font-size:10px; } }
 
 .heroNav .navigationBackdropIcon { opacity:0; }
 .heroNav > :is(a,button):is(:hover,:focus-visible) .navigationBackdropIcon { opacity:.55; }
 .tabs > .heroNav { min-width:0; gap:8px; padding-left:82px; padding-right:8px; }
-.heroNav > .backGoalsLink,.heroNav > .exploreProgramsLink { min-width:0; gap:3px; font-size:clamp(9px,2.4vw,11px); }
-.heroNav > .backGoalsLink > svg,.heroNav > .exploreProgramsLink > svg { width:13px; height:13px; }
-@media(max-width:380px) { .heroNav > .backGoalsLink > svg:nth-child(2),.heroNav > .exploreProgramsLink > svg:nth-last-child(2) { display:none; } .tabs > .heroNav { gap:6px; padding-left:78px; padding-right:4px; } }
+.heroNav > .backGoalsLink { min-width:0; gap:3px; font-size:clamp(9px,2.4vw,11px); }
+.heroNav > .backGoalsLink > svg { width:13px; height:13px; }
+@media(max-width:380px) { .heroNav > .backGoalsLink > svg:nth-child(2) { display:none; } .tabs > .heroNav { gap:6px; padding-left:78px; padding-right:4px; } }
 
 .programColumns { min-height:240px; padding:16px 12px; margin-bottom:12px; overflow-anchor:none; border-top:2px solid var(--program-color); background:radial-gradient(ellipse at top,color-mix(in srgb,var(--program-color) 13%,transparent),transparent 75%); }
 .programTitles,.programPanels { display:grid; grid-template-columns:minmax(0,1fr); min-width:0; }
@@ -278,3 +278,25 @@
 .heroPlanSlide .programSaved {width:100%;box-sizing:border-box}
 @media(max-height:700px){.typeTabs button{padding:3px 0}.planTabs button,.slotActions button{min-height:30px}}
 .row[data-schedule] {padding-top:76px}
+
+.areaMenu {position:relative;flex:none}
+.areaMenu>button {
+  display:flex;align-items:center;justify-content:center;gap:2px;
+  min-width:48px;height:42px;padding:0 4px;border:0;color:#a5f3fc;
+  background:radial-gradient(ellipse,#22d3ee30,transparent 72%);cursor:pointer;
+}
+.areaMenu>button svg:first-child {filter:drop-shadow(0 2px 1px #020617) drop-shadow(0 0 5px #22d3ee80)}
+.areaMenu>button[aria-expanded=true] svg:last-child {transform:rotate(180deg)}
+.areaMenu nav {
+  position:absolute;top:100%;right:0;width:min(212px,calc(100vw - 36px));padding:5px;
+  max-height:calc(100dvh - 150px);overflow:auto;overscroll-behavior:contain;
+  background:linear-gradient(145deg,#182c43f7,#081120fa);backdrop-filter:blur(16px);
+  border:1px solid #a5f3fc40;border-radius:16px;box-shadow:0 12px 36px #020617a6;
+}
+.areaMenu a {
+  display:grid;grid-template-columns:22px 1fr 15px;gap:10px;align-items:center;
+  min-height:46px;padding:0 10px;color:#f1f5f9;font-size:14px;font-weight:700;border-radius:11px;
+}
+.areaMenu a svg:last-child {color:#94a3b8}
+.areaMenu a:is(:hover,:focus-visible) {background:#67e8f91c}
+.areaMenu :is(a,button):focus-visible {outline:2px solid #67e8f9;outline-offset:-2px}

@@ -42,11 +42,55 @@ const programTabs=[
 ];
 const programLabel=(value:string)=>value==="Cardio"?"Cardio & Athletic Training":value;
 
+const trainingAreas = [
+  {label:"Sessions", icon:Dumbbell, href:ROUTES.dashboard.sessions, color:"#38bdf8"},
+  {label:"Fuel", icon:Apple, href:ROUTES.nutritionPortal.home, color:"#4ade80"},
+  {label:"Performance", icon:TrendingUp, href:ROUTES.performance.home, color:"#fb923c"},
+  {label:"Recovery", icon:HeartPulse, href:ROUTES.dashboard.recovery, color:"#c084fc"},
+];
+
+function TrainingAreaMenu() {
+  const [open,setOpen]=useState(false);
+  const container=useRef<HTMLDivElement>(null);
+  const trigger=useRef<HTMLButtonElement>(null);
+  useEffect(()=>{
+    if(!open)return;
+    const dismiss=(event:PointerEvent)=>{
+      if(!container.current?.contains(event.target as Node))setOpen(false);
+    };
+    const escape=(event:KeyboardEvent)=>{
+      if(event.key==="Escape"){
+        setOpen(false);
+        trigger.current?.focus();
+      }
+    };
+    document.addEventListener("pointerdown",dismiss);
+    document.addEventListener("keydown",escape);
+    return ()=>{
+      document.removeEventListener("pointerdown",dismiss);
+      document.removeEventListener("keydown",escape);
+    };
+  },[open]);
+
+  return <div className={styles.areaMenu} ref={container}
+    onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget))setOpen(false);}}>
+    <button type="button" ref={trigger} aria-label="Training areas" title="Training areas"
+      aria-expanded={open} aria-controls={open?"training-area-links":undefined} onClick={()=>setOpen(value=>!value)}>
+      <Target size={25} aria-hidden="true"/><ChevronDown size={14} aria-hidden="true"/>
+    </button>
+    {open&&<nav id="training-area-links" aria-label="Training areas">
+      {trainingAreas.map(({label,href,icon:Icon,color})=>
+        <Link key={label} href={href} onClick={()=>setOpen(false)}>
+          <Icon size={19} color={color} aria-hidden="true"/>{label}<ChevronRight size={15} aria-hidden="true"/>
+        </Link>)}
+    </nav>}
+  </div>;
+}
+
 const sections = [
   { title: "Your training plan", label: "Overview", icon: ClipboardList },
   { title: "Choose your program", label: "Programs", icon: Dumbbell },
   { title: "Build your week", label: "Schedule", icon: CalendarDays },
-  { title: "Connect your training areas", label: "Domains", icon: Target },
 ];
 export default function TrainingPlansPage() {
   const {profile}=useProfile();
@@ -142,7 +186,7 @@ export default function TrainingPlansPage() {
     <div className={styles.shell}>
       <SessionsCardNavigation labelPrefix="training plans" accentColor="#e879f9" showTitle={false} showHorizontalIndicators={false} rows={sections.map((section,index)=>({title:section.title,cards:index<=1?programTabs.map(item=>({title:programLabel(item.label),icon:item.label === "Strength" ? "Workout" : item.label === "Nutrition" ? "Fuel" : "Plan"})):[{title:section.label,icon:"Plan"}]}))} row={active} card={active<=1?programIndex:0} onRow={choose} onCard={chooseProgram} onNavigate={direction=>{if(direction === "up" || direction === "down")choose(active+(direction === "up" ? -1 : 1));else if(active<=1)chooseProgram(programIndex+(direction === "left" ? -1 : 1));}}/>
       <header className={styles.tabs} data-hero={active===0}>
-      {active === 0 && <div className={styles.heroNav}><Link href={ROUTES.dashboard.goals} className={styles.backGoalsLink} style={{color:"#fbbf24"}}><ChevronLeft aria-hidden="true"/><Flag aria-hidden="true"/><span className={styles.navigationLabel}><Flag aria-hidden="true" className={styles.navigationBackdropIcon}/><span>Back to goals</span></span></Link><Link href={ROUTES.dashboard.sessions} className={styles.exploreProgramsLink} style={{color:"#67e8f9"}}><span className={styles.navigationLabel}><Dumbbell aria-hidden="true" className={styles.navigationBackdropIcon}/><span>Start your workout</span></span><Dumbbell aria-hidden="true"/><ChevronRight aria-hidden="true"/></Link></div>}
+      {active === 0 && <div className={styles.heroNav}><Link href={ROUTES.dashboard.goals} className={styles.backGoalsLink} style={{color:"#fbbf24"}}><ChevronLeft aria-hidden="true"/><Flag aria-hidden="true"/><span className={styles.navigationLabel}><Flag aria-hidden="true" className={styles.navigationBackdropIcon}/><span>Back to goals</span></span></Link><TrainingAreaMenu/></div>}
       {active !== 0 && <><p className={styles.eyebrow}>Training plans</p><h1 className={styles.title}>{sections[active].title}</h1></>}
       {active !== 0 && active !== 2 && <nav aria-label="Training plan sections" className="mb-2 shrink-0 min-w-0"><div ref={tabs} className={styles.indicators}>
         {(active===1 ? programTabs : [{label:sections[active].label,icon:sections[active].icon,color:"#67e8f9"}]).map((item,index)=><button key={item.label} type="button" aria-current={(active===1?programIndex===index:true)?"step":undefined} onClick={()=>{if(active===1)chooseProgram(index);}} className={styles.indicator} style={{"--program-indicator-color":item.color} as import("react").CSSProperties} aria-label={programLabel(item.label)} title={programLabel(item.label)}><item.icon aria-hidden="true" className="h-5 w-5"/></button>)}
@@ -208,10 +252,10 @@ export default function TrainingPlansPage() {
                   <button type="button" className={styles.viewPastPlans} aria-haspopup="dialog" onClick={()=>{setActivationIssue("");setPastPlanType(tab.label);}}><Archive aria-hidden="true"/>View past plans</button>
                 </section>)}
               </div>
-            </div> : index === 2 ? (records?.issue ? <p role="alert">{records.issue}</p> : active===2 && <TrainingCalendar
+            </div> : (records?.issue ? <p role="alert">{records.issue}</p> : active===2 && <TrainingCalendar
               plans={activePlans.map(item=>({plan:item,weeks:totals(item).weeks??1,menu:menus.get(item.id)?.activities}))}
               types={programTabs} onOpen={setPlanDetailsId} onChoose={()=>choose(1)}
-            />) : <div className="grid gap-3 sm:grid-cols-2">{[{label:"Sessions",icon:Dumbbell,href:ROUTES.dashboard.sessions,detail:"Workouts, training days and progression."},{label:"Fuel",icon:Apple,href:ROUTES.nutritionPortal.home,detail:"Nutrition direction, meals and hydration."},{label:"Performance",icon:Target,href:ROUTES.performance.home,detail:"Cardio, benchmarks and personal records."},{label:"Recovery",icon:HeartPulse,href:ROUTES.dashboard.recovery,detail:"Recovery, mobility and check-ins."}].map(domain => <Link key={domain.label} href={domain.href} className="rounded-2xl border border-white/10 bg-white/[.025] p-4 hover:border-cyan-100/40"><domain.icon className="mb-3 h-6 w-6 text-cyan-200" /><h2 className="font-black">{domain.label}</h2><p className="mt-2 text-xs leading-relaxed text-slate-400">{domain.detail}</p></Link>)}</div>}
+            />)}
           </div>
         </div></section>)}
       </div>
