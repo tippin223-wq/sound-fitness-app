@@ -4,3 +4,22 @@ test('cardio references cannot resolve to resistance rows and unknown planning c
 test('stored choices are bounded and malformed imports do not crash exercise views',()=>{assert.deepEqual(parseProgramExerciseChoices('null'),{});assert.deepEqual(parseProgramExerciseChoices('{"x":{"libraryId":4}}'),{});const value={x:{libraryId:'hip-thrust',variationId:'variation',variationName:'Hip Thrust'}};assert.deepEqual(parseProgramExerciseChoices(JSON.stringify(value)),value);});
 
 test('new powerlifting exercises resolve to library movements and media',()=>{const programs=require('./powerlifting-programs.cjs')();const names=new Set(programs.flatMap(p=>p.activities.flatMap(a=>(a.exercises||[]).map(e=>e.name))));for(const name of names){const reference=resolveProgramExercise(name);assert.ok(reference,name);assert.ok(reference.libraryId&&reference.image,name);}});
+
+test('flexibility routines have complete weekly schedules and use library stretches',()=>{
+ const {flexibilityPrograms}=load('lib/programs/flexibilityPrograms.ts');
+ const {matchesProgramCategory,isBrowsableProgram}=load('lib/programs/programTaxonomy.ts');
+ assert.equal(new Set(flexibilityPrograms.map(p=>p.id)).size,3);
+ for(const p of flexibilityPrograms){
+  assert.ok(isBrowsableProgram(p)&&matchesProgramCategory(p,'Recovery',['Flexibility']));
+  assert.equal(matchesProgramCategory(p,'Recovery',['Mobility']),false);
+  assert.equal(new Set(p.activities.map(a=>a.id)).size,p.weeks*p.sessionsPerWeek);
+  for(let week=1;week<=p.weeks;week++){
+   const sessions=p.activities.filter(a=>a.week===week);
+   assert.equal(new Set(sessions.map(a=>a.day)).size,p.sessionsPerWeek);
+   for(const session of sessions){
+    assert.ok(session.exercises.length>=3);
+    for(const exercise of session.exercises)assert.match(resolveProgramExercise(exercise.name).libraryId,/^mobility-/);
+   }
+  }
+ }
+});

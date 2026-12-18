@@ -15,7 +15,7 @@ export type CatalogProgram={title:string;category?:string;goal?:string;audience?
 export const domainCategories:Record<ProgramDomain,string[]>={
  Strength:["Build Muscle","Build Strength","General Fitness","Muscular Endurance","Powerlifting"],
  Cardio:["Walking & Hiking","Running","Cycling","Swimming","Rowing","Mixed Cardio","Sprinting","Track","Speed & Agility","Jump Higher","Explosive Power","Tennis","Basketball","Football","Golf","Volleyball","Pickleball","Racquet Endurance"],
- Recovery:["Mobility","Flexibility","Active Recovery","Warm-ups & Cooldowns","Balance & Stability","Relaxation & Breathing","Sleep & Rest"],
+ Recovery:["Mobility","Flexibility"],
  Nutrition:["Fat Loss","Gentle Loss","Sustainable Eating","Gentle Gain","Muscle Gain"],
 };
 export const cardioCategoryGroups=[
@@ -45,6 +45,11 @@ export const athleticSportCategories=['Tennis','Basketball','Football','Golf','V
 function athleticSportFromTitle(title:string):string|null {for(const [term,label] of [['tennis','Tennis'],['basketball','Basketball'],['football','Football'],['golf','Golf'],['volleyball','Volleyball'],['pickleball','Pickleball'],['racquet','Racquet Endurance']])if(title.includes(term))return label;return null;}
 export function programAthleticSport(p:CatalogProgram):string|null {const label=programCategory(p).label;return (athleticSportCategories as readonly string[]).includes(label)?label:null;}
 export function isAthleticProgram(p:CatalogProgram){const result=programCategory(p);return result.domain==='Cardio'&&['Sprinting','Track','Speed & Agility','Jump Higher','Explosive Power',...athleticSportCategories].includes(result.label);}
+// Keep the original classifications for saved plans, but retire unrelated routines from browsing.
+export function isBrowsableProgram(p:CatalogProgram){
+ const {domain,label}=programCategory(p);
+ return domain!=="Recovery"||domainCategories.Recovery.includes(label);
+}
 export function matchesProgramCategory(p:CatalogProgram,domain:ProgramDomain,labels:string[]){const result=programCategory(p);return result.domain===domain&&(domain==='Nutrition'&&result.label!=='Hydration'||!labels.length||labels.includes(result.label)||labels.includes('Sustainable Eating')&&result.domain==='Nutrition'&&['Nutrition Foundations','Weight Maintenance'].includes(result.label)||labels.includes('Athletic Training')&&isAthleticProgram(p)||labels.includes('Power & Movement')&&result.label==='Explosive Power');}
 export function recommendedProgramCategories(domain:ProgramDomain,directions:string[]){
  const mappings:Record<string,Partial<Record<ProgramDomain,string[]>>>={
@@ -52,10 +57,10 @@ export function recommendedProgramCategories(domain:ProgramDomain,directions:str
  Strength:{Strength:["Build Strength"],Nutrition:["Sustainable Eating"]},
  "Lose Fat":{Strength:["General Fitness","Build Muscle"],Cardio:["Walking & Hiking","Mixed Cardio"],Nutrition:["Fat Loss"]},
  Maintain:{Strength:["General Fitness"],Nutrition:["Sustainable Eating"]},
- "General Health":{Strength:["General Fitness"],Cardio:["Walking & Hiking","Mixed Cardio"],Recovery:["Active Recovery"],Nutrition:["Sustainable Eating"]},
+ "General Health":{Strength:["General Fitness"],Cardio:["Walking & Hiking","Mixed Cardio"],Recovery:["Mobility"],Nutrition:["Sustainable Eating"]},
  Conditioning:{Strength:["Muscular Endurance"],Cardio:["Mixed Cardio","Running","Cycling","Rowing","Swimming"],Nutrition:["Sustainable Eating"]},
  Performance:{Strength:["Build Strength"],Cardio:["Speed & Agility","Sprinting","Jump Higher","Explosive Power"],Nutrition:["Sustainable Eating"]},
- Mobility:{Recovery:["Mobility","Flexibility"]},Recovery:{Recovery:["Active Recovery","Sleep & Rest","Relaxation & Breathing"]},
+ Mobility:{Recovery:["Mobility","Flexibility"]},Recovery:{Recovery:["Mobility","Flexibility"]},Flexibility:{Recovery:["Flexibility"]},
  };
  return [...new Set(directions.flatMap(goal=>mappings[goal]?.[domain] || []))];
 }
@@ -89,7 +94,7 @@ export function programFilterMetadata(p:CatalogProgram & {activities?:Array<{kin
  ].filter(([pattern])=>(pattern as RegExp).test(t)).map(([,label])=>label as string);
  const experience=p.experience || (/beginner|foundations|foundation|starter|orientation/.test(t+" "+audience)?"Beginner":/advanced/.test(audience)?"Advanced":/intermediate/.test(audience)?"Intermediate":undefined);
  const minutes=(p.activities || []).filter(a=>a.kind==="workout").flatMap(a=>{const match=(a.prescription || "").match(/(?:^|\s)(\d+)\s*minutes?\b/i);return match?[Number(match[1])]:[];});
- return {bodyFocus,experience,sessionMinutes:p.sessionMinutes ?? (minutes.length?Math.round(minutes.reduce((a,b)=>a+b,0)/minutes.length):undefined),equipment:p.equipment || [],audience:p.audience,effort:/interval|repeat.effort/.test(t)?"Intervals":/aerobic|base|steady|pace consistency/.test(t)?"Steady effort":undefined,setting:/indoor|stationary|machine|treadmill/.test(t)?"Indoor":/outdoor|hiking|trail/.test(t)?"Outdoor":undefined,dietaryPreferences:p.dietaryPreferences || [],supportedDietaryPreferences:p.supportedDietaryPreferences || [],sessionUse:p.sessionUse || (/warm.up|cool.down/.test(t)?"Session add-on":undefined),movementIntensity:p.movementIntensity || (/gentle|easy|rest.day/.test(t)?"Gentle":undefined),prep:p.prep || (/meal prep/.test(t)?"Batch preparation":/busy week/.test(t)?"Quick meals":undefined),budget:p.budget || (/budget/.test(t)?"Budget-friendly":undefined),tracking:p.tracking};
+ return {bodyFocus,experience,sessionMinutes:p.sessionMinutes ?? (minutes.length?Math.round(minutes.reduce((a,b)=>a+b,0)/minutes.length):undefined),equipment:p.equipment || [],audience:p.audience,effort:/interval|repeat.effort/.test(t)?"Intervals":/aerobic|base|steady|pace consistency/.test(t)?"Steady effort":undefined,setting:/indoor|stationary|machine|treadmill/.test(t)?"Indoor":/outdoor|hiking|trail/.test(t)?"Outdoor":undefined,dietaryPreferences:p.dietaryPreferences || [],supportedDietaryPreferences:p.supportedDietaryPreferences || [],sessionUse:p.sessionUse || (p.category==="Flexibility"?"Standalone":/warm.up|cool.down/.test(t)?"Session add-on":undefined),movementIntensity:p.movementIntensity || (p.category==="Flexibility"?"Gentle":/gentle|easy|rest.day/.test(t)?"Gentle":undefined),prep:p.prep || (/meal prep/.test(t)?"Batch preparation":/busy week/.test(t)?"Quick meals":undefined),budget:p.budget || (/budget/.test(t)?"Budget-friendly":undefined),tracking:p.tracking};
 }
 
 export const categoryDescriptions:Record<string,string>={

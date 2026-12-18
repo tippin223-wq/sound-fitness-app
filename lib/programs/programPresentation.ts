@@ -18,7 +18,7 @@ export function programPhoto(program:ProgramSummary){
  if(/band/.test(title))return {src:article("training-bands"),alt:"Woman exercising with a resistance band"};
  if(/dumbbell/.test(title))return {src:article("training-progression"),alt:"Hand holding a dumbbell in a gym"};
  if(/barbell|squat|three-lift|paused lift|powerlifting/.test(title))return {src:article("training-strength-days"),alt:"Athlete performing a barbell squat"};
- if(/mobility|range|thoracic rotation|hip rotation|reach|ankle|desk-break|mat|wind-down|breathing/.test(title)||category==="mobility"||category==="recovery")return {src:article("training-movement-break"),alt:"Woman doing a gentle stretch beside a desk"};
+ if(/mobility|range|thoracic rotation|hip rotation|reach|ankle|desk-break|mat|wind-down|breathing/.test(title)||category==="mobility"||category==="flexibility"||category==="recovery")return {src:article("training-movement-break"),alt:"Woman doing a gentle stretch beside a desk"};
  if(/bodyweight|hotel|home movement/.test(title))return {src:article("training-whole-body"),alt:"Athlete performing a bodyweight exercise"};
  if(/elliptical|indoor cardio/.test(title))return {src:"/onboarding-equipment-cardio.jpg",alt:"Cardio machines including ellipticals and treadmills"};
  if(category==="cardio"||category==="conditioning")return {src:article("training-aerobic-mix"),alt:"Participants in an aerobics class"};
@@ -625,13 +625,14 @@ export function programDifficulty(program:ProgramSummary){
  if((program.category||"").toLowerCase()==="nutrition"){if(/balanced routine/i.test(program.title))return 3;if(/batch-prep kitchen/i.test(program.title))return 4;if(/busy-day meals/i.test(program.title))return 5;}
  const assigned=programRatings[program.title]?.[0];if(assigned!==undefined)return assigned;
  const category=(program.category || "").toLowerCase(),title=program.title.toLowerCase();
- let fallback=category==="recovery"?2:category==="mobility"?3:/strength|performance|sports|^pr$/.test(category)?6:4;
+ let fallback=category==="recovery"?2:category==="mobility"||category==="flexibility"?3:/strength|performance|sports|^pr$/.test(category)?6:4;
  if(/interval|power|acceleration|pr preparation/.test(title))fallback++;
  if(/beginner|foundations|foundation|starter|gentle|easy|orientation/.test(title))fallback--;
  return Math.max(1,Math.min(10,fallback));
 }
 export function programIntensity(program:ProgramSummary){
  if(Number.isFinite(program.intensity)&&program.intensity!>=1&&program.intensity!<=10)return Math.round(program.intensity!);
+ if(program.category==="Flexibility")return 2;
  return programRatings[program.title]?.[1] ?? null;
 }
 /** Profile value 10 means autoregulated, rather than maximum intensity. */

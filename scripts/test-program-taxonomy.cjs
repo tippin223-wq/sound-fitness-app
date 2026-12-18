@@ -11,7 +11,7 @@ test('powerlifting includes three-lift foundations without relabeling every stre
  for(const label of domainCategories.Strength){const summary=mod.exports.categoryTrainingSummaries[label];assert.ok(summary?.reps&&summary.exercises,label);}
 });
 test('all 180 programs have exactly one valid domain/category and remain accessible',()=>{assert.equal(programs.length,180);for(const p of programs){const result=programCategory(p);if(result.domain==='Nutrition'&&result.label==='Hydration')assert.ok(matchesProgramCategory(p,'Nutrition',['Hydration']));
- else assert.ok(domainCategories[result.domain].includes(result.label),p.title);assert.equal(Object.keys(domainCategories).filter(d=>matchesProgramCategory(p,d,[])).length,1,p.title);}});
+ else if(mod.exports.isBrowsableProgram(p))assert.ok(domainCategories[result.domain].includes(result.label),p.title);else assert.equal(result.domain,"Recovery");assert.equal(Object.keys(domainCategories).filter(d=>matchesProgramCategory(p,d,[])).length,1,p.title);}});
 test('strength, cardio, recovery and nutrition stay separated by actual purpose',()=>{for(const [title,domain,label] of [['Cycling Off-Bike Strength','Strength','Build Strength'],['Swimming Dryland Foundation','Strength','General Fitness'],['Stationary Bike Aerobic Base','Cardio','Cycling'],['Running Endurance','Cardio','Running'],['Supported Balance & Strength','Recovery','Balance & Stability'],['Nutrition for Muscle Gain','Nutrition','Muscle Gain'],['Hydration Habit Foundations','Nutrition','Hydration']]){const p=programs.find(x=>x.title===title);assert.ok(p);assert.deepEqual(programCategory(p),{domain,label},title);}});
 test('recommendations map saved goals to new labels without creating categories',()=>{assert.deepEqual(recommendedProgramCategories('Strength',['Strength']),['Build Strength']);assert.ok(recommendedProgramCategories('Nutrition',['Build Muscle']).includes('Muscle Gain'));for(const d of Object.keys(domainCategories))assert.ok(recommendedProgramCategories(d,['Lose Fat','Build Muscle','Conditioning']).every(c=>domainCategories[d].includes(c)));});
 test('specialized needs require explicit evidence and unknown filter metadata stays unknown',()=>{assert.equal(matchesProgramDetails({title:'Strength Foundations'},{specialized:'prenatal'}),false);assert.equal(matchesProgramDetails({title:'Prenatal Strength'},{specialized:'prenatal'}),true);assert.equal(matchesProgramDetails({title:'Strength Foundations'},{sessionLength:'medium'}),false);assert.equal(programFilterMetadata({title:'Glute Building Foundations'}).experience,'Beginner');assert.deepEqual(programFilterMetadata({title:'Glute Building Foundations'}).bodyFocus,['Glutes']);});
@@ -23,7 +23,7 @@ test('only nutrition menus are shared across portion settings, with hydration se
   if(domain==='Nutrition'){
    assert.deepEqual(labels,label==='Hydration'?[]:domainCategories.Nutrition,p.title);
    if(label==='Hydration')assert.ok(matchesProgramCategory(p,domain,['Hydration']));
-  }else assert.deepEqual(labels,[label],p.title);
+  }else assert.deepEqual(labels,mod.exports.isBrowsableProgram(p)?[label]:[],p.title);
   matched.add(p.id);
  }
  assert.equal(matched.size,180);
@@ -51,4 +51,20 @@ test('the nutrition question starts at sustainable eating and respects previous 
  assert.equal(initialNutritionDirection(['Hydration']),'Sustainable Eating');
  for(const goal of domainCategories.Nutrition)assert.equal(initialNutritionDirection([goal]),goal);
  assert.equal(initialNutritionDirection(['Hydration','Gentle Gain']),'Gentle Gain');
+});
+
+test('Recovery shows only mobility and flexibility and keeps unrelated routines out of the chooser',()=>{
+ assert.deepEqual(domainCategories.Recovery,['Mobility','Flexibility']);
+ const visible=programs.filter(mod.exports.isBrowsableProgram);
+ assert.ok(visible.some(p=>p.title==='Hip Mobility Foundations'));
+ assert.ok(visible.some(p=>p.title==='Between-Session Mobility'));
+ for(const title of ['Supported Balance & Strength','Breathing & Gentle Movement','Training Deload Week','Easy Walk Recovery Rhythm']){
+  const p=programs.find(item=>item.title===title);
+  assert.ok(p);
+  assert.equal(mod.exports.isBrowsableProgram(p),false,title);
+ }
+ for(const goal of ['Mobility','Flexibility','Recovery','General Health']){
+  const choices=recommendedProgramCategories('Recovery',[goal]);
+  assert.ok(choices.length&&choices.every(label=>domainCategories.Recovery.includes(label)));
+ }
 });

@@ -1,4 +1,17 @@
-const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),ts=require('typescript');const api={};new Function('exports',ts.transpileModule(fs.readFileSync('lib/programs/programPresentation.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText)(api);
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),ts=require('typescript');
+function load(file){
+ const api={};
+ const source=ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020,esModuleInterop:true}});
+ const local=require('node:module').createRequire(require('node:path').resolve(file));
+ new Function('exports','require',source.outputText)(api,name=>name.endsWith('.json')?local(name):load(local.resolve(name+'.ts')));
+ return api;
+}
+const api=load('lib/programs/programPresentation.ts');
+test('flexibility previews use gentle intensity and stretching artwork',()=>{
+ const program={title:'Upper-Body Flexibility',category:'Flexibility'};
+ assert.equal(api.programIntensity(program),2);
+ assert.match(api.programPhoto(program).src,/training-movement-break/);
+});
 test('photos follow specific program activity rather than the category',()=>{
  assert.equal(api.programPhoto({title:'Stationary Bike Aerobic Base',category:'Conditioning'}).src,'/news/cycling.jpg');
  assert.equal(api.programPhoto({title:'Swimming Aerobic Base'}).src,'/news/swimming.jpg');
