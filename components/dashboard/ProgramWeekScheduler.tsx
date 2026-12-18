@@ -18,13 +18,40 @@ import ScheduleTimePicker from "./ScheduleTimePicker";
 import TrainingSessionWatch from "./TrainingSessionWatch";
 import styles from "./ProgramWeekScheduler.module.css";
 const roundSessionMinutes=(value:number)=>Math.max(5,Math.min(150,Math.round((Number.isFinite(value)?value:45)/5)*5));
-function OverflowCards({children,label,className,heading,onPrevious,onNext,previousDisabled,nextDisabled}:{onPrevious?:()=>void;onNext?:()=>void;previousDisabled?:boolean;nextDisabled?:boolean;children:ReactNode;label:string;className:string;heading?:string}){
+function OverflowCards({children,label,className}:{children:ReactNode;label:string;className:string}){
  const rail=useRef<HTMLDivElement>(null);
  const [edges,setEdges]=useState({overflow:false,left:false,right:false});
- useLayoutEffect(()=>{const element=rail.current;if(!element)return;const measure=()=>setEdges({overflow:element.scrollWidth>element.clientWidth+2,left:element.scrollLeft>2,right:element.scrollLeft+element.clientWidth<element.scrollWidth-2});measure();const observer=new ResizeObserver(measure);observer.observe(element);for(const child of element.children)observer.observe(child);element.addEventListener("scroll",measure,{passive:true});return()=>{observer.disconnect();element.removeEventListener("scroll",measure);};},[children]);
- useLayoutEffect(()=>{if(!heading)return;const element=rail.current,selected=element?.querySelector<HTMLElement>("[aria-pressed='true']");if(element&&selected)element.scrollTo({left:selected.offsetLeft-element.offsetLeft-(element.clientWidth-selected.offsetWidth)/2,behavior:"smooth"});},[children,heading]);
- const move=(direction:number)=>{const element=rail.current;if(element)element.scrollBy({left:direction*Math.max(70,element.clientWidth*.75),behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});};
- return <div className={`${styles.overflowCards} ${heading?styles.headingRail:""}`} data-overflow={edges.overflow}>{(edges.overflow||heading)&&<button type="button" className={styles.cardArrow} disabled={onPrevious?previousDisabled:!edges.left} aria-label={`Previous ${label}`} onClick={()=>onPrevious?onPrevious():move(-1)}><ChevronLeft aria-hidden="true"/></button>}{heading&&<strong className={styles.railHeading}>{heading}</strong>}<div ref={rail} className={`${className} ${styles.overflowRail}`} role="group" aria-label={label}>{children}</div>{(edges.overflow||heading)&&<button type="button" className={styles.cardArrow} disabled={onNext?nextDisabled:!edges.right} aria-label={`Next ${label}`} onClick={()=>onNext?onNext():move(1)}><ChevronRight aria-hidden="true"/></button>}</div>;
+ useLayoutEffect(()=>{
+  const element=rail.current,container=element?.parentElement;
+  if(!element||!container)return;
+  const measure=()=>{
+   // Compare against the full row so the arrows cannot create their own overflow.
+   const overflow=element.scrollWidth>container.clientWidth;
+   const left=element.scrollLeft>0.5;
+   const right=element.scrollLeft+element.clientWidth<element.scrollWidth-0.5;
+   setEdges(current=>current.overflow===overflow&&current.left===left&&current.right===right?current:{overflow,left,right});
+  };
+  measure();
+  const observer=new ResizeObserver(measure);
+  observer.observe(container);
+  observer.observe(element);
+  for(const child of element.children)observer.observe(child);
+  element.addEventListener("scroll",measure,{passive:true});
+  return ()=>{observer.disconnect();element.removeEventListener("scroll",measure);};
+ },[children]);
+ const move=(direction:number)=>{
+  const element=rail.current;
+  if(!element)return;
+  const start=element.getBoundingClientRect().left+parseFloat(getComputedStyle(element).paddingLeft);
+  const offsets=Array.from(element.children,child=>child.getBoundingClientRect().left-start);
+  const delta=direction>0?offsets.find(x=>x>1):offsets.reverse().find(x=>x< -1);
+  element.scrollBy({left:delta??direction*element.clientWidth,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
+ };
+ return <div className={styles.overflowCards} data-overflow={edges.overflow}>
+  {edges.overflow&&<button type="button" className={styles.cardArrow} disabled={!edges.left} aria-label={`Previous ${label}`} onClick={()=>move(-1)}><ChevronLeft aria-hidden="true"/></button>}
+  <div ref={rail} className={`${className} ${styles.overflowRail}`} role="group" aria-label={label}>{children}</div>
+  {edges.overflow&&<button type="button" className={styles.cardArrow} disabled={!edges.right} aria-label={`Next ${label}`} onClick={()=>move(1)}><ChevronRight aria-hidden="true"/></button>}
+ </div>;
 }
 function WorkoutChoiceInfo({program,activity,letter,color,edits,choices}:{program:SharedProgram;activity:ProgramActivity;letter:string;color:string;edits:SessionExerciseEdits;choices:Record<string,ProgramExerciseChoice>}){
  const [open,setOpen]=useState(false);

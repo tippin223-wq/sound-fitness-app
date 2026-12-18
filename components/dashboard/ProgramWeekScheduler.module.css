@@ -97,13 +97,12 @@
 .available button {border-color:color-mix(in srgb,var(--location-color) 28%,transparent);background:color-mix(in srgb,var(--location-color) 7%,transparent);color:var(--location-color);}
 
 .overflowCards {display:grid;grid-template-columns:minmax(0,1fr);align-items:center;gap:3px;min-width:0;width:100%;}
-.overflowCards[data-overflow='true'] {grid-template-columns:19px minmax(0,1fr) 19px;}
-.overflowRail.workoutChoices,.overflowRail.locationCards {display:flex;flex-wrap:nowrap;justify-content:flex-start;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;scroll-behavior:smooth;overscroll-behavior-x:contain;padding:6px 4px;margin:0;}
+.overflowCards[data-overflow='true'] {grid-template-columns:26px minmax(0,1fr) 26px;}
+.overflowRail.workoutChoices,.overflowRail.locationCards {display:flex;flex-wrap:nowrap;justify-content:safe center;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;padding:6px 4px;margin:0;}
 .overflowRail::-webkit-scrollbar {display:none;}
-.overflowCards[data-overflow='false'] .overflowRail {justify-content:center;}
 .overflowRail > * {flex:0 0 auto;}
-.cardArrow {display:grid;place-items:center;width:19px;height:29px;padding:0;border:0;background:none;color:var(--location-color,#c084fc);cursor:pointer;}
-.cardArrow svg {width:21px;height:21px;filter:drop-shadow(0 2px #020617);}
+.cardArrow {display:grid;place-items:center;width:26px;height:44px;padding:0;border:0;background:radial-gradient(ellipse,#c4b5fd22,transparent 72%);color:var(--location-color,#c4b5fd);cursor:pointer;}
+.cardArrow svg {width:23px;height:23px;stroke-width:2.5;filter:drop-shadow(0 2px #020617) drop-shadow(0 0 4px currentColor);}
 .cardArrow:disabled {opacity:.2;cursor:default;}
 .workoutChoiceWrap {position:relative;}
 .workoutChoiceWrap > button:first-child {min-width:78px;}
