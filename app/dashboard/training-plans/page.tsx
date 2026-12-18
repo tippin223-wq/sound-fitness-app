@@ -91,6 +91,7 @@ const sections = [
   { title: "Your training plan", label: "Overview", icon: ClipboardList },
   { title: "Choose your program", label: "Programs", icon: Dumbbell },
   { title: "Build your week", label: "Schedule", icon: CalendarDays },
+  { title: "Your training areas", label: "Areas", icon: Target },
 ];
 export default function TrainingPlansPage() {
   const {profile}=useProfile();
@@ -188,8 +189,8 @@ export default function TrainingPlansPage() {
       <header className={styles.tabs} data-hero={active===0}>
       {active === 0 && <div className={styles.heroNav}><Link href={ROUTES.dashboard.goals} className={styles.backGoalsLink} style={{color:"#fbbf24"}}><ChevronLeft aria-hidden="true"/><Flag aria-hidden="true"/><span className={styles.navigationLabel}><Flag aria-hidden="true" className={styles.navigationBackdropIcon}/><span>Back to goals</span></span></Link><TrainingAreaMenu/></div>}
       {active !== 0 && <><p className={styles.eyebrow}>Training plans</p><h1 className={styles.title}>{sections[active].title}</h1></>}
-      {active !== 0 && active !== 2 && <nav aria-label="Training plan sections" className="mb-2 shrink-0 min-w-0"><div ref={tabs} className={styles.indicators}>
-        {(active===1 ? programTabs : [{label:sections[active].label,icon:sections[active].icon,color:"#67e8f9"}]).map((item,index)=><button key={item.label} type="button" aria-current={(active===1?programIndex===index:true)?"step":undefined} onClick={()=>{if(active===1)chooseProgram(index);}} className={styles.indicator} style={{"--program-indicator-color":item.color} as import("react").CSSProperties} aria-label={programLabel(item.label)} title={programLabel(item.label)}><item.icon aria-hidden="true" className="h-5 w-5"/></button>)}
+      {active === 1 && <nav aria-label="Training plan sections" className="mb-2 shrink-0 min-w-0"><div ref={tabs} className={styles.indicators}>
+        {programTabs.map((item,index)=><button key={item.label} type="button" aria-current={programIndex===index?"step":undefined} onClick={()=>chooseProgram(index)} className={styles.indicator} style={{"--program-indicator-color":item.color} as import("react").CSSProperties} aria-label={programLabel(item.label)} title={programLabel(item.label)}><item.icon aria-hidden="true" className="h-5 w-5"/></button>)}
         </div></nav>}
       </header><div ref={rail} tabIndex={0} aria-label="Training plans orbital shell" className={styles.viewport} onScroll={() => {
         const el = rail.current; if (!el?.clientHeight) return;
@@ -252,10 +253,18 @@ export default function TrainingPlansPage() {
                   <button type="button" className={styles.viewPastPlans} aria-haspopup="dialog" onClick={()=>{setActivationIssue("");setPastPlanType(tab.label);}}><Archive aria-hidden="true"/>View past plans</button>
                 </section>)}
               </div>
-            </div> : (records?.issue ? <p role="alert">{records.issue}</p> : active===2 && <TrainingCalendar
+            </div> : index === 2 ? (records?.issue ? <p role="alert">{records.issue}</p> : active===2 && <TrainingCalendar
               plans={activePlans.map(item=>({plan:item,weeks:totals(item).weeks??1,menu:menus.get(item.id)?.activities}))}
               types={programTabs} onOpen={setPlanDetailsId} onChoose={()=>choose(1)}
-            />)}
+            />) : <nav className={styles.areaLinks} aria-label="Training area shortcuts">
+              {trainingAreas.map(({label,href,icon:Icon,color})=>(
+                <Link key={label} href={href} style={{"--area-color":color} as import("react").CSSProperties}>
+                  <Icon aria-hidden="true" size={26}/>
+                  {label}
+                  <ChevronRight aria-hidden="true" size={20}/>
+                </Link>
+              ))}
+            </nav>}
           </div>
         </div></section>)}
       </div>

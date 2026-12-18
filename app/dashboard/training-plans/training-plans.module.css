@@ -300,3 +300,17 @@
 .areaMenu a svg:last-child {color:#94a3b8}
 .areaMenu a:is(:hover,:focus-visible) {background:#67e8f91c}
 .areaMenu :is(a,button):focus-visible {outline:2px solid #67e8f9;outline-offset:-2px}
+
+.areaLinks {
+  display:grid;gap:12px;width:100%;max-width:660px;margin:4px auto;
+}
+.areaLinks a {
+  display:grid;grid-template-columns:32px 1fr 20px;align-items:center;gap:12px;
+  min-height:clamp(64px,10dvh,88px);padding:12px 18px;border-radius:18px;
+  border:1px solid color-mix(in srgb,var(--area-color) 26%,transparent);
+  background:linear-gradient(105deg,color-mix(in srgb,var(--area-color) 14%,transparent),#ffffff04);
+  font-size:17px;font-weight:750;color:#f8fafc;
+}
+.areaLinks svg {color:var(--area-color)}
+.areaLinks svg:first-child {filter:drop-shadow(0 0 7px color-mix(in srgb,var(--area-color) 45%,transparent))}
+.areaLinks a:is(:hover,:focus-visible) {border-color:var(--area-color);background-color:#ffffff08}
