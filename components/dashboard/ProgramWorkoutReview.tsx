@@ -130,6 +130,9 @@ export default function ProgramWorkoutReview({initialProgram,programId,version,p
     <button type="button" className={styles.browseArrow} aria-label="Previous training day" disabled={index===0} onClick={()=>step(-1)}>
     <ChevronLeft aria-hidden="true"/>
     </button>
+    <button className={styles.rpeTrigger} ref={progressTrigger} type="button" aria-label={`Week ${week} progression information`} aria-expanded={progressOpen} onClick={()=>{setWeekMenuOpen(false);setProgressOpen(open=>!open);}} aria-description={`Planned RPE ${weeklyIntensity[week-1]?.rpe??"unspecified"}`}>
+     {weekRpe(week-1)}
+    </button>
     <span className={styles.daySummary} aria-live="polite">{days.length?<>{!isNutrition&&<span className={styles.trainingDay} title={`Training day ${index+1} of ${days.length}`}>Training day <b>{index+1}/{days.length}</b>
     </span>}<span title={`Program day ${programDay} of ${totalDays}`}>Program day <b>{programDay}/{totalDays}</b>
     </span>{(!isNutrition||navigationPhase(currentWeek))&&<span className={styles.dayPhase} style={{'--phase-color':navigationColor(currentWeek)} as import('react').CSSProperties} title={weekProgression(program,currentWeek).phaseRange}>
@@ -137,6 +140,9 @@ export default function ProgramWorkoutReview({initialProgram,programId,version,p
     <b>{navigationPhase(currentWeek)||weekProgression(program,currentWeek).phase}</b>{onProgramChange&&<button type="button" className={styles.editPhase} aria-label={`Edit ${weekProgression(program,currentWeek).phase} phase`} onClick={()=>setPhaseEditorWeek(currentWeek)}>
     <Pencil/>
     </button>}</span>}</>:"No scheduled days"}</span>
+    {onProgramChange&&<button type="button" className={styles.addTrainingDay} aria-label={`Add training day to week ${week}`}
+      disabled={workouts.filter(a=>a.week===week).length>=7}
+      onClick={()=>{setWeekMenuOpen(false);setProgressOpen(false);setAddDayOpen(true);}}><Plus aria-hidden="true"/></button>}
     <button type="button" className={styles.browseArrow} aria-label="Next training day" disabled={index>=days.length-1} onClick={()=>step(1)}>
     <ChevronRight aria-hidden="true"/>
     </button>
@@ -177,17 +183,7 @@ export default function ProgramWorkoutReview({initialProgram,programId,version,p
   {isNutrition&&<MealScheduleTimeline program={program} programDay={days[dayIndex]||1} startDate={planStartDate}
     nutritionTargets={nutritionTargets} onProgramChange={onProgramChange}
     hasPrevious={dayIndex>0} hasNext={dayIndex<days.length-1} onStep={direction=>{setWeekMenuOpen(false);goDay(direction);}}/>}
-  {!isNutrition&&<>
-   <div className={styles.trainingTools}>
-    <button ref={progressTrigger} type="button" aria-label={`Week ${week} progression information`} aria-expanded={progressOpen} onClick={()=>{setWeekMenuOpen(false);setProgressOpen(open=>!open);}} aria-description={`Planned RPE ${weeklyIntensity[week-1]?.rpe??"unspecified"}`}>
-     {weekRpe(week-1)}
-    </button>
-    {onProgramChange&&<button type="button" className={styles.addTrainingDay} aria-label={`Add training day to week ${week}`}
-      disabled={workouts.filter(a=>a.week===week).length>=7}
-      onClick={()=>{setWeekMenuOpen(false);setProgressOpen(false);setAddDayOpen(true);}}><Plus aria-hidden="true"/></button>}
-   </div>
-   {trainingNavigation(days[dayIndex]||1,week,dayIndex)}
-  </>}
+  {!isNutrition&&trainingNavigation(days[dayIndex]||1,week,dayIndex)}
   <div className={styles.mealWeek}>
    <button type="button" aria-label={`Choose week, Week ${week}`} aria-description={[activeWeekTotal?.text,activeWeekTotal?.protein,activeWeekTotal?.comparison].filter(Boolean).join(", ")} aria-expanded={weekMenuOpen} onClick={()=>setWeekMenuOpen(open=>!open)}>
     Week {week}<ChevronDown aria-hidden="true"/>
