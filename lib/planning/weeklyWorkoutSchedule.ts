@@ -21,6 +21,12 @@ export function weeklyWorkoutScheduleReady(schedule:WeeklyWorkoutSlot[],program:
  return workouts.length>0&&schedule.length>=workouts.length&&workouts.every(a=>schedule.some(slot=>slot.workoutId===a.id))&&schedule.every(s=>{const [h,m]=s.time.split(":").map(Number);return h*60+m+s.durationMinutes<=1440;});
 }
 
+// Empty location is the existing saved value for a booking without a venue.
+export const anywhereLocation = {id:"", name:"Anywhere", color:"#67e8f9", icon:"globe"} as const;
+export function scheduleLocations(profile:Record<string,unknown>){
+ return [anywhereLocation,...trainingLocationLegend(profile).filter(item=>item.id)];
+}
+
 export function trainingLocationLegend(profile:Record<string,unknown>){
  const extra=Array.isArray(profile.additionalTrainingLocations)?profile.additionalTrainingLocations as Array<{id:string;type?:string;name?:string}>:[];
  const selected=[...(Array.isArray(profile.trainingLocations)?profile.trainingLocations:[]),...extra.map(item=>item.id)].filter((id):id is string=>typeof id==="string");

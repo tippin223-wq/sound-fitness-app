@@ -21,3 +21,15 @@ test('seven workout weekly limit and delta persistence preserve catalog identity
 const weekProgram=()=>{const p=createCustomProgram('custom-week-test','Full Body',2,'Strength','Build Strength');return {...p,weeks:2,activities:[...p.activities,...p.activities.map(a=>({...a,id:a.id+'-w2',week:2}))],trainingPhases:[{name:'Foundation',startWeek:1,endWeek:2,rpe:6,focus:'Technique'}]};};
 test('adding a week copies the chosen sessions with unique IDs and persists the layout',()=>{const p=weekProgram(),before=JSON.stringify(p),next=slots.addProgramWeek(p,2,'new');assert.equal(next.weeks,3);assert.equal(next.activities.filter(a=>a.week===3).length,2);assert.equal(new Set(next.activities.map(a=>a.id)).size,next.activities.length);assert.equal(JSON.stringify(p),before);assert.deepEqual(slots.applyWorkoutChanges(p,slots.parseWorkoutChanges(JSON.stringify(slots.workoutChangesBetween(p,next)))),next);});
 test('deleting a week closes the gap and retains remaining session identity',()=>{const p=weekProgram(),next=slots.removeProgramWeek(p,1);assert.equal(next.weeks,1);assert.ok(next.activities.every(a=>a.week===1&&a.id.endsWith('-w2')));assert.equal(slots.removeProgramWeek(next,1),next);assert.deepEqual(slots.applyWorkoutChanges(p,slots.parseWorkoutChanges(JSON.stringify(slots.workoutChangesBetween(p,next)))),next);assert.equal(next.trainingPhases[0].endWeek,1);});
+
+test('Anywhere is the custom default and can override a catalog suggestion on a personal plan',()=>{
+ const {programLocation}=load('lib/programs/programLocation.ts');
+ const original=createBlankProgram('custom-location','Full Body',3,'Strength','Build Muscle');
+ assert.equal(programLocation(original).label,'Anywhere');
+ const catalog={...original,id:'published-plan',title:'Swimming intervals'};
+ const changes=slots.workoutChangesBetween(catalog,{...catalog,preferredLocation:'flexible'});
+ const personal=slots.applyWorkoutChanges(catalog,slots.parseWorkoutChanges(JSON.stringify(changes)));
+ assert.equal(programLocation(personal).label,'Anywhere');
+ assert.equal(programLocation(catalog).kind,'pool');
+ assert.equal(programLocation({...personal,preferredLocation:undefined}).kind,'pool');
+});

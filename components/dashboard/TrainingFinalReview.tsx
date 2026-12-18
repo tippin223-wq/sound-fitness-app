@@ -2,7 +2,7 @@
 
 import {Check, Pencil} from "lucide-react";
 import {programScheduleLedger} from "@/lib/planning/programScheduleLedger";
-import {trainingLocationLegend, type WeeklyWorkoutSlot} from "@/lib/planning/weeklyWorkoutSchedule";
+import {scheduleLocations, type WeeklyWorkoutSlot} from "@/lib/planning/weeklyWorkoutSchedule";
 import type {ProgramExerciseChoice} from "@/lib/programs/exerciseChoices";
 import {planGuardrails} from "@/lib/programs/planGuardrails";
 import {programCategory} from "@/lib/programs/programTaxonomy";
@@ -42,7 +42,7 @@ export default function TrainingFinalReview({program,title,goal,weekStart,schedu
   const week = ledger.filter(slot=>slot.week===1);
   const minutes = week.reduce((total,slot)=>total+slot.durationMinutes,0);
   const letters = workoutVariations(program);
-  const locations = trainingLocationLegend(profile);
+  const locations = scheduleLocations(profile);
   const rules = planGuardrails.filter(rule=>reminders.includes(rule.id)).map(rule=>rule.label);
   const date = (value:string)=>new Date(value+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
 

@@ -1,6 +1,8 @@
 import type {CatalogProgram} from './programTaxonomy';
 export type ProgramLocationKind='home'|'gym'|'outdoors'|'pool'|'court'|'track'|'travel'|'flexible';
+export const anywhereSetting = {kind:'flexible',label:'Anywhere',detail:'No fixed location. Check the space and equipment needed for each session.'} as const;
 export const programLocationOptions:Array<{kind:ProgramLocationKind;label:string;detail:string}>=[
+ anywhereSetting,
  {kind:'home',label:'Home',detail:'Your chosen home training setting.'},
  {kind:'gym',label:'Commercial gym',detail:'Your chosen equipped gym setting.'},
  {kind:'outdoors',label:'Outdoors',detail:'Your chosen outdoor training setting.'},
@@ -8,11 +10,11 @@ export const programLocationOptions:Array<{kind:ProgramLocationKind;label:string
  {kind:'court',label:'Court',detail:'Your chosen court training setting.'},
  {kind:'track',label:'Track',detail:'Your chosen track training setting.'},
  {kind:'travel',label:'Travel-friendly',detail:'Your chosen travel training setting; check space and equipment.'},
- {kind:'flexible',label:'Flexible setting',detail:'Choose a suitable location for each session.'},
 ];
 /** Suggested setting, not a restriction on the member's chosen training location. */
 export function programLocation(program:CatalogProgram & {id?:string;preferredLocation?:ProgramLocationKind}):{kind:ProgramLocationKind;label:string;detail:string}{
- if(program.id?.startsWith('custom-')){const chosen=programLocationOptions.find(option=>option.kind===program.preferredLocation);if(chosen)return chosen;}
+ if(program.preferredLocation==='flexible')return anywhereSetting;
+ if(program.id?.startsWith('custom-'))return programLocationOptions.find(option=>option.kind===program.preferredLocation)??anywhereSetting;
  const title=program.title.toLowerCase(),equipment=(program.equipment||[]).join(' ').toLowerCase(),text=`${title} ${equipment}`;
  const badge=(kind:ProgramLocationKind,label:string,detail:string)=>({kind,label,detail});
  if(/hotel|travel band/.test(title))return badge('travel','Travel-friendly','Designed for travel; check the listed space and portable equipment requirements.');
@@ -26,5 +28,5 @@ export function programLocation(program:CatalogProgram & {id?:string;preferredLo
  if(/machine|cable|barbell|rack|leg press/.test(text))return badge('gym','Commercial gym','Best suited to a fully equipped gym; an equivalent home setup can also work.');
  if(/dumbbell|bench|kettlebell/.test(equipment))return badge('home','Home / gym','Use the listed equipment at home or in a gym.');
  if(/band|bodyweight|mobility|stretch|breath|recovery|mat|balance|home|desk/.test(text)||!equipment)return badge('home','Home-friendly','Suitable for a clear home space; check equipment and space requirements.');
- return badge('flexible','Flexible setting','Choose a suitable indoor or outdoor space with the listed equipment.');
+ return anywhereSetting;
 }

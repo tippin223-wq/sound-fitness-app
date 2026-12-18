@@ -32,3 +32,14 @@ test('repeated workout bookings remain ready and legacy slots gain stable identi
 test('new day defaults to the first unbooked routine, including gaps and repeat bookings',()=>{const routines=['A','B','C','D'].map(id=>({id}));assert.equal(api.nextWorkoutToSchedule(routines,[]).id,'A');assert.equal(api.nextWorkoutToSchedule(routines,[slot('Monday','A'),slot('Tuesday','A')]).id,'B');assert.equal(api.nextWorkoutToSchedule(routines,[slot('Monday','A'),slot('Tuesday','C')]).id,'B');assert.equal(api.nextWorkoutToSchedule(routines,routines.map(r=>slot('Monday',r.id))).id,'A');assert.equal(api.nextWorkoutToSchedule([],[]),undefined);});
 
 test('commercial gyms never reuse a home icon, while home locations keep their house',()=>{const legend=api.trainingLocationLegend({trainingLocations:['Home'],additionalTrainingLocations:[{id:'la-fitness',type:'Commercial Gym',name:'LA Fitness'}],trainingLocationAppearance:{Home:{icon:'home'},'la-fitness':{icon:'home'}}});assert.equal(legend.find(l=>l.id==='la-fitness').icon,'building');assert.equal(legend.find(l=>l.id==='Home').icon,'home');});
+
+test('Anywhere is always first and bookings need no saved location',()=>{
+ assert.deepEqual(api.scheduleLocations({}).map(item=>item.name),['Anywhere']);
+ const options=api.scheduleLocations({trainingLocations:['Home']});
+ assert.deepEqual(options.map(item=>item.id),['','Home']);
+ const program=customWeek(1);
+ const booking={...slot('Monday',program.activities.find(a=>a.kind==='workout').id),location:options[0].id};
+ const saved=api.parseWeeklyWorkoutSchedule(JSON.stringify(api.assignWeeklyWorkout([],booking)));
+ assert.equal(saved[0].location,'');
+ assert.ok(api.weeklyWorkoutScheduleReady(saved,program));
+});
