@@ -138,6 +138,6 @@ These notes are meant to reduce repeated misunderstandings. New user instruction
 
 - Place expanded Profile card navigation above the question card. Overview questions, including Sleep Window and Occupation, use the main card as their only panel; remove the inner question wrapper border, background, shadow, and padding while preserving answer controls.
 
-## Training plan hero idea for a future pass
+## Training plan hero
 
-Keep the current hero and its weekly summary until the user revisits this idea. Start fresh with four compact vertical stacks of circles. Count one circle per booked Strength, Cardio or Recovery session across active plans. For Nutrition, show scheduled meals divided by seven, with a partial circle for the fractional average. Reserve space for all weekly information below the chart before sizing it. Check that the summary stays visible on a tablet and phone without scrolling.
+Keep four compact vertical stacks of discs above Total weekly schedule, one beneath each category. Count one circle per booked Strength, Cardio or Recovery session across active plans. For Nutrition, show scheduled meals divided by seven, with a partial circle for the fractional average. Reserve space for all weekly information below the chart before sizing it. Check that the summary stays visible on a tablet and phone without scrolling.

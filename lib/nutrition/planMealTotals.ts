@@ -36,3 +36,11 @@ export function planMealTotals(activities:readonly ProgramActivity[],start:strin
   const min=total?Math.min(...values):0,max=total?Math.max(...values):0;
   return {total,min,max,weekly:min===max?String(min):min+"–"+max,remaining:total-completed};
 }
+
+/** Average over all seven days of the active menu week, including days without meals. */
+export function dailyScheduledMeals(activities:readonly ProgramActivity[],start:string,weeks:number,today:string){
+  const elapsed=Date.parse(today+"T00:00:00Z")-Date.parse(start+"T00:00:00Z");
+  const week=Math.max(1,Math.min(weeks,Math.floor(elapsed/604800000)+1));
+  return activities.reduce((count,item)=>item.kind==="meal"&&item.week===week&&typeof item.prescription==="string"
+    ?count+programMeals(item).length:count,0)/7;
+}

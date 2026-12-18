@@ -25,3 +25,10 @@ test('overlapping menus share a single log without double credit',()=>{
  assert.equal(planMealTotals([day],start,logs).remaining,3);
  assert.equal(planMealTotals([day],start,logs).remaining,4);
 });
+
+test('daily average includes empty days and follows the current program week',()=>{
+ const {dailyScheduledMeals}=load('planMealTotals');
+ const menu=[day,{...day,kind:'hydration'},{...day,week:2,prescription:'Breakfast: Eggs.'}];
+ assert.equal(dailyScheduledMeals(menu,start,2,'2027-01-03'),4/7);
+ assert.equal(dailyScheduledMeals(menu,start,2,'2027-01-04'),1/7);
+});
