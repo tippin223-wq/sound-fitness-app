@@ -1,38 +1,51 @@
 import {allPlanDays} from "../programs/programCalendarSchedule";
-import type { GoalState } from "./goals";
-import type { LocalWeeklyPlan } from "../localData/workoutPlanData";
-import { validDateOnly } from "./dates";
-import { parseLocationSchedule } from "./locationTrainingSchedule";
+import type {GoalState} from "./goals";
+import type {LocalWeeklyPlan} from "../localData/workoutPlanData";
+import {validDateOnly} from "./dates";
+import {parseLocationSchedule} from "./locationTrainingSchedule";
 
-/** Read-only coverage, never inferred from favorites, drafts or manual objective ticks. */
-export function routineTrainingCoverage(goals: Partial<GoalState>, plans: LocalWeeklyPlan[]) {
-  const start=goals.goalStartDate || "", end=goals.goalDeadline || "";
-  const sessions=Number(goals.targetWeeklySessions), minutes=Number(goals.sessionMinutes);
-  if(!goals.activeGoalId || !validDateOnly(start) || !validDateOnly(end) || !(sessions>0) || !(minutes>0)) return {checked:false,detail:"Save a goal with dates and a weekly routine first."};
-  const first=Date.parse(`${start}T00:00:00Z`), last=Date.parse(`${end}T00:00:00Z`), days=Math.round((last-first)/86400000)+1;
-  if(days<1 || days>367)return {checked:false,detail:"Review the goal timeline before checking coverage."};
-  const scheduled=new Map<string,number>();
-  for(const plan of plans){
-    if(plan.status!=="active" || plan.settings?.linkedGoalId!==goals.activeGoalId || !["Strength","Cardio","Recovery"].includes(plan.settings?.programType || ""))continue;
-    const slots=parseLocationSchedule(plan.settings.locationSchedule);
+export type Coverage={checked:boolean;detail:string};
+const dayMs=86400000;
+const unavailable={checked:false,detail:"Choose an active goal with a target first."};
+export function linkedPlans(plans:LocalWeeklyPlan[],goalId?:string){
+  return plans.filter(plan=>goalId&&plan.status==="active"&&plan.settings?.linkedGoalId===goalId);
+}
+
+// Use the same Monday–Sunday week as the saved plan calendar.
+export function routineTrainingCoverage(goals:Partial<GoalState>,plans:LocalWeeklyPlan[],today:string):Coverage{
+  const sessions=Number(goals.targetWeeklySessions),minutes=Number(goals.sessionMinutes)||0;
+  if(!goals.activeGoalId||!validDateOnly(today)||!(sessions>0))return unavailable;
+  const first=Date.parse(today)-(new Date(today).getUTCDay()+6)%7*dayMs;
+  const scheduled=new Set<string>();
+  for(const plan of linkedPlans(plans,goals.activeGoalId)){
+    if(!["Strength","Cardio","Recovery"].includes(plan.settings?.programType||""))continue;
+    const slots=parseLocationSchedule(plan.settings?.weeklyWorkoutSchedule||plan.settings?.locationSchedule);
     for(const day of allPlanDays(plan)){
-      if(!validDateOnly(day.date) || day.date<start || day.date>end || day.kind==="rest")continue;
+      if(day.kind==="rest"||!validDateOnly(day.date)||Date.parse(day.date)<first||Date.parse(day.date)>=first+7*dayMs)continue;
       for(const assignment of day.assignments){
-        if(!assignment.templateId || assignment.templateExerciseCount<1 || !assignment.time)continue;
-        const matching=slots.filter(slot=>slot.day===day.dayOfWeek && slot.time===assignment.time);
-        if(matching.length!==1 || !(Number(matching[0].durationMinutes)>=minutes))continue;
-        const key=`${day.date}:${assignment.time}`;
-        scheduled.set(key,Math.max(scheduled.get(key)||0,(assignment.setsPerExercise||0)*assignment.templateExerciseCount));
+        if(!assignment.templateId||!(assignment.templateExerciseCount>0)||!assignment.time)continue;
+        if(minutes>0&&!slots.some(slot=>slot.day===day.dayOfWeek&&slot.time===assignment.time&&Number(slot.durationMinutes)>=minutes))continue;
+        scheduled.add(day.date+"T"+assignment.time);
       }
     }
   }
-  let matched=0,total=0;
-  for(let offset=0;offset<days;offset+=7){
-    const blockDays=Math.min(7,days-offset), from=first+offset*86400000,to=from+blockDays*86400000;
-    const entries=[...scheduled].filter(([key])=>{const date=Date.parse(`${key.slice(0,10)}T00:00:00Z`);return date>=from&&date<to;});
-    const required=Math.ceil(sessions*blockDays/7), sets=Number(goals.targetWeeklySets)||0;
-    total++;
-    if(entries.length>=required && (!sets || entries.reduce((sum,[,count])=>sum+count,0)>=Math.ceil(sets*blockDays/7)))matched++;
+  return {checked:scheduled.size>=sessions,detail:`${scheduled.size} of ${sessions} sessions scheduled this week${minutes>0?" lasting at least "+minutes+" minutes each":""}.`};
+}
+
+export function routineNutritionCoverage(goals:Partial<GoalState>,plans:LocalWeeklyPlan[],today:string,
+  caloriesForDay:(plan:LocalWeeklyPlan,day:number)=>number|null):Coverage{
+  const target=Number(goals.targetCalories);
+  if(!goals.activeGoalId||!validDateOnly(today)||!(target>0))return unavailable;
+  let calories=0,missing=false;
+  const seen=new Set<string>();
+  for(const plan of linkedPlans(plans,goals.activeGoalId)){
+    if(plan.settings?.programType!=="Nutrition"||seen.has(plan.id)||!validDateOnly(plan.weekStartDate))continue;
+    seen.add(plan.id);
+    const day=(Date.parse(today)-Date.parse(plan.weekStartDate))/dayMs+1;
+    if(day<1||day>(plan.settings.programDurationWeeks??Infinity)*7)continue;
+    const amount=caloriesForDay(plan,day);
+    if(amount===null||!Number.isFinite(amount)||amount<0)missing=true;
+    else calories+=amount;
   }
-  return {checked:matched===total,detail:`${matched} of ${total} goal weeks covered · ${sessions} sessions/week, ${minutes} min/session${Number(goals.targetWeeklySets)>0?`, ${goals.targetWeeklySets} sets/week`:""}. Only active, goal-linked plans with assigned workouts and confirmed session durations count.`};
+  return {checked:calories>=target,detail:`${missing?"At least ":""}${Math.floor(calories).toLocaleString()} of ${target.toLocaleString()} calories scheduled today.${missing?" Some meal calories could not be verified.":""}`};
 }
