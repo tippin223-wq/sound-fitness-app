@@ -11,19 +11,19 @@ const start='2026-12-28';
 const day={week:1,day:1,kind:'meal',prescription:'Breakfast: Eggs. Lunch: Salad. Dinner: Rice. Optional snack to meet your target: Berries.'};
 test('counts scheduled portions and extra snacks across weeks, excluding hydration',()=>{
  const menu=[day,{...day,kind:'hydration'},{...day,week:2,extraMeals:[{type:'Snack',dish:'Yogurt'}]}];
- assert.deepEqual(planMealTotals(menu,start,[]),{min:4,max:5,weekly:"4–5",total:9,remaining:9});
+ assert.deepEqual(planMealTotals(menu,start,[],start),{min:4,max:5,weekly:"4–5",total:9,completed:0,missed:0,remaining:9});
  const logs=[{date:start,kind:'Lunch'},{date:start,kind:'Lunch'},{date:start,kind:'Other'},{date:'2027-01-04',kind:'Snack'},{date:'2027-01-04',kind:'Snack'},{date:'2027-01-05',kind:'Breakfast'}];
- assert.equal(planMealTotals(menu,start,logs).remaining,6);
+ assert.equal(planMealTotals(menu,start,logs,start).remaining,6);
 });
 test('a partial menu has only the meals actually listed',()=>{
  const menu=[{...day,prescription:'Dinner: Soup.'}];
- assert.equal(planMealTotals(menu,start,[{date:start,kind:'Dinner'}]).remaining,0);
+ assert.equal(planMealTotals(menu,start,[{date:start,kind:'Dinner'}],start).remaining,0);
 });
 
 test('overlapping menus share a single log without double credit',()=>{
  const logs=mealLogCounts([{date:start,kind:'Dinner'}]);
- assert.equal(planMealTotals([day],start,logs).remaining,3);
- assert.equal(planMealTotals([day],start,logs).remaining,4);
+ assert.equal(planMealTotals([day],start,logs,start).remaining,3);
+ assert.equal(planMealTotals([day],start,logs,start).remaining,4);
 });
 
 test('daily average includes empty days and follows the current program week',()=>{
@@ -31,4 +31,10 @@ test('daily average includes empty days and follows the current program week',()
  const menu=[day,{...day,kind:'hydration'},{...day,week:2,prescription:'Breakfast: Eggs.'}];
  assert.equal(dailyScheduledMeals(menu,start,2,'2027-01-03'),4/7);
  assert.equal(dailyScheduledMeals(menu,start,2,'2027-01-04'),1/7);
+});
+
+test('only unlogged meals before today are missed',()=>{
+ const menu=[day,{...day,day:2},{...day,day:3}];
+ const totals=planMealTotals(menu,start,[{date:start,kind:'Lunch'},{date:'2026-12-29',kind:'Dinner'}],'2026-12-29');
+ assert.deepEqual(totals,{min:12,max:12,weekly:'12',total:12,completed:2,missed:3,remaining:7});
 });

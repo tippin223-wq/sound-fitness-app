@@ -15,6 +15,7 @@ import {programDifficulty} from "@/lib/programs/programPresentation";
 import {programSplitMetadata} from "@/lib/programs/programTaxonomy";
 import {parseWeeklyWorkoutSchedule} from "@/lib/planning/weeklyWorkoutSchedule";
 import {planProgramWeeks,planSessionTotals} from '@/lib/programs/planSessionTotals';
+import {localDate} from '@/lib/planning/dates';
 import {assignmentCompleted} from '@/lib/planning/logs';
 import {nextScheduledWorkout,type ScheduledWorkoutPreview} from '@/lib/planning/nextScheduledWorkout';
 import {plannedCalendarItems,readIndependentCalendar,inspectCalendarSources} from '@/lib/planning/calendar';
@@ -43,7 +44,7 @@ export default function WorkoutDashboardHero({message,reviewAction}:{message?:st
  const resolvedWeeks=activePlan?planProgramWeeks(activePlan,catalogWeeks):null,planRevision=JSON.stringify(activePlan);
  useEffect(()=>{if(!activePlan||resolvedWeeks===null){setScheduleIssue('');return;}try{ensureActiveProgramCalendar(activePlan.id,resolvedWeeks,capturePlanEditor(activePlan));setScheduleIssue('');}catch(cause){setScheduleIssue(cause instanceof Error?cause.message:'Review your program calendar.');}},[planRevision,resolvedWeeks]);
  const strengthPlan=activePlan&&(activePlan.settings?.programType||'Strength')==='Strength'?activePlan:null;
- const totals=strengthPlan?planSessionTotals(strengthPlan,catalogWeeks,assignmentCompleted):null;
+ const totals=strengthPlan?planSessionTotals(strengthPlan,catalogWeeks,assignmentCompleted,localDate()):null;
  const weeklyMinutes=strengthPlan?parseWeeklyWorkoutSchedule(strengthPlan.settings?.weeklyWorkoutSchedule).reduce((sum,slot)=>sum+slot.durationMinutes,0):0;
  const calendarIssue=ready?inspectCalendarSources().issue:'';
  const nextWorkout=ready&&!calendarIssue?nextScheduledWorkout([...plannedCalendarItems().filter(item=>records?.plans.some(plan=>plan.id===item.planId&&plan.status==='active')),...readIndependentCalendar<ScheduledWorkoutPreview>()],now):null;

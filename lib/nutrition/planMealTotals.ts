@@ -15,9 +15,9 @@ export function mealLogCounts(logs:readonly Pick<MealEntry,'date'|'kind'>[]){
   return counts;
 }
 
-export function planMealTotals(activities:readonly ProgramActivity[],start:string,logs:readonly Pick<MealEntry,'date'|'kind'>[]|Map<string,number>){
+export function planMealTotals(activities:readonly ProgramActivity[],start:string,logs:readonly Pick<MealEntry,'date'|'kind'>[]|Map<string,number>,today:string){
   const counts=logs instanceof Map?logs:mealLogCounts(logs);
-  let total=0,completed=0;
+  let total=0,completed=0,missed=0;
   const weekly=new Map<number,number>();
   for(const activity of activities){
     if(activity.kind!=='meal'||typeof activity.prescription!=='string') continue;
@@ -30,11 +30,12 @@ export function planMealTotals(activities:readonly ProgramActivity[],start:strin
       weekly.set(activity.week,(weekly.get(activity.week)??0)+1);
       const available=counts.get(key)??0;
       if(available){completed++;counts.set(key,available-1);}
+      else if(date<today)missed++;
     }
   }
   const values=Array.from(weekly.values());
   const min=total?Math.min(...values):0,max=total?Math.max(...values):0;
-  return {total,min,max,weekly:min===max?String(min):min+"–"+max,remaining:total-completed};
+  return {total,min,max,weekly:min===max?String(min):min+"–"+max,completed,missed,remaining:total-completed-missed};
 }
 
 /** Average over all seven days of the active menu week, including days without meals. */

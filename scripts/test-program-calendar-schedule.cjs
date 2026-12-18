@@ -6,7 +6,7 @@ test('all weeks become independently dated assignments and repeated materializat
  const original=plan(),before=JSON.stringify(original),scheduled=withProgramCalendarSchedule(original,8),days=allPlanDays(scheduled),assignments=days.flatMap(day=>day.assignments);
  assert.equal(days.length,56);assert.equal(assignments.length,40);assert.equal(new Set(days.map(day=>day.id)).size,56);assert.equal(new Set(assignments.map(assignment=>assignment.id)).size,40);assert.equal(JSON.stringify(original),before);
  assert.equal(days[7].date,'2026-11-30');assert.equal(withProgramCalendarSchedule(scheduled,8),scheduled);assert.deepEqual(scheduled.days,original.days);
- const totals=planSessionTotals(scheduled,undefined,id=>id==='assignment-0:program-week-2');assert.equal(totals.total,40);assert.equal(totals.remaining,39);assert.equal(totals.weekly,5);assert.equal(planSessionLedger(scheduled,8).every(row=>row.assignmentId),true);
+ const totals=planSessionTotals(scheduled,undefined,id=>id==='assignment-0:program-week-2','2026-11-23');assert.equal(totals.total,40);assert.equal(totals.remaining,39);assert.equal(totals.weekly,5);assert.equal(planSessionLedger(scheduled,8).every(row=>row.assignmentId),true);
 });
 test('existing individual calendar edits and removals survive later schedule checks',()=>{
  const scheduled=withProgramCalendarSchedule(plan(),8);scheduled.programDays[0].assignments[0].time='14:30';scheduled.programDays[1].assignments=[];
@@ -17,4 +17,12 @@ test('saving a revised routine updates untouched future dates while preserving e
  original.programDays[0].assignments[0].time='14:30';
  const updated=withProgramCalendarSchedule(modified,8,{refreshFrom:original,isCompleted:id=>id==='assignment-2:program-week-2'});
  assert.equal(updated.programDays[0].assignments[0].time,'14:30');assert.equal(updated.programDays[1].assignments[0].templateTitle,'Updated workout');assert.equal(updated.programDays[2].assignments[0].templateTitle,'Workout 2');
+});
+
+test('second-week completions and missed bookings use their own saved dates',()=>{
+ const scheduled=withProgramCalendarSchedule(plan(),8);
+ const totals=planSessionTotals(scheduled,undefined,id=>id==='assignment-0:program-week-2','2026-12-01');
+ assert.equal(totals.completed,1);
+ assert.equal(totals.missed,5);
+ assert.equal(totals.remaining,34);
 });

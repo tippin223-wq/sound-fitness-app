@@ -8,12 +8,23 @@ export function planProgramWeeks(plan:LocalWeeklyPlan,catalogWeeks?:number):numb
  return plan.settings?.catalogProgramId?null:1;
 }
 /** Full recurring-program totals; completion is counted from actual assignment evidence. */
-export function planSessionTotals(plan:LocalWeeklyPlan,catalogWeeks:number|undefined,completed:(id:string)=>boolean){
- const weeks=planProgramWeeks(plan,catalogWeeks),assignments=plan.days.flatMap(day=>day.assignments);
- const scheduled=plan.programDays?.length?[...assignments,...plan.programDays.flatMap(day=>day.assignments)]:assignments;
- const total=plan.programDays?.length?scheduled.length:weeks===null?null:assignments.length*weeks;
- const done=scheduled.filter(assignment=>completed(assignment.id)).length;
- return {weeks,weekly:assignments.length,total,completed:done,remaining:total===null?null:Math.max(0,total-done)};
+export function sessionStatus(row:{assignmentId:string|null;date:string},completed:(id:string)=>boolean,today:string){
+ if(row.assignmentId&&completed(row.assignmentId))return "Completed";
+ return row.date<today?"Missed":"Planned";
+}
+
+export function planSessionTotals(plan:LocalWeeklyPlan,catalogWeeks:number|undefined,completed:(id:string)=>boolean,today:string){
+ const weeks=planProgramWeeks(plan,catalogWeeks);
+ const weekly=plan.days.reduce((count,day)=>count+day.assignments.length,0);
+ const rows=planSessionLedger(plan,weeks??1);
+ const total=weeks===null&&!plan.programDays?.length?null:rows.length;
+ let done=0,missed=0;
+ for(const row of rows){
+  const status=sessionStatus(row,completed,today);
+  if(status==="Completed")done++;
+  if(status==="Missed")missed++;
+ }
+ return {weeks,weekly,total,completed:done,missed:total===null?null:missed,remaining:total===null?null:total-done-missed};
 }
 
 export function planSessionLedger(plan:LocalWeeklyPlan,weeks:number){

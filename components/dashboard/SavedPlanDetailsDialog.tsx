@@ -7,6 +7,7 @@ import {readGoals} from '@/lib/planning/goals';
 import {planningSnapshot,subscribePlanning} from '@/lib/planning/store';
 import {getActiveWorkoutPlanId,inspectWorkoutPlans,resolveActiveWorkoutPlan,type LocalWeeklyPlan} from '@/lib/localData/workoutPlanData';
 import {readWorkoutBuilderTemplates} from '@/lib/localData/workoutBuilderData';
+import {localDate} from '@/lib/planning/dates';
 import {assignmentCompleted} from '@/lib/planning/logs';
 import {planSessionTotals} from '@/lib/programs/planSessionTotals';
 import type {NutritionDayTargets} from "./NutritionDayInfo";
@@ -35,7 +36,7 @@ export default function SavedPlanDetailsDialog({plan:requestedPlan,onClose}:{pla
  useEffect(()=>{setDefinition(null);setMessage('');if(!catalogId)return;const controller=new AbortController();setMessage('Loading saved program…');void fetch(`/api/program-catalog?id=${encodeURIComponent(catalogId)}&version=${encodeURIComponent(version)}`,{signal:controller.signal}).then(async response=>{if(!response.ok)throw new Error('The original program is unavailable. Your saved workouts remain below.');const result=await response.json();if(result.definition?.id!==catalogId)throw new Error('Review this saved program reference.');if(!controller.signal.aborted){setDefinition(result.definition);setMessage('');}}).catch(cause=>{if(!controller.signal.aborted)setMessage(cause instanceof Error?cause.message:'Unable to load program.');});return()=>controller.abort();},[catalogId,version]);
  const program=useMemo(()=>{if(plan?.settings?.programType==='Nutrition')return savedMenu(plan,definition);
   const original=parseCustomProgram(plan?.settings?.customProgram)||definition;return original?applyWorkoutChanges(original,parseWorkoutChanges(plan?.settings?.workoutChanges)):null;},[plan?.settings?.customProgram,plan?.settings?.workoutChanges,plan?.settings?.programType,plan?.settings?.dietaryRestrictions,plan?.id,definition]);
- const totals=plan?planSessionTotals(plan,program?.weeks,assignmentCompleted):null;
+ const totals=plan?planSessionTotals(plan,program?.weeks,assignmentCompleted,localDate()):null;
  const minutes=parseWeeklyWorkoutSchedule(plan?.settings?.weeklyWorkoutSchedule).reduce((sum,slot)=>sum+slot.durationMinutes,0);
  const assignments=plan?.days.flatMap(day=>day.assignments)||[],templates=readWorkoutBuilderTemplates();
  const uniqueAssignments=[...new Map(assignments.map(assignment=>[assignment.templateId||assignment.id,assignment])).values()];
