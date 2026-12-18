@@ -266,7 +266,7 @@
 .typeTabs button:is(:hover,:focus-visible) {background:#ffffff09}
 .typeTabs button:focus-visible {outline:1px solid currentColor}
 .typeTabs svg {filter:drop-shadow(0 1px 5px color-mix(in srgb,currentColor 35%,transparent))}
-.discs {
+.scheduleBar {
   --plot:clamp(58px,10dvh,84px);
   --step:calc(var(--plot) / var(--levels));
   display:flex;flex-direction:column-reverse;align-items:center;
@@ -274,21 +274,20 @@
   background:radial-gradient(ellipse 48% 95% at bottom,color-mix(in srgb,currentColor 14%,transparent),transparent);
   border-bottom:1px solid color-mix(in srgb,currentColor 30%,transparent);
 }
-.discs i {
-  flex:0 0 calc(var(--step) * .78);margin-top:calc(var(--step) * .22);
-  width:clamp(30px,54%,48px);border-radius:50% / 42%;position:relative;overflow:hidden;
-  background:color-mix(in srgb,currentColor 13%,transparent);
-  box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 40%,transparent),0 1px 5px #0006;
+.scheduleBar i {
+  --separator:min(2px,calc(var(--step) * .18));
+  flex:0 0 calc(var(--step) - var(--separator));margin-top:var(--separator);
+  width:clamp(23px,38%,34px);position:relative;overflow:hidden;
+  background:color-mix(in srgb,currentColor 15%,transparent);
 }
-.discs i::before {
-  content:"";position:absolute;inset:0;
-  background:radial-gradient(ellipse 55% 40% at 50% 31%,#ffffff6b,transparent),
-    linear-gradient(180deg,currentColor 44%,color-mix(in srgb,currentColor 55%,#030817) 100%);
-  clip-path:inset(0 calc(100% - var(--fill)) 0 0);
+.scheduleBar i:last-child {border-radius:3px 3px 0 0}
+.scheduleBar i::before {
+  content:"";position:absolute;inset:auto 0 0;height:var(--fill);
+  background:currentColor;
 }
-.discValue {color:#bccbdd;font-size:clamp(9px,2.3vw,11px);line-height:13px;font-weight:550}
-.discValue b {display:block;font-size:17px;line-height:19px;color:var(--program-color);font-variant-numeric:tabular-nums}
-.typeTabs[data-empty=true] .discs {display:none}
+.barValue {color:#bccbdd;font-size:clamp(9px,2.3vw,11px);line-height:13px;font-weight:550}
+.barValue b {display:block;font-size:17px;line-height:19px;color:var(--program-color);font-variant-numeric:tabular-nums}
+.typeTabs[data-empty=true] .scheduleBar {display:none}
 .typeTabs svg {width:20px;height:20px}
 .planTabs button[aria-pressed=true] {
   color:var(--program-color);border-color:var(--program-color);

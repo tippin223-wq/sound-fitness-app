@@ -239,11 +239,11 @@ export default function TrainingPlansPage() {
                       aria-label={`${label}, ${value===null?"schedule unavailable":number+" "+unit}. Choose program`}
                       onClick={()=>{chooseProgram(i);choose(1);}}>
                       <Icon aria-hidden="true"/>{label}
-                      <span className={styles.discs} aria-hidden="true">
+                      <span className={styles.scheduleBar} aria-hidden="true">
                         {Array.from({length:Math.ceil(value??0)},(_,level)=>
                           <i key={level} style={{"--fill":Math.min(1,(value??0)-level)*100+"%"} as import("react").CSSProperties}/>)}
                       </span>
-                      <span className={styles.discValue}><b>{number}</b> {unit}</span>
+                      <span className={styles.barValue}><b>{number}</b> {unit}</span>
                     </button>;
                   })}
                 </div>

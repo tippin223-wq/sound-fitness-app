@@ -140,4 +140,4 @@ These notes are meant to reduce repeated misunderstandings. New user instruction
 
 ## Training plan hero
 
-Keep four compact vertical stacks of discs above Total weekly schedule, one beneath each category. Count one circle per booked Strength, Cardio or Recovery session across active plans. For Nutrition, show scheduled meals divided by seven, with a partial circle for the fractional average. Reserve space for all weekly information below the chart before sizing it. Check that the summary stays visible on a tablet and phone without scrolling.
+Keep four compact segmented vertical bars above Total weekly schedule, one beneath each category. Count one segment per booked Strength, Cardio or Recovery session across active plans. For Nutrition, show scheduled meals divided by seven, with a partially filled segment for the fractional average. Reserve space for all weekly information below the chart before sizing it. Check that the summary stays visible on a tablet and phone without scrolling.
