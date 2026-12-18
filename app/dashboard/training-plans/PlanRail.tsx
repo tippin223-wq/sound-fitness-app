@@ -1,7 +1,7 @@
 "use client";
 
 import {useRef,useLayoutEffect,useState,type ReactNode} from "react";
-import {ChevronLeft, ChevronRight, Plus} from "lucide-react";
+import {Archive, ChevronLeft, ChevronRight, Pause, Play, Plus} from "lucide-react";
 import type {LocalWeeklyPlan} from "@/lib/localData/workoutPlanData";
 import {MAX_ACTIVE_PLANS_PER_TYPE} from "@/lib/programs/planType";
 import styles from "./training-plans.module.css";
@@ -54,11 +54,11 @@ export default function PlanRail({type,plans,renderPlan,add,changeStatus}:Props)
       </div>
     </div>}
     <div className={styles.slotActions}>
-      {!full&&<button type="button" aria-haspopup="dialog" onClick={add}><Plus/>{plans.length?"Add":"Build"} {type.toLowerCase()} plan</button>}
+      {!full&&<button type="button" aria-haspopup="dialog" onClick={add}><Plus aria-hidden="true"/>{plans.length?"Add":"Build"} {type.toLowerCase()} plan</button>}
       {current?.status==="paused"?<>
-        <button type="button" onClick={()=>changeStatus(current,"active")}>Resume plan</button>
-        <button type="button" onClick={()=>changeStatus(current,"draft")}>Move to past plans</button>
-      </>:current&&<button type="button" onClick={()=>changeStatus(current,"paused")}>Pause plan</button>}
+        <button type="button" onClick={()=>changeStatus(current,"active")}><Play aria-hidden="true"/>Resume plan</button>
+        <button type="button" onClick={()=>changeStatus(current,"draft")}><Archive aria-hidden="true"/>Move to past plans</button>
+      </>:current&&<button type="button" onClick={()=>changeStatus(current,"paused")}><Pause aria-hidden="true"/>Pause plan</button>}
     </div>
   </div>;
 }

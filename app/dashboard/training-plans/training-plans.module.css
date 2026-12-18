@@ -300,9 +300,9 @@
 .pausedLabel {color:#fcd48a;font-size:11px;line-height:1.1;font-weight:600}
 .planTabs {gap:3px;padding-top:2px}
 .planTabs button {border-bottom:2px solid transparent;min-width:32px}
-.slotActions svg {width:17px;height:17px}
-.slotActions {gap:6px;flex-wrap:wrap}
-.slotActions button {color:var(--program-color)}
+.slotActions svg {width:19px;height:19px;flex:none}
+.slotActions {gap:4px;align-items:stretch}
+.slotActions button {flex:1 1 0;min-width:0;max-width:136px;flex-direction:column;justify-content:flex-start;padding:5px 2px;line-height:14px;text-align:center;text-wrap:balance;color:var(--program-color)}
 .slotActions button:not([aria-haspopup]) {color:#b4c5d8}
 .heroPlanSlide {box-sizing:border-box}
 .heroPlanSlide .programSaved {width:100%;box-sizing:border-box}
