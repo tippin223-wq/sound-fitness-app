@@ -9,7 +9,15 @@ export default function ScheduleTimePicker({value,color,onChange}:{value:string;
  const pad=(number:number)=>String(number).padStart(2,"0");
  const display=(time:string)=>{if(!time)return "Select start time";const [h,m]=time.split(":").map(Number);return `${h%12||12}:${pad(m)} ${h<12?"AM":"PM"}`;};
  const pm=hour>=12,displayHour=hour%12||12;
- useLayoutEffect(()=>{if(!open)return;for(const ref of [hours,minutes]){const list=ref.current,selected=list?.querySelector<HTMLElement>('[aria-selected="true"]');if(list&&selected)list.scrollTo({top:selected.offsetTop-list.clientHeight/2+selected.offsetHeight/2,behavior:"instant"});}},[open,hour,minute]);
+ // A closed popover has no layout, so wait for showPopover and measurement.
+ useLayoutEffect(()=>{
+  if(!open||!position.ready)return;
+  for(const ref of [hours,minutes]){
+   const list=ref.current;
+   const selected=list?.querySelector<HTMLElement>('[aria-selected="true"]');
+   if(list&&selected)list.scrollTo({top:selected.offsetTop-list.clientHeight/2+selected.offsetHeight/2,behavior:"instant"});
+  }
+ },[open,position.ready,hour,minute]);
  useLayoutEffect(()=>{
   if(!open)return;const node=popover.current,trigger=anchor.current;if(!node||!trigger)return;
   node.showPopover();
