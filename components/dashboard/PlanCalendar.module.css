@@ -138,3 +138,13 @@ svg.photo {padding:16px;background:#1a3146}
 }
 .month button .cellProtein {display:block;font-size:10px;line-height:12px;color:#a7f3d0;text-transform:none}
 .weekTotal small:first-child {color:#a7f3d0}
+
+.workout {display:flex;align-items:center;gap:10px;min-width:0;overflow-wrap:anywhere}
+.workout .photo {width:72px;height:54px}
+.week .workout strong {display:block;color:#f1f5f9;font-size:13px}
+.workout small {display:block;color:#b6c8db;font-size:11px;margin-top:2px}
+@media(max-width:520px){
+  .workout {gap:7px}
+  .workout .photo {width:54px;height:46px}
+  .week .workout strong {font-size:12px}
+}

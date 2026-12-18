@@ -72,3 +72,20 @@ test('demo selection honors explicit picks and ignores modifier order',()=>{
  assert.equal(preferredDemoVariation(options,['apparatus:barbell','angle-position:goblet']),undefined);
  assert.equal(preferredDemoVariation(options,[]),undefined);
 });
+
+test('calendar photos follow the edited main workout and selected variation',()=>{
+ const {calendarWorkout}=load('lib/programs/calendarWorkout.ts');
+ const activity={id:'session',kind:'workout',title:'Legs',exercises:[{name:'Squat'},{name:'Walking'}]};
+ const data={cover:'/cover.jpg',references:{Squat:resolveProgramExercise('Squat'),Walking:resolveProgramExercise('Walking')},
+  sessionExercises:{'session:warmup':{added:[{name:'Walking'}],removed:[]}},exerciseChoices:{}};
+ assert.equal(calendarWorkout([activity],data).name,'Squat');
+ data.sessionExercises.session={removed:[],added:[],order:['original-1','original-0']};
+ assert.equal(calendarWorkout([activity],data).src,exercisePhoto('walking'));
+ data.sessionExercises.session.removed=[1];
+ data.exerciseChoices.Squat={variationId:'core-squat-goblet-squat',libraryId:'core-squat',variationName:'Goblet Squat'};
+ assert.equal(calendarWorkout([activity],data).src,exercisePhoto('core-squat-goblet-squat'));
+ data.sessionExercises.session.removed=[0,1];
+ assert.equal(calendarWorkout([activity],data).src,data.cover);
+ assert.equal(calendarWorkout([{kind:'recovery'}],data),undefined);
+ assert.equal(calendarWorkout([],data),undefined);
+});

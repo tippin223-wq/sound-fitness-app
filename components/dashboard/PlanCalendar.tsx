@@ -7,10 +7,12 @@ import { CalendarDays, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { calendarMenu, DayMeals, MealHighlight } from "./CalendarMeals";
 import { calorieText, proteinText } from "@/lib/nutrition/mealNutrition";
 import type { ProgramActivity, SharedProgram } from "@/lib/programs/types";
+import { calendarWorkout, type CalendarWorkoutData } from "@/lib/programs/calendarWorkout";
 import styles from "./PlanCalendar.module.css";
 
 type Props = {
   program: SharedProgram;
+  workoutData: CalendarWorkoutData;
   startDate?: string;
   waterGoal?: number;
   activeDay: number;
@@ -29,7 +31,7 @@ export default function PlanCalendar(props: Props) {
   </>;
 }
 
-function CalendarDialog({ program, waterGoal, startDate, activeDay, reviewDays, onSelect, onClose }: Props & { onClose: () => void }) {
+function CalendarDialog({ program, workoutData, waterGoal, startDate, activeDay, reviewDays, onSelect, onClose }: Props & { onClose: () => void }) {
   const [selected, setSelected] = useState(activeDay);
   const dialog = useRef<HTMLDialogElement>(null);
   const start = new Date(startDate + "T12:00:00");
@@ -55,6 +57,7 @@ function CalendarDialog({ program, waterGoal, startDate, activeDay, reviewDays, 
   const selectedDate = dates[selected - 1];
   const activities = byDay.get(selected)?.items ?? [];
   const selectedMenu = byDay.get(selected)?.menu;
+  const selectedWorkout = calendarWorkout(activities, workoutData);
   const canView = reviewDays.includes(selected);
   const viewDay = () => {
     dialog.current?.close();
@@ -125,18 +128,20 @@ function CalendarDialog({ program, waterGoal, startDate, activeDay, reviewDays, 
           if (day < 1 || day > dates.length) return <div key={day}>{day - monthStart + 1}</div>;
           const items = byDay.get(day)?.items ?? [];
           const menu = byDay.get(day)?.menu;
+          const workout = menu ? undefined : calendarWorkout(items, workoutData);
+          const photo = menu?.highlight.image?.src ?? workout?.src;
           const daily = menu?.total == null ? "—" : Math.round(menu.total).toLocaleString("en-US");
           const first = items.find(a => a.kind === "workout" || a.kind === "meal") ?? items[0];
           const programWeek = Math.ceil(day / 7);
           const showWeek = (day - 1) % 7 === 0 || day === monthStart;
           return <button key={day} type="button" data-day={day} data-band={(programWeek - 1) % 4}
             aria-pressed={selected === day}
-            aria-label={["Day " + day, date && full.format(date), "Program week " + programWeek, ...(menu ? [menu.highlight.title, calorieText(menu.total), proteinText(menu.protein)] : items.map(a => a.title)), !first && "Rest"].filter(Boolean).join(", ")}
-            title={menu ? "Highlight · " + menu.highlight.title : undefined}
+            aria-label={["Day " + day, date && full.format(date), "Program week " + programWeek, ...(menu ? [menu.highlight.title, calorieText(menu.total), proteinText(menu.protein)] : items.map(a => a.title)), workout?.name, !first && "Rest"].filter(Boolean).join(", ")}
+            title={menu ? "Highlight · " + menu.highlight.title : workout?.name}
             aria-haspopup={menu ? "dialog" : undefined}
             onClick={() => { setSelected(day); setMealsOpen(Boolean(menu)); }}>
             {monthView ? <>
-              {menu?.highlight.image && <Image unoptimized src={menu.highlight.image.src}
+              {photo && <Image unoptimized src={photo}
                 alt="" width={100} height={80} className={styles.cellPhoto} />}
               <strong>{date?.getDate()}</strong>
               {showWeek && <small>W{programWeek}</small>}
@@ -147,7 +152,12 @@ function CalendarDialog({ program, waterGoal, startDate, activeDay, reviewDays, 
               {menu ? <>
                 <MealHighlight menu={menu} />
                 <div className={styles.weekTotal}>{daily} kcal<small>{proteinText(menu.protein)}</small><small>Day total</small></div>
-              </> : <span data-rest={!first}>{items.map(item => item.title).join(" · ") || "Rest day"}</span>}
+              </> : workout ? <div className={styles.workout}>
+                <Image unoptimized src={workout.src} alt="" width={72} height={54} className={styles.photo} />
+                <div><strong>{workout.name}</strong>
+                  {items.filter(item => item.title !== workout.name).map(item => <small key={item.id}>{item.title}</small>)}
+                </div>
+              </div> : <span data-rest={!first}>{items.map(item => item.title).join(" · ") || "Rest day"}</span>}
             </>}
           </button>;
         })}
@@ -165,6 +175,7 @@ function CalendarDialog({ program, waterGoal, startDate, activeDay, reviewDays, 
     </footer> : <footer>
       <div className={styles.details} key={selected} aria-live="polite">
         <strong>Week {week} · Day {selected}{selectedDate && " · " + full.format(selectedDate)}</strong>
+        {selectedWorkout && !activities.some(item => item.title === selectedWorkout.name) && <p>{selectedWorkout.name}</p>}
         {!activities.length && <p>Rest day</p>}
         {activities.map(activity => <p key={activity.id}>{activity.title}</p>)}
       </div>
