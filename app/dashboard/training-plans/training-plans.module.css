@@ -291,6 +291,8 @@
   content:"";position:absolute;inset:auto 0 0;height:var(--fill);
   background:currentColor;
 }
+.typeTabs button:has(.barValue) {align-self:stretch;justify-content:flex-start}
+.barDetail {font-size:clamp(10px,2.4vw,11px);line-height:12px;font-weight:600;color:#d6e2ee;text-wrap:balance}
 .barValue {color:#bccbdd;font-size:clamp(9px,2.3vw,11px);line-height:13px;font-weight:550}
 .barValue b {display:block;font-size:17px;line-height:19px;color:var(--program-color);font-variant-numeric:tabular-nums}
 .typeTabs[data-empty=true] .scheduleBar {display:none}

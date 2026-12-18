@@ -43,3 +43,17 @@ test('Anywhere is always first and bookings need no saved location',()=>{
  assert.equal(saved[0].location,'');
  assert.ok(api.weeklyWorkoutScheduleReady(saved,program));
 });
+
+test('weekly bar metrics count repeat sessions, omit preparation and rests, and require complete loads',()=>{
+ const {weeklyPlanMetrics,estimatedCardioKcal}=load('lib/planning/weeklyPlanMetrics.ts');
+ const plan={settings:{weeklyWorkoutSchedule:JSON.stringify([slot('Monday','A'),slot('Tuesday','A')])},days:[{assignments:[{templateId:'a'},{templateId:'a'}]}]};
+ const set={reps:'8',weight:50,rpe:6,restSeconds:60};
+ const exercises=[{workoutTargets:{schemaVersion:1,sets:'2',notes:'Warm-up. Start easy'}},{workoutTargets:{schemaVersion:1,setTargets:[set,{...set,kind:'rest'},set]}}];
+ const metrics=()=>weeklyPlanMetrics([plan],[{id:'a',exercises}]);
+ assert.deepEqual(metrics(),{sets:4,volumeLb:1600,minutes:90});
+ delete set.weight;
+ assert.deepEqual(metrics(),{sets:4,volumeLb:null,minutes:90});
+ assert.equal(estimatedCardioKcal(90,70),551);
+ assert.equal(estimatedCardioKcal(90,0),null);
+ assert.equal(estimatedCardioKcal(null,70),null);
+});

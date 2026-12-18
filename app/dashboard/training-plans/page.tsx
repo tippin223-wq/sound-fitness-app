@@ -30,6 +30,8 @@ import { planningSnapshot, subscribePlanning } from "@/lib/planning/store";
 import { readEligibleGoals } from "@/lib/planning/goals";
 import { updateWorkoutPlan, setActiveWorkoutPlan, getActiveWorkoutPlanId, inspectWorkoutPlans, resolveActiveWorkoutPlan } from "@/lib/localData/workoutPlanData";
 import {planProgramWeeks,planSessionTotals,planSessionLedger,sessionStatus} from "@/lib/programs/planSessionTotals";
+import {weeklyPlanMetrics,estimatedCardioKcal} from "@/lib/planning/weeklyPlanMetrics";
+import {readWorkoutBuilderTemplates} from "@/lib/localData/workoutBuilderData";
 import {parseWeeklyWorkoutSchedule} from "@/lib/planning/weeklyWorkoutSchedule";
 import {assignmentCompleted} from "@/lib/planning/logs";
 import { ROUTES } from "@/lib/routes";
@@ -191,10 +193,29 @@ export default function TrainingPlansPage() {
     const menu=menus.get(item.id);
     return menu?{...menu,start:item.weekStartDate}:null;
   }),today);
-  const bars=programTabs.map(tab=>({...tab,
-    activeCount:activePlans.filter(item=>workoutPlanType(item)===tab.label).length,
-    value:tab.label==="Nutrition"?dailyMeals:weeklyByType.get(tab.label)??0
-  }));
+  const templates=workouts.length?readWorkoutBuilderTemplates():[];
+  const bars=programTabs.map(tab=>{
+    const plans=activePlans.filter(item=>workoutPlanType(item)===tab.label);
+    const value=tab.label==="Nutrition"?dailyMeals:weeklyByType.get(tab.label)??0;
+    let detail="",hint="";
+    if(value&&tab.label==="Nutrition"){
+      if(calories!=null)detail=Math.round(calories/7).toLocaleString()+" kcal/day";
+    }else if(value){
+      const {minutes,sets,volumeLb}=weeklyPlanMetrics(plans,templates);
+      if(tab.label==="Cardio"){
+        const burn=estimatedCardioKcal(minutes,metric?weight:weight*0.45359237);
+        if(burn!=null){
+          detail="≈"+burn.toLocaleString()+" kcal burned";
+          hint="Estimated weekly calories burned at moderate intensity (5 METs)";
+        }
+      }else if(tab.label==="Strength"&&volumeLb!=null){
+        detail=Math.round(metric?volumeLb*0.45359237:volumeLb).toLocaleString()+(metric?" kg·reps":" lb·reps");
+        hint="Weekly training volume from planned weights and reps";
+      }else if(sets)detail=sets.toLocaleString()+(sets===1?" set":" sets");
+      if(!detail&&minutes)detail=minutes+" min";
+    }
+    return {...tab,activeCount:plans.length,value,detail,hint};
+  });
   const levels=Math.max(4,...bars.map(bar=>Math.ceil(bar.value??0)));
   const weeklyMinutes=workouts.reduce((sum,item)=>sum+parseWeeklyWorkoutSchedule(item.settings?.weeklyWorkoutSchedule||'').reduce((minutes,slot)=>minutes+slot.durationMinutes,0),0);
   const renderActivePlan=(activePlan:NonNullable<typeof plan>,Icon:typeof Dumbbell)=>{const settings=activePlan.settings;
@@ -239,11 +260,11 @@ export default function TrainingPlansPage() {
               <section className={styles.heroActivePlans} aria-label="Active training plans">
                 <div className={styles.typeTabs} role="group" aria-label="Weekly schedule by category"
                   data-empty={!activePlans.length} style={{"--levels":levels} as import("react").CSSProperties}>
-                  {bars.map(({label,icon:Icon,color,value,activeCount},i)=>{
+                  {bars.map(({label,icon:Icon,color,value,activeCount,detail,hint},i)=>{
                     const number=value===null?"—":Number(value.toFixed(1));
                     const unit=label==="Nutrition"?"meals/day":"sessions/wk";
                     return <button type="button" key={label} style={{"--program-color":color} as import("react").CSSProperties}
-                      aria-label={`${label}, ${activeCount} active ${activeCount===1?"plan":"plans"}, ${value===null?"schedule unavailable":number+" "+unit}. Choose program`}
+                      aria-label={`${label}, ${activeCount} active ${activeCount===1?"plan":"plans"}, ${value===null?"schedule unavailable":number+" "+unit}${detail?", "+detail:""}. ${hint} Choose program`}
                       onClick={()=>{chooseProgram(i);choose(1);}}>
                       <Icon aria-hidden="true"/>{label}
                       <span className={styles.activeCount}><b>{activeCount}</b> active</span>
@@ -252,6 +273,7 @@ export default function TrainingPlansPage() {
                           <i key={level} style={{"--fill":Math.min(1,(value??0)-level)*100+"%"} as import("react").CSSProperties}/>)}
                       </span>
                       <span className={styles.barValue}><b>{number}</b> {unit}</span>
+                      {detail&&<span className={styles.barDetail} title={hint||undefined}>({detail})</span>}
                     </button>;
                   })}
                 </div>
