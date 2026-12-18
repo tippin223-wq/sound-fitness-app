@@ -281,7 +281,8 @@
 
 .areaMenu {position:relative;flex:none}
 .areaMenu>button {
-  display:flex;align-items:center;justify-content:center;gap:2px;
+  font-size:12px;font-weight:750;white-space:nowrap;
+  display:flex;align-items:center;justify-content:center;gap:5px;
   min-width:48px;height:42px;padding:0 4px;border:0;color:#a5f3fc;
   background:radial-gradient(ellipse,#22d3ee30,transparent 72%);cursor:pointer;
 }

@@ -74,9 +74,9 @@ function TrainingAreaMenu() {
 
   return <div className={styles.areaMenu} ref={container}
     onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget))setOpen(false);}}>
-    <button type="button" ref={trigger} aria-label="Training areas" title="Training areas"
+    <button type="button" ref={trigger} aria-label="Go to training areas" title="Go to training areas"
       aria-expanded={open} aria-controls={open?"training-area-links":undefined} onClick={()=>setOpen(value=>!value)}>
-      <Target size={25} aria-hidden="true"/><ChevronDown size={14} aria-hidden="true"/>
+      <Target size={21} aria-hidden="true"/><span>Go to</span><ChevronDown size={14} aria-hidden="true"/>
     </button>
     {open&&<nav id="training-area-links" aria-label="Training areas">
       {trainingAreas.map(({label,href,icon:Icon,color})=>
