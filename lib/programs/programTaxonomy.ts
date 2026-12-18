@@ -15,7 +15,7 @@ export type CatalogProgram={title:string;category?:string;goal?:string;audience?
 export const domainCategories:Record<ProgramDomain,string[]>={
  Strength:["Build Muscle","Build Strength","General Fitness","Muscular Endurance","Powerlifting"],
  Cardio:["Walking & Hiking","Running","Cycling","Swimming","Rowing","Mixed Cardio","Sprinting","Track","Speed & Agility","Jump Higher","Explosive Power","Tennis","Basketball","Football","Golf","Volleyball","Pickleball","Racquet Endurance"],
- Recovery:["Mobility","Flexibility"],
+ Recovery:["Mobility","Flexibility","Foam Rolling","Cold Therapy","Leg Elevation","Compression"],
  Nutrition:["Fat Loss","Gentle Loss","Sustainable Eating","Gentle Gain","Muscle Gain"],
 };
 export const cardioCategoryGroups=[
@@ -88,13 +88,14 @@ export function matchesProgramDetails(p:CatalogProgram,filters:{body?:string;exp
 /** Only expose metadata supported by the authored definition; unknown stays unknown. */
 export function programFilterMetadata(p:CatalogProgram & {activities?:Array<{kind:string;prescription?:string}>;dietaryPreferences?:string[]}){
  const t=p.title.toLowerCase(),audience=(p.audience || "").toLowerCase();
+ const standalone=domainCategories.Recovery.includes(p.category||"")&&p.category!=="Mobility";
  const bodyFocus=p.bodyFocus || [
   [/full.body|whole.body/,"Whole body"],[/upper.body|upper \/ lower/,"Upper body"],[/lower.body|upper \/ lower/,"Lower body"],
   [/chest|bench press/,"Chest"],[/back|pull.up/,"Back"],[/shoulder|overhead/,"Shoulders"],[/arms|biceps|triceps/,"Arms"],[/glute/,"Glutes"],[/leg|squat/,"Legs"],[/core|abdominal/,"Core"],
  ].filter(([pattern])=>(pattern as RegExp).test(t)).map(([,label])=>label as string);
  const experience=p.experience || (/beginner|foundations|foundation|starter|orientation/.test(t+" "+audience)?"Beginner":/advanced/.test(audience)?"Advanced":/intermediate/.test(audience)?"Intermediate":undefined);
  const minutes=(p.activities || []).filter(a=>a.kind==="workout").flatMap(a=>{const match=(a.prescription || "").match(/(?:^|\s)(\d+)\s*minutes?\b/i);return match?[Number(match[1])]:[];});
- return {bodyFocus,experience,sessionMinutes:p.sessionMinutes ?? (minutes.length?Math.round(minutes.reduce((a,b)=>a+b,0)/minutes.length):undefined),equipment:p.equipment || [],audience:p.audience,effort:/interval|repeat.effort/.test(t)?"Intervals":/aerobic|base|steady|pace consistency/.test(t)?"Steady effort":undefined,setting:/indoor|stationary|machine|treadmill/.test(t)?"Indoor":/outdoor|hiking|trail/.test(t)?"Outdoor":undefined,dietaryPreferences:p.dietaryPreferences || [],supportedDietaryPreferences:p.supportedDietaryPreferences || [],sessionUse:p.sessionUse || (p.category==="Flexibility"?"Standalone":/warm.up|cool.down/.test(t)?"Session add-on":undefined),movementIntensity:p.movementIntensity || (p.category==="Flexibility"?"Gentle":/gentle|easy|rest.day/.test(t)?"Gentle":undefined),prep:p.prep || (/meal prep/.test(t)?"Batch preparation":/busy week/.test(t)?"Quick meals":undefined),budget:p.budget || (/budget/.test(t)?"Budget-friendly":undefined),tracking:p.tracking};
+ return {bodyFocus,experience,sessionMinutes:p.sessionMinutes ?? (minutes.length?Math.round(minutes.reduce((a,b)=>a+b,0)/minutes.length):undefined),equipment:p.equipment || [],audience:p.audience,effort:/interval|repeat.effort/.test(t)?"Intervals":/aerobic|base|steady|pace consistency/.test(t)?"Steady effort":undefined,setting:/indoor|stationary|machine|treadmill/.test(t)?"Indoor":/outdoor|hiking|trail/.test(t)?"Outdoor":undefined,dietaryPreferences:p.dietaryPreferences || [],supportedDietaryPreferences:p.supportedDietaryPreferences || [],sessionUse:p.sessionUse || (standalone?"Standalone":/warm.up|cool.down/.test(t)?"Session add-on":undefined),movementIntensity:p.movementIntensity || (standalone?"Gentle":/gentle|easy|rest.day/.test(t)?"Gentle":undefined),prep:p.prep || (/meal prep/.test(t)?"Batch preparation":/busy week/.test(t)?"Quick meals":undefined),budget:p.budget || (/budget/.test(t)?"Budget-friendly":undefined),tracking:p.tracking};
 }
 
 export const categoryDescriptions:Record<string,string>={
@@ -123,6 +124,10 @@ export const categoryDescriptions:Record<string,string>={
  "Athletic Training":"Sport-oriented preparation combining movement skills, controlled power and conditioning. Sessions may also include supporting resistance and mobility work; dedicated strength programs remain in Strength.",
  "Speed & Agility":"Programs focused on acceleration, direction changes and repeated athletic efforts, rather than primarily longer steady sessions.",
  Mobility:"Controlled movement through a usable range of motion. Mobility emphasizes moving through the range, while Flexibility emphasizes stretching.",
+ "Foam Rolling":"Use a roller for gentle self-massage on muscle. Avoid joints and injured areas.",
+ "Cold Therapy":"An optional safety check for a wrapped ice pack. Skip cold if you have reduced sensation or poor circulation.",
+ "Leg Elevation":"Rest with your legs comfortably supported on pillows.",
+ Compression:"Check the fit of a sleeve before exercise or review an existing injury care plan with your clinician’s instructions.",
  Flexibility:"Stretching routines aimed at flexibility. Choose Mobility for more active control through a range of motion.",
  "Active Recovery":"Gentle movement between harder training days. The purpose is an easier recovery routine, rather than adding another demanding workout.",
  "Warm-ups & Cooldowns":"Short routines to use before or after another session, rather than as a complete training program.",
@@ -155,7 +160,7 @@ export const categoryTrainingSummaries:Record<string,{focus:string;reps:string;e
 };
 
 export function programCategoryColor(program:CatalogProgram){
- const colors:Record<string,string>={"Build Muscle":"#c084fc","Build Strength":"#38bdf8","General Fitness":"#6ee7b7","Muscular Endurance":"#fb923c","Walking & Hiking":"#4ade80",Running:"#fb7185",Cycling:"#fb923c",Swimming:"#38bdf8",Rowing:"#2dd4bf","Mixed Cardio":"#fbbf24","Speed & Agility":"#a78bfa","Athletic Training":"#f97316",Sprinting:"#f87171",Track:"#60a5fa","Jump Higher":"#facc15","Explosive Power":"#fb923c",Tennis:"#a3e635",Basketball:"#fb923c",Football:"#38bdf8",Golf:"#4ade80",Volleyball:"#c4b5fd",Pickleball:"#2dd4bf","Racquet Endurance":"#f9a8d4",Mobility:"#2dd4bf",Flexibility:"#a78bfa","Active Recovery":"#6ee7b7","Warm-ups & Cooldowns":"#fb923c","Balance & Stability":"#fbbf24","Relaxation & Breathing":"#93c5fd","Sleep & Rest":"#c084fc","Nutrition Foundations":"#4ade80","Sustainable Eating":"#6ee7b7","Fat Loss":"#fb7185","Gentle Loss":"#fdba74","Gentle Gain":"#fde68a","Muscle Gain":"#fbbf24","Weight Maintenance":"#93c5fd","Training Fuel & Performance":"#fbbf24","Meal Planning & Preparation":"#fb923c",Hydration:"#38bdf8"};
+ const colors:Record<string,string>={"Build Muscle":"#c084fc","Build Strength":"#38bdf8","General Fitness":"#6ee7b7","Muscular Endurance":"#fb923c","Walking & Hiking":"#4ade80",Running:"#fb7185",Cycling:"#fb923c",Swimming:"#38bdf8",Rowing:"#2dd4bf","Mixed Cardio":"#fbbf24","Speed & Agility":"#a78bfa","Athletic Training":"#f97316",Sprinting:"#f87171",Track:"#60a5fa","Jump Higher":"#facc15","Explosive Power":"#fb923c",Tennis:"#a3e635",Basketball:"#fb923c",Football:"#38bdf8",Golf:"#4ade80",Volleyball:"#c4b5fd",Pickleball:"#2dd4bf","Racquet Endurance":"#f9a8d4",Mobility:"#2dd4bf",Flexibility:"#a78bfa","Foam Rolling":"#fb923c","Cold Therapy":"#7dd3fc","Leg Elevation":"#6ee7b7",Compression:"#f9a8d4","Active Recovery":"#6ee7b7","Warm-ups & Cooldowns":"#fb923c","Balance & Stability":"#fbbf24","Relaxation & Breathing":"#93c5fd","Sleep & Rest":"#c084fc","Nutrition Foundations":"#4ade80","Sustainable Eating":"#6ee7b7","Fat Loss":"#fb7185","Gentle Loss":"#fdba74","Gentle Gain":"#fde68a","Muscle Gain":"#fbbf24","Weight Maintenance":"#93c5fd","Training Fuel & Performance":"#fbbf24","Meal Planning & Preparation":"#fb923c",Hydration:"#38bdf8"};
  return programCategory(program).label === "Powerlifting" ? "#f87171" : colors[programCategory(program).label] || "#e879f9";
 }
 

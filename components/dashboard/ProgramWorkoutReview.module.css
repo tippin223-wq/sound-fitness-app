@@ -263,6 +263,7 @@
 .sessionExerciseMeta {position:relative;flex-basis:24px;}
 .reorderExercise svg,.reorderControls svg {width:16px;height:16px;}
 .reorderControls {position:absolute;z-index:3;right:25px;top:0;display:flex;background:#101d30f5;border:1px solid #ffffff30;border-radius:7px;color:#c4b5fd;box-shadow:0 4px 14px #0008;}
+.recoveryGuidance {margin:0;min-width:0;flex:1;color:#e2e8f0;font-size:12px;line-height:1.45;text-align:left}
 .preparationCue {font-size:10px;line-height:1.5;color:#94a3b8;margin:4px 0 8px;}
 .preparationInstructions {list-style:decimal;padding-left:22px;display:grid;gap:12px;font-size:14px;line-height:1.6;margin:18px 0;color:#e2e8f0;}
 .editableExercise > .exerciseDragHandle {position:relative;flex:0 0 20px;min-width:20px;color:#a5b4fc;}

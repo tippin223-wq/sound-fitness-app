@@ -23,3 +23,21 @@ test('flexibility routines have complete weekly schedules and use library stretc
   }
  }
 });
+
+test('recovery modalities save only their own steps, with separate compression use cases',()=>{
+ const {recoveryModalities}=load('lib/programs/recoveryModalities.ts');
+ const {matchesProgramCategory,isBrowsableProgram}=load('lib/programs/programTaxonomy.ts');
+ const {materializeProgramSchedule}=load('lib/programs/materializeProgramSchedule.ts');
+ const {exerciseLibrary}=load('lib/training/exerciseLibrary.ts');
+ const {estimateSessionMinutes}=load('lib/programs/sessionDuration.ts');
+ assert.deepEqual(recoveryModalities.map(p=>p.category),['Foam Rolling','Cold Therapy','Leg Elevation','Compression','Compression']);
+ for(const p of recoveryModalities){
+  assert.ok(isBrowsableProgram(p)&&matchesProgramCategory(p,'Recovery',[p.category]));
+  const activity=p.activities[0];
+  const [saved]=materializeProgramSchedule(p,[{workoutId:activity.id,day:'Monday',time:'09:00'}],{},{},exerciseLibrary,resolveProgramExercise,()=>p.id,'2026-11-27T12:00:00Z');
+  assert.deepEqual(saved.template.exercises.map(e=>e.name),activity.exercises.map(e=>e.name));
+  assert.ok(saved.template.exercises.every(e=>e.id.startsWith('recovery-')));
+  assert.ok(estimateSessionMinutes(activity,{},p.id)<10);
+  if(p.category==='Compression'||p.category==='Cold Therapy')assert.doesNotMatch(activity.exercises[0].reps,/min|sec/);
+ }
+});

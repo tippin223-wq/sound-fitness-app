@@ -53,7 +53,7 @@ const patterns:Array<[PreparationArea,RegExp]> = [
  ['ankles',/calf|ankle|run|jog|walk|hike|jump/],
 ];
 export function sessionPreparation(exercises:SessionExercise[],programId?:string) {
- if(programId?.startsWith("custom-"))return {warmup:[],cooldown:[]};
+ if(programId?.startsWith("custom-")||programId?.startsWith("recovery-modality-"))return {warmup:[],cooldown:[]};
  const scored=patterns.map(([area,pattern],index)=>({area,index,score:exercises.filter(e=>pattern.test(e.name.toLowerCase())).length})).filter(item=>item.score>0).sort((a,b)=>b.score-a.score||a.index-b.index);
  const areas=scored.length?scored.slice(0,3).map(item=>item.area):['legs','shoulders'] as PreparationArea[];
  const choose=(library:PreparationMovement[])=>{

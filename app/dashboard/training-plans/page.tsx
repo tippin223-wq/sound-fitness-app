@@ -37,7 +37,7 @@ const programTabs=[
   {label:"Strength",icon:Dumbbell,color:"#38bdf8",description:"Workouts, weekly sessions and progressive strength targets."},
   {label:"Cardio",icon:Activity,color:"#fb923c",description:"Cardio, conditioning, speed, agility and sport-specific training."},
   {label:"Nutrition",icon:Apple,color:"#4ade80",description:"Calorie, macro and hydration targets that support your goal."},
-  {label:"Recovery",icon:HeartPulse,color:"#c084fc",description:"Choose controlled mobility exercises or gentle flexibility stretches."},
+  {label:"Recovery",icon:HeartPulse,color:"#c084fc",description:"Choose mobility, stretching, foam rolling, cold therapy, leg elevation or compression."},
 ];
 const programLabel=(value:string)=>value==="Cardio"?"Cardio & Athletic Training":value;
 

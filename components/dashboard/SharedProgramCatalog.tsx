@@ -9,7 +9,7 @@ import NutritionCategoryCarousel from "./NutritionCategoryCarousel";
 import {goalCalorieSuggestion} from "@/lib/planning/goalCalorieSuggestion";
 import {profileAge,type RecommendationProfile} from "@/lib/planning/recommendation";
 import ProgramLocationBadge from "./ProgramLocationBadge";
-import {Target,Info,X,Bike,Footprints,Waves,StretchHorizontal,UtensilsCrossed,Droplets,ShoppingBasket,Repeat2,Apple,Star,Heart,ArrowDownUp,Clock3,CalendarDays,Search,RotateCcw,Check,SlidersHorizontal,LayoutGrid,ChevronLeft,ChevronRight,Sparkles,Trophy,Baby,Accessibility,Activity,BicepsFlexed,Dumbbell,Flame,HeartPulse,HeartHandshake,PersonStanding,Scale,TrendingUp} from "lucide-react";
+import {Target,Info,X,Bike,Footprints,Waves,Cylinder,Snowflake,ArrowUpFromLine,WrapText,StretchHorizontal,UtensilsCrossed,Droplets,ShoppingBasket,Repeat2,Apple,Star,Heart,ArrowDownUp,Clock3,CalendarDays,Search,RotateCcw,Check,SlidersHorizontal,LayoutGrid,ChevronLeft,ChevronRight,Sparkles,Trophy,Baby,Accessibility,Activity,BicepsFlexed,Dumbbell,Flame,HeartPulse,HeartHandshake,PersonStanding,Scale,TrendingUp} from "lucide-react";
 import {createPortal} from "react-dom";
 import {withCardioProgramming} from "@/lib/programs/cardioProgramming";
 import CatalogProgramInfo from "./CatalogProgramInfo";
@@ -90,6 +90,10 @@ export default function SharedProgramCatalog({directions=[],onChoose,onFiltersCh
     "Racquet Endurance":{Icon:Repeat2,color:"#f9a8d4",photo:"/news/sports-court.jpg"},
     "Speed & Agility":{Icon:TrendingUp,color:"#a78bfa",photo:"/news/sports-court.jpg"},
     Mobility:{Icon:PersonStanding,color:"#2dd4bf",photo:"/onboarding-workout-focus-photo.jpg"},
+    "Foam Rolling":{Icon:Cylinder,color:"#fb923c",photo:"/onboarding-workout-focus-photo.jpg"},
+    "Cold Therapy":{Icon:Snowflake,color:"#7dd3fc",photo:"/news/articles/editorial-2026-11-07-recovery-wind-down.jpg"},
+    "Leg Elevation":{Icon:ArrowUpFromLine,color:"#6ee7b7",photo:"/news/sleep-recovery.jpg"},
+    Compression:{Icon:WrapText,color:"#f9a8d4",photo:"/onboarding-equipment-bands.jpg"},
     Flexibility:{Icon:StretchHorizontal,color:"#a78bfa",photo:"/news/articles/editorial-2026-11-07-training-movement-break.jpg"},
     "Sustainable Eating":{Icon:Apple,color:"#6ee7b7",photo:"/news/balanced-nutrition.jpg"},
     "Nutrition Foundations":{Icon:Apple,color:"#4ade80",photo:"/news/balanced-nutrition.jpg"},
@@ -120,7 +124,7 @@ export default function SharedProgramCatalog({directions=[],onChoose,onFiltersCh
   useLayoutEffect(()=>{
     const el=previewRail.current;if(!el)return;
     const dialog=el.closest("dialog");
-    const measure=()=>{const bottom=Math.min(window.innerHeight,dialog?.getBoundingClientRect().bottom || window.innerHeight);const footer=el.parentElement?.querySelector<HTMLElement>("[data-category-selection-footer]");const heading=el.querySelector("header")?.getBoundingClientRect().height || 32;const arrows=el.parentElement?.querySelector("[aria-label='Browse program category pages']")?.getBoundingClientRect().height || 36;const pagination=el.parentElement?.querySelector("[aria-label='Category pages']")?.getBoundingClientRect().height || 28;const available=bottom-el.getBoundingClientRect().top-heading-arrows-pagination-(footer?.getBoundingClientRect().height || 72)-54;const columns=Math.max(2,Math.min(5,Math.floor(el.clientWidth/150)));const rows=Math.max(1,Math.min(4,Math.floor(available/82)));setPreviewColumns(programType==="Recovery"?2:columns);setPreviewRows(programType==="Recovery"?1:rows);setPreviewCardHeight(Math.max(76,Math.min(94,Math.floor((available-8)/rows))));updatePreviewEdges();};
+    const measure=()=>{const bottom=Math.min(window.innerHeight,dialog?.getBoundingClientRect().bottom || window.innerHeight);const footer=el.parentElement?.querySelector<HTMLElement>("[data-category-selection-footer]");const heading=el.querySelector("header")?.getBoundingClientRect().height || 32;const arrows=el.parentElement?.querySelector("[aria-label='Browse program category pages']")?.getBoundingClientRect().height || 36;const pagination=el.parentElement?.querySelector("[aria-label='Category pages']")?.getBoundingClientRect().height || 28;const available=bottom-el.getBoundingClientRect().top-heading-arrows-pagination-(footer?.getBoundingClientRect().height || 72)-54;const columns=Math.max(2,Math.min(5,Math.floor(el.clientWidth/150)));const rows=Math.max(1,Math.min(4,Math.floor(available/82)));setPreviewColumns(programType==="Recovery"?Math.min(3,columns):columns);setPreviewRows(programType==="Recovery"?Math.min(rows,columns>=3?2:3):rows);setPreviewCardHeight(Math.max(76,Math.min(94,Math.floor((available-8)/rows))));updatePreviewEdges();};
     const observer=new ResizeObserver(measure);observer.observe(el);const footer=el.parentElement?.querySelector<HTMLElement>("[data-category-selection-footer]");if(footer)observer.observe(footer);if(dialog)observer.observe(dialog);measure();window.addEventListener("resize",measure);return()=>{observer.disconnect();window.removeEventListener("resize",measure);};
   },[browsingCategories,programType]);
   useLayoutEffect(()=>{updatePreviewEdges();},[previewRows,previewCardHeight]);

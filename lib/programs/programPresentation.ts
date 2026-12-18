@@ -1,11 +1,13 @@
 import {nutritionDifficulty} from '../nutrition/nutritionDifficulty';
 import nutritionCovers from './nutritionProgramCovers.json';
 type ProgramSummary={nutritionDifficultyScore?:number;dietaryPreferences?:string[];title:string;category?:string;sessionsPerWeek?:number;difficulty?:number;intensity?:number};
+const isModality=(program:ProgramSummary)=>["Foam Rolling","Cold Therapy","Compression","Leg Elevation"].includes(program.category||"");
 const article=(name:string)=>`/news/articles/editorial-2026-11-07-${name}.jpg`;
 /** Select by program activity first, rather than assigning one photo to a whole category. */
 export function programPhoto(program:ProgramSummary){
  const title=program.title.toLowerCase(),category=(program.category || "").toLowerCase();
  if(["nutrition","fat loss","sustainable eating","muscle gain"].includes(category)){const cover=(nutritionCovers as Record<string,{src:string;alt:string;plant:{src:string;alt:string}}>)[program.title]||(nutritionCovers as Record<string,{src:string;alt:string;plant:{src:string;alt:string}}>)[program.title==='Everyday Nutrition'?'Nutrition Maintenance':program.title.replace(/ Kitchen$/, ' Sustainable Eating')];const diets=program.dietaryPreferences?.map(value=>value.toLowerCase())||[];return cover?(!diets.includes('omnivore')&&diets.some(value=>['vegan','vegetarian','pescatarian','dairy-free','halal','kosher'].includes(value))?cover.plant:cover):{src:"/images/meals/chickpea-cucumber-quinoa-bowl.webp",alt:"Chickpea cucumber quinoa bowl — illustrative meal planning example"};}
+ if(isModality(program))return {src:article("recovery-wind-down"),alt:"Recovery routine"};
  if(/off-bike|dryland/.test(title))return {src:article("sports-strength-support"),alt:"Athlete carrying weight plates in a gym"};
  if(/rowing/.test(title))return {src:"/programs/rowing-machines.jpg",alt:"Athletes training on indoor rowing machines"};
  if(/swim|pool/.test(title))return {src:"/news/swimming.jpg",alt:"Swimming training in a pool"};
@@ -623,6 +625,7 @@ export function programDifficulty(program:ProgramSummary){
  if(['nutrition','fat loss','sustainable eating','muscle gain'].includes((program.category||'').toLowerCase()))return Number.isFinite(program.nutritionDifficultyScore)?Math.max(1,Math.min(10,program.nutritionDifficultyScore!)):nutritionDifficulty(program.title).score??4;
  if(Number.isFinite(program.difficulty)&&program.difficulty!>=1&&program.difficulty!<=10)return Math.round(program.difficulty!);
  if((program.category||"").toLowerCase()==="nutrition"){if(/balanced routine/i.test(program.title))return 3;if(/batch-prep kitchen/i.test(program.title))return 4;if(/busy-day meals/i.test(program.title))return 5;}
+ if(isModality(program))return 1;
  const assigned=programRatings[program.title]?.[0];if(assigned!==undefined)return assigned;
  const category=(program.category || "").toLowerCase(),title=program.title.toLowerCase();
  let fallback=category==="recovery"?2:category==="mobility"||category==="flexibility"?3:/strength|performance|sports|^pr$/.test(category)?6:4;
@@ -632,6 +635,7 @@ export function programDifficulty(program:ProgramSummary){
 }
 export function programIntensity(program:ProgramSummary){
  if(Number.isFinite(program.intensity)&&program.intensity!>=1&&program.intensity!<=10)return Math.round(program.intensity!);
+ if(isModality(program))return 1;
  if(program.category==="Flexibility")return 2;
  return programRatings[program.title]?.[1] ?? null;
 }

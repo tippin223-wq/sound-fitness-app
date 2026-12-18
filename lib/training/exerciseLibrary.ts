@@ -1226,6 +1226,13 @@ exerciseLibrary.push(...[
  ['recovery-breathing','Relaxed breathing','Full body','Sit or lie comfortably. Breathe slowly without holding your breath; allow your shoulders to relax.']
 ].map(([id,name,muscles,cue])=>({id,name,librarySection:'Recovery' as const,body:'Recovery',muscles,pattern:'Recovery',goal:'Recovery',equipment:id==='recovery-breathing'?'None':'Foam roller',level:'Beginner',image:'',cue:cue+' Keep pressure comfortable and stop if painful.'})));
 
+exerciseLibrary.push(...[
+ ['recovery-cold-pack','Wrapped ice pack check','Cold pack','Wrap the pack in a towel. Avoid direct skin contact, reduced sensation and poor circulation. Stop for pain, numbness or skin color changes.'],
+ ['recovery-elevation','Supported leg elevation','Pillows','Rest your calves on pillows without pressure behind the knees. Stop for discomfort or tingling.'],
+ ['recovery-sleeve','Compression sleeve fit check','Compression sleeve','Check that the sleeve allows comfortable movement. Remove it for pain, tingling, numbness or skin color changes.'],
+ ['recovery-compression-care','Injury compression care check','Prescribed support','Follow your clinician’s instructions for fit and timing. Remove and seek advice for increased pain, coldness, numbness or discoloration.'],
+].map(([id,name,equipment,cue])=>({id,name,equipment,cue,librarySection:'Recovery' as const,body:'Recovery',muscles:'Recovery',pattern:'Recovery',goal:'Recovery',level:'Beginner',image:''})));
+
 exerciseLibrary.push(...additionalCardioExercises.filter(item=>!exerciseLibrary.some(existing=>existing.name.toLowerCase()===item.name.toLowerCase())));
 
 export const exerciseBodyParts = [

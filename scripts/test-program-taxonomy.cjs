@@ -53,8 +53,8 @@ test('the nutrition question starts at sustainable eating and respects previous 
  assert.equal(initialNutritionDirection(['Hydration','Gentle Gain']),'Gentle Gain');
 });
 
-test('Recovery shows only mobility and flexibility and keeps unrelated routines out of the chooser',()=>{
- assert.deepEqual(domainCategories.Recovery,['Mobility','Flexibility']);
+test('Recovery keeps unrelated routines out of the six categories',()=>{
+ assert.deepEqual(domainCategories.Recovery,['Mobility','Flexibility','Foam Rolling','Cold Therapy','Leg Elevation','Compression']);
  const visible=programs.filter(mod.exports.isBrowsableProgram);
  assert.ok(visible.some(p=>p.title==='Hip Mobility Foundations'));
  assert.ok(visible.some(p=>p.title==='Between-Session Mobility'));

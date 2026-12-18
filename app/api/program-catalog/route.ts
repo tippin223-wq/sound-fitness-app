@@ -1,3 +1,4 @@
+import {recoveryModalities} from "@/lib/programs/recoveryModalities";
 import {flexibilityPrograms} from "@/lib/programs/flexibilityPrograms";
 import {highProteinPrograms} from "@/lib/programs/highProteinPrograms";
 import {coreNutritionCatalog} from "@/lib/nutrition/nutritionProgramDirection";
@@ -18,7 +19,7 @@ import drafts from "@/lib/programs/catalog.expansion.json";
 export function GET(request:Request){
  const params=new URL(request.url).searchParams;
  const id=params.get("id"),version=Number(params.get("version"));
- const sources=[...original,...drafts,...endurance,...splits,...athletic,...flexibilityPrograms,...dietaryNutritionPrograms,...highProteinPrograms] as SharedProgram[];
+ const sources=[...original,...drafts,...endurance,...splits,...athletic,...flexibilityPrograms,...recoveryModalities,...dietaryNutritionPrograms,...highProteinPrograms] as SharedProgram[];
  const phased=sources.map(phasedProgramPreview);
  const programs=phased.map(program=>{const next=withCardioProgramming(program);return next===program?program:{...next,version:program.version+1,status:"review" as const,activities:next.activities.map(activity=>({...activity,id:activity.id.replace(`:v${program.version}:`,`:v${program.version+1}:`)})),rewards:next.rewards.map(reward=>({...reward,id:reward.id.replace(`:v${program.version}:`,`:v${program.version+1}:`)}))};});
  // Retain the two previously exposed aerobic v3 previews for saved selections.
