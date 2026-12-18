@@ -48,13 +48,3 @@ export function calendarPeriod(anchor:string,month:boolean){
   const length=month?new Date(day.getFullYear(),day.getMonth()+1,0).getDate():7;
   return Array.from({length},(_,i)=>shiftDate(start,i));
 }
-
-export function weeklyBookings(events:TrainingEvent[],start:string){
-  const end=shiftDate(start,6);
-  const counts=new Map<string,number>();
-  for(const {date,type} of events){
-    if(date>=start&&date<=end)counts.set(type,(counts.get(type)??0)+1);
-  }
-  const meals=counts.get("Nutrition")??0;
-  return {counts,mealsPerDay:meals/7};
-}

@@ -2,15 +2,13 @@
 
 import {useState,type CSSProperties} from "react";
 import {ChevronLeft,ChevronRight,SlidersHorizontal,Check,type LucideIcon} from "lucide-react";
-import {calendarPeriod,shiftDate,type CalendarPlan,type TrainingEvent} from "@/lib/planning/trainingCalendar";
+import {calendarPeriod,shiftDate,trainingEvents,type CalendarPlan,type TrainingEvent} from "@/lib/planning/trainingCalendar";
 import {localDate} from "@/lib/planning/dates";
 import {workoutPlanType} from "@/lib/programs/planType";
 import styles from "./TrainingCalendar.module.css";
 
 type Props={
   plans:CalendarPlan[];
-  events:TrainingEvent[];
-  initialDate:string;
   types:{label:string;color:string;icon:LucideIcon}[];
   onOpen:(id:string)=>void;
   onChoose:()=>void;
@@ -25,10 +23,10 @@ function clock(time:string){
   return Number.isInteger(+h)&&m?`${+h%12||12}:${m.slice(0,2)} ${+h<12?"AM":"PM"}`:time;
 }
 
-export default function TrainingCalendar({plans,events,initialDate,types,onOpen,onChoose}:Props){
+export default function TrainingCalendar({plans,types,onOpen,onChoose}:Props){
   const today=localDate();
   const [month,setMonth]=useState(false);
-  const [anchor,setAnchor]=useState(initialDate);
+  const [anchor,setAnchor]=useState<string|null>(null);
   const [selected,setSelected]=useState<string|null>(null);
   const [filters,setFilters]=useState(false);
   const [included,setIncluded]=useState<string[]>([]);
@@ -41,7 +39,12 @@ export default function TrainingCalendar({plans,events,initialDate,types,onOpen,
     setIncluded(all?ids:remove?visible.filter(id=>!ids.includes(id)):[...new Set([...visible,...ids])]);
     setSelected(null);
   }
-  const dates=calendarPeriod(anchor,month);
+  const events=trainingEvents(plans);
+  const currentWeek=calendarPeriod(today,false);
+  const initial=events.some(e=>currentWeek.includes(e.date))?today:
+    events.find(e=>e.date>=today)?.date??events.at(-1)?.date??today;
+  const focus=anchor??initial;
+  const dates=calendarPeriod(focus,month);
   const start=dates[0],end=dates[dates.length-1];
   const byDate=new Map<string,TrainingEvent[]>();
   for(const event of events){
@@ -60,7 +63,7 @@ export default function TrainingCalendar({plans,events,initialDate,types,onOpen,
     <div className={styles.top}>
       <div role="group" aria-label="Calendar view">
         {[false,true].map(value=><button type="button" key={String(value)} aria-pressed={month===value}
-          onClick={()=>{setMonth(value);move(selected??anchor);}}>{value?"Month":"Week"}</button>)}
+          onClick={()=>{setMonth(value);move(selected??focus);}}>{value?"Month":"Week"}</button>)}
       </div>
       <button type="button" onClick={()=>move(today)}>Today</button>
       <button type="button" aria-expanded={filters} onClick={()=>setFilters(!filters)}><SlidersHorizontal size={15}/>Plans {visible.length}/{plans.length}</button>

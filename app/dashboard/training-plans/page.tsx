@@ -28,8 +28,7 @@ import { planningSnapshot, subscribePlanning } from "@/lib/planning/store";
 import { readEligibleGoals } from "@/lib/planning/goals";
 import { updateWorkoutPlan, setActiveWorkoutPlan, getActiveWorkoutPlanId, inspectWorkoutPlans, resolveActiveWorkoutPlan } from "@/lib/localData/workoutPlanData";
 import {planProgramWeeks,planSessionTotals,planSessionLedger} from "@/lib/programs/planSessionTotals";
-import {calendarPeriod,shiftDate,trainingEvents,weeklyBookings} from "@/lib/planning/trainingCalendar";
-import {localDate} from "@/lib/planning/dates";
+import {parseWeeklyWorkoutSchedule} from "@/lib/planning/weeklyWorkoutSchedule";
 import {assignmentCompleted} from "@/lib/planning/logs";
 import { ROUTES } from "@/lib/routes";
 
@@ -155,6 +154,7 @@ export default function TrainingPlansPage() {
     if(index>0)setProgramIndex(index);
   },[records,plan]);
   const nutrition=activePlans.filter(item=>workoutPlanType(item)==="Nutrition");
+  const workouts=activePlans.filter(item=>workoutPlanType(item)!=="Nutrition");
   const history=nutrition.length?inspectMealHistory():null;
   const logs=mealLogCounts(history?.meals??[]);
   // An unlinked log goes to the oldest matching menu first.
@@ -162,20 +162,11 @@ export default function TrainingPlansPage() {
     const menu=savedMenu(item,definitions[`${item.settings?.catalogProgramId}:${item.settings?.catalogProgramVersion||"1"}`]);
     return [item.id,menu?{activities:menu.activities,weeks:menu.weeks,meals:planMealTotals(menu.activities,item.weekStartDate,logs)}:null];
   }));
-  const calendarPlans=activePlans.map(item=>({
-    plan:item,
-    weeks:planProgramWeeks(item,definitions[`${item.settings?.catalogProgramId}:${item.settings?.catalogProgramVersion||"1"}`]?.weeks)??1,
-    menu:menus.get(item.id)?.activities,
-  }));
-  const events=trainingEvents(calendarPlans);
-  const [weekOffset,setWeekOffset]=useState(0);
-  const weekDates=calendarPeriod(shiftDate(localDate(),weekOffset*7),false);
-  const {counts,mealsPerDay}=weeklyBookings(events,weekDates[0]);
-  const missingMenu=nutrition.some(item=>!menus.get(item.id));
-  const bars=programTabs.map(tab=>({...tab,value:tab.label==="Nutrition"?
-    (missingMenu?null:mealsPerDay):counts.get(tab.label)??0}));
-  const rows=Math.max(4,...bars.map(bar=>Math.ceil(bar.value??0)));
-  const shortDate=(day:string)=>new Date(day+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric"});
+  const minMeals=Array.from(menus.values()).reduce((sum,value)=>sum+(value?.meals.min??0),0);
+  const maxMeals=Array.from(menus.values()).reduce((sum,value)=>sum+(value?.meals.max??0),0);
+  const weeklyMeals=Array.from(menus.values()).includes(null)?"—":minMeals===maxMeals?minMeals:minMeals+"–"+maxMeals;
+  const weeklySessions=workouts.reduce((sum,item)=>sum+totals(item).weekly,0);
+  const weeklyMinutes=workouts.reduce((sum,item)=>sum+parseWeeklyWorkoutSchedule(item.settings?.weeklyWorkoutSchedule||'').reduce((minutes,slot)=>minutes+slot.durationMinutes,0),0);
   const renderActivePlan=(activePlan:NonNullable<typeof plan>,Icon:typeof Dumbbell)=>{const settings=activePlan.settings;
     if(settings?.programType==="Nutrition")return <SavedMealPlanRow plan={activePlan} {...menus.get(activePlan.id)} issue={Boolean(history?.issue)} onOpen={()=>setPlanDetailsId(activePlan.id)}/>;
     const sessionTotals=totals(activePlan);return <div className={styles.programSaved}><div className={styles.programSavedTop}><div className={styles.sessionsRemaining}><b>{sessionTotals.remaining??"…"}</b><span><small>sessions remaining</small><button type="button" className={styles.sessionsLedgerInfo} aria-label="View full program session ledger" aria-haspopup="dialog" onClick={()=>setLedgerPlanId(activePlan.id)}><Info aria-hidden="true"/></button></span></div><button type="button" className={styles.programSavedMain} aria-label={`View ${activePlan.title} plan details`} aria-haspopup="dialog" onClick={()=>setPlanDetailsId(activePlan.id)}><div className={styles.savedPlanIdentity}><div><small><Icon aria-hidden="true"/>Active {programLabel(activePlan.settings?.programType||"Strength").toLowerCase()} plan</small><strong>{activePlan.title}</strong></div></div><div className={styles.savedPlanFacts}><span><CalendarDays aria-hidden="true"/><b>{sessionTotals.weekly}</b> {sessionTotals.weekly===1?"session":"sessions"}/week</span>{sessionTotals.weeks&&<span><CalendarDays aria-hidden="true"/><b>{sessionTotals.weeks}</b> {sessionTotals.weeks===1?"week":"weeks"}</span>}{settings?.split&&<span><ClipboardList aria-hidden="true"/>{settings.split}</span>}</div></button></div></div>;};
@@ -194,7 +185,7 @@ export default function TrainingPlansPage() {
   const selectedType=programTabs[programIndex];
   return <DashboardExperience headerOnly headerOnlyViewport>{ledgerPlan&&createPortal(<dialog className={`${styles.planDetailsDialog} ${styles.planLedgerDialog}`} aria-label="Full program session ledger" ref={node=>{if(node&&!node.open)node.showModal();}} onCancel={()=>setLedgerPlanId(null)}><button type="button" className={styles.planDetailsClose} aria-label="Close session ledger" onClick={()=>setLedgerPlanId(null)}>×</button><small>Program session ledger</small><h2>{ledgerPlan.title}</h2><p>{totals(ledgerPlan).remaining??"—"} sessions remaining · {totals(ledgerPlan).total??"—"} planned sessions</p><p>Dates follow your saved routine across the full program. Review individual sessions in Calendar.</p><div className={styles.fullLedgerRows}>{ledgerRows.map(row=><div key={row.id}><small>Week {row.week}</small><time dateTime={row.date}>{new Date(`${row.date}T12:00:00`).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"})}</time><span>{row.time}</span><strong>{row.title}</strong><small data-completed={Boolean(row.assignmentId&&assignmentCompleted(row.assignmentId))}>{row.assignmentId&&assignmentCompleted(row.assignmentId)?"Completed":"Planned"}</small></div>)}</div></dialog>,document.body)}{pastPlanType&&createPortal(<dialog className={styles.planDetailsDialog} aria-label={`Past ${pastPlanType.toLowerCase()} plans`} ref={node=>{if(node&&!node.open)node.showModal();}} onCancel={()=>setPastPlanType(null)}><button type="button" className={styles.planDetailsClose} aria-label="Close past plans" onClick={()=>setPastPlanType(null)}>×</button><small><Archive aria-hidden="true"/></small><h2>Past {programLabel(pastPlanType).toLowerCase()} plans</h2>{pastPlans.length?<div className={styles.pastPlanList}>{pastPlans.map(item=><div key={item.id}><button type="button" onClick={()=>{setPastPlanType(null);setPlanDetailsId(item.id);}}><strong>{item.title}</strong><span>Week of {item.weekStartDate} · {item.status=== "archived"?"Archived":"Saved draft"}</span><ChevronRight aria-hidden="true"/></button>{item.status==='draft'&&<button type="button" className={styles.activateSavedPlan} onClick={()=>{activateSavedPlan(item.id);}}>Activate plan</button>}</div>)}{activationIssue&&<p role="alert">{activationIssue}</p>}</div>:<p>No past plans for this program type yet.</p>}</dialog>,document.body)}{displayedPlan&&<SavedPlanDetailsDialog plan={displayedPlan} onClose={()=>setPlanDetailsId(null)}/>}{goalReviewOpen && createPortal(<dialog className={goalStyles.fullGoalRecapDialog} aria-label="Review active goal" ref={node=>{if(node&&!node.open)node.showModal();}} onCancel={()=>setGoalReviewOpen(false)} onClick={event=>{if(event.target===event.currentTarget)setGoalReviewOpen(false);}}><button type="button" className={goalStyles.fullRecapClose} aria-label="Close goal review" onClick={()=>setGoalReviewOpen(false)}>×</button>{goals ? <GoalRecap goalId={goals.activeGoalId} goals={{...goals,planDirections:goals.planDirections || []} as GoalState} currentWeightLb={Number(goals.currentWeight)>0?Number(goals.currentWeight):null} targetWeightLb={Number(goals.goalWeight)>0?Number(goals.goalWeight):null} displayUnit={metric?"kg":"lb"} startDate={goals.goalStartDate || ""}/> : <p>No active saved goal yet.</p>}</dialog>,document.body)}{strengthBuilderOpen && createPortal(<dialog className={styles.strengthBuilderDialog} aria-label={`Build ${programLabel(builderType).toLowerCase()} plan`} style={{"--program-color":programTabs.find(tab=>tab.label===builderType)?.color} as import("react").CSSProperties} ref={node=>{if(node&&!node.open)node.showModal();}} onCancel={()=>setStrengthBuilderOpen(false)} onPointerDown={event=>event.stopPropagation()} onPointerUp={event=>event.stopPropagation()} onClick={event=>event.stopPropagation()}><button type="button" className={styles.builderClose} aria-label="Close strength plan builder" onClick={()=>setStrengthBuilderOpen(false)}>×</button><StrengthPlanBuilder key={builderType} embedded programType={builderType} onReturnToMenu={()=>{setStrengthBuilderOpen(false);chooseProgram(programTabs.findIndex(tab=>tab.label===builderType));choose(0);}}/></dialog>,document.body)}
     <div className={styles.shell}>
-      <SessionsCardNavigation labelPrefix="training plans" accentColor="#e879f9" showTitle={false} showHorizontalIndicators={false} rows={sections.map((section,index)=>({title:section.title,cards:index===1?programTabs.map(item=>({title:programLabel(item.label),icon:item.label === "Strength" ? "Workout" : item.label === "Nutrition" ? "Fuel" : "Plan"})):[{title:section.label,icon:"Plan"}]}))} row={active} card={active===1?programIndex:0} onRow={choose} onCard={chooseProgram} onNavigate={direction=>{if(direction === "up" || direction === "down")choose(active+(direction === "up" ? -1 : 1));else if(active===1)chooseProgram(programIndex+(direction === "left" ? -1 : 1));}}/>
+      <SessionsCardNavigation labelPrefix="training plans" accentColor="#e879f9" showTitle={false} showHorizontalIndicators={false} rows={sections.map((section,index)=>({title:section.title,cards:index<=1?programTabs.map(item=>({title:programLabel(item.label),icon:item.label === "Strength" ? "Workout" : item.label === "Nutrition" ? "Fuel" : "Plan"})):[{title:section.label,icon:"Plan"}]}))} row={active} card={active<=1?programIndex:0} onRow={choose} onCard={chooseProgram} onNavigate={direction=>{if(direction === "up" || direction === "down")choose(active+(direction === "up" ? -1 : 1));else if(active<=1)chooseProgram(programIndex+(direction === "left" ? -1 : 1));}}/>
       <header className={styles.tabs} data-hero={active===0}>
       {active === 0 && <div className={styles.heroNav}><Link href={ROUTES.dashboard.goals} className={styles.backGoalsLink} style={{color:"#fbbf24"}}><ChevronLeft aria-hidden="true"/><Flag aria-hidden="true"/><span className={styles.navigationLabel}><Flag aria-hidden="true" className={styles.navigationBackdropIcon}/><span>Back to goals</span></span></Link><TrainingAreaMenu/></div>}
       {active !== 0 && <><p className={styles.eyebrow}>Training plans</p><h1 className={styles.title}>{sections[active].title}</h1></>}
@@ -214,41 +205,17 @@ export default function TrainingPlansPage() {
               <div className={styles.heroIdentityRow}><div className={styles.memberIdentity}><Link href={ROUTES.dashboard.profile} className={styles.memberPhoto} aria-label="Open profile">{photo ? <img src={photo} alt=""/> : <UserRound aria-hidden="true"/>}</Link><div><h2>{name}</h2>{handle && <p>@{handle}</p>}</div></div><div className={styles.heroActiveGoal}><small>Active goal</small><strong className={styles.activeGoalTitle}><span className={styles.activeGoalArtwork} aria-hidden="true">{goals?.goalIcon ? <GoalIdentityIcon name={goals.goalIcon}/> : (goals?.planDirections || []).slice(0,2).map((direction,index)=>{const Icon=directionIcons[direction];return <Icon key={direction} data-secondary={index === 1}/>;})}</span>{goals?.goalTitle || goals?.primaryGoal || "Choose your training goals"}</strong>{goalTargetSummary(goals)&&<span className={styles.goalTargetLine}>{goalTargetSummary(goals)}</span>}<button type="button" className={styles.reviewGoalsButton} aria-haspopup="dialog" onClick={()=>setGoalReviewOpen(true)}>Review goals →</button></div></div>
               <MemberStatsRail stacked heightCm={height>0 ? height*(metric?1:2.54) : null} weightKg={weight>0 ? weight/(metric?1:2.2046226218) : null} accent="#e879f9">{age !== null && <span><Cake aria-hidden="true"/>{age} years</span>}{text("gender") && <span><UserRound aria-hidden="true"/>{text("gender")}</span>}{height>0 && <span><Ruler aria-hidden="true"/>{metric ? `${height} cm` : `${Math.floor(height/12)}′ ${height%12}″`}</span>}{weight>0 && <span><Scale aria-hidden="true"/>{weight} {metric?"kg":"lb"}</span>}</MemberStatsRail>
               {records?.issue && <p role="alert" className="text-xs text-amber-100">{records.issue}</p>}
-              {!records?.issue&&<section className={styles.bookings} aria-label="Weekly bookings">
-                <div className={styles.weekHeading}>
-                  <button type="button" aria-label="Previous week" onClick={()=>setWeekOffset(value=>value-1)}><ChevronLeft/></button>
-                  <div aria-live="polite">
-                    <h3>{weekOffset===0?"This week":weekOffset===1?"Next week":weekOffset===-1?"Last week":"Weekly schedule"}</h3>
-                    <span>{shortDate(weekDates[0])} – {shortDate(weekDates[6])}</span>
-                  </div>
-                  <button type="button" aria-label="Next week" onClick={()=>setWeekOffset(value=>value+1)}><ChevronRight/></button>
+              <section className={styles.heroActivePlans} aria-label="Active training plans" style={{"--program-color":selectedType.color} as import("react").CSSProperties}>
+                <div className={styles.typeTabs} role="group" aria-label="Training plan types">
+                  {programTabs.map(({label,icon:Icon,color},i)=><button type="button" key={label} aria-pressed={i===programIndex} onClick={()=>chooseProgram(i)} style={{"--program-color":color} as import("react").CSSProperties}>
+                    <Icon aria-hidden="true"/>{label}
+                  </button>)}
                 </div>
-                <div className={styles.bookingChart} style={{"--rows":rows} as import("react").CSSProperties}>
-                  {!missingMenu&&!counts.size&&<p className={styles.emptyWeek}>Nothing scheduled this week</p>}
-                  {bars.map(({label,icon:Icon,color,value},index)=>{
-                    const display=value===null?"—":Number(value.toFixed(1));
-                    const unit=label==="Nutrition"?"meals/day":value===1?"session":"sessions";
-                    return <button type="button" key={label} style={{"--accent":color} as import("react").CSSProperties}
-                      aria-label={`${label}, ${value===null?"schedule unavailable":display+" "+unit}. Choose program`}
-                      onClick={()=>{chooseProgram(index);choose(1);}}>
-                      <span className={styles.stack} aria-hidden="true">
-                        {Array.from({length:Math.ceil(value??0)},(_,i)=><i key={i}
-                          style={{"--fill":Math.min(1,(value??0)-i)*100+"%"} as import("react").CSSProperties}/>)}
-                      </span>
-                      <strong>{display}</strong>
-                      <small>{unit}</small>
-                      <Icon aria-hidden="true"/>
-                      <span>{label}</span>
-                    </button>;
-                  })}
-                </div>
-                {missingMenu&&<p role="status">Meal schedule unavailable</p>}
-                <div className={styles.chartActions}>
-                  {weekOffset!==0&&<button type="button" onClick={()=>setWeekOffset(0)}>This week</button>}
-                  {activePlans.length?<button type="button" onClick={()=>choose(2)}><CalendarDays/>View calendar<ChevronRight/></button>
-                    :<button type="button" onClick={()=>choose(1)}>Find your program<ChevronRight/></button>}
-                </div>
-              </section>}
+                {renderPlans(selectedType)}
+              </section>
+              <section className={styles.totalWeeklySchedule} aria-label="Total weekly schedule"><h3><CalendarDays aria-hidden="true"/>Total weekly schedule</h3><div>{(!nutrition.length||workouts.length>0)&&<span><b>{weeklySessions}</b> sessions/week</span>}{nutrition.length>0&&<span><b>{weeklyMeals}</b> meals/week</span>}{weeklyMinutes>0&&<span><b>{weeklyMinutes}</b> minutes/week</span>}<Link href={ROUTES.dashboard.calendar}>View calendar<ChevronRight aria-hidden="true"/></Link></div></section>
+
+              <div className={styles.planDetails}>{plan ? <>{activePlans.length>1?<span><ClipboardList aria-hidden="true"/><strong>{activePlans.length}</strong> active plans</span>:plan.settings?.programType==="Nutrition"?null:<span><Dumbbell aria-hidden="true"/><strong>{totals(plan).total??"…"}</strong> planned sessions</span>}<Link href={ROUTES.dashboard.calendar}>Review your schedule <ChevronRight aria-hidden="true"/></Link></> : <><span><Dumbbell aria-hidden="true"/>Compare programs by split, difficulty and duration.</span><button type="button" onClick={()=>choose(1)}>Find your program <ChevronRight aria-hidden="true"/></button></>}</div>
             </div> : index === 1 ? <div className={styles.programColumns} role="group" aria-label="Program types"
               style={{"--program-color":selectedType.color} as import("react").CSSProperties}
               onTouchStart={event=>{
@@ -287,7 +254,7 @@ export default function TrainingPlansPage() {
                 </section>)}
               </div>
             </div> : index === 2 ? (records?.issue ? <p role="alert">{records.issue}</p> : active===2 && <TrainingCalendar
-              plans={calendarPlans} events={events} initialDate={shiftDate(localDate(),weekOffset*7)}
+              plans={activePlans.map(item=>({plan:item,weeks:totals(item).weeks??1,menu:menus.get(item.id)?.activities}))}
               types={programTabs} onOpen={setPlanDetailsId} onChoose={()=>choose(1)}
             />) : <nav className={styles.areaLinks} aria-label="Training area shortcuts">
               {trainingAreas.map(({label,href,icon:Icon,color})=>(
