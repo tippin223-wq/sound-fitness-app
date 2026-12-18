@@ -246,11 +246,11 @@
 .locationLegend button small {font-size:10px;line-height:1.3;font-weight:650;color:#94a3b8;white-space:nowrap;}
 
 .available > .availableTimePages {display:block;width:100%;max-width:100%;min-width:0;overflow:visible;box-sizing:border-box;}
-.availableTimeHeading {display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px;}
-.availableTimeHeading strong {font-size:10px;color:#c4b5fd;}
-.available .availableTimeHeading button {display:grid;place-items:center;width:25px;height:24px;padding:2px;border:0;background:none;}
-.availableTimeHeading svg {width:21px;height:21px;}
-.availableTimeHeading button:disabled {opacity:.3;cursor:default;}
+.availableTimeHeading {display:block;text-align:center;font-size:10px;color:#c4b5fd;}
+.availableTimeRow {display:grid;grid-template-columns:28px minmax(0,1fr) 28px;align-items:center;}
+.available .availableTimeRow > button {display:grid;place-items:center;width:28px;height:44px;padding:0;border:0;background:none;}
+.availableTimeRow > button svg {width:21px;height:21px;}
+.availableTimeRow > button:disabled {opacity:.3;cursor:default;}
 .availableTimeGrid {display:grid;gap:5px;width:100%;min-width:0;box-sizing:border-box;}
 .available .availableTimeGrid button {min-width:0;width:100%;padding:5px 2px;box-sizing:border-box;white-space:nowrap;font-size:10px;}
 .available .availableTimeGrid button[aria-pressed='true'] {border-color:#6ee7b7;background:#34d39925;color:#d1fae5;}
@@ -321,7 +321,6 @@
 .fields .timeField > span,.fields .durationField > label {margin-bottom:3px;}
 
 .available[data-empty='true'] .availableTimeSlider {display:none;}
-.available[data-empty='true'] .availableTimeHeading {margin-bottom:0;}
 .available > .availableTimePages {margin-top:0;padding-bottom:0;}
 .available {margin-top:0;}
 .timeInstruction {margin-top:0;margin-bottom:4px;}
@@ -341,8 +340,8 @@
 
 .dialog > .schedulerControls {container-type:inline-size;flex:0 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;}
 .dialog .appointmentLedger {min-height:124px;}
-.availabilityOrbit{position:relative;width:100%;min-width:0;height:61px;perspective:650px;overflow:hidden;touch-action:pan-y}
-.available .availabilityOrbit button{position:absolute;isolation:isolate;left:50%;top:6px;display:grid;place-items:center;width:98px;min-width:0;height:45px;margin-left:-49px;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:var(--location-color,#c4b5fd);transform:translate3d(calc(var(--time-offset)*94px),calc(var(--time-depth)*3px),calc(var(--time-depth)*-105px));opacity:calc(1 - var(--time-depth)*.27);transition:transform 280ms ease,opacity 280ms ease;cursor:pointer}
+.availabilityOrbit{container-type:inline-size;position:relative;width:100%;min-width:0;height:61px;perspective:650px;overflow:hidden;touch-action:pan-y}
+.available .availabilityOrbit button{position:absolute;isolation:isolate;left:50%;top:8px;display:grid;place-items:center;width:var(--slot);min-width:0;height:45px;margin-left:calc(var(--slot)*-.5);--slot:22cqi;--step:26cqi;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:var(--location-color,#c4b5fd);transform:translate3d(calc(var(--time-offset)*var(--step)),calc(var(--time-depth)*3px),calc(var(--time-depth)*-105px));opacity:calc(1 - var(--time-depth)*.27);transition:transform 280ms ease,opacity 280ms ease;cursor:pointer}
 .available .availabilityOrbit button[data-centered='true']{z-index:3}
 .availabilityOrbit button span{font-size:15px;font-weight:850;white-space:nowrap;text-shadow:0 2px 3px #020617}
 .availabilityOrbit button svg{position:absolute;top:2px;width:38px;height:38px;opacity:.15;z-index:-1;pointer-events:none}
@@ -350,7 +349,11 @@
 .availabilityOrbit button[aria-pressed='true'] span{text-shadow:0 -1px #ffffff30,0 2px #020617,0 3px #020617,0 0 12px var(--location-color,#c4b5fd)}
 .availabilityOrbit button[aria-pressed='true']::before{content:'';position:absolute;inset:-4px -8px;z-index:-1;background:radial-gradient(ellipse,color-mix(in srgb,var(--location-color,#c4b5fd) 25%,transparent),transparent 70%);pointer-events:none}
 .availabilityOrbit button:focus-visible{outline:2px solid var(--location-color,#c4b5fd);outline-offset:-2px}
-@media(max-width:480px){.availabilityOrbit button[data-distance='2']{visibility:hidden;pointer-events:none}.available .availabilityOrbit button{transform:translate3d(calc(var(--time-offset)*101px),calc(var(--time-depth)*3px),calc(var(--time-depth)*-105px))}}
+@container (max-width:330px){
+ .availabilityOrbit button[data-distance='2']{visibility:hidden;pointer-events:none}
+ .available .availabilityOrbit button{--slot:34cqi;--step:min(37cqi,101px)}
+ .availabilityOrbit button span{font-size:min(15px,6.5cqi)}
+}
 @media(prefers-reduced-motion:reduce){.available .availabilityOrbit button{transition:none}}
 .locationCardWrap{position:relative;display:flex;flex:0 0 auto}
 .locationCardWrap>button:first-child{height:100%;padding-inline:19px}

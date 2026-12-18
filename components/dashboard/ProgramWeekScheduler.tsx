@@ -51,7 +51,14 @@ function AvailableStartTimes({hours,time,onSelect,formatTime}:{hours:number[];ti
  useEffect(()=>{setHighlight(selected>=0?selected:0);},[selected,hoursKey]);
  const center=Math.min(Math.max(0,hours.length-1),highlight);
  const choose=(index:number)=>{const bounded=Math.max(0,Math.min(hours.length-1,index));if(hours[bounded]===undefined)return;setHighlight(bounded);onSelect(`${String(hours[bounded]).padStart(2,"0")}:00`);};
- return <div className={styles.availableTimePages}><div className={styles.availableTimeHeading}><button type="button" aria-label="Previous availability time" disabled={!hours.length||center===0} onClick={()=>choose(center-1)}><ChevronLeft aria-hidden="true"/></button><strong>My availability</strong><button type="button" aria-label="Next availability time" disabled={!hours.length||center===hours.length-1} onClick={()=>choose(center+1)}><ChevronRight aria-hidden="true"/></button></div><div className={styles.availabilityOrbit} role="group" aria-label="Available start times" onKeyDown={event=>{if(event.key==="ArrowLeft"||event.key==="ArrowRight"){event.preventDefault();choose(center+(event.key==="ArrowLeft"?-1:1));}}}>{hours.map((hour,index)=>{const offset=index-center;if(Math.abs(offset)>2)return null;return <button key={hour} type="button" data-centered={offset===0} data-distance={Math.abs(offset)} style={{"--time-offset":offset,"--time-depth":Math.abs(offset)} as CSSProperties} aria-pressed={selected===index} onClick={()=>choose(index)}><Clock3 aria-hidden="true"/><span>{formatTime(`${hour}:00`)}</span></button>;})}</div></div>;
+ return <div className={styles.availableTimePages}>
+  <strong className={styles.availableTimeHeading}>My availability</strong>
+  <div className={styles.availableTimeRow}>
+   <button type="button" aria-label="Previous availability time" disabled={!hours.length||center===0} onClick={()=>choose(center-1)}><ChevronLeft aria-hidden="true"/></button>
+   <div className={styles.availabilityOrbit} role="group" aria-label="Available start times" onKeyDown={event=>{if(event.key==="ArrowLeft"||event.key==="ArrowRight"){event.preventDefault();choose(center+(event.key==="ArrowLeft"?-1:1));}}}>{hours.map((hour,index)=>{const offset=index-center;if(Math.abs(offset)>2)return null;return <button key={hour} type="button" data-centered={offset===0} data-distance={Math.abs(offset)} style={{"--time-offset":offset,"--time-depth":Math.abs(offset)} as CSSProperties} aria-pressed={selected===index} onClick={()=>choose(index)}><Clock3 aria-hidden="true"/><span>{formatTime(`${hour}:00`)}</span></button>;})}</div>
+   <button type="button" aria-label="Next availability time" disabled={!hours.length||center===hours.length-1} onClick={()=>choose(center+1)}><ChevronRight aria-hidden="true"/></button>
+  </div>
+ </div>;
 }
 function ScheduleWarningDot({warnings}:{warnings:string[]}) {
  const [open,setOpen]=useState(false);
