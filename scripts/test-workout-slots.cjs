@@ -33,3 +33,28 @@ test('Anywhere is the custom default and can override a catalog suggestion on a 
  assert.equal(programLocation(catalog).kind,'pool');
  assert.equal(programLocation({...personal,preferredLocation:undefined}).kind,'pool');
 });
+
+test('a repeated sequence suggests the matching week and keeps later workouts intact',()=>{
+ const base=createBlankProgram('custom-cycle','Full Body',1,'Strength','Build Muscle');
+ const workouts=Array.from({length:8},(_,i)=>({...base.activities[0],id:'original-'+i,week:i+1,exercises:[{name:'Workout '+(i%4),sets:3,reps:'8',restSeconds:60}]}));
+ const plan={...base,weeks:8,activities:workouts};
+ assert.equal(slots.suggestedCycleLength(plan,4),4);
+ assert.equal(slots.suggestedCycleLength(plan,8),4);
+ const shorter={...plan,activities:workouts.map((a,i)=>({...a,exercises:workouts[i%3].exercises}))};
+ assert.equal(slots.suggestedCycleLength(shorter,6),3);
+ const next=slots.addProgramWeek(plan,1,'cycle',4);
+ assert.deepEqual(next.activities[4].exercises,workouts[0].exercises);
+ assert.notEqual(next.activities[4].exercises,workouts[0].exercises);
+ assert.equal(next.activities[5].id,workouts[4].id);
+ assert.equal(next.activities[5].week,6);
+});
+test('building a week starts with only the selected empty training day and saves it',()=>{
+ const base=createCustomProgram('custom-blank','Full Body',3,'Strength','Build Muscle');
+ const next=slots.addProgramWeek(base,null,'blank',1,5);
+ const saved=slots.applyWorkoutChanges(base,slots.parseWorkoutChanges(JSON.stringify(slots.workoutChangesBetween(base,next))));
+ const added=saved.activities.filter(a=>a.week===2);
+ assert.equal(added.length,1);
+ assert.equal(added[0].day,5);
+ assert.deepEqual(added[0].exercises,[]);
+ assert.equal(slots.addProgramWeek(base,null,'invalid',1,8),base);
+});

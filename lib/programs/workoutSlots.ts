@@ -33,14 +33,28 @@ export function removeWorkoutSlot(program:SharedProgram,activityId:string):Share
  return {...program,activities,sessionsPerWeek:Math.max(1,...Array.from({length:program.weeks},(_,i)=>activities.filter(a=>a.kind==="workout"&&a.week===i+1).length))};
 }
 
+/** Look for a repeated workout sequence, ignoring week-specific activity IDs. */
+export function suggestedCycleLength(program:SharedProgram,after:number){
+ const weeks=Array.from({length:after},(_,index)=>JSON.stringify(program.activities
+  .filter(a=>a.week===index+1&&a.kind==="workout").sort((a,b)=>a.day-b.day)
+  .map(a=>[a.day,a.exercises?.length?a.exercises:a.prescription])));
+ for(let length=2;length*2<=after;length++){
+  const block=weeks.slice(-length);
+  if(new Set(block).size>1&&block.every((value,i)=>value===weeks[after-2*length+i]))return length;
+ }
+ // No confirmed repeat. Offer an editable four-week starting point.
+ return Math.min(4,after);
+}
+
 /** Copy a week after the chosen position; append by default. Existing IDs retain edits. */
-export function addProgramWeek(program:SharedProgram,sourceWeek:number,id:string,afterWeek=program.weeks):SharedProgram {
- if(program.weeks>=52||sourceWeek<1||sourceWeek>program.weeks)return program;
+export function addProgramWeek(program:SharedProgram,sourceWeek:number|null,id:string,afterWeek=program.weeks,firstDay=1):SharedProgram {
+ if(program.weeks>=52||(sourceWeek!==null&&(sourceWeek<1||sourceWeek>program.weeks))||!Number.isInteger(firstDay)||firstDay<1||firstDay>7)return program;
  const after=Math.max(1,Math.min(program.weeks,afterWeek)),week=after+1;
- const added=program.activities.filter(a=>a.week===sourceWeek).map((a,index)=>({...a,id:`user-workout-week-${id}-${index}`,week,exercises:a.exercises?.map(e=>({...e}))}));
+ const added=program.activities.filter(a=>a.week===sourceWeek).map((a,index)=>({...structuredClone(a),id:`user-workout-week-${id}-${index}`,week}));
  const activities=[...program.activities.map(a=>a.week>after?{...a,week:a.week+1}:a),...added].sort((a,b)=>a.week-b.week||a.day-b.day);
  const trainingPhases=program.trainingPhases?.map(phase=>phase.startWeek>after?{...phase,startWeek:phase.startWeek+1,endWeek:phase.endWeek+1}:phase.endWeek>=after?{...phase,endWeek:phase.endWeek+1}:phase);
- return {...program,weeks:program.weeks+1,activities,...(trainingPhases?{trainingPhases}:{})};
+ const next={...program,weeks:program.weeks+1,activities,...(trainingPhases?{trainingPhases}:{})};
+ return sourceWeek===null?addIndividualTrainingDay(next,week,firstDay,id):next;
 }
 export function removeProgramWeek(program:SharedProgram,week:number):SharedProgram {
  if(program.weeks<=1||week<1||week>program.weeks)return program;
