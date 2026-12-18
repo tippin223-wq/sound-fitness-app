@@ -148,7 +148,7 @@
 .timePickerAnchor {position:relative;width:100%;z-index:6;}
 .timePickerTrigger b {font-size:18px;white-space:nowrap;}
 
-.timePickerPopover {position:fixed;inset:auto;top:0;left:0;margin:0;width:270px;max-width:calc(100vw - 44px);max-height:min(360px,calc(100dvh - 30px));padding:16px 14px 10px;z-index:15;border-radius:11px;}
+.timePickerPopover {position:fixed;inset:auto;top:0;left:0;margin:0;width:270px;max-width:calc(100vw - 44px);max-height:min(360px,calc(100dvh - 30px));padding:3px 14px 10px;z-index:15;border-radius:11px;}
 .timePickerPopover::backdrop {background:transparent;backdrop-filter:none;}
 .timePickerPopover .timePickerPreview {font-size:27px;line-height:32px;gap:4px;margin:0 0 8px;}
 .timePeriod {display:flex;gap:2px;margin-left:7px;}
@@ -159,7 +159,7 @@
 .timePickerPopover .timePickerColumns [role='listbox'] {--time-list-height:116px;border-radius:6px;}
 .timeStepArrow {display:grid;place-items:center;width:100%;height:22px;padding:0;border:0;background:none;color:var(--time-color);cursor:pointer;}
 .timeStepArrow svg {width:20px;height:20px;filter:drop-shadow(0 2px #020617);}
-.timePickerPopover .timePickerDone {margin-top:5px;padding:4px 15px;font-size:11px;}
+.timePickerPopover .timePickerDone {margin:0 auto 2px;min-height:40px;padding:4px 15px;}
 .timePickerPopover .close {top:5px;right:5px;}
 .timePickerPopover .close svg {width:14px;height:14px;}
 
