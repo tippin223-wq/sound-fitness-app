@@ -41,3 +41,34 @@ test('recovery modalities save only their own steps, with separate compression u
   if(p.category==='Compression'||p.category==='Cold Therapy')assert.doesNotMatch(activity.exercises[0].reps,/min|sec/);
  }
 });
+
+const {exercisePhoto, exerciseFrames, preferredDemoVariation}=load('lib/training/exercisePhotos.ts');
+test('all library exercises, movement patterns and warmups have local media',()=>{
+ const {exerciseLibrary}=load('lib/training/exerciseLibrary.ts');
+ const {bodyweightWarmupLibrary}=load('lib/training/sessionPreparation.ts');
+ const core=load('lib/training/coreMovementPatternCards.ts');
+ const patterns=core.CORE_MOVEMENT_PATTERN_CARD_DEFINITIONS.map(core.coreMovementPatternCardToExercise);
+ function verify(image,id){
+  assert.ok(image,id);
+  for(const file of exerciseFrames(image)) assert.ok(fs.existsSync(path.join(root,'public',file)),file);
+ }
+ for(const group of [exerciseLibrary,patterns,bodyweightWarmupLibrary]){
+  assert.equal(new Set(group.map(item=>exercisePhoto(item.id))).size,group.length);
+  for(const item of group)verify(exercisePhoto(item.id),item.id);
+ }
+ for(const pattern of patterns){
+  for(const variant of core.getCoreMovementPatternSemanticVariations(pattern.id)){
+   verify(exercisePhoto(variant.id)||pattern.image,variant.id);
+  }
+ }
+});
+test('demo selection honors explicit picks and ignores modifier order',()=>{
+ const options=resolveProgramExercise('Squat').variations;
+ const modifiers=['apparatus:dumbbell','angle-position:goblet','limb-usage:standard-stance'];
+ for(const ids of [modifiers,[...modifiers].reverse()]){
+  assert.equal(preferredDemoVariation(options,ids).name,'Goblet Squat');
+  assert.equal(preferredDemoVariation(options,ids,'core-squat-air-squat').name,'Air Squat');
+ }
+ assert.equal(preferredDemoVariation(options,['apparatus:barbell','angle-position:goblet']),undefined);
+ assert.equal(preferredDemoVariation(options,[]),undefined);
+});

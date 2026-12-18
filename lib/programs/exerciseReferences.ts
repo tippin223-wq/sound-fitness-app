@@ -1,6 +1,7 @@
+import {exercisePhoto} from "../training/exercisePhotos";
 import {exerciseLibrary} from "../training/exerciseLibrary";
 import {CORE_MOVEMENT_PATTERN_CARD_DEFINITIONS,coreMovementPatternCardToExercise,getCoreMovementPatternSemanticVariations} from "../training/coreMovementPatternCards";
-export type ExerciseReference={requestedName:string;coreMovementName?:string;libraryId:string;libraryName:string;image:string;cue:string;variationId?:string;variationName:string;variations:Array<{id:string;name:string;libraryId:string;image:string}>};
+export type ExerciseReference={requestedName:string;coreId?:string;coreMovementName?:string;libraryId:string;libraryName:string;image:string;cue:string;variationId?:string;variationName:string;variations:Array<{definingModifierIds?:readonly string[];modifierIds?:readonly string[];allowedApparatusIds?:readonly string[];id:string;name:string;libraryId:string;image:string}>};
 const key=(value:string)=>value.toLowerCase().replace(/\bdb\b/g,"dumbbell").replace(/\bbb\b/g,"barbell").replace(/single.arm/g,"one arm").replace(/[^a-z0-9]/g,"");
 const families=CORE_MOVEMENT_PATTERN_CARD_DEFINITIONS.map(definition=>({definition,exercise:coreMovementPatternCardToExercise(definition),variations:getCoreMovementPatternSemanticVariations(definition.id)}));
 const catalog=[...exerciseLibrary,...families.map(family=>family.exercise)];
@@ -25,10 +26,10 @@ export function resolveProgramExercise(name:string):ExerciseReference|null {
   const exercise=aerobicId?exerciseLibrary.find(item=>item.id===aerobicId):undefined;if(exercise)result={exercise,family:undefined,variation:undefined};}
  if(!result){const rule=familyRules.find(([pattern])=>pattern.test(name.toLowerCase()));const family=rule?families.find(f=>f.exercise.id===rule[1]):undefined;if(family)result={exercise:family.exercise,family,variation:undefined};}
  if(!result)return null;
- if(!result.family && !["walking","incline-walking","hiking","easy-running","run-walk","cycling","stationary-cycling","indoor-rowing","swimming","pool-walking","elliptical","marching","lateral-shuffle","single-leg-balance"].includes(result.exercise.id)){const rule=familyRules.find(([pattern])=>pattern.test(name.toLowerCase()));if(rule)result.family=families.find(f=>f.exercise.id===rule[1]);}
+ if(!result.family && !["Recovery","Mobility","Cardio"].includes(result.exercise.librarySection || "") && !["walking","incline-walking","hiking","easy-running","run-walk","cycling","stationary-cycling","indoor-rowing","swimming","pool-walking","elliptical","marching","lateral-shuffle","single-leg-balance"].includes(result.exercise.id)){const rule=familyRules.find(([pattern])=>pattern.test(name.toLowerCase()));if(rule)result.family=families.find(f=>f.exercise.id===rule[1]);}
  const {exercise,family,variation}=result;
- const variations=(family?.variations || []).map(item=>{const concrete=exerciseLibrary.find(exercise=>key(exercise.name)===key(item.name));return {id:item.id,name:item.name,libraryId:concrete?.id || family!.exercise.id,image:concrete?.image || family!.exercise.image};});
+ const variations:ExerciseReference["variations"]=(family?.variations || []).map(item=>{const concrete=exerciseLibrary.find(exercise=>key(exercise.name)===key(item.name));return {id:item.id,name:item.name,libraryId:concrete?.id || family!.exercise.id,definingModifierIds:item.definingModifierIds,modifierIds:item.modifierIds,allowedApparatusIds:item.allowedApparatusIds,image:exercisePhoto(item.id)||concrete?.image || family!.exercise.image};});
  const groups=[["walking","incline-walking","hiking"],["easy-running","run-walk"],["cycling","stationary-cycling"]];
  const group=groups.find(group=>group.includes(exercise.id));if(!variations.length&&group)for(const id of group){const option=exerciseLibrary.find(item=>item.id===id)!;variations.push({id:option.id,name:option.name,libraryId:option.id,image:option.image});}
- return {requestedName:name,coreMovementName:family?.exercise.name||exercise.name,libraryId:exercise.id,libraryName:exercise.name,image:exercise.image,cue:exercise.cue,variationId:variation?.id,variationName:variation?.name || name,variations};
+ return {requestedName:name,coreId:family?.exercise.id,coreMovementName:family?.exercise.name||exercise.name,libraryId:exercise.id,libraryName:exercise.name,image:exercisePhoto(variation?.id)||exercise.image,cue:exercise.cue,variationId:variation?.id,variationName:variation?.name || name,variations};
 }

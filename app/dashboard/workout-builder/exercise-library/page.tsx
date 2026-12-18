@@ -1,4 +1,6 @@
 "use client";
+import ExerciseDemo from "@/components/dashboard/ExerciseDemo";
+import {exercisePhoto} from "@/lib/training/exercisePhotos";
 import IntegratedExerciseComposer from "@/components/dashboard/IntegratedExerciseComposer";
 import ExerciseLibrarySections,{ExerciseLibrarySectionTabs} from "@/components/dashboard/ExerciseLibrarySections";
 import {type ExerciseLibrarySection as LibraryDomain} from "@/lib/training/exerciseLibrarySections";
@@ -11509,8 +11511,11 @@ type TrainingInsightsTabId =
   | "forecast"
   | "recommendations";
 
+const exerciseDemoUrl = (id:string, variation?:string) =>
+  ROUTES.workoutBuilder.exerciseDemo + "?" + new URLSearchParams({id,variation:variation || ""});
+
 const getExerciseVisualUrl = (exercise?: Exercise | null) =>
-  exercise?.imageUrl || exercise?.image || defaultImage;
+  exercise?.imageUrl || exercisePhoto(exercise?.id) || exercise?.image || defaultImage;
 
 function TrainingLogicDropdownSection({
   accent,
@@ -18793,6 +18798,8 @@ function ExerciseLibraryCard({
   });
   const selectedSemanticVariationId =
     selectedSemanticVariation?.id || exercise.semanticVariationId;
+  const variationPhoto = exercisePhoto(selectedSemanticVariationId);
+  const demoImage = variationPhoto || getExerciseVisualUrl(exercise);
   const exerciseStatHistory = getExerciseStatHistory(
     savedExerciseStats,
     exercise,
@@ -19813,7 +19820,7 @@ function ExerciseLibraryCard({
 
       {!exercise.custom ? (
         <a
-          href={ROUTES.workoutBuilder.exerciseDemo}
+          href={exerciseDemoUrl(exercise.id, selectedSemanticVariationId)}
           className="exercise-library-themed-action flex min-h-[48px] items-center justify-center rounded-2xl border border-cyan-300/20 bg-cyan-400/10 px-4 py-3 text-center text-sm font-black text-cyan-300 transition hover:bg-cyan-400 hover:text-slate-950"
         >
           View Demo
@@ -20256,7 +20263,7 @@ function ExerciseLibraryCard({
         className={`pointer-events-none absolute inset-x-0 top-0 z-[12] h-px ${categoryTheme.accentClass}`}
       />
       <img
-        src={getExerciseVisualUrl(exercise)}
+        src={demoImage}
         alt={cardTitle}
         className="absolute inset-0 z-[1] h-full w-full object-cover opacity-88 transition duration-700 group-hover:scale-105 group-hover:opacity-100"
         draggable={false}
@@ -20467,7 +20474,7 @@ function ExerciseLibraryCard({
 
             {!exercise.custom ? (
               <a
-                href={ROUTES.workoutBuilder.exerciseDemo}
+                href={exerciseDemoUrl(exercise.id, selectedSemanticVariationId)}
                 className={`exercise-library-themed-action flex items-center justify-center ${collapsedActionClass} border border-cyan-300/20 bg-cyan-400/12 text-center font-black uppercase text-cyan-100 transition hover:bg-cyan-300 hover:text-slate-950`}
               >
                 View Demo
@@ -20499,6 +20506,9 @@ function ExerciseLibraryCard({
               className="exercise-library-themed-panel exercise-library-card-info-glass exercise-library-card-info-glass--details mt-2 overflow-hidden rounded-xl border p-2"
             >
               {settingsDropdown}
+              {demoImage !== defaultImage && <ExerciseDemo key={demoImage} image={demoImage}
+                name={variationPhoto ? activeExerciseName : exercise.name}
+                base={Boolean(selectedSemanticVariationId && !variationPhoto)}/>}
 
               <div className="mt-2 rounded-xl border border-white/10 bg-white/[0.035] p-2">
                 {isGridView ? (
@@ -27467,7 +27477,7 @@ function ExerciseLibraryContent({onSectionChange}:{onSectionChange:(section:Libr
                     </a>
 
                     <a
-                      href={ROUTES.workoutBuilder.exerciseDemo}
+                      href={exerciseDemoUrl(statsExercise.id, statsExercise.semanticVariationId)}
                       className="min-h-[48px] rounded-2xl border border-cyan-300/20 bg-cyan-400/10 px-4 py-3 text-center text-sm font-black text-cyan-300 transition hover:bg-cyan-400 hover:text-slate-950"
                     >
                       View Full Demo Page →

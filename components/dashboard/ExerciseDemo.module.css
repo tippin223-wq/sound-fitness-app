@@ -1,0 +1,31 @@
+.demo {
+  margin: 8px 0 14px;
+  padding: 6px;
+  border-radius: 16px;
+  background: #050e1b;
+  border: 1px solid #a5f3fc24;
+  text-align: center;
+}
+.demo > img {
+  display: block;
+  position: static;
+  width: 100%;
+  height: clamp(155px,32dvh,280px);
+  object-fit: contain;
+  border-radius: 10px;
+}
+.demo > div {display:flex; gap:5px; margin:8px auto 0; max-width:320px}
+.demo > div > button {
+  flex: 1;
+  min-height: 38px;
+  padding: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #cbd5e1;
+  background: #162437;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.demo > div > button[aria-pressed=true] {background:#164256; color:#cffafe; border-color:#67e8f9}
+.demo figcaption {font-size:12px; line-height:1.4; color:#b6cadd; padding:7px 4px 2px}

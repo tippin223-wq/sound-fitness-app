@@ -1,6 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import {useSearchParams} from "next/navigation";
+import ExerciseDemo from "@/components/dashboard/ExerciseDemo";
+import {exercisePhoto} from "@/lib/training/exercisePhotos";
+import {CORE_MOVEMENT_PATTERN_CARD_DEFINITIONS,getCoreMovementPatternSemanticVariations} from "@/lib/training/coreMovementPatternCards";
+import { Suspense, useState } from "react";
 import {
   readWorkoutBuilderSelectedExercises,
   writeWorkoutBuilderSelectedExercises,
@@ -9,32 +13,27 @@ import { ROUTES } from "@/lib/routes";
 import { getExerciseCatalogWithLegacyFallback } from "@/lib/training/normalizedExerciseCatalog";
 import type { ExerciseCatalogItem } from "@/types";
 
-const demoExerciseNames = [
-  "Goblet Squat",
-  "Barbell Bench Press",
-  "Conventional Deadlift",
-  "Bent Over Row",
-  "DB Shoulder Press",
-];
-
-const catalogExercises: ExerciseCatalogItem[] =
-  getExerciseCatalogWithLegacyFallback();
-
-const exercises = demoExerciseNames
-  .map((name) => catalogExercises.find((exercise) => exercise.name === name))
-  .filter(Boolean) as ExerciseCatalogItem[];
-
-const demoExercises =
-  exercises.length > 0 ? exercises : catalogExercises.slice(0, 5);
+const demoExercises: ExerciseCatalogItem[] = getExerciseCatalogWithLegacyFallback();
 
 export default function BuilderExerciseDemoPage() {
-  const [selected, setSelected] = useState(
-    demoExercises[0]?.name || "Exercise Demo",
-  );
+  return <Suspense><DemoBrowser/></Suspense>;
+}
+
+function DemoBrowser() {
+  const params = useSearchParams();
+  const [selectedId, setSelectedId] = useState(params.get("id"));
   const [builderStatus, setBuilderStatus] = useState("");
-  const selectedExercise =
-    demoExercises.find((exercise) => exercise.name === selected) ||
-    demoExercises[0];
+  const selectedExercise = demoExercises.find(item=>item.id===selectedId) || demoExercises[0];
+  const pattern = CORE_MOVEMENT_PATTERN_CARD_DEFINITIONS.find(item=>item.id===selectedExercise?.id);
+  const variation = pattern && selectedId===params.get("id")
+    ? getCoreMovementPatternSemanticVariations(pattern.id).find(item=>item.id===params.get("variation"))
+    : undefined;
+  const selected = variation?.name || selectedExercise?.name;
+  const equipment = variation?.allowedApparatusIds?.map(id=>
+    id.replace(/^apparatus:/,"").replaceAll("-"," ").replace(/^./,letter=>letter.toUpperCase())
+  ).join(" / ") || selectedExercise.equipment;
+  const specific = exercisePhoto(variation?.id);
+  const image = specific || selectedExercise?.image;
 
   function addSelectedExerciseToBuilder() {
     if (!selectedExercise) return;
@@ -80,10 +79,10 @@ export default function BuilderExerciseDemoPage() {
         </div>
 
         <div className="quickCard">
-          <h2>{selectedExercise?.name || selected}</h2>
+          <h2>{selected}</h2>
           <p>
             {selectedExercise
-              ? `${selectedExercise.pattern} - ${selectedExercise.equipment}`
+              ? `${selectedExercise.pattern} · ${equipment}`
               : "Movement demo, cues, mistakes, and programming notes."}
           </p>
         </div>
@@ -96,8 +95,8 @@ export default function BuilderExerciseDemoPage() {
           {demoExercises.map((ex) => (
             <button
               key={ex.id}
-              onClick={() => setSelected(ex.name)}
-              className={selected === ex.name ? "active" : ""}
+              onClick={() => {setSelectedId(ex.id);setBuilderStatus("");}}
+              className={selectedExercise.id === ex.id ? "active" : ""}
             >
               {ex.name}
             </button>
@@ -105,53 +104,25 @@ export default function BuilderExerciseDemoPage() {
         </aside>
 
         <section className="demoPanel">
-          <div className="videoBox">
-            <div>
-              <span>▶</span>
-              <p>{selected} Demo</p>
-              <small>Add real video later</small>
-            </div>
-          </div>
+          {image && <ExerciseDemo key={image} image={image} name={specific ? selected : selectedExercise.name}
+            base={Boolean(variation && !specific)}/>}
 
           <div className="infoGrid">
             <div className="card">
               <h3>Coach Cues</h3>
               <ul>
                 <li>{selectedExercise?.cue || "Stay controlled"}</li>
-                <li>Brace before moving</li>
-                <li>Use full range of motion</li>
               </ul>
             </div>
-
             <div className="card">
-              <h3>Common Mistakes</h3>
-              <ul>
-                <li>Rushing reps</li>
-                <li>Breaking form</li>
-                <li>Using too much weight</li>
-              </ul>
-            </div>
-
-            <div className="card">
-              <h3>Programming Use</h3>
-              <p>
-                Use this exercise for strength development, technique work, or
-                accessory training depending on load and volume.
-              </p>
-            </div>
-
-            <div className="card">
-              <h3>Best Practice</h3>
-              <p>
-                Select exercises that match the client’s ability level and
-                movement quality.
-              </p>
+              <h3>Equipment</h3>
+              <p>{equipment}</p>
             </div>
           </div>
 
           <div className="actions">
             <button type="button" onClick={addSelectedExerciseToBuilder}>
-              Add to Builder
+              Add {selectedExercise.name} to Builder
             </button>
             <a href={ROUTES.workoutBuilder.home}>Back to Builder</a>
           </div>
@@ -223,15 +194,8 @@ export default function BuilderExerciseDemoPage() {
           background: linear-gradient(135deg,#2563eb,#f97316);
         }
 
-        .videoBox {
-          height: 300px;
-          display: grid;
-          place-items: center;
-          border-radius: 16px;
-          background: rgba(255,255,255,.05);
-          margin-bottom: 20px;
-        }
-
+        .exerciseList {max-height: 68dvh; overflow-y:auto}
+        .demoPanel {min-width:0}
         .infoGrid {
           display: grid;
           grid-template-columns: repeat(2,1fr);
@@ -264,6 +228,9 @@ export default function BuilderExerciseDemoPage() {
         }
 
         @media (max-width: 900px) {
+          .builderDemoPage {padding:12px}
+          .demoPanel {grid-row:1}
+          .exerciseList {max-height:38dvh}
           .hero,
           .layout,
           .infoGrid {

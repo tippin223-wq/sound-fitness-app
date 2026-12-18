@@ -1175,3 +1175,9 @@
 @container (max-width:520px) {
  .mealWeek .proteinComparison {font-size:9px}
 }
+
+.exerciseSemanticTitle>.exerciseTitleInfo {
+  display:flex;gap:4px;flex:0 0 auto;width:auto;height:32px;padding:0 8px;
+  border-radius:16px;background:#0e425c99;border:1px solid #67e8f94d;font-size:12px;font-weight:700;
+}
+.exerciseSemanticTitle>.exerciseTitleInfo svg {width:14px;height:14px}
