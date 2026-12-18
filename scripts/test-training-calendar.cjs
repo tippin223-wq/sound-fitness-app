@@ -16,3 +16,18 @@ test('multiple plans and meals coexist, including custom times, saved exceptions
   ['c','2026-12-14','07:30'],['a','2026-12-14','11:00'],['b','2026-12-14','11:00'],['c','2026-12-14','12:00'],['a','2026-12-21','11:00'],['b','2026-12-23','11:00']
  ]);
 });
+
+test('weekly hero counts every booking and divides scheduled meals by seven calendar days',()=>{
+ const {weeklyBookings}=load('lib/planning/trainingCalendar.ts');
+ const events=[
+  ...Array.from({length:17},()=>({date:'2026-12-13',type:'Nutrition'})),
+  ...['Strength','Strength','Strength','Cardio','Cardio','Recovery'].map(type=>({type,date:'2026-12-19'})),
+  {type:'Cardio',date:'2026-12-12'},{type:'Nutrition',date:'2026-12-20'}
+ ];
+ const {counts,mealsPerDay}=weeklyBookings(events,'2026-12-13');
+ assert.equal(counts.get('Strength'),3);
+ assert.equal(counts.get('Cardio'),2);
+ assert.equal(counts.get('Recovery'),1);
+ assert.equal(mealsPerDay,17/7);
+ assert.equal(weeklyBookings([], '2026-12-13').mealsPerDay,0);
+});

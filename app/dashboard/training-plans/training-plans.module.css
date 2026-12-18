@@ -315,3 +315,46 @@
 .areaLinks svg {color:var(--area-color)}
 .areaLinks svg:first-child {filter:drop-shadow(0 0 7px color-mix(in srgb,var(--area-color) 45%,transparent))}
 .areaLinks a:is(:hover,:focus-visible) {border-color:var(--area-color);background-color:#ffffff08}
+
+.bookings {width:100%;max-width:680px;margin:8px auto 0;text-align:center;container-type:inline-size}
+.bookings button {border:none;background:none;color:inherit;padding:0;cursor:pointer;border-radius:12px}
+.bookings button:is(:hover,:focus-visible) {background:#ffffff08}
+.bookings button:focus-visible {outline:2px solid #a5f3fc;outline-offset:-2px}
+.weekHeading,.chartActions {display:flex;align-items:center;justify-content:center;gap:12px}
+.weekHeading button,.chartActions button {display:flex;align-items:center;justify-content:center;min-height:40px;color:#f0abfc}
+.weekHeading button {width:34px}
+.weekHeading>div {min-width:145px}
+.weekHeading h3 {font-size:17px;line-height:22px;font-weight:850;color:#fae8ff;margin:0}
+.weekHeading span,.bookings p {color:#acbbd0;font-size:12px}
+.bookingChart {
+  --height:clamp(120px,25dvh,220px);
+  --pitch:min(42px,calc(var(--height) / var(--rows)));
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:14px 0;
+}
+.bookingChart button {
+  display:flex;flex-direction:column;align-items:center;min-width:0;
+  font-size:clamp(10px,3.3cqi,14px);font-weight:750;color:var(--accent);
+}
+.stack {
+  display:flex;flex-direction:column-reverse;align-items:center;justify-content:flex-start;
+  gap:calc(var(--pitch) * .18);height:calc(var(--rows) * var(--pitch) + 12px);padding-bottom:10px;
+  width:100%;border-bottom:1px solid #d6eaff36;
+  background:radial-gradient(ellipse 48% 90% at bottom,color-mix(in srgb,var(--accent) 12%,transparent),transparent);
+}
+.stack i {
+  width:min(70%,calc(var(--pitch) * .82));aspect-ratio:1;border-radius:50%;position:relative;
+  background:#ffffff0e;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 50%,transparent),0 0 12px color-mix(in srgb,var(--accent) 18%,transparent);
+}
+.stack i::after {
+  content:"";position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(circle at 35% 24%,#ffffffb0,transparent 28%),linear-gradient(150deg,var(--accent) 30%,color-mix(in srgb,var(--accent) 55%,#06142a));
+  box-shadow:inset 0 1px 1px #ffffff88,inset 0 -2px 2px #0003;
+  clip-path:inset(calc(100% - var(--fill)) 0 0);
+}
+.bookingChart strong {font-size:clamp(22px,6cqi,30px);font-weight:850;line-height:1.15;margin-top:10px;font-variant-numeric:tabular-nums}
+.bookingChart small {color:#cbd5e1;font-size:clamp(10px,2.8cqi,12px);font-weight:500}
+.bookingChart svg {width:22px;height:22px;margin:12px 0 4px}
+.chartActions button {gap:6px;padding:0 8px;font-size:12px;font-weight:750}
+.chartActions svg {width:16px;height:16px}
+.bookingChart {position:relative}
+.bookingChart .emptyWeek {position:absolute;inset:calc(var(--rows) * var(--pitch) / 2) 0 auto;margin:0;pointer-events:none}
