@@ -643,3 +643,32 @@
 .programPages .programCard[data-domain='Nutrition']>.programCategory{font-size:8px;line-height:10px;font-weight:900;opacity:1;text-shadow:0 2px 0 #020617,0 0 8px var(--category-color)}
 
 .programPages .programCard[data-domain='Nutrition'] .programTimelineComparison{font-size:9px;line-height:11px;padding:2px 5px}.programPages .programCard[data-domain='Nutrition'] .programTimelineComparison>small{font-size:8px;line-height:10px}
+
+/* Tilt the two rows toward each other without changing the grid or swipe width. */
+.programGrid .programCardWrap {
+  --card-angle:4deg;
+  transform:perspective(900px) rotateX(var(--card-angle)) scale(.976);
+  transition:transform 260ms cubic-bezier(.2,.7,.25,1);
+}
+.programGrid .programCardWrap[data-row="bottom"] {--card-angle:-4deg}
+.programGrid .programCard {
+  transition:box-shadow 220ms ease,border-color 220ms ease;
+  box-shadow:inset 0 1px #ffffff24,0 3px 0 #111429,0 6px 10px #0006;
+}
+.programGrid .programPhoto {transition:transform 350ms ease,opacity 250ms ease}
+.programGrid .programCardWrap[data-highlighted="true"] {
+  z-index:3;
+  transform:perspective(900px) translateY(-2px) rotateX(0deg);
+}
+.programCardWrap[data-highlighted="true"] .programCard {
+  border-color:color-mix(in srgb,var(--category-color) 82%,white);
+  box-shadow:inset 0 1px 0 #ffffff64,inset 0 0 18px color-mix(in srgb,var(--category-color) 14%,transparent),
+    0 4px 0 color-mix(in srgb,var(--category-color) 40%,#09091b),0 8px 15px #0009;
+}
+.programCardWrap[data-highlighted="true"] .programPhoto {transform:scale(1.055);opacity:1}
+@media (prefers-reduced-motion:reduce) {
+  .programGrid .programCardWrap,.programGrid .programCardWrap[data-highlighted="true"],
+  .programGrid .programCard,.programGrid .programPhoto,.programCardWrap[data-highlighted="true"] .programPhoto {
+    transition:none;transform:none;
+  }
+}

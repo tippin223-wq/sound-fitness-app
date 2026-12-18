@@ -62,7 +62,20 @@ export default function SessionExerciseEditor({programId,scope="Strength",exerci
   let centers:number[]=[],heights:number[]=[];
   let current=-1;
   const paint=()=>{
-   const middle=node.scrollTop+node.clientHeight/2;
+   if(!centers.length)return;
+   // At either end the rail runs out of content before that row reaches center.
+   // Interpolate from the edge row to the first centered snap point.
+   const half=node.clientHeight/2;
+   const end=node.scrollHeight-node.clientHeight;
+   const last=centers.length-1;
+   let middle=node.scrollTop+half;
+   if(last===1&&end>0){
+    middle=centers[0]+(centers[1]-centers[0])*node.scrollTop/end;
+   }else if(last>1&&middle<centers[1]){
+    middle=centers[0]+(centers[1]-centers[0])*node.scrollTop/(centers[1]-half);
+   }else if(last>1&&middle>centers[last-1]){
+    middle=centers[last]-(centers[last]-centers[last-1])*(end-node.scrollTop)/(end+half-centers[last-1]);
+   }
    let nearest=0;
    centers.forEach((center,i)=>{
     if(Math.abs(center-middle)<Math.abs(centers[nearest]-middle))nearest=i;
@@ -78,8 +91,13 @@ export default function SessionExerciseEditor({programId,scope="Strength",exerci
   const measure=()=>{
    if(!node.clientHeight)return;
    heights=slots.map(slot=>slot.offsetHeight);
-   node.style.paddingTop=Math.max(0,(node.clientHeight-heights[0])/2)+'px';
-   node.style.paddingBottom=Math.max(0,(node.clientHeight-heights[slots.length-1])/2)+'px';
+   const edgePadding=(height:number)=>{
+    const centered=Math.max(0,(node.clientHeight-height)/2);
+    // Preserve about 76px of swipe travel between snaps on compact screens.
+    return (slots.length===1?centered:Math.max(0,centered-Math.min(Math.max(height*.2,height-76),centered*.8)))+'px';
+   };
+   node.style.paddingTop=edgePadding(heights[0]);
+   node.style.paddingBottom=edgePadding(heights[heights.length-1]);
    centers=slots.map((slot,i)=>slot.offsetTop+heights[i]/2);
    node.scrollTop=centers[selectedIndex.current]-node.clientHeight/2;
    paint();
