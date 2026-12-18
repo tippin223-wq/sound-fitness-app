@@ -2,12 +2,9 @@ import Image from "next/image";
 import { ChevronRight, Droplets, Utensils, X } from "lucide-react";
 import { dishTitle, findMealDish, matchingPhotoRecipe } from "@/lib/nutrition/mealDishes";
 import { calorieText, proteinText, mealIngredientRows, mealNutrition } from "@/lib/nutrition/mealNutrition";
-import { programMeals } from "@/lib/nutrition/programMeals";
+import { programMeals, mealSlot } from "@/lib/nutrition/programMeals";
 import type { ProgramActivity } from "@/lib/programs/types";
 import styles from "./PlanCalendar.module.css";
-
-const names = ["Breakfast", "Lunch", "Dinner", "Snack"];
-const defaults = ["08:00", "12:00", "18:00", "15:00"];
 
 export function calendarMenu(activities: ProgramActivity[]) {
   const meals = activities.flatMap(activity => {
@@ -16,11 +13,9 @@ export function calendarMenu(activities: ProgramActivity[]) {
       const recipe = findMealDish(text);
       const rows = mealIngredientRows(activity, index, recipe);
       const nutrients = mealNutrition(rows);
-      const extra = activity.extraMeals?.[index - 4];
       return {
         key: activity.id + "-" + index,
-        name: extra?.type ?? names[index] ?? "Meal",
-        time: extra?.time || activity.mealTimes?.[names[index]] || defaults[index] || "16:00",
+        ...mealSlot(activity,index),
         title: dishTitle(text),
         image: matchingPhotoRecipe(recipe, rows)?.image,
         calories: nutrients?.calories, protein: nutrients?.protein,

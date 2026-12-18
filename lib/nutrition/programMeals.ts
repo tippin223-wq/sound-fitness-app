@@ -15,3 +15,14 @@ export function substituteMealDish(program:SharedProgram,activityId:string,index
  modified={...activity,prescription:activity.prescription.slice(0,start)+name.replace(/\.$/,'')+'.'+activity.prescription.slice(start+current.text.length),mealIngredients:Object.keys(ingredients).length?ingredients:undefined};}
  return {...program,activities:program.activities.map(item=>item.id===activity.id?modified:item)};
 }
+
+const names = ["Breakfast", "Lunch", "Dinner", "Snack"];
+const defaults = ["08:00", "12:00", "18:00", "15:00"];
+
+export function mealSlot(activity:ProgramActivity,index:number){
+  const extra=activity.extraMeals?.[index-4];
+  return {
+    name: extra?.type ?? names[index] ?? "Meal",
+    time: extra?.time || activity.mealTimes?.[names[index]] || defaults[index] || "16:00",
+  };
+}

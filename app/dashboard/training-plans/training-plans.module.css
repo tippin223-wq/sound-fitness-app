@@ -277,3 +277,4 @@
 .heroPlanSlide {box-sizing:border-box}
 .heroPlanSlide .programSaved {width:100%;box-sizing:border-box}
 @media(max-height:700px){.typeTabs button{padding:3px 0}.planTabs button,.slotActions button{min-height:30px}}
+.row[data-schedule] {padding-top:76px}

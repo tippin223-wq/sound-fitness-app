@@ -6,6 +6,7 @@ import { createPortal } from "react-dom";
 import GoalIdentityIcon from "@/components/dashboard/GoalIdentityIcon";
 import {parseWorkoutChanges} from "@/lib/programs/workoutSlots";
 import {savedMenu} from "@/lib/nutrition/savedMenu";
+import TrainingCalendar from "./TrainingCalendar";
 import PlanRail from "./PlanRail";
 import {workoutPlanType} from "@/lib/programs/planType";
 import {inspectMealHistory} from "@/lib/planning/meals";
@@ -47,8 +48,6 @@ const sections = [
   { title: "Build your week", label: "Schedule", icon: CalendarDays },
   { title: "Connect your training areas", label: "Domains", icon: Target },
 ];
-const action = "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-cyan-100/25 bg-cyan-300/10 px-4 py-3 text-sm font-bold text-cyan-100 hover:bg-cyan-300/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-200";
-
 export default function TrainingPlansPage() {
   const {profile}=useProfile();
   const text=(key:string)=>typeof profile[key] === "string" ? profile[key] as string : "";
@@ -116,7 +115,7 @@ export default function TrainingPlansPage() {
   // An unlinked log goes to the oldest matching menu first.
   const menus=new Map(nutrition.slice().sort((a,b)=>a.createdAt.localeCompare(b.createdAt)).map(item=>{
     const menu=savedMenu(item,definitions[`${item.settings?.catalogProgramId}:${item.settings?.catalogProgramVersion||"1"}`]);
-    return [item.id,menu?{weeks:menu.weeks,meals:planMealTotals(menu.activities,item.weekStartDate,logs)}:null];
+    return [item.id,menu?{activities:menu.activities,weeks:menu.weeks,meals:planMealTotals(menu.activities,item.weekStartDate,logs)}:null];
   }));
   const minMeals=Array.from(menus.values()).reduce((sum,value)=>sum+(value?.meals.min??0),0);
   const maxMeals=Array.from(menus.values()).reduce((sum,value)=>sum+(value?.meals.max??0),0);
@@ -145,7 +144,7 @@ export default function TrainingPlansPage() {
       <header className={styles.tabs} data-hero={active===0}>
       {active === 0 && <div className={styles.heroNav}><Link href={ROUTES.dashboard.goals} className={styles.backGoalsLink} style={{color:"#fbbf24"}}><ChevronLeft aria-hidden="true"/><Flag aria-hidden="true"/><span className={styles.navigationLabel}><Flag aria-hidden="true" className={styles.navigationBackdropIcon}/><span>Back to goals</span></span></Link><Link href={ROUTES.dashboard.sessions} className={styles.exploreProgramsLink} style={{color:"#67e8f9"}}><span className={styles.navigationLabel}><Dumbbell aria-hidden="true" className={styles.navigationBackdropIcon}/><span>Start your workout</span></span><Dumbbell aria-hidden="true"/><ChevronRight aria-hidden="true"/></Link></div>}
       {active !== 0 && <><p className={styles.eyebrow}>Training plans</p><h1 className={styles.title}>{sections[active].title}</h1></>}
-      {active !== 0 && <nav aria-label="Training plan sections" className="mb-2 shrink-0 min-w-0"><div ref={tabs} className={styles.indicators}>
+      {active !== 0 && active !== 2 && <nav aria-label="Training plan sections" className="mb-2 shrink-0 min-w-0"><div ref={tabs} className={styles.indicators}>
         {(active===1 ? programTabs : [{label:sections[active].label,icon:sections[active].icon,color:"#67e8f9"}]).map((item,index)=><button key={item.label} type="button" aria-current={(active===1?programIndex===index:true)?"step":undefined} onClick={()=>{if(active===1)chooseProgram(index);}} className={styles.indicator} style={{"--program-indicator-color":item.color} as import("react").CSSProperties} aria-label={programLabel(item.label)} title={programLabel(item.label)}><item.icon aria-hidden="true" className="h-5 w-5"/></button>)}
         </div></nav>}
       </header><div ref={rail} tabIndex={0} aria-label="Training plans orbital shell" className={styles.viewport} onScroll={() => {
@@ -154,7 +153,7 @@ export default function TrainingPlansPage() {
         setActive(next);
         Array.from(el.children).forEach((row,index)=>{(row as HTMLElement).style.setProperty("--orbit-offset",String(Math.max(-1,Math.min(1,index-el.scrollTop/el.clientHeight))));});
       }}>
-        {sections.map((section,index) => <section key={section.label} aria-label={section.title} data-hero={index===0} className={styles.row}><div className={`${styles.card} ${index === 0 ? styles.hero : ""}`}>
+        {sections.map((section,index) => <section key={section.label} aria-label={section.title} data-hero={index===0} data-schedule={index===2||undefined} className={styles.row}><div className={`${styles.card} ${index === 0 ? styles.hero : ""}`}>
 
           <div className={index===0?styles.heroBody:"min-h-0 flex-1 overflow-y-auto pb-3 [scrollbar-width:thin]"}>
             {index === 0 ? <div className={styles.heroContent}>
@@ -209,7 +208,10 @@ export default function TrainingPlansPage() {
                   <button type="button" className={styles.viewPastPlans} aria-haspopup="dialog" onClick={()=>{setActivationIssue("");setPastPlanType(tab.label);}}><Archive aria-hidden="true"/>View past plans</button>
                 </section>)}
               </div>
-            </div> : index === 2 ? <div className="space-y-5"><p className="text-sm leading-relaxed text-slate-300">Use the existing planner to assign workouts, set training days and manage progression. Your saved plans remain the source for scheduled sessions.</p><div className="flex flex-wrap gap-3"><Link href={ROUTES.dashboard.createMyPlan} className={action}><CalendarDays className="h-4 w-4" />Build your week</Link><Link href={ROUTES.dashboard.calendar} className={action}>Open calendar</Link><Link href={ROUTES.dashboard.sessions} className={action}>Open Sessions</Link></div></div> : <div className="grid gap-3 sm:grid-cols-2">{[{label:"Sessions",icon:Dumbbell,href:ROUTES.dashboard.sessions,detail:"Workouts, training days and progression."},{label:"Fuel",icon:Apple,href:ROUTES.nutritionPortal.home,detail:"Nutrition direction, meals and hydration."},{label:"Performance",icon:Target,href:ROUTES.performance.home,detail:"Cardio, benchmarks and personal records."},{label:"Recovery",icon:HeartPulse,href:ROUTES.dashboard.recovery,detail:"Recovery, mobility and check-ins."}].map(domain => <Link key={domain.label} href={domain.href} className="rounded-2xl border border-white/10 bg-white/[.025] p-4 hover:border-cyan-100/40"><domain.icon className="mb-3 h-6 w-6 text-cyan-200" /><h2 className="font-black">{domain.label}</h2><p className="mt-2 text-xs leading-relaxed text-slate-400">{domain.detail}</p></Link>)}</div>}
+            </div> : index === 2 ? (records?.issue ? <p role="alert">{records.issue}</p> : active===2 && <TrainingCalendar
+              plans={activePlans.map(item=>({plan:item,weeks:totals(item).weeks??1,menu:menus.get(item.id)?.activities}))}
+              types={programTabs} onOpen={setPlanDetailsId} onChoose={()=>choose(1)}
+            />) : <div className="grid gap-3 sm:grid-cols-2">{[{label:"Sessions",icon:Dumbbell,href:ROUTES.dashboard.sessions,detail:"Workouts, training days and progression."},{label:"Fuel",icon:Apple,href:ROUTES.nutritionPortal.home,detail:"Nutrition direction, meals and hydration."},{label:"Performance",icon:Target,href:ROUTES.performance.home,detail:"Cardio, benchmarks and personal records."},{label:"Recovery",icon:HeartPulse,href:ROUTES.dashboard.recovery,detail:"Recovery, mobility and check-ins."}].map(domain => <Link key={domain.label} href={domain.href} className="rounded-2xl border border-white/10 bg-white/[.025] p-4 hover:border-cyan-100/40"><domain.icon className="mb-3 h-6 w-6 text-cyan-200" /><h2 className="font-black">{domain.label}</h2><p className="mt-2 text-xs leading-relaxed text-slate-400">{domain.detail}</p></Link>)}</div>}
           </div>
         </div></section>)}
       </div>
