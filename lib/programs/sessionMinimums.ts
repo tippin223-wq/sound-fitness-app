@@ -20,7 +20,8 @@ function recoverySequence(program:SharedProgram,rows:SessionExercise[]){
    if(!result.some(e=>e.name===item.name))result.push(item);
   }
  };
- // Complement passive care with seated movement. Never repeat a cold application.
+ // Preserve the historical v3 sequence for saved plans only.
+ if(program.recoveryAreas?.length)throw new Error("Supported care needs five explicit steps.");
  switch(program.category){
   case "Cold Therapy": case "Leg Elevation":
    add(circles,rotation,shoulder,breathing);

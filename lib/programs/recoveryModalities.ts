@@ -1,3 +1,4 @@
+import {supportedSteps as stepsById} from "../training/exerciseAnatomy";
 import type {SharedProgram} from "./types";
 
 type Routine={
@@ -86,10 +87,10 @@ const routines:Routine[]=[
   },
 ];
 
-function buildRoutine({slug,category,title,equipment,guidance,steps,days,source}:Routine,legacy=false):SharedProgram{
+function buildRoutine({slug,category,title,equipment,guidance,steps,days,source}:Routine,legacy=false,version=legacy?1:2):SharedProgram{
   const id="recovery-modality-"+slug;
   const weeks=4;
-  const version=legacy?1:2;
+
   const sequence=steps.map(([name,dose])=>name+" · "+dose).join(" → ");
   const activities=Array.from({length:weeks},(_,i)=>days.map(day=>({
     id:`${id}:v${version}:w${i+1}:d${day}:workout`,week:i+1,day,title,kind:"workout" as const,points:100,prescription:legacy?guidance:sequence,
@@ -106,4 +107,25 @@ function buildRoutine({slug,category,title,equipment,guidance,steps,days,source}
 
 // Older saved plans still request their exact version by ID.
 export const legacyRecoveryModalities=originalRoutines.map(routine=>buildRoutine(routine,true));
-export const recoveryModalities=routines.map(routine=>buildRoutine(routine));
+export const priorRecoveryModalities=routines.map(routine=>buildRoutine(routine));
+
+const careAreas:Record<string,NonNullable<SharedProgram["recoveryAreas"]>>={
+ "knee-ice":["Knee"],"thigh-ice":["Thigh"],"ice-elevation":["Knee"],
+ "leg-elevation":["Knee","Ankle"],"elevation-ankles":["Ankle"],
+};
+function supportedRoutine(routine:Routine):SharedProgram{
+ const recoveryAreas=careAreas[routine.slug];
+ if(!recoveryAreas)return buildRoutine(routine);
+ const ankle=routine.slug==="elevation-ankles";
+ const title=ankle?"Supported Ankle Elevation":routine.title;
+ const steps:Routine["steps"]=[
+  [stepsById["recovery-body-scan"],"30 sec"],
+  ...routine.steps.filter(([name])=>name!=="Seated ankle circles"),
+ ];
+ for(const name of [stepsById["recovery-breathing"],stepsById["recovery-jaw-release"],stepsById["recovery-hand-release"]]){
+  if(steps.length<5&&!steps.some(([step])=>step===name))steps.push([name,"30 sec"]);
+ }
+ const guidance="Care area · "+recoveryAreas.join(" and ")+". Rest with the leg supported. Avoid standing, kneeling or pressing on the area. "+(ankle?"Rest the calves on pillows with the ankles clear.":routine.guidance);
+ return {...buildRoutine({...routine,title,guidance,steps},false,4),recoveryAreas};
+}
+export const recoveryModalities=routines.map(supportedRoutine);

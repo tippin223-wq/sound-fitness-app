@@ -11,6 +11,7 @@ export type ProgramActivity = {
   exercises?: Array<{ name: string; sets: number; reps: string; restSeconds: number; exerciseType?:import("../training/exerciseProgrammingKind").ExerciseProgrammingKind; tempo?: string; semanticModifierIds?:import("@/types").ExerciseModifierId[]; exerciseChoice?:import("./exerciseChoices").ProgramExerciseChoice; rpe?:number; distance?:number; distanceUnit?:"mi"|"km"|"m"; pace?:string; targetZone?:number; modifier?:string; intervals?:ExerciseInterval[];setTargets?:ExerciseSetTarget[] }>;
 };
 export type SharedProgram = {
+  recoveryAreas?:import("../training/exerciseAnatomy").Area[];
   nutritionDirection?:import("../nutrition/nutritionProgramDirection").EatingDirection;
   preferredLocation?:import("./programLocation").ProgramLocationKind;
   cardioProgrammingVersion?:number;

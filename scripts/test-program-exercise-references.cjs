@@ -144,3 +144,56 @@ test('review reports an incomplete edited section and ignores recovery preparati
  const q={...p,id:'strength',category:'Build Strength',activities:[a]};
  for(const phase of ['warmup','cooldown'])assert.match(workoutMinimumIssue(q,{[a.id+':'+phase]:{removed:[0,1,2],added:[]}}),/2 exercises/);
 });
+
+test('compression and tension profiles cover the catalog, movement variations and supported setups',()=>{
+ const {exerciseAnatomy,loadConflicts,painAreas}=load('lib/training/exerciseAnatomy.ts');
+ const {exerciseLibrary}=load('lib/training/exerciseLibrary.ts');
+ const {bodyweightWarmupLibrary}=load('lib/training/sessionPreparation.ts');
+ const core=load('lib/training/coreMovementPatternCards.ts');
+ const movements=core.CORE_MOVEMENT_PATTERN_CARD_DEFINITIONS.flatMap(def=>[def,...core.getCoreMovementPatternSemanticVariations(def.id)]);
+ for(const item of [...exerciseLibrary,...bodyweightWarmupLibrary,...movements]){
+  const profile=exerciseAnatomy(item.name);
+  assert.ok(Object.keys(profile).length,item.name);
+  for(const area of Object.values(profile))assert.ok(area.compression&&area.tension);
+ }
+ const stretch=exerciseAnatomy('Cross-body shoulder stretch');
+ assert.equal(stretch.Knee.compression,'Direct');
+ assert.equal(stretch.Shoulder.tension,'Direct');
+ assert.equal(exerciseAnatomy('Seated cross-body shoulder stretch').Knee,undefined);
+ assert.equal(exerciseAnatomy('Compression sleeve knee extensions').Shoulder,undefined);
+ assert.equal(exerciseAnatomy('Supported leg elevation').Calf.compression,'Direct');
+ assert.deepEqual(exerciseAnatomy('Unknown custom exercise'),{});
+ const pain=painAreas({bodyStatus:{painLevel:4,painArea:'right knee, low back'},injuries:[{region:'Shoulders',painLevel:2},{region:'Feet',painLevel:0}]});
+ assert.deepEqual(pain,['Shoulder','Lower back','Knee']);
+ assert.deepEqual(loadConflicts(stretch,pain),pain);
+ assert.deepEqual(painAreas({bodyStatus:{painLevel:0,painArea:'knee'}}),[]);
+});
+
+test('protected recovery rejects standing, unknown, disguised and repeated cold steps at review and save',()=>{
+ const {recoveryModalities}=load('lib/programs/recoveryModalities.ts');
+ const {workoutMinimumIssue,programLoadWarnings}=load('lib/programs/workoutSections.ts');
+ const {materializeProgramSchedule}=load('lib/programs/materializeProgramSchedule.ts');
+ const {exerciseLibrary}=load('lib/training/exerciseLibrary.ts');
+ const {supportedForCare}=load('lib/programs/recoveryProtection.ts');
+ const protectedPlans=recoveryModalities.filter(p=>p.recoveryAreas);
+ assert.equal(protectedPlans.length,5);
+ for(const p of protectedPlans)for(const activity of p.activities){
+  assert.equal(activity.exercises.length,5);
+  for(const e of activity.exercises)assert.ok(supportedForCare(p.recoveryAreas,e.name,resolveProgramExercise(e.name).libraryId),e.name);
+ }
+ const p=protectedPlans.find(p=>p.id==='recovery-modality-ice-elevation'),a=p.activities[0];
+ assert.deepEqual(p.recoveryAreas,['Knee']);
+ const save=(edits,choices={})=>materializeProgramSchedule(p,[{workoutId:a.id,day:'Monday',time:'09:00'}],edits,choices,exerciseLibrary,resolveProgramExercise,()=>p.id,'2026-11-27T12:00:00Z');
+ const stretch='Cross-body shoulder stretch';
+ const bad={libraryId:'mobility-shoulder',variationName:stretch,variationId:'bad'};
+ for(const [name,libraryId] of [[stretch,'mobility-shoulder'],['Unknown','unknown'],['Relaxed breathing','walking'],['Towel-wrapped ice pack','recovery-cold-pack']]){
+  const edits={[a.id]:{removed:[],added:[{...a.exercises[1],name,libraryId,id:'extra'}]}};
+  assert.ok(workoutMinimumIssue(p,edits));
+  assert.throws(()=>save(edits));
+ }
+ assert.throws(()=>save({},{[a.exercises[0].name]:bad}));
+ const swap={[a.id]:{removed:[],added:[],details:{'original-0':{exerciseChoice:bad}}}};
+ assert.match(programLoadWarnings(p,swap,{},['Knee'])[0],/Cross-body shoulder/);
+ assert.throws(()=>save(swap));
+ assert.equal(save({})[0].template.exercises.length,5);
+});

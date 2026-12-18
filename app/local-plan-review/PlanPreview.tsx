@@ -1,4 +1,5 @@
 "use client";
+import {recoveryModalities} from "@/lib/programs/recoveryModalities";
 import {withCardioProgramming} from "@/lib/programs/cardioProgramming";
 import { useState } from "react";
 import ProgramWorkoutReview from "@/components/dashboard/ProgramWorkoutReview";
@@ -7,7 +8,7 @@ import type { SharedProgram } from "@/lib/programs/types";
 import {highProteinPrograms} from "@/lib/programs/highProteinPrograms";
 import catalog from "@/lib/programs/catalog.v1.json";
 
-const plans = (catalog as unknown as SharedProgram[]).filter(p => ["nutrition","strength","recovery","mobility","cardio"].includes(p.category)).concat(highProteinPrograms).map(plan=>withCardioProgramming(plan));
+const plans = (catalog as unknown as SharedProgram[]).filter(p => ["nutrition","strength","recovery","mobility","cardio"].includes(p.category)).concat(highProteinPrograms,recoveryModalities).map(plan=>withCardioProgramming(plan));
 export default function PlanPreview() {
   const [original, setOriginal] = useState(() => withNutritionMealPlans(plans.find(p => p.category==="nutrition")!));
   const [program, setProgram] = useState(original);

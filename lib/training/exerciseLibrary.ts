@@ -1083,6 +1083,9 @@ exerciseLibrary.push(...[
 ].map(([id,name,muscles,cue])=>({id,name,librarySection:'Recovery' as const,body:'Recovery',muscles,pattern:'Recovery',goal:'Recovery',equipment:id==='recovery-breathing'?'None':'Foam roller',level:'Beginner',image:'',cue:cue+' Keep pressure comfortable and stop if painful.'})));
 
 exerciseLibrary.push(...[
+ ['recovery-body-scan','Supported body scan','None','Recline or sit with the leg fully supported. Notice where your body touches the support. Avoid pressure on the sore area. Stop if symptoms worsen.'],
+ ['recovery-jaw-release','Resting jaw release','None','Keep your head and legs supported. Let your teeth separate slightly and soften your jaw on each easy exhale. Do not force the movement.'],
+ ['recovery-hand-release','Resting hand release','None','Keep the legs supported and rest the forearms. Let the fingers uncurl slowly without gripping or pushing down.'],
  ['recovery-cold-pack','Towel-wrapped ice pack','Cold pack','Rest a towel-wrapped cold pack lightly on the supported area for up to five minutes. Never apply ice directly to skin. Skip cold with reduced sensation or poor circulation. Check the skin often and remove the pack immediately for pain, numbness or color changes.'],
  ['recovery-elevation','Supported leg elevation','Pillows','Rest your calves on pillows without pressure behind the knees. Stop for discomfort or tingling.'],
  ['recovery-sleeve','Compression sleeve knee extensions','Compression sleeve','Sit on a stable chair in a comfortable knee sleeve. Slowly straighten the leg within a comfortable range, then lower the foot. Remove the sleeve for pain, tingling, numbness or color changes. A sleeve does not stabilize an injured joint.'],
