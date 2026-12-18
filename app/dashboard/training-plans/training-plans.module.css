@@ -237,7 +237,7 @@
 .totalWeeklySchedule{width:100%;text-align:center;min-width:0}
 .totalWeeklySchedule h3{display:flex;align-items:center;justify-content:center;gap:5px}
 .totalWeeklySchedule h3 svg{width:15px;height:15px}
-.totalWeeklySchedule>div{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:5px 14px;margin-top:4px;font-size:10px;color:#cbd5e1}
+.totalWeeklySchedule>div{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:5px clamp(5px,calc(10vw - 27px),14px);margin-top:4px;font-size:10px;color:#cbd5e1}
 .totalWeeklySchedule b{font-size:16px;font-weight:900;color:#fae8ff}
 .totalWeeklySchedule a{display:flex;align-items:center;gap:3px;color:#f0abfc;font-weight:750}
 .totalWeeklySchedule a svg{width:12px;height:12px}
@@ -269,8 +269,9 @@
 .typeTabs button:is(:hover,:focus-visible) {background:#ffffff09}
 .typeTabs button:focus-visible {outline:1px solid currentColor}
 .typeTabs svg {filter:drop-shadow(0 1px 5px color-mix(in srgb,currentColor 35%,transparent))}
+.activeCount {font-size:10px;line-height:12px;color:#cbd5e1;font-weight:600;margin-top:-2px}
 .scheduleBar {
-  --plot:clamp(58px,10dvh,84px);
+  --plot:clamp(48px,calc(10dvh - 13px),71px);
   --step:calc(var(--plot) / var(--levels));
   display:flex;flex-direction:column-reverse;align-items:center;
   width:100%;height:calc(var(--plot) + 8px);padding-bottom:5px;margin:3px 0 1px;

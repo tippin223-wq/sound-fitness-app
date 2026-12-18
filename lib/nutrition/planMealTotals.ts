@@ -1,5 +1,7 @@
 import type {MealEntry} from '../planning/mealValidation';
 import type {ProgramActivity} from '../programs/types';
+import {findMealDish} from './mealDishes';
+import {mealIngredientRows,mealNutrition} from './mealNutrition';
 import {programMeals} from './programMeals';
 
 const kinds = ['Breakfast','Lunch','Dinner','Snack'];
@@ -38,10 +40,24 @@ export function planMealTotals(activities:readonly ProgramActivity[],start:strin
   return {total,min,max,weekly:min===max?String(min):min+"–"+max,completed,missed,remaining:total-completed-missed};
 }
 
-/** Average over all seven days of the active menu week, including days without meals. */
-export function dailyScheduledMeals(activities:readonly ProgramActivity[],start:string,weeks:number,today:string){
-  const elapsed=Date.parse(today+"T00:00:00Z")-Date.parse(start+"T00:00:00Z");
-  const week=Math.max(1,Math.min(weeks,Math.floor(elapsed/604800000)+1));
-  return activities.reduce((count,item)=>item.kind==="meal"&&item.week===week&&typeof item.prescription==="string"
-    ?count+programMeals(item).length:count,0)/7;
+/** Use each active menu's current program week, including days without meals. */
+export function weeklyNutrition(menus:readonly ({activities:readonly ProgramActivity[];start:string;weeks:number}|null)[],today:string){
+  let count=0;
+  let calories:number|null=0;
+  for(const menu of menus){
+    if(!menu)return {dailyMeals:null,calories:null};
+    const elapsed=Date.parse(today+"T00:00:00Z")-Date.parse(menu.start+"T00:00:00Z");
+    const week=Math.max(1,Math.min(menu.weeks,Math.floor(elapsed/604800000)+1));
+    for(const activity of menu.activities){
+      if(activity.kind!=="meal"||activity.week!==week)continue;
+      if(typeof activity.prescription!=="string")return {dailyMeals:null,calories:null};
+      for(const {index,text} of programMeals(activity)){
+        count++;
+        const rows=mealIngredientRows(activity,index,findMealDish(text));
+        const kcal=mealNutrition(rows)?.calories;
+        calories=calories==null||kcal==null?null:calories+kcal;
+      }
+    }
+  }
+  return {dailyMeals:count/7,calories};
 }

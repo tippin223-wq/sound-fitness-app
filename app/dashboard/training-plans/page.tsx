@@ -11,7 +11,7 @@ import PlanRail from "./PlanRail";
 import {occupiesPlanSlot,workoutPlanType} from "@/lib/programs/planType";
 import {inspectMealHistory} from "@/lib/planning/meals";
 import {localDate} from "@/lib/planning/dates";
-import {dailyScheduledMeals,mealLogCounts,planMealTotals} from "@/lib/nutrition/planMealTotals";
+import {weeklyNutrition,mealLogCounts,planMealTotals} from "@/lib/nutrition/planMealTotals";
 import PlanProgressRow from "@/components/dashboard/PlanProgressRow";
 import SavedMealPlanRow from "@/components/dashboard/SavedMealPlanRow";
 import type {SharedProgram} from "@/lib/programs/types";
@@ -181,21 +181,20 @@ export default function TrainingPlansPage() {
     const menu=savedMenu(item,definitions[`${item.settings?.catalogProgramId}:${item.settings?.catalogProgramVersion||"1"}`]);
     if(menu)displayMenus.set(item.id,{activities:menu.activities,weeks:menu.weeks,meals:planMealTotals(menu.activities,item.weekStartDate,history?.meals??[],today)});
   }
-  const minMeals=Array.from(menus.values()).reduce((sum,value)=>sum+(value?.meals.min??0),0);
-  const maxMeals=Array.from(menus.values()).reduce((sum,value)=>sum+(value?.meals.max??0),0);
-  const weeklyMeals=Array.from(menus.values()).includes(null)?"—":minMeals===maxMeals?minMeals:minMeals+"–"+maxMeals;
   const weeklyByType=new Map<string,number>();
   for(const item of workouts){
     const type=workoutPlanType(item);
     weeklyByType.set(type,(weeklyByType.get(type)??0)+totals(item).weekly);
   }
   const weeklySessions=Array.from(weeklyByType.values()).reduce((sum,count)=>sum+count,0);
-  const dailyMeals=nutrition.reduce((sum,item)=>{
+  const {dailyMeals,calories}=weeklyNutrition(nutrition.map(item=>{
     const menu=menus.get(item.id);
-    return menu?sum+dailyScheduledMeals(menu.activities,item.weekStartDate,menu.weeks,today):sum;
-  },0);
-  const bars=programTabs.map(tab=>({...tab,value:tab.label==="Nutrition"
-    ?(weeklyMeals==="—"?null:dailyMeals):weeklyByType.get(tab.label)??0}));
+    return menu?{...menu,start:item.weekStartDate}:null;
+  }),today);
+  const bars=programTabs.map(tab=>({...tab,
+    activeCount:activePlans.filter(item=>workoutPlanType(item)===tab.label).length,
+    value:tab.label==="Nutrition"?dailyMeals:weeklyByType.get(tab.label)??0
+  }));
   const levels=Math.max(4,...bars.map(bar=>Math.ceil(bar.value??0)));
   const weeklyMinutes=workouts.reduce((sum,item)=>sum+parseWeeklyWorkoutSchedule(item.settings?.weeklyWorkoutSchedule||'').reduce((minutes,slot)=>minutes+slot.durationMinutes,0),0);
   const renderActivePlan=(activePlan:NonNullable<typeof plan>,Icon:typeof Dumbbell)=>{const settings=activePlan.settings;
@@ -240,13 +239,14 @@ export default function TrainingPlansPage() {
               <section className={styles.heroActivePlans} aria-label="Active training plans">
                 <div className={styles.typeTabs} role="group" aria-label="Weekly schedule by category"
                   data-empty={!activePlans.length} style={{"--levels":levels} as import("react").CSSProperties}>
-                  {bars.map(({label,icon:Icon,color,value},i)=>{
+                  {bars.map(({label,icon:Icon,color,value,activeCount},i)=>{
                     const number=value===null?"—":Number(value.toFixed(1));
                     const unit=label==="Nutrition"?"meals/day":"sessions/wk";
                     return <button type="button" key={label} style={{"--program-color":color} as import("react").CSSProperties}
-                      aria-label={`${label}, ${value===null?"schedule unavailable":number+" "+unit}. Choose program`}
+                      aria-label={`${label}, ${activeCount} active ${activeCount===1?"plan":"plans"}, ${value===null?"schedule unavailable":number+" "+unit}. Choose program`}
                       onClick={()=>{chooseProgram(i);choose(1);}}>
                       <Icon aria-hidden="true"/>{label}
+                      <span className={styles.activeCount}>{activeCount} active</span>
                       <span className={styles.scheduleBar} aria-hidden="true">
                         {Array.from({length:Math.ceil(value??0)},(_,level)=>
                           <i key={level} style={{"--fill":Math.min(1,(value??0)-level)*100+"%"} as import("react").CSSProperties}/>)}
@@ -256,9 +256,9 @@ export default function TrainingPlansPage() {
                   })}
                 </div>
               </section>
-              <section className={styles.totalWeeklySchedule} aria-label="Total weekly schedule"><h3><CalendarDays aria-hidden="true"/>Total weekly schedule</h3><div>{(!nutrition.length||workouts.length>0)&&<span><b>{weeklySessions}</b> sessions/week</span>}{nutrition.length>0&&<span><b>{weeklyMeals}</b> meals/week</span>}{weeklyMinutes>0&&<span><b>{weeklyMinutes}</b> minutes/week</span>}<Link href={ROUTES.dashboard.calendar}>View calendar<ChevronRight aria-hidden="true"/></Link></div></section>
+              <section className={styles.totalWeeklySchedule} aria-label="Total weekly schedule"><h3><CalendarDays aria-hidden="true"/>Total weekly schedule</h3><div>{(!nutrition.length||workouts.length>0)&&<span><b>{weeklySessions}</b> sessions/week</span>}{nutrition.length>0&&<span><b>{calories==null?"—":Math.round(calories).toLocaleString()}</b> kcal/week</span>}{weeklyMinutes>0&&<span><b>{weeklyMinutes}</b> minutes/week</span>}<Link href={ROUTES.dashboard.calendar}>View calendar<ChevronRight aria-hidden="true"/></Link></div></section>
 
-              <div className={styles.planDetails}>{plan ? <>{activePlans.length>1?<span><ClipboardList aria-hidden="true"/><strong>{activePlans.length}</strong> active plans</span>:plan.settings?.programType==="Nutrition"?null:<span><Dumbbell aria-hidden="true"/><strong>{totals(plan).total??"…"}</strong> planned sessions</span>}<Link href={ROUTES.dashboard.calendar}>Review your schedule <ChevronRight aria-hidden="true"/></Link></> : <><span><Dumbbell aria-hidden="true"/>Compare programs by split, difficulty and duration.</span><button type="button" onClick={()=>choose(1)}>Find your program <ChevronRight aria-hidden="true"/></button></>}</div>
+              <div className={styles.planDetails}>{plan ? <>{activePlans.length>1||plan.settings?.programType==="Nutrition"?null:<span><Dumbbell aria-hidden="true"/><strong>{totals(plan).total??"…"}</strong> planned sessions</span>}<Link href={ROUTES.dashboard.calendar}>Review your schedule <ChevronRight aria-hidden="true"/></Link></> : <><span><Dumbbell aria-hidden="true"/>Compare programs by split, difficulty and duration.</span><button type="button" onClick={()=>choose(1)}>Find your program <ChevronRight aria-hidden="true"/></button></>}</div>
             </div> : index === 1 ? <div className={styles.programColumns} role="group" aria-label="Program types"
               style={{"--program-color":selectedType.color} as import("react").CSSProperties}
               onTouchStart={event=>{
