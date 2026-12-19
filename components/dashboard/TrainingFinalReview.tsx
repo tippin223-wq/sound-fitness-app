@@ -21,6 +21,7 @@ type Props = {
   edits: SessionExerciseEdits;
   choices: Record<string,ProgramExerciseChoice>;
   progression: string;
+  canEditRules: boolean;
   reminders?: string[];
   notes: string;
   onNotes: (value:string)=>void;
@@ -37,7 +38,7 @@ function clock(time:string) {
   return `${Number(hour)%12||12}:${minute} ${Number(hour)<12?"AM":"PM"}`;
 }
 
-export default function TrainingFinalReview({program,title,goal,weekStart,schedule,profile,edits,choices,progression,reminders,notes,onNotes,edit,onSave,disabled,saving,saved,issue}:Props) {
+export default function TrainingFinalReview({program,title,goal,weekStart,schedule,profile,edits,choices,progression,canEditRules,reminders,notes,onNotes,edit,onSave,disabled,saving,saved,issue}:Props) {
   const ledger = programScheduleLedger(program,schedule,weekStart);
   const week = ledger.filter(slot=>slot.week===1);
   const minutes = week.reduce((total,slot)=>total+slot.durationMinutes,0);
@@ -79,7 +80,7 @@ export default function TrainingFinalReview({program,title,goal,weekStart,schedu
       {program.trainingPhases?.map(phase=><p key={phase.startWeek}>Weeks {phase.startWeek}–{phase.endWeek} · {phase.name} · {phase.focus}</p>)}
     </details>}
     <div className={styles.summary}>
-      <button type="button" onClick={()=>edit("rules")} aria-label="Edit progression rules">Progression rules <Pencil size={16}/></button>
+      {canEditRules&&<button type="button" onClick={()=>edit("rules")} aria-label="Edit progression rules">Progression rules <Pencil size={16}/></button>}
       <dl className={styles.details}>
         <div><dt>Progression</dt><dd>{progression||"Choose a style"}</dd></div>
         {reminders&&<div><dt>Reminders</dt><dd>{rules.join(", ")||(reminders.includes("none")?"None":"Choose reminders")}</dd></div>}

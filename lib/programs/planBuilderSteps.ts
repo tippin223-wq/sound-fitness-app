@@ -12,7 +12,11 @@ export function canNavigatePlanStep(target:PlanBuilderStep,current:PlanBuilderSt
 /** Older drafts can retain their data while the timing UI is deferred. */
 export function restoredPlanBuilderStep(step:string):PlanBuilderStep{return step==="focus"?"execution":step==="identity"?"structure":planBuilderSteps.includes(step as PlanBuilderStep)?step as PlanBuilderStep:"choose-plan";}
 
-const nutritionSteps=planBuilderSteps.filter(step=>step!=="rules");
-export function programBuilderSteps(programType:string):readonly PlanBuilderStep[]{
- return programType==="Nutrition"?nutritionSteps:planBuilderSteps;
+const stepsWithoutRules=planBuilderSteps.filter(step=>step!=="rules");
+export function programBuilderSteps(programType:string,progressionOptions:readonly string[]=[]):readonly PlanBuilderStep[]{
+ return programType==="Nutrition"||progressionOptions.length===1?stepsWithoutRules:planBuilderSteps;
+}
+
+export function visiblePlanStep(step:PlanBuilderStep,steps:readonly PlanBuilderStep[]):PlanBuilderStep{
+ return step==="rules"&&!steps.includes("rules")?"final-review":step;
 }

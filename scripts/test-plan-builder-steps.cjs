@@ -29,3 +29,17 @@ test('all programs finish with a review, with workout rules only for training pr
  }
  assert.equal(api.restoredPlanBuilderStep('final-review'),'final-review');
 });
+test('a single progression takes scheduling directly to review in both directions',()=>{
+ const steps=api.programBuilderSteps('Recovery',['Maintain']);
+ assert.deepEqual(steps.slice(-2),['execution','final-review']);
+ assert.equal(steps.length,7);
+ assert.equal(api.visiblePlanStep('rules',steps),'final-review');
+ const completed=steps.slice(0,-2);
+ assert.equal(api.canNavigatePlanStep('final-review','execution',completed,true,false,steps),false);
+ assert.equal(api.canNavigatePlanStep('final-review','execution',completed,true,true,steps),true);
+ assert.equal(api.canNavigatePlanStep('execution','final-review',steps.slice(0,-1),true,true,steps),true);
+ assert.equal(api.canNavigatePlanStep('rules','final-review',steps,true,true,steps),false);
+ const multiple=api.programBuilderSteps('Recovery',['Add Hold Time','Add Reps','Maintain']);
+ assert.equal(api.visiblePlanStep('rules',multiple),'rules');
+ assert.deepEqual(multiple.slice(-3),['execution','rules','final-review']);
+});

@@ -26,7 +26,7 @@ import HydrationLogo from "./HydrationLogo";
 import TrainingFinalReview from "./TrainingFinalReview";
 import NutritionFinalReview from "./NutritionFinalReview";
 import NutritionHydrationStep from "./NutritionHydrationStep";
-import {planBuilderSteps as allPlanBuilderSteps,programBuilderSteps,canNavigatePlanStep,restoredPlanBuilderStep as restoreBuilderStep} from "@/lib/programs/planBuilderSteps";
+import {planBuilderSteps as allPlanBuilderSteps,programBuilderSteps,visiblePlanStep,canNavigatePlanStep,restoredPlanBuilderStep as restoreBuilderStep} from "@/lib/programs/planBuilderSteps";
 import {applyWorkoutChanges,parseWorkoutChanges,workoutChangesBetween} from "@/lib/programs/workoutSlots";
 import {createCustomProgram,parseCustomProgram} from "@/lib/programs/customProgram";
 import type {SharedProgram} from "@/lib/programs/types";
@@ -167,7 +167,7 @@ const dayNames = [
   }
 
 export default function StrengthPlanBuilder({embedded=false,programType="Strength",onReturnToMenu}:{onReturnToMenu?:()=>void;embedded?:boolean;programType?:"Strength"|"Cardio"|"Nutrition"|"Recovery"}) {
-  const planBuilderSteps=programBuilderSteps(programType);
+  const draftSteps=programBuilderSteps(programType);
   const isNutrition=programType==="Nutrition";
   const isRecovery=programType==="Recovery";
   const restoredPlanBuilderStep=(value:string):Step=>{const restored=restoreBuilderStep(value);return isNutrition&&restored==="rules"?"final-review":restored;};
@@ -177,7 +177,7 @@ export default function StrengthPlanBuilder({embedded=false,programType="Strengt
   useSyncExternalStore(subscribePlanning, planningSnapshot, planningSnapshot);
   const goalsIssue = savedGoalsIssue(readPlanning(planningKeys.goals, {}));
   const planRecovery = inspectWorkoutPlans();
-  const [step, setStep] = useState<Step>("choose-plan");
+  const [requestedStep, setStep] = useState<Step>("choose-plan");
   const [reviewProgram,setReviewProgram]=useState<SharedProgram|null>(null);
   const [completedSteps,setCompletedSteps]=useState<Step[]>([]);
   const [saved, setSaved] = useState(false);
@@ -260,6 +260,17 @@ export default function StrengthPlanBuilder({embedded=false,programType="Strengt
     })),
   );
 
+  const customProgram=useMemo(()=>parseCustomProgram(plan.customProgram),[plan.customProgram]);
+  const hasChosenProgram=Boolean(plan.catalogProgramId||customProgram);
+  const baseLoadedProgram=customProgram || (reviewProgram?.id===plan.catalogProgramId&&String(reviewProgram.version)===plan.catalogProgramVersion?reviewProgram:null);
+  const loadedProgram=useMemo(()=>baseLoadedProgram?withNutritionMealPlans(applyWorkoutChanges(withNutritionMealPlans(withCardioProgramming(baseLoadedProgram),parseDietaryRestrictions(plan.dietaryRestrictions)),parseWorkoutChanges(plan.workoutChanges)),parseDietaryRestrictions(plan.dietaryRestrictions),true):null,[baseLoadedProgram,plan.workoutChanges,plan.dietaryRestrictions]);
+  const ruleRecommendation=!isNutrition&&loadedProgram?programRuleRecommendations(loadedProgram):null;
+ const recoveryOptions=ruleRecommendation?.recoveryOptions;
+ const progressionOptions=recoveryOptions??(isRecovery?[]:choices.progression);
+  const planBuilderSteps=programBuilderSteps(programType,progressionOptions);
+  const step=visiblePlanStep(requestedStep,planBuilderSteps);
+  const progression=progressionOptions.length===1?progressionOptions[0]:plan.progression;
+
   const draftFormJson = JSON.stringify({ savedPlanId: savedId, weekStartDate: weekStart, plan, trainingDays, assignMatches, step });
   const latestSaveForm=useRef(draftFormJson);
   latestSaveForm.current=draftFormJson;
@@ -339,7 +350,7 @@ export default function StrengthPlanBuilder({embedded=false,programType="Strengt
         planId: savedId, title: plan.planName.trim()||loadedProgram?.title||"Your training plan", goal: plan.goal, weekStartDate: weekStart,
         editor: editorRef.current, assignMatches:isNutrition?false:assignMatches,
         ...recommendationInputsRef.current,
-        settings: { ...(loadedProgram?{programDurationWeeks:loadedProgram.weeks}:{}),programType,nutritionPerformanceFuel:plan.nutritionPerformanceFuel,dietaryRestrictions:plan.dietaryRestrictions, planGuardrails:isRecovery?"[]":plan.planGuardrails,weeklyWorkoutSchedule:plan.weeklyWorkoutSchedule,programWeeks:plan.programWeeks,programDifficulty:plan.programDifficulty,workoutChanges:plan.workoutChanges,customProgram:plan.customProgram,catalogProgramId:plan.catalogProgramId,catalogProgramVersion:plan.catalogProgramVersion,planPreset:plan.planPreset, locationSchedule:plan.locationSchedule,exerciseChoices:plan.exerciseChoices,sessionExercises:plan.sessionExercises, linkedGoalId:plan.linkedGoalId, createdBy: plan.createdBy, split: plan.split, weeklyTarget: loadedProgram?`${scheduledSlots.length} workouts`:plan.weeklyTarget, primaryFocus: plan.primaryFocus, secondaryFocus: plan.secondaryFocus, progression: plan.progression, phase: plan.phase, notes: plan.notes,
+        settings: { ...(loadedProgram?{programDurationWeeks:loadedProgram.weeks}:{}),programType,nutritionPerformanceFuel:plan.nutritionPerformanceFuel,dietaryRestrictions:plan.dietaryRestrictions, planGuardrails:isRecovery?"[]":plan.planGuardrails,weeklyWorkoutSchedule:plan.weeklyWorkoutSchedule,programWeeks:plan.programWeeks,programDifficulty:plan.programDifficulty,workoutChanges:plan.workoutChanges,customProgram:plan.customProgram,catalogProgramId:plan.catalogProgramId,catalogProgramVersion:plan.catalogProgramVersion,planPreset:plan.planPreset, locationSchedule:plan.locationSchedule,exerciseChoices:plan.exerciseChoices,sessionExercises:plan.sessionExercises, linkedGoalId:plan.linkedGoalId, createdBy: plan.createdBy, split: plan.split, weeklyTarget: loadedProgram?`${scheduledSlots.length} workouts`:plan.weeklyTarget, primaryFocus: plan.primaryFocus, secondaryFocus: plan.secondaryFocus, progression, phase: plan.phase, notes: plan.notes,
           ...(isNutrition?{weeklyTarget:"7 days",split:"",phase:"",primaryFocus:loadedProgram?.nutritionDirection||"Sustainable Eating",secondaryFocus:"",progression:"",planGuardrails:"[]",weeklyWorkoutSchedule:"",locationSchedule:"",sessionExercises:"",exerciseChoices:""}:{})
         },
         trainingDays: configuredDays,
@@ -379,7 +390,7 @@ export default function StrengthPlanBuilder({embedded=false,programType="Strengt
         const draft = restorePlanDraft(draftEditorRef.current);
         const form = draft.form;
         setPlan({...form.plan,nutritionPerformanceFuel:form.plan.nutritionPerformanceFuel||"false",dietaryRestrictions:form.plan.dietaryRestrictions||"[]",planGuardrails:form.plan.planGuardrails || "[]",weeklyWorkoutSchedule:form.plan.weeklyWorkoutSchedule || "",programWeeks:form.plan.programWeeks || "",programDifficulty:form.plan.programDifficulty || "",workoutChanges:form.plan.workoutChanges || "",customProgram:form.plan.customProgram || "",linkedGoalId:form.plan.linkedGoalId || "",locationSchedule:form.plan.locationSchedule || "",exerciseChoices:form.plan.exerciseChoices || "",sessionExercises:form.plan.sessionExercises || "",planPreset:form.plan.planPreset || "",catalogProgramId:form.plan.catalogProgramId || "",catalogProgramVersion:form.plan.catalogProgramVersion || ""}); setTrainingDays(form.trainingDays); setSavedId(form.savedPlanId); setWeekStart(form.weekStartDate);
-        setAssignMatches(form.assignMatches); setStep(restoredPlanBuilderStep(form.step));setCompletedSteps(planBuilderSteps.slice(0,planBuilderSteps.indexOf(restoredPlanBuilderStep(form.step)))); editorRef.current = draft.editor;
+        setAssignMatches(form.assignMatches); setStep(restoredPlanBuilderStep(form.step));setCompletedSteps(draftSteps.slice(0,draftSteps.indexOf(restoredPlanBuilderStep(form.step)))); editorRef.current = draft.editor;
         setSaved(false); setSaveSummary(null); setError("");
         setDraftExportStatus("Saved draft restored into the form. Review your choices, then Save Plan when ready.");
       } else if (action === "discard") {
@@ -470,7 +481,7 @@ export default function StrengthPlanBuilder({embedded=false,programType="Strengt
       if (!importPreview) return;
       const form = confirmPlanDraftImport(importPreview, openForm());
       setPlan({...form.plan,nutritionPerformanceFuel:form.plan.nutritionPerformanceFuel||"false",dietaryRestrictions:form.plan.dietaryRestrictions||"[]",planGuardrails:form.plan.planGuardrails || "[]",weeklyWorkoutSchedule:form.plan.weeklyWorkoutSchedule || "",programWeeks:form.plan.programWeeks || "",programDifficulty:form.plan.programDifficulty || "",workoutChanges:form.plan.workoutChanges || "",customProgram:form.plan.customProgram || "",linkedGoalId:form.plan.linkedGoalId || "",locationSchedule:form.plan.locationSchedule || "",exerciseChoices:form.plan.exerciseChoices || "",sessionExercises:form.plan.sessionExercises || "",planPreset:form.plan.planPreset || "",catalogProgramId:form.plan.catalogProgramId || "",catalogProgramVersion:form.plan.catalogProgramVersion || ""}); setTrainingDays(form.trainingDays); setSavedId(null); setWeekStart(form.weekStartDate);
-      setAssignMatches(false); setStep(restoredPlanBuilderStep(form.step));setCompletedSteps(planBuilderSteps.slice(0,planBuilderSteps.indexOf(restoredPlanBuilderStep(form.step)))); editorRef.current = { ...importPreview.editor, displayedPlan: undefined };
+      setAssignMatches(false); setStep(restoredPlanBuilderStep(form.step));setCompletedSteps(draftSteps.slice(0,draftSteps.indexOf(restoredPlanBuilderStep(form.step)))); editorRef.current = { ...importPreview.editor, displayedPlan: undefined };
       setSaved(false); setSaveSummary(null); setError(""); setImportPreview(null);
       setDraftExportStatus("Draft loaded as a new plan. Review current Goals, dates, workouts and workload before Save Plan. Matching workouts is off until you choose it.");
     } catch (cause) { setDraftExportStatus(cause instanceof Error ? cause.message : "Draft could not be loaded. Your open form is preserved."); }
@@ -512,10 +523,6 @@ export default function StrengthPlanBuilder({embedded=false,programType="Strengt
   useEffect(()=>{setStep(current=>restoredPlanBuilderStep(current));},[programType]);
 
   useEffect(()=>{if(step!=="structure")return;setStructureFilters({split:!plan.split?"all":programType!=="Strength"?"all":["Flexible","Any split"].includes(plan.split)?"all":plan.split==="Full Body"?"Full body":["Strength + Mobility","Mixed Split"].includes(plan.split)?"Mixed split":plan.split,frequency:programType==="Nutrition"?"all":weeklyWorkoutCount?String(weeklyWorkoutCount):"all"});},[step,plan.split,weeklyWorkoutCount,programType]);
-  const customProgram=useMemo(()=>parseCustomProgram(plan.customProgram),[plan.customProgram]);
-  const hasChosenProgram=Boolean(plan.catalogProgramId||customProgram);
-  const baseLoadedProgram=customProgram || (reviewProgram?.id===plan.catalogProgramId&&String(reviewProgram.version)===plan.catalogProgramVersion?reviewProgram:null);
-  const loadedProgram=useMemo(()=>baseLoadedProgram?withNutritionMealPlans(applyWorkoutChanges(withNutritionMealPlans(withCardioProgramming(baseLoadedProgram),parseDietaryRestrictions(plan.dietaryRestrictions)),parseWorkoutChanges(plan.workoutChanges)),parseDietaryRestrictions(plan.dietaryRestrictions),true):null,[baseLoadedProgram,plan.workoutChanges,plan.dietaryRestrictions]);
   const dayProgramCount=(days?:number)=>availablePrograms?.filter(program=>matchesProgramCategory(program,programType,catalogCategories||[])&&(!days||program.sessionsPerWeek===days)).length;
   const dietaryProgramCount=(restriction:string)=>availablePrograms?.filter(program=>matchesProgramCategory(program,"Nutrition",catalogCategories||[])&&matchesProgramDetails(program,{dietary:restriction})).length;
   const splitProgramCount=(value:string)=>availablePrograms?.filter(program=>matchesProgramCategory(program,programType,catalogCategories||[])&&matchesProgramDetails(program,{split:programType!=="Strength"||value==="Any split"?"all":value==="Full Body"?"Full body":value==="Mixed Split"?"Mixed split":value})).length;
@@ -532,9 +539,6 @@ export default function StrengthPlanBuilder({embedded=false,programType="Strengt
     });
   },[step,preferenceRecommendation.weeks,preferenceRecommendation.difficulty]);
   const structureMatches=Boolean(loadedProgram&&Boolean(catalogCategories?.length)&&matchesProgramCategory(loadedProgram,programType,catalogCategories||[]));
-  const ruleRecommendation=!isNutrition&&loadedProgram?programRuleRecommendations(loadedProgram):null;
- const recoveryOptions=ruleRecommendation?.recoveryOptions;
- const progressionOptions=recoveryOptions??(isRecovery?[]:choices.progression);
  const ruleStatus=isRecovery?"This preference guides your sessions. Your saved exercise times and reps stay as entered.":progressionStatus;
  const recommendedProgramRef=useRef<string|null>(null);
  useEffect(()=>{
@@ -555,7 +559,7 @@ export default function StrengthPlanBuilder({embedded=false,programType="Strengt
  const hydrationDays=loadedProgram?.activities.filter(a=>a.kind==="hydration")||[];
  const hydrationReady=hydrationDays.length>0&&hydrationDays.every(a=>(a.hydrationOunces||0)>0);
  const nutritionReady=hasChosenProgram&&hydrationReady&&Boolean(loadedProgram?.activities.some(a=>a.kind==="meal"));
- const finalRulesReady=isNutrition?nutritionReady:Boolean(progressionOptions.includes(plan.progression)&&plan.progression!=="Coach Controlled"&&(isRecovery||parsePlanGuardrails(plan.planGuardrails).length));
+ const finalRulesReady=isNutrition?nutritionReady:Boolean(progressionOptions.includes(progression)&&progression!=="Coach Controlled"&&(isRecovery||parsePlanGuardrails(plan.planGuardrails).length));
   const loadWarnings=useMemo(()=>loadedProgram&&!isNutrition?
     programLoadWarnings(loadedProgram,parseSessionExercises(plan.sessionExercises),parseProgramExerciseChoices(plan.exerciseChoices),painAreas(readSoundFitnessProfileRecord())):[],
     [loadedProgram,isNutrition,plan.sessionExercises,plan.exerciseChoices]);
@@ -665,7 +669,7 @@ export default function StrengthPlanBuilder({embedded=false,programType="Strengt
             {step === "preferences" && <div className={modalStyles.durationStep}><ProgramDurationFilters weeks={plan.programWeeks} difficulty={plan.programDifficulty} recommendation={preferenceRecommendation} goal={linkedBankGoal?.title||recommendationGoal?.planDirections?.join(" + ")||selectedDirection} onWeeks={value=>update("programWeeks",value)} onDifficulty={value=>update("programDifficulty",value||"any")}/><div className={modalStyles.programPathChoices}><div className={modalStyles.browseStructureGroup}><button type="button" className={modalStyles.browseStructureMatches} disabled={!currentStepReady} onClick={()=>visitStep("select-program")}>Browse available programs<ChevronRight aria-hidden="true"/></button><small aria-live="polite">({availableProgramCount??"…"} programs available)</small></div><span className={modalStyles.programPathOr}>or</span><button type="button" className={modalStyles.buildCustomProgram} disabled={!catalogCategories?.length} onClick={()=>{const program=createCustomProgram(`custom-${crypto.randomUUID()}`,splitLabel(plan.split),programType==="Nutrition"?7:weeklyWorkoutCount||structureRecommendation.sessions,plan.goal,catalogCategories?.[0]||programType);setReviewProgram(program);setTrainingDays([...program.activities.map(activity=>({day:dayNames[activity.day-1],title:activity.title,focus:plan.primaryFocus,notes:""})),...dayNames.filter(day=>!program.activities.some(activity=>dayNames[activity.day-1]===day)).map(day=>({day,title:"",focus:plan.primaryFocus,notes:""}))]);setPlan(current=>({...current,weeklyTarget:`${program.sessionsPerWeek} workouts`,weeklyWorkoutSchedule:"",locationSchedule:"",workoutChanges:"",customProgram:JSON.stringify(program),catalogProgramId:"",catalogProgramVersion:"",exerciseChoices:"",sessionExercises:"",planName:program.title}));setCompletedSteps(["choose-plan","structure","preferences","select-program"]);setStep("review-plan");setSaved(false);}}><Plus aria-hidden="true"/><span>Build your own program</span></button></div></div>}
 
             {step === "execution" && programType==="Nutrition" && loadedProgram && <NutritionHydrationStep program={loadedProgram} recommendation={Number(linkedBankGoal?.snapshot?.waterGoal)||64} fromGoal={Boolean(Number(linkedBankGoal?.snapshot?.waterGoal))} onChange={program=>{if(!baseLoadedProgram)return;setPlan(current=>({...current,workoutChanges:JSON.stringify(workoutChangesBetween(baseLoadedProgram,program))}));setSaved(false);}} onProceed={()=>visitStep("final-review")} ready={currentStepReady}/>}
-            {step === "execution" && programType!=="Nutrition" && loadedProgram && <ProgramWeekScheduler savedPlanId={savedId} weekStart={weekStart} exerciseChoices={parseProgramExerciseChoices(plan.exerciseChoices)} sessionExercises={parseSessionExercises(plan.sessionExercises)} onProceed={()=>visitStep("rules")} program={loadedProgram} profile={readSoundFitnessProfileRecord() as Record<string,unknown>} schedule={parseWeeklyWorkoutSchedule(plan.weeklyWorkoutSchedule)} defaultMinutes={Number(linkedBankGoal?.snapshot?.sessionMinutes)||45} onChange={slots=>{const letters=workoutVariations(loadedProgram);setPlan(current=>({...current,weeklyWorkoutSchedule:JSON.stringify(slots),locationSchedule:JSON.stringify(slots.map(slot=>({day:slot.day,time:slot.time,location:slot.location,durationMinutes:slot.durationMinutes,kind:current.primaryFocus})))}));setTrainingDays([...slots.map(slot=>({day:slot.day,title:`Workout ${letters[slot.workoutId]} · ${loadedProgram.activities.find(a=>a.id===slot.workoutId)?.title||""}`,focus:plan.primaryFocus,notes:""})),...dayNames.filter(day=>!slots.some(slot=>slot.day===day)).map(day=>({day,title:"",focus:plan.primaryFocus,notes:""}))]);setSaved(false);}}/>}
+            {step === "execution" && programType!=="Nutrition" && loadedProgram && <ProgramWeekScheduler savedPlanId={savedId} weekStart={weekStart} exerciseChoices={parseProgramExerciseChoices(plan.exerciseChoices)} sessionExercises={parseSessionExercises(plan.sessionExercises)} onProceed={()=>visitStep(visiblePlanStep("rules",planBuilderSteps))} program={loadedProgram} profile={readSoundFitnessProfileRecord() as Record<string,unknown>} schedule={parseWeeklyWorkoutSchedule(plan.weeklyWorkoutSchedule)} defaultMinutes={Number(linkedBankGoal?.snapshot?.sessionMinutes)||45} onChange={slots=>{const letters=workoutVariations(loadedProgram);setPlan(current=>({...current,weeklyWorkoutSchedule:JSON.stringify(slots),locationSchedule:JSON.stringify(slots.map(slot=>({day:slot.day,time:slot.time,location:slot.location,durationMinutes:slot.durationMinutes,kind:current.primaryFocus})))}));setTrainingDays([...slots.map(slot=>({day:slot.day,title:`Workout ${letters[slot.workoutId]} · ${loadedProgram.activities.find(a=>a.id===slot.workoutId)?.title||""}`,focus:plan.primaryFocus,notes:""})),...dayNames.filter(day=>!slots.some(slot=>slot.day===day)).map(day=>({day,title:"",focus:plan.primaryFocus,notes:""}))]);setSaved(false);}}/>}
 
             {step === "final-review" && isNutrition && (loadedProgram ?
               <NutritionFinalReview program={loadedProgram} title={plan.planName.trim()} goal={linkedBankGoal?.title}
@@ -686,7 +690,7 @@ export default function StrengthPlanBuilder({embedded=false,programType="Strengt
               <TrainingFinalReview program={loadedProgram} title={plan.planName.trim()} goal={linkedBankGoal?.title}
                 schedule={parseWeeklyWorkoutSchedule(plan.weeklyWorkoutSchedule)} weekStart={weekStart}
                 profile={readSoundFitnessProfileRecord() as Record<string,unknown>} edits={parseSessionExercises(plan.sessionExercises)}
-                choices={parseProgramExerciseChoices(plan.exerciseChoices)} progression={plan.progression}
+                choices={parseProgramExerciseChoices(plan.exerciseChoices)} progression={progression} canEditRules={planBuilderSteps.includes("rules")}
                 reminders={isRecovery?undefined:parsePlanGuardrails(plan.planGuardrails)} notes={plan.notes} onNotes={value=>update("notes",value)}
                 edit={visitStep} onSave={savePlan} disabled={!canSaveTrainingPlan} saving={isSaving} saved={saved}
                 issue={error||goalsIssue||planRecovery.issue||(!finalRulesReady?"Review your progression rules.":!isSaving&&!canSaveTrainingPlan?"Complete your weekly schedule before confirming.":null)}/>
