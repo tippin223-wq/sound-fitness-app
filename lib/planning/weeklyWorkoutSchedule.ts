@@ -31,7 +31,7 @@ export function weeklyWorkoutScheduleReady(schedule:WeeklyWorkoutSlot[],program:
 // Empty location is the existing saved value for a booking without a venue.
 export const anywhereLocation = {id:"", name:"Anywhere", color:"#67e8f9", icon:"globe"} as const;
 export function scheduleLocations(profile:Record<string,unknown>){
- return [anywhereLocation,...trainingLocationLegend(profile).filter(item=>item.id)];
+ return [...trainingLocationLegend(profile).filter(item=>item.id),anywhereLocation];
 }
 
 export function trainingLocationLegend(profile:Record<string,unknown>){

@@ -40,12 +40,12 @@ test('new day defaults to the first unbooked routine, including gaps and repeat 
 
 test('commercial gyms never reuse a home icon, while home locations keep their house',()=>{const legend=api.trainingLocationLegend({trainingLocations:['Home'],additionalTrainingLocations:[{id:'la-fitness',type:'Commercial Gym',name:'LA Fitness'}],trainingLocationAppearance:{Home:{icon:'home'},'la-fitness':{icon:'home'}}});assert.equal(legend.find(l=>l.id==='la-fitness').icon,'building');assert.equal(legend.find(l=>l.id==='Home').icon,'home');});
 
-test('Anywhere is always first and bookings need no saved location',()=>{
+test('Saved locations keep their order and Anywhere stays available last',()=>{
  assert.deepEqual(api.scheduleLocations({}).map(item=>item.name),['Anywhere']);
- const options=api.scheduleLocations({trainingLocations:['Home']});
- assert.deepEqual(options.map(item=>item.id),['','Home']);
+ const options=api.scheduleLocations({trainingLocations:['Home','Gym'],additionalTrainingLocations:[{id:'Studio'}]});
+ assert.deepEqual(options.map(item=>item.id),['Home','Gym','Studio','']);
  const program=customWeek(1);
- const booking={...slot('Monday',program.activities.find(a=>a.kind==='workout').id),location:options[0].id};
+ const booking={...slot('Monday',program.activities.find(a=>a.kind==='workout').id),location:options.at(-1).id};
  const saved=api.parseWeeklyWorkoutSchedule(JSON.stringify(api.assignWeeklyWorkout([],booking)));
  assert.equal(saved[0].location,'');
  assert.ok(api.weeklyWorkoutScheduleReady(saved,program));

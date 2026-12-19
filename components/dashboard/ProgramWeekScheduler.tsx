@@ -112,7 +112,7 @@ export default function ProgramWeekScheduler({program,profile,schedule,onChange,
  useEffect(()=>{if(draft&&draft.durationMinutes%5!==0)setDraft(current=>current?{...current,durationMinutes:roundSessionMinutes(current.durationMinutes)}:current);},[draft?.durationMinutes]);
  const locationIcon=(icon?:string)=>({globe:Globe2,building:Building2,dumbbell:Dumbbell,home:House,trees:Trees,kettlebell:Dumbbell,trophy:Trophy}[icon||""]||MapPin);
  const locationLegend=scheduleLocations(profile);
- const [legendLocation,setLegendLocation]=useState("");
+ const [legendLocation,setLegendLocation]=useState<string>();
  const [legendOpen,setLegendOpen]=useState(false);
  const legendRef=useRef<HTMLDivElement>(null);
  useEffect(()=>{if(!legendOpen)return;const close=(event:PointerEvent)=>{if(!legendRef.current?.contains(event.target as Node))setLegendOpen(false);};document.addEventListener("pointerdown",close,true);return()=>document.removeEventListener("pointerdown",close,true);},[legendOpen]);
@@ -125,7 +125,7 @@ export default function ProgramWeekScheduler({program,profile,schedule,onChange,
  const conflict=draft&&workoutAlreadyBooked(valid,draft.workoutId,draft.id);
  const openDay=(day:string,bookingId?:string)=>{const existing=bookingId?valid.find(slot=>slot.id===bookingId):!nextUnbookedWorkout?valid.find(slot=>slot.day===day):undefined;
   if(!existing&&!nextUnbookedWorkout)return;
-  setDraft(existing?{...existing,durationMinutes:roundSessionMinutes(existing.durationMinutes)}:{day,workoutId:nextUnbookedWorkout?.id||"",time:"",location:"",durationMinutes:roundSessionMinutes(defaultMinutes)});};
+  setDraft(existing?{...existing,durationMinutes:roundSessionMinutes(existing.durationMinutes)}:{day,workoutId:nextUnbookedWorkout?.id||"",time:"",location:activeLegend.id,durationMinutes:roundSessionMinutes(defaultMinutes)});};
  const draftHours=draft?.location?trainingAvailability(profile,draft.day,draft.location):[];
  const selectStartTime=(time:string)=>setDraft(current=>current?{...current,time,workoutId:current.workoutId||nextUnbookedWorkout?.id||""}:current);
  const fits=Boolean(draft?.time&&/^([01]\d|2[0-3]):[0-5]\d$/.test(draft.time)&&draft.time.split(":").map(Number).reduce((sum,n,i)=>sum+n*(i===0?60:1),0)+draft.durationMinutes<=1440);
