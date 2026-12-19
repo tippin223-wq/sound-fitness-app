@@ -1,12 +1,17 @@
 "use client";
 
+import {useEffect,useState} from "react";
+import ProgramExerciseReference from "./ProgramExerciseReference";
+import type {ExerciseReference} from "@/lib/programs/exerciseReferences";
+import {workoutSections} from "@/lib/programs/workoutSections";
+import {bodyweightWarmupLibrary,mobilityLibrary} from "@/lib/training/sessionPreparation";
 import {Check, Pencil} from "lucide-react";
 import {programScheduleLedger} from "@/lib/planning/programScheduleLedger";
 import {scheduleLocations, type WeeklyWorkoutSlot} from "@/lib/planning/weeklyWorkoutSchedule";
 import type {ProgramExerciseChoice} from "@/lib/programs/exerciseChoices";
 import {planGuardrails} from "@/lib/programs/planGuardrails";
 import {programCategory} from "@/lib/programs/programTaxonomy";
-import {sessionExerciseRows, type SessionExerciseEdits} from "@/lib/programs/sessionExercises";
+import type {SessionExerciseEdits} from "@/lib/programs/sessionExercises";
 import type {SharedProgram} from "@/lib/programs/types";
 import {workoutVariations} from "@/lib/programs/workoutVariations";
 import styles from "./PlanFinalReview.module.css";
@@ -41,6 +46,29 @@ function clock(time:string) {
 export default function TrainingFinalReview({program,title,goal,weekStart,schedule,profile,edits,choices,progression,canEditRules,reminders,notes,onNotes,edit,onSave,disabled,saving,saved,issue}:Props) {
   const ledger = programScheduleLedger(program,schedule,weekStart);
   const week = ledger.filter(slot=>slot.week===1);
+  const sessions=week.map(slot=>{
+    const activity=program.activities.find(item=>item.id===slot.workoutId)!;
+    const {warmup,main,cooldown,recovery}=workoutSections(program,activity,edits);
+    const sections=[
+      {label:"Warm-up",rows:warmup,library:bodyweightWarmupLibrary},
+      {label:recovery?"Recovery":"Main workout",rows:main,library:[]},
+      {label:"Cool-down",rows:cooldown,library:mobilityLibrary},
+    ].filter(section=>section.rows.length);
+    return {slot,activity,sections};
+  });
+  const names=sessions.flatMap(({sections})=>sections.flatMap(({rows})=>rows.map(({exercise})=>
+    exercise.exerciseChoice?.variationName||choices[exercise.name]?.variationName||exercise.name)));
+  const request=JSON.stringify({names:[...new Set(names)]});
+  const [references,setReferences]=useState<Record<string,ExerciseReference|null>>({});
+  useEffect(()=>{
+    if(!names.length)return;
+    const controller=new AbortController();
+    void fetch("/api/program-exercises",{method:"POST",headers:{"Content-Type":"application/json"},body:request,signal:controller.signal})
+      .then(response=>response.ok?response.json():null)
+      .then(result=>{if(!controller.signal.aborted)setReferences(result?.references||{});})
+      .catch(()=>{}); // Keep exercise names and local photos available offline.
+    return ()=>controller.abort();
+  },[request,names.length]);
   const minutes = week.reduce((total,slot)=>total+slot.durationMinutes,0);
   const letters = workoutVariations(program);
   const locations = scheduleLocations(profile);
@@ -61,16 +89,26 @@ export default function TrainingFinalReview({program,title,goal,weekStart,schedu
       <button type="button" aria-label="Edit weekly schedule" onClick={()=>edit("execution")}>
         Weekly schedule · {week.length} {week.length===1?"session":"sessions"} <Pencil size={16}/>
       </button>
-      {week.map(slot=>{
-        const activity = program.activities.find(item=>item.id===slot.workoutId)!;
-        const rows = sessionExerciseRows(activity.exercises||[],edits[activity.id]);
+      {sessions.map(({slot,activity,sections})=>{
         const location = locations.find(item=>item.id===slot.location)?.name||slot.location;
         return <details className={styles.session} key={slot.id}>
           <summary>
             {slot.day} · {clock(slot.time)} · {slot.durationMinutes} min
             <span>{letters[activity.id]} · {activity.title}{location&&` · ${location}`}</span>
           </summary>
-          <ol>{rows.map(({exercise,key})=><li key={key}>{exercise.exerciseChoice?.variationName||choices[exercise.name]?.variationName||exercise.name}</li>)}</ol>
+          {sections.map(({label,rows,library})=><div key={label} className={styles.exerciseGroup}>
+            {sections.length>1&&<h4>{label}</h4>}
+            <ol>{rows.map(({exercise,key})=>{
+              const choice=exercise.exerciseChoice||choices[exercise.name];
+              const name=choice?.variationName||exercise.name;
+              const starter=library.find(item=>item.name===name);
+              return <li key={key}>
+                <ProgramExerciseReference previewClassName={styles.exercisePreview} exercise={exercise}
+                  choice={choice} reference={references[name]} preparationId={starter?.id}
+                  instructions={starter?.instructions} preparationKind={label}/>
+              </li>;
+            })}</ol>
+          </div>)}
         </details>;
       })}
       <button className={styles.editLink} type="button" onClick={()=>edit("review-plan")}>Edit workouts <Pencil size={16}/></button>

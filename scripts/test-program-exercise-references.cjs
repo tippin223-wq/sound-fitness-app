@@ -100,9 +100,11 @@ test('calendar photos follow the edited main workout and selected variation',()=
  assert.equal(calendarWorkout([],data),undefined);
 });
 
-test('every browsable workout saves at least two exercises per section or five for recovery alone',()=>{
+test('every browsable workout has review photos and saves the required exercises per section',()=>{
  const {completeCatalogSessions}=load('lib/programs/sessionMinimums.ts');
- const {workoutMinimumIssue}=load('lib/programs/workoutSections.ts');
+ const {exercisePhoto}=load('lib/training/exercisePhotos.ts');
+ const {bodyweightWarmupLibrary,mobilityLibrary}=load('lib/training/sessionPreparation.ts');
+ const {workoutMinimumIssue,workoutSections}=load('lib/programs/workoutSections.ts');
  const {programCategory,isBrowsableProgram}=load('lib/programs/programTaxonomy.ts');
  const {withCardioProgramming}=load('lib/programs/cardioProgramming.ts');
  const {phasedProgramPreview}=load('lib/programs/trainingPhases.ts');
@@ -122,6 +124,14 @@ test('every browsable workout saves at least two exercises per section or five f
   if(domain==='Nutrition'){assert.equal(raw,p);continue;}
   assert.equal(workoutMinimumIssue(p,{}),'',p.title);
   for(const activity of p.activities.filter(a=>a.kind==='workout')){
+   const {warmup,main,cooldown}=workoutSections(p,activity,{});
+   for(const [rows,starters] of [[warmup,bodyweightWarmupLibrary],[main,[]],[cooldown,mobilityLibrary]]){
+    for(const {exercise} of rows){
+     const starter=starters.find(item=>item.name===exercise.name);
+     const image=exercisePhoto(starter?.id)||resolve(exercise.name)?.image;
+     assert.ok(image&&fs.existsSync(path.join('public',image)),p.title+' missing preview for '+exercise.name);
+    }
+   }
    const [saved]=materializeProgramSchedule(p,[{workoutId:activity.id,day:'Monday',time:'09:00'}],{},{},library,resolve,()=>p.id,'2026-11-27T12:00:00Z');
    const rows=saved.template.exercises;
    const count=label=>rows.filter(e=>e.workoutTargets.notes.startsWith(label)).length;
