@@ -9,7 +9,14 @@ function customWeek(count){
  return program;
 }
 const slot=(day,workoutId,time='08:00')=>({day,workoutId,time,location:'home',durationMinutes:45});
-test('repeat bookings stay separate and explicit edits update only their instance',()=>{let rows=api.assignWeeklyWorkout([],slot('Monday','A'));rows=api.assignWeeklyWorkout(rows,slot('Friday','A'));rows=api.assignWeeklyWorkout(rows,slot('Friday','A','11:00'));assert.equal(rows.length,3);assert.equal(new Set(rows.map(s=>s.id)).size,3);const edited=api.assignWeeklyWorkout(rows,{...rows[1],time:'12:00'});assert.equal(edited.length,3);assert.equal(edited.find(s=>s.id===rows[1].id).time,'12:00');assert.deepEqual(api.parseWeeklyWorkoutSchedule(JSON.stringify(edited)),edited);assert.deepEqual(api.parseWeeklyWorkoutSchedule('bad'),[]);assert.equal(api.parseWeeklyWorkoutSchedule(JSON.stringify([slot('Monday','A','25:00')])).length,0);});
+test('one booking per workout, with moves and edits by booking ID',()=>{
+ const first=api.assignWeeklyWorkout([],slot('Monday','A'));
+ assert.deepEqual(api.assignWeeklyWorkout(first,slot('Friday','A','11:00')),first);
+ const rows=api.assignWeeklyWorkout(first,slot('Tuesday','B'));
+ assert.deepEqual(api.assignWeeklyWorkout(rows,{...rows[1],workoutId:'A'}),rows);
+ const edited=api.assignWeeklyWorkout(rows,{...rows[0],day:'Friday',time:'12:00'});
+ assert.deepEqual(edited,[rows[1],{...rows[0],day:'Friday',time:'12:00'}]);
+ assert.deepEqual(api.parseWeeklyWorkoutSchedule(JSON.stringify(edited)),edited);assert.deepEqual(api.parseWeeklyWorkoutSchedule('bad'),[]);assert.equal(api.parseWeeklyWorkoutSchedule(JSON.stringify([slot('Monday','A','25:00')])).length,0);});
 
 test('availability honors selected locations and converts AM/PM correctly',()=>{const profile={trainingLocations:['home'],trainingLocationAvailability:{home:['Monday 5:00 AM','Monday 6:00 PM','Monday 12:00 PM','Tuesday 5:00 AM'],old:['Monday 8:00 AM']}};assert.deepEqual(api.trainingAvailability(profile,'Monday'),[5,12,18]);assert.deepEqual(api.trainingAvailability(profile,'Monday','home'),[5,12,18]);assert.deepEqual(api.trainingAvailability(profile,'Friday'),[]);});
 test('scheduler requires every workout once and valid end-of-day times',()=>{const program=customWeek(2);const rows=[slot('Monday',program.activities[0].id),slot('Thursday',program.activities[1].id)];assert.equal(api.weeklyWorkoutScheduleReady(rows,program),true);assert.equal(api.weeklyWorkoutScheduleReady(rows.slice(0,1),program),false);assert.equal(api.weeklyWorkoutScheduleReady([{...rows[0],time:'23:45'},rows[1]],program),false);});
@@ -27,9 +34,9 @@ test('location legend preserves saved colors and includes every selected locatio
 test('all workout letters may share one weekday and survive persistence',()=>{const program=customWeek(4);let rows=[];for(const [index,a] of program.activities.entries())rows=api.assignWeeklyWorkout(rows,slot('Monday',a.id,`${String(5+index*3).padStart(2,'0')}:00`));assert.equal(rows.length,4);assert.deepEqual(api.parseWeeklyWorkoutSchedule(JSON.stringify(rows)),rows);assert.equal(api.weeklyWorkoutScheduleReady(rows,program),true);});
 test('warnings distinguish overlap, short rest, exact two-hour rest and different dates',()=>{const {scheduleWarnings}=load('lib/planning/scheduleWarnings.ts');const a={id:'a',date:'2026-11-30',time:'08:00',durationMinutes:60,title:'Workout A',workout:true};const b={...a,id:'b',title:'Workout B',time:'08:30'};assert.match(scheduleWarnings(a,[b])[0],/Overlaps Workout B/);assert.match(scheduleWarnings(a,[{...b,time:'10:00'}])[0],/Only 60 min/);assert.deepEqual(scheduleWarnings(a,[{...b,time:'11:00'}]),[]);assert.deepEqual(scheduleWarnings(a,[{...b,date:'2026-12-01'}]),[]);assert.deepEqual(scheduleWarnings(a,[a]),[]);assert.match(scheduleWarnings(a,[{...b,durationMinutes:undefined}])[0],/duration estimated/);});
 
-test('repeated workout bookings remain ready and legacy slots gain stable identities',()=>{const program=createCustomProgram('custom-repeat','Full Body',1,'Strength','Build Strength');const a=slot('Monday',program.activities[0].id),b=slot('Thursday',program.activities[0].id);const parsed=api.parseWeeklyWorkoutSchedule(JSON.stringify([a,b]));assert.equal(parsed.length,2);assert.ok(parsed.every(s=>s.id));assert.equal(api.weeklyWorkoutScheduleReady(parsed,program),true);});
+test('legacy duplicates are editable but block completion until resolved',()=>{const program=createCustomProgram('custom-repeat','Full Body',1,'Strength','Build Strength');const a=slot('Monday',program.activities[0].id),b=slot('Thursday',program.activities[0].id);const parsed=api.parseWeeklyWorkoutSchedule(JSON.stringify([a,b]));assert.equal(parsed.length,2);assert.ok(parsed.every(s=>s.id));assert.equal(api.weeklyWorkoutScheduleReady(parsed,program),false);assert.throws(()=>materializeProgramSchedule(program,parsed),/once per week/);assert.equal(api.weeklyWorkoutScheduleReady(parsed.slice(1),program),true);});
 
-test('new day defaults to the first unbooked routine, including gaps and repeat bookings',()=>{const routines=['A','B','C','D'].map(id=>({id}));assert.equal(api.nextWorkoutToSchedule(routines,[]).id,'A');assert.equal(api.nextWorkoutToSchedule(routines,[slot('Monday','A'),slot('Tuesday','A')]).id,'B');assert.equal(api.nextWorkoutToSchedule(routines,[slot('Monday','A'),slot('Tuesday','C')]).id,'B');assert.equal(api.nextWorkoutToSchedule(routines,routines.map(r=>slot('Monday',r.id))).id,'A');assert.equal(api.nextWorkoutToSchedule([],[]),undefined);});
+test('new day defaults to the first unbooked routine, including gaps and repeat bookings',()=>{const routines=['A','B','C','D'].map(id=>({id}));assert.equal(api.nextWorkoutToSchedule(routines,[]).id,'A');assert.equal(api.nextWorkoutToSchedule(routines,[slot('Monday','A'),slot('Tuesday','A')]).id,'B');assert.equal(api.nextWorkoutToSchedule(routines,[slot('Monday','A'),slot('Tuesday','C')]).id,'B');assert.equal(api.nextWorkoutToSchedule(routines,routines.map(r=>slot('Monday',r.id))),undefined);assert.equal(api.nextWorkoutToSchedule([],[]),undefined);});
 
 test('commercial gyms never reuse a home icon, while home locations keep their house',()=>{const legend=api.trainingLocationLegend({trainingLocations:['Home'],additionalTrainingLocations:[{id:'la-fitness',type:'Commercial Gym',name:'LA Fitness'}],trainingLocationAppearance:{Home:{icon:'home'},'la-fitness':{icon:'home'}}});assert.equal(legend.find(l=>l.id==='la-fitness').icon,'building');assert.equal(legend.find(l=>l.id==='Home').icon,'home');});
 
@@ -56,4 +63,14 @@ test('weekly bar metrics count repeat sessions, omit preparation and rests, and 
  assert.equal(estimatedCardioKcal(90,70),551);
  assert.equal(estimatedCardioKcal(90,0),null);
  assert.equal(estimatedCardioKcal(null,70),null);
+});
+test('a three-workout week requires exactly A, B and C from this program',()=>{
+ const program=customWeek(3);
+ const [a,b,c]=program.activities.map((activity,index)=>slot(['Monday','Wednesday','Friday'][index],activity.id));
+ const ready=rows=>api.weeklyWorkoutScheduleReady(rows,program);
+ assert.equal(ready([a,b,c]),true);
+ assert.equal(ready([a,a,c]),false);
+ assert.equal(ready([a,b,c,{...a,day:'Saturday'}]),false);
+ assert.equal(ready([a,b,slot('Friday','other')]),false);
+ assert.equal(api.nextWorkoutToSchedule(program.activities,[a,c]).id,b.workoutId);
 });

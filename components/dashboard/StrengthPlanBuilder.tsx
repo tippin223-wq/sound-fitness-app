@@ -325,7 +325,7 @@ export default function StrengthPlanBuilder({embedded=false,programType="Strengt
       if(isNutrition&&!nutritionReady)throw new Error("Review your meal plan and choose a daily hydration amount before saving.");
       if(minimumIssue)throw new Error(minimumIssue);
       if(!isNutrition&&loadedProgram&&!finalRulesReady)throw new Error(isRecovery?"Choose a recovery progression before saving.":"Choose a progression style and guardrail reminders, or None, before saving.");
-      if(!isNutrition&&loadedProgram&&!weeklyWorkoutScheduleReady(parseWeeklyWorkoutSchedule(plan.weeklyWorkoutSchedule),loadedProgram))throw new Error("Assign each workout to a day and start time before saving.");
+      if(!isNutrition&&loadedProgram&&!weeklyWorkoutScheduleReady(parseWeeklyWorkoutSchedule(plan.weeklyWorkoutSchedule),loadedProgram))throw new Error("Schedule each workout exactly once per week before saving.");
       const scheduledSlots=!isNutrition&&loadedProgram?parseWeeklyWorkoutSchedule(plan.weeklyWorkoutSchedule):[];
       const configuredDays=loadedProgram?[...new Set(scheduledSlots.map(slot=>slot.day))].map(day=>({day,title:scheduledSlots.filter(slot=>slot.day===day).map(slot=>`Workout ${workoutVariations(loadedProgram)[slot.workoutId]}`).join(" + "),focus:plan.primaryFocus,notes:trainingDays.find(item=>item.day===day)?.notes||""})):visibleTrainingDays;
       let scheduledWorkouts:Parameters<typeof saveWorkoutPlanConfiguration>[0]["scheduledWorkouts"];

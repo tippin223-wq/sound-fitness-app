@@ -4,10 +4,11 @@ import type {SharedProgram} from "./types";
 import {exerciseDetailSummary,type SessionExerciseEdits} from "./sessionExercises";
 import type {ProgramExerciseChoice} from "./exerciseChoices";
 import {workoutSections} from "./workoutSections";
-import type {WeeklyWorkoutSlot} from "../planning/weeklyWorkoutSchedule";
+import {hasDuplicateWorkouts,type WeeklyWorkoutSlot} from "../planning/weeklyWorkoutSchedule";
 import type {LocalWorkoutBuilderTemplate,LocalWorkoutBuilderSelectedExercise} from "../localData/workoutBuilderData";
 import {workoutVariations} from "./workoutVariations";
 export function materializeProgramSchedule(program:SharedProgram,schedule:WeeklyWorkoutSlot[],edits:SessionExerciseEdits,choices:Record<string,ProgramExerciseChoice>,library:LocalWorkoutBuilderSelectedExercise[],resolve:(name:string)=>{libraryId:string}|null,createId:()=>string,now:string,guardrails:string[]=[]){
+ if(hasDuplicateWorkouts(schedule))throw new Error("Schedule each workout only once per week.");
  const letters=workoutVariations(program);
  return schedule.map(slot=>{
   const activity=program.activities.find(a=>a.id===slot.workoutId&&a.kind==="workout");if(!activity)throw new Error("A scheduled workout is no longer in this program. Review your training week.");

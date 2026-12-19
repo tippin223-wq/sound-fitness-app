@@ -390,3 +390,8 @@
  .fields .timePickerTrigger[aria-label='Choose start time'] b {font-size:11px;}
  .fields .minuteControl > button {width:24px;}
 }
+.bookingDay {background:#141e33;color:var(--location-color,#c4b5fd);font:inherit;border:1px solid #ffffff24;border-radius:6px;padding:3px 5px;}
+.workoutChoiceWrap > button:first-child:disabled {opacity:.58;cursor:default;box-shadow:none;}
+.workoutChoices .workoutScheduledCount[data-scheduled='true'] {font-weight:800;}
+.dayHeading:disabled {cursor:default;}
+.scheduleFooter small {text-align:center;}
