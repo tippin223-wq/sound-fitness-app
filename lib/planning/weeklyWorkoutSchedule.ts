@@ -23,6 +23,35 @@ export function trainingAvailability(profile:Record<string,unknown>,day:string,l
  const selected=[...(Array.isArray(profile.trainingLocations)?profile.trainingLocations:[]),...(Array.isArray(profile.additionalTrainingLocations)?profile.additionalTrainingLocations.map((item:{id:string})=>item?.id):[])].filter(key=>typeof key==="string");
  return [...new Set(Object.entries(hours).flatMap(([key,values])=>{if(location&&key!==location||selected.length&&!selected.includes(key)||!Array.isArray(values))return [];return values.flatMap(value=>{if(typeof value!=="string")return [];const match=value.match(/^([A-Za-z]+) (\d{1,2}):00 (AM|PM)$/);if(!match||match[1]!==day||Number(match[2])<1||Number(match[2])>12)return [];return [Number(match[2])%12+(match[3]==="PM"?12:0)];});}))].sort((a,b)=>a-b);
 }
+export function withinTrainingHours(hours:number[],time:string,duration:number){
+ const [hour,minute]=time.split(":").map(Number);
+ for(let offset=0;offset<minute+duration;offset+=60){
+  if(!hours.includes(hour+offset/60))return false;
+ }
+ return true;
+}
+
+// Prefer a full window, then the earliest free start. Saved order breaks ties.
+export function recommendTrainingSlot(profile:Record<string,unknown>,day:string,duration:number,bookings:WeeklyWorkoutSlot[],locations:{id:string}[]){
+ const busy=bookings.filter(slot=>slot.day===day).map(slot=>{
+  const [hour,minute]=slot.time.split(":").map(Number);
+  const start=hour*60+minute;
+  return {start,end:start+slot.durationMinutes};
+ });
+ const options=locations.flatMap(({id})=>{
+  if(!id)return [];
+  const hours=trainingAvailability(profile,day,id);
+  return hours.flatMap(hour=>{
+   const start=hour*60;
+   if(start+duration>1440||busy.some(slot=>start<slot.end&&start+duration>slot.start))return [];
+   const time=String(hour).padStart(2,"0")+":00";
+   return [{location:id,time,start,fits:withinTrainingHours(hours,time,duration)}];
+  });
+ });
+ const best=options.sort((a,b)=>Number(b.fits)-Number(a.fits)||a.start-b.start)[0];
+ return best?{location:best.location,time:best.time}:undefined;
+}
+
 export function weeklyWorkoutScheduleReady(schedule:WeeklyWorkoutSlot[],program:SharedProgram|null){
  if(!program)return false;const workouts=program.activities.filter(a=>a.kind==="workout"&&a.week===1);
  return workouts.length>0&&schedule.length===workouts.length&&!hasDuplicateWorkouts(schedule)&&workouts.every(a=>schedule.some(slot=>slot.workoutId===a.id))&&schedule.every(s=>{const [h,m]=s.time.split(":").map(Number);return h*60+m+s.durationMinutes<=1440;});

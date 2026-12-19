@@ -74,3 +74,22 @@ test('a three-workout week requires exactly A, B and C from this program',()=>{
  assert.equal(ready([a,b,slot('Friday','other')]),false);
  assert.equal(api.nextWorkoutToSchedule(program.activities,[a,c]).id,b.workoutId);
 });
+
+test('suggest the earliest selected location with enough uninterrupted time on the chosen day',()=>{
+ const profile={trainingLocations:['Home','Gym'],trainingLocationAvailability:{
+  Home:['Friday 5:00 PM','Friday 4:00 PM','Monday 12:00 PM'],
+  Gym:['Friday 7:00 AM','Monday 12:00 PM','Wednesday 12:00 AM'],
+  old:['Friday 5:00 AM']
+ }};
+ const locations=api.scheduleLocations(profile);
+ const suggest=(day,duration=45,bookings=[])=>api.recommendTrainingSlot(profile,day,duration,bookings,locations);
+ assert.deepEqual(suggest('Friday'),{location:'Gym',time:'07:00'});
+ assert.deepEqual(suggest('Friday',90),{location:'Home',time:'16:00'});
+ assert.deepEqual(suggest('Friday',45,[slot('Friday','A','07:15')]),{location:'Home',time:'16:00'});
+ assert.deepEqual(suggest('Monday'),{location:'Home',time:'12:00'});
+ assert.deepEqual(suggest('Wednesday'),{location:'Gym',time:'00:00'});
+ assert.equal(suggest('Sunday'),undefined);
+ assert.equal(api.recommendTrainingSlot(profile,'Friday',45,[],[{id:''}]),undefined);
+ assert.equal(api.withinTrainingHours([7,8],'07:30',90),true);
+ assert.equal(api.withinTrainingHours([7,9],'07:30',45),false);
+});
