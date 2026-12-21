@@ -285,7 +285,7 @@ export default function TrainingPlansPage() {
                     <span><Dumbbell aria-hidden="true"/><b>{weeklySessions}</b><span>Fitness {weeklySessions===1?"session":"sessions"}<br/>per week</span></span>
                     {weeklyMinutes>0&&<span><Timer aria-hidden="true"/><b>{weeklyMinutes}</b><span>Training minutes<br/>per week</span></span>}
                   </div>}
-                  {nutrition.length>0&&<span><b>{calories==null?"—":Math.round(calories).toLocaleString()}</b><span>Planned meal<br/>calories per week</span></span>}
+                  {nutrition.length>0&&<span><Apple aria-hidden="true"/><b>{calories==null?"—":Math.round(calories).toLocaleString()}</b><span>Planned meal<br/>calories per week</span></span>}
                 </div>
               </section>
 

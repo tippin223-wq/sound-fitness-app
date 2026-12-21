@@ -241,9 +241,10 @@
 .trainingTotals{display:flex;align-items:start;gap:clamp(8px,2vw,14px)}
 .totalWeeklySchedule>div>span,.trainingTotals>span{display:grid;justify-items:center;gap:1px;line-height:13px}
 .totalWeeklySchedule b{font-size:17px;line-height:19px;font-weight:900;font-variant-numeric:tabular-nums;color:#fae8ff}
-.trainingTotals>span {position:relative;isolation:isolate;text-shadow:0 1px 3px #020617,0 0 5px #020617;color:#e2e8f0}
-.trainingTotals>span>svg {position:absolute;z-index:-1;top:50%;left:50%;transform:translate(-50%,-50%);width:52px;height:52px;stroke-width:1.8;color:#67e8f9;opacity:.32;filter:drop-shadow(0 2px 1px #0369a1) drop-shadow(0 0 5px #22d3ee66);pointer-events:none}
+.totalWeeklySchedule>div>span,.trainingTotals>span {position:relative;isolation:isolate;text-shadow:0 1px 3px #020617,0 0 5px #020617;color:#e2e8f0}
+.totalWeeklySchedule>div>span>svg,.trainingTotals>span>svg {position:absolute;z-index:-1;top:50%;left:50%;transform:translate(-50%,-50%);width:52px;height:52px;stroke-width:1.8;color:#67e8f9;opacity:.32;filter:drop-shadow(0 2px 1px #0369a1) drop-shadow(0 0 5px #22d3ee66);pointer-events:none}
 .trainingTotals>span+span>svg {color:#d8b4fe;filter:drop-shadow(0 2px 1px #6d28d9) drop-shadow(0 0 5px #c084fc66)}
+.totalWeeklySchedule>div>span>svg {color:#4ade80;filter:drop-shadow(0 2px 1px #15803d) drop-shadow(0 0 5px #4ade8066)}
 @container (max-width:265px){.totalWeeklySchedule>div{column-gap:9px;font-size:9px}.trainingTotals{gap:6px}}
 .activateSavedPlan{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;padding:6px;border:0;background:none;color:#f0abfc;font-size:11px;font-weight:800;cursor:pointer}
 .activateSavedPlan svg{width:15px;height:15px;flex-shrink:0}
