@@ -60,3 +60,9 @@
 .dayDialog header button {flex:none;width:40px;height:40px;color:#a5f3fc}
 .dayDialog .agenda {margin:0}
 .calendar>.agenda section {content-visibility:auto;contain-intrinsic-block-size:auto 140px}
+
+/* Keep the controls above the scrolling agenda in List view. */
+.calendar:has(> .agenda:not(:empty)) {display:flex;flex-direction:column;height:100%;min-height:0}
+.calendar:has(> .agenda:not(:empty)) > :not(.agenda) {flex:none}
+.calendar:has(> .agenda:not(:empty)) > .plans {max-height:30%;overflow-y:auto;scrollbar-width:thin}
+.calendar > .agenda {flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:thin}
