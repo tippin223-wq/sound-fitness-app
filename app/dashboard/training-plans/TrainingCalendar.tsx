@@ -33,7 +33,7 @@ export default function TrainingCalendar({plans,types,onOpen,onChoose}:Props){
   const today=localDate();
   const [view,setView]=useState<typeof views[number]["label"]>("Month");
   const month=view==="Month",list=view==="List";
-  const todayEntry=useRef<HTMLElement>(null);
+  const todayEntry=useRef<HTMLHeadingElement>(null);
   const [anchor,setAnchor]=useState<string|null>(null);
   const [selected,setSelected]=useState<string|null>(null);
   const [filters,setFilters]=useState(false);
@@ -92,6 +92,17 @@ export default function TrainingCalendar({plans,types,onOpen,onChoose}:Props){
   const move=(date:string)=>{setAnchor(date);setSelected(null);};
   const days=Array.from(byDate.keys());
   const nearest=days.find(date=>date>=today)??days.at(-1);
+  const [inView,setInView]=useState<string|null>(null);
+  useEffect(()=>{
+    const entry=todayEntry.current;
+    if(!list||!entry||!nearest)return;
+    const observer=new IntersectionObserver(([item])=>setInView(item.isIntersecting?nearest:null),{root:entry.closest('[role="region"]')});
+    observer.observe(entry);
+    return ()=>observer.disconnect();
+  },[list,nearest]);
+  const showToday=list?Boolean(nearest&&inView!==nearest):!dates.includes(today);
+  const leading=month?new Date(start+"T12:00:00").getDay():0;
+  const trailing=(7-(leading+dates.length)%7)%7;
   const planName=(id:string)=>plans.find(item=>item.plan.id===id)?.plan.title;
   function dayItems(date:string){
     const items=byDate.get(date);
@@ -144,37 +155,38 @@ export default function TrainingCalendar({plans,types,onOpen,onChoose}:Props){
         <strong aria-live="polite">{title}</strong>
         <button type="button" aria-label={"Next "+period} onClick={()=>move(shiftDate(end,1))}><ChevronRight/></button>
       </>}
-      <button className={styles.today} type="button" title="Today" aria-label="Today" disabled={list&&!nearest} onClick={()=>{
+      {showToday&&<button className={styles.today} type="button" title="Today" aria-label="Today" onClick={()=>{
         move(today);
         if(list)todayEntry.current?.scrollIntoView({block:"nearest"});
-      }}><RotateCcw size={15}/>Today</button>
+      }}><RotateCcw size={15}/>Today</button>}
     </div>
     {!visible.length&&plans.length>0&&<p role="status" className={styles.notice}>Select plans in the filter to see your schedule.</p>}
     {plans.some(({plan,menu})=>visible.includes(plan.id)&&workoutPlanType(plan)==="Nutrition"&&!menu)&&
       <p role="status" className={styles.notice}>Some saved meal times are unavailable.</p>}
     {list?<div className={styles.agenda} aria-label="Scheduled items" role="region">
       {visible.length>0&&!days.length&&<p>No scheduled items for the selected plans.</p>}
-      {days.map(date=><section key={date} ref={date===nearest?todayEntry:undefined}>
-        <h3>{format(date,{dateStyle:"full"})}</h3>
+      {days.map(date=><section key={date}>
+        <h3 ref={date===nearest?todayEntry:undefined} aria-current={date===today?"date":undefined}>{date===today&&"Today · "}{format(date,{dateStyle:"full"})}</h3>
         {dayItems(date)}
       </section>)}
     </div>:<>
     <div className={styles.grid} data-month={month}>
       {month&&["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(day=><small key={day}>{day}</small>)}
-      {dates.map((date,i)=>{
+      {Array.from({length:leading},(_,i)=><div key={"before"+i} aria-hidden="true"/>)}
+      {dates.map(date=>{
         const entries=byDate.get(date)??[];
+        const categories=types.map(type=>({...type,count:entries.filter(e=>e.type===type.label).length})).filter(type=>type.count);
         return <button type="button" key={date} aria-haspopup="dialog" aria-expanded={selected===date} aria-current={date===today?"date":undefined}
-          aria-label={format(date,{dateStyle:"full"})+", "+entries.length+" scheduled"}
-          style={!i?{gridColumnStart:new Date(date+"T12:00:00").getDay()+1}:undefined}
+          aria-label={[format(date,{dateStyle:"full"}),entries.length+" scheduled",...categories.map(type=>type.label+" "+type.count)].join(", ")}
           onClick={()=>{setAnchor(date);setSelected(date);}}>
           {!month&&<small>{format(date,{weekday:"short"})}</small>}
           <b>{Number(date.slice(-2))}</b>
-          <span>{types.map(({label,color,icon:Icon})=>{
-            const count=entries.filter(e=>e.type===label).length;
-            return count?<i key={label} style={accent(color)} title={label+" · "+count}><Icon size={12}/>{count}</i>:null;
-          })}</span>
+          <span>{categories.map(({label,color,icon:Icon,count})=>
+            <i key={label} style={accent(color)} title={label+" · "+count}><Icon aria-hidden="true"/>{!month&&count}</i>
+          )}</span>
         </button>;
       })}
+      {Array.from({length:trailing},(_,i)=><div key={"after"+i} aria-hidden="true"/>)}
     </div>
     </>}
     {selected&&<dialog className={styles.dayDialog} aria-label={format(selected,{dateStyle:"full"})}
