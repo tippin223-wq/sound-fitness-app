@@ -1254,3 +1254,11 @@
 .anatomy td[data-level="Possible"] {color:#fde68a}
 .anatomy td[data-level="Minimal"] {color:#99f6e4}
 .anatomy p {margin:6px 0;color:#b1bfd2;font-size:11px;line-height:1.45}
+.careAreas {display:flex;align-items:center;justify-content:center;min-width:0;margin-top:5px}
+.careAreas > div {min-width:0;overflow-x:auto;scrollbar-width:none}
+.careAreas > div::-webkit-scrollbar {display:none}
+.careAreas span {display:flex;align-items:center;gap:6px;width:max-content;white-space:nowrap;color:#f1f5f9;font-size:12px;line-height:26px;font-weight:600}
+.careAreas strong,.careAreas svg {color:var(--review-color,#a5f3fc)}
+.careAreas svg {width:17px;height:17px}
+.careAreas button {display:grid;place-items:center;flex:0 0 28px;height:32px;border:0;padding:0;background:none;cursor:pointer}
+.careAreas button:disabled {opacity:.3;cursor:default}
