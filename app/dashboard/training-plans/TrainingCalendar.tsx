@@ -1,7 +1,7 @@
 "use client";
 
-import {useRef,useState,type CSSProperties} from "react";
-import {CalendarDays,CalendarRange,List,X,ChevronLeft,ChevronRight,SlidersHorizontal,Check,type LucideIcon} from "lucide-react";
+import {useEffect,useRef,useState,type CSSProperties} from "react";
+import {CalendarDays,CalendarRange,List,X,ChevronLeft,ChevronRight,SlidersHorizontal,ChevronDown,RotateCcw,Minus,Check,type LucideIcon} from "lucide-react";
 import {calendarPeriod,shiftDate,trainingEvents,type CalendarPlan,type TrainingEvent} from "@/lib/planning/trainingCalendar";
 import {localDate} from "@/lib/planning/dates";
 import {workoutPlanType} from "@/lib/programs/planType";
@@ -37,15 +37,40 @@ export default function TrainingCalendar({plans,types,onOpen,onChoose}:Props){
   const [anchor,setAnchor]=useState<string|null>(null);
   const [selected,setSelected]=useState<string|null>(null);
   const [filters,setFilters]=useState(false);
-  const [included,setIncluded]=useState<string[]>([]);
+  const filterBox=useRef<HTMLDivElement>(null);
+  const trigger=useRef<HTMLButtonElement>(null);
+  useEffect(()=>{
+    if(!filters)return;
+    const outside=(event:Event)=>{
+      if(!filterBox.current?.contains(event.target as Node))setFilters(false);
+    };
+    const escape=(event:KeyboardEvent)=>{
+      if(event.key==="Escape"){setFilters(false);trigger.current?.focus();}
+    };
+    document.addEventListener("pointerdown",outside);
+    document.addEventListener("focusin",outside);
+    document.addEventListener("keydown",escape);
+    return ()=>{
+      document.removeEventListener("pointerdown",outside);
+      document.removeEventListener("focusin",outside);
+      document.removeEventListener("keydown",escape);
+    };
+  },[filters]);
+  // null follows all active plans, while an empty selection intentionally hides every plan.
+  const [included,setIncluded]=useState<string[]|null>(null);
   const allIds=plans.map(({plan})=>plan.id);
-  const chosen=included.filter(id=>allIds.includes(id));
-  const all=!chosen.length||chosen.length===plans.length;
-  const visible=all?allIds:chosen;
+  const visible=included===null?allIds:allIds.filter(id=>included.includes(id));
+  const all=visible.length===allIds.length;
+  const categories=types.map(type=>{
+    const ids=plans.filter(({plan})=>workoutPlanType(plan)===type.label).map(({plan})=>plan.id);
+    return {...type,ids,count:ids.filter(id=>visible.includes(id)).length};
+  });
+  const labels=categories.filter(type=>type.count).map(type=>type.label);
+  const summary=all?"All":!visible.length?"None":labels[0]+(labels.length>1?" +"+(labels.length-1):"");
   function toggle(ids:string[]){
     const remove=ids.every(id=>visible.includes(id));
-    setIncluded(all?ids:remove?visible.filter(id=>!ids.includes(id)):[...new Set([...visible,...ids])]);
-    setSelected(null);
+    const next=remove?visible.filter(id=>!ids.includes(id)):[...new Set([...visible,...ids])];
+    setIncluded(next.length===allIds.length?null:next);
   }
   const events=trainingEvents(plans);
   const currentWeek=calendarPeriod(today,false);
@@ -81,45 +106,59 @@ export default function TrainingCalendar({plans,types,onOpen,onChoose}:Props){
   }
   return <section className={styles.calendar} aria-label="Active plan calendar">
     <div className={styles.top}>
-      <div role="group" aria-label="Calendar view">
+      <div className={styles.views} role="group" aria-label="Calendar view">
         {views.map(({label,Icon})=><button type="button" key={label} aria-pressed={view===label}
           title={label+" view"} aria-label={label+" view"} onClick={()=>setView(label)}><Icon size={19} aria-hidden="true"/></button>)}
       </div>
-      <button type="button" disabled={list&&!nearest} onClick={()=>{move(today);if(list)todayEntry.current?.scrollIntoView({block:"nearest"});}}>Today</button>
-      <button type="button" aria-expanded={filters} onClick={()=>setFilters(!filters)}><SlidersHorizontal size={15}/>Plans {visible.length}/{plans.length}</button>
+      <div className={styles.filterBox} ref={filterBox}>
+        <button type="button" className={styles.trigger} ref={trigger} aria-expanded={filters}
+          aria-label={`Filter plans, ${all?"All":labels.join(", ")||"None"}`} onClick={()=>setFilters(!filters)}>
+          <SlidersHorizontal size={16}/><span>{summary}</span><ChevronDown size={15}/>
+        </button>
+        {filters&&<div className={styles.menu} role="group" aria-label="Filter by plan type">
+          <button type="button" disabled={!plans.length} aria-pressed={all?true:visible.length?"mixed":false}
+            onClick={()=>setIncluded(all?[]:null)}>
+            {all||!visible.length?<Check/>:<Minus/>}All
+          </button>
+          {categories.map(({label,color,icon:Icon,ids,count})=>
+            <button type="button" key={label} style={accent(color)} disabled={!ids.length}
+              aria-pressed={!count?false:count===ids.length?true:"mixed"} onClick={()=>toggle(ids)}>
+              {count&&count<ids.length?<Minus/>:<Check/>}<Icon/>{label}
+            </button>)}
+          {plans.length>0&&<details>
+            <summary>Individual plans · {visible.length}/{plans.length}</summary>
+            {plans.map(({plan})=>{
+              const type=workoutPlanType(plan);
+              return <button type="button" key={plan.id} style={accent(types.find(t=>t.label===type)?.color??"#67e8f9")}
+                aria-pressed={visible.includes(plan.id)} onClick={()=>toggle([plan.id])}>
+                <Check/><span>{plan.title}<small>{type} · Starts {format(plan.weekStartDate,{month:"short",day:"numeric"})}</small></span>
+              </button>;
+            })}
+          </details>}
+        </div>}
+      </div>
     </div>
-    <div className={styles.filters} role="group" aria-label="Filter by plan type">
-      <button type="button" aria-pressed={all} onClick={()=>{setIncluded([]);setSelected(null);}}>All</button>
-      {types.map(({label,color,icon:Icon})=>{
-        const ids=plans.filter(({plan})=>workoutPlanType(plan)===label).map(({plan})=>plan.id);
-        const count=ids.filter(id=>visible.includes(id)).length;
-        return <button type="button" key={label} style={accent(color)} disabled={!ids.length}
-          aria-pressed={!count?false:count===ids.length?true:"mixed"} onClick={()=>toggle(ids)}><Icon size={15}/>{label}</button>;
-      })}
+    <div className={styles.dates}>
+      {list?<strong>Scheduled items</strong>:<>
+        <button type="button" aria-label={"Previous "+period} onClick={()=>move(shiftDate(start,-1))}><ChevronLeft/></button>
+        <strong aria-live="polite">{title}</strong>
+        <button type="button" aria-label={"Next "+period} onClick={()=>move(shiftDate(end,1))}><ChevronRight/></button>
+      </>}
+      <button className={styles.today} type="button" title="Today" aria-label="Today" disabled={list&&!nearest} onClick={()=>{
+        move(today);
+        if(list)todayEntry.current?.scrollIntoView({block:"nearest"});
+      }}><RotateCcw size={15}/>Today</button>
     </div>
-    {filters&&<div className={styles.plans} role="group" aria-label="Filter individual plans">
-      {plans.map(({plan})=>{
-        const type=workoutPlanType(plan);
-        return <button type="button" key={plan.id} style={accent(types.find(t=>t.label===type)?.color??"#67e8f9")}
-          aria-pressed={visible.includes(plan.id)} onClick={()=>toggle([plan.id])}>
-          <Check size={15}/><span>{plan.title}<small>{type} · Starts {format(plan.weekStartDate,{month:"short",day:"numeric"})}</small></span>
-        </button>;
-      })}
-    </div>}
+    {!visible.length&&plans.length>0&&<p role="status" className={styles.notice}>Select plans in the filter to see your schedule.</p>}
     {plans.some(({plan,menu})=>visible.includes(plan.id)&&workoutPlanType(plan)==="Nutrition"&&!menu)&&
       <p role="status" className={styles.notice}>Some saved meal times are unavailable.</p>}
     {list?<div className={styles.agenda} aria-label="Scheduled items" role="region">
-      {plans.length>0&&!days.length&&<p>No scheduled items for the selected plans.</p>}
+      {visible.length>0&&!days.length&&<p>No scheduled items for the selected plans.</p>}
       {days.map(date=><section key={date} ref={date===nearest?todayEntry:undefined}>
         <h3>{format(date,{dateStyle:"full"})}</h3>
         {dayItems(date)}
       </section>)}
     </div>:<>
-    <div className={styles.dates}>
-      <button type="button" aria-label={"Previous "+period} onClick={()=>move(shiftDate(start,-1))}><ChevronLeft/></button>
-      <strong aria-live="polite">{title}</strong>
-      <button type="button" aria-label={"Next "+period} onClick={()=>move(shiftDate(end,1))}><ChevronRight/></button>
-    </div>
     <div className={styles.grid} data-month={month}>
       {month&&["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(day=><small key={day}>{day}</small>)}
       {dates.map((date,i)=>{
