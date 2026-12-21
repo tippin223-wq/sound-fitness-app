@@ -1,11 +1,17 @@
 "use client";
 
-import {useState,type CSSProperties} from "react";
-import {ChevronLeft,ChevronRight,SlidersHorizontal,Check,type LucideIcon} from "lucide-react";
+import {useRef,useState,type CSSProperties} from "react";
+import {CalendarDays,CalendarRange,List,X,ChevronLeft,ChevronRight,SlidersHorizontal,Check,type LucideIcon} from "lucide-react";
 import {calendarPeriod,shiftDate,trainingEvents,type CalendarPlan,type TrainingEvent} from "@/lib/planning/trainingCalendar";
 import {localDate} from "@/lib/planning/dates";
 import {workoutPlanType} from "@/lib/programs/planType";
 import styles from "./TrainingCalendar.module.css";
+
+const views=[
+  {label:"Month",Icon:CalendarDays},
+  {label:"Week",Icon:CalendarRange},
+  {label:"List",Icon:List},
+] as const;
 
 type Props={
   plans:CalendarPlan[];
@@ -25,7 +31,9 @@ function clock(time:string){
 
 export default function TrainingCalendar({plans,types,onOpen,onChoose}:Props){
   const today=localDate();
-  const [month,setMonth]=useState(false);
+  const [view,setView]=useState<typeof views[number]["label"]>("Month");
+  const month=view==="Month",list=view==="List";
+  const todayEntry=useRef<HTMLElement>(null);
   const [anchor,setAnchor]=useState<string|null>(null);
   const [selected,setSelected]=useState<string|null>(null);
   const [filters,setFilters]=useState(false);
@@ -48,7 +56,7 @@ export default function TrainingCalendar({plans,types,onOpen,onChoose}:Props){
   const start=dates[0],end=dates[dates.length-1];
   const byDate=new Map<string,TrainingEvent[]>();
   for(const event of events){
-    if(!visible.includes(event.planId)||event.date<start||event.date>end)continue;
+    if(!visible.includes(event.planId)||(!list&&(event.date<start||event.date>end)))continue;
     const rows=byDate.get(event.date)??[];
     rows.push(event);
     byDate.set(event.date,rows);
@@ -57,15 +65,27 @@ export default function TrainingCalendar({plans,types,onOpen,onChoose}:Props){
   const title=month?format(start,{month:"long",year:"numeric"}):
     format(start,{month:"short",day:"numeric"})+" – "+format(end,{month:"short",day:"numeric",year:"numeric"});
   const move=(date:string)=>{setAnchor(date);setSelected(null);};
-  const days=selected?[selected]:dates.filter(date=>byDate.has(date));
+  const days=Array.from(byDate.keys());
+  const nearest=days.find(date=>date>=today)??days.at(-1);
   const planName=(id:string)=>plans.find(item=>item.plan.id===id)?.plan.title;
+  function dayItems(date:string){
+    const items=byDate.get(date);
+    if(!items)return <p>No scheduled items for this day.</p>;
+    return items.map(({time,title,planId,type},index)=>{
+      const tab=types.find(t=>t.label===type)??types[0],Icon=tab.icon;
+      return <button type="button" key={planId+":"+index} style={accent(tab.color)} aria-haspopup="dialog"
+        onClick={()=>{setSelected(null);onOpen(planId);}}>
+        <time>{clock(time)}</time><Icon size={18}/><span><b>{title}</b><small>{type} · {planName(planId)}</small></span><ChevronRight size={16}/>
+      </button>;
+    });
+  }
   return <section className={styles.calendar} aria-label="Active plan calendar">
     <div className={styles.top}>
       <div role="group" aria-label="Calendar view">
-        {[false,true].map(value=><button type="button" key={String(value)} aria-pressed={month===value}
-          onClick={()=>{setMonth(value);move(selected??focus);}}>{value?"Month":"Week"}</button>)}
+        {views.map(({label,Icon})=><button type="button" key={label} aria-pressed={view===label}
+          title={label+" view"} aria-label={label+" view"} onClick={()=>setView(label)}><Icon size={19} aria-hidden="true"/></button>)}
       </div>
-      <button type="button" onClick={()=>move(today)}>Today</button>
+      <button type="button" disabled={list&&!nearest} onClick={()=>{move(today);if(list)todayEntry.current?.scrollIntoView({block:"nearest"});}}>Today</button>
       <button type="button" aria-expanded={filters} onClick={()=>setFilters(!filters)}><SlidersHorizontal size={15}/>Plans {visible.length}/{plans.length}</button>
     </div>
     <div className={styles.filters} role="group" aria-label="Filter by plan type">
@@ -88,19 +108,27 @@ export default function TrainingCalendar({plans,types,onOpen,onChoose}:Props){
     </div>}
     {plans.some(({plan,menu})=>visible.includes(plan.id)&&workoutPlanType(plan)==="Nutrition"&&!menu)&&
       <p role="status" className={styles.notice}>Some saved meal times are unavailable.</p>}
+    {list?<div className={styles.agenda} aria-label="Scheduled items" role="region">
+      {plans.length>0&&!days.length&&<p>No scheduled items for the selected plans.</p>}
+      {days.map(date=><section key={date} ref={date===nearest?todayEntry:undefined}>
+        <h3>{format(date,{dateStyle:"full"})}</h3>
+        {dayItems(date)}
+      </section>)}
+    </div>:<>
     <div className={styles.dates}>
       <button type="button" aria-label={"Previous "+period} onClick={()=>move(shiftDate(start,-1))}><ChevronLeft/></button>
       <strong aria-live="polite">{title}</strong>
       <button type="button" aria-label={"Next "+period} onClick={()=>move(shiftDate(end,1))}><ChevronRight/></button>
     </div>
     <div className={styles.grid} data-month={month}>
-      {["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(day=><small key={day}>{day}</small>)}
+      {month&&["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(day=><small key={day}>{day}</small>)}
       {dates.map((date,i)=>{
         const entries=byDate.get(date)??[];
-        return <button type="button" key={date} aria-pressed={selected===date} aria-current={date===today?"date":undefined}
+        return <button type="button" key={date} aria-haspopup="dialog" aria-expanded={selected===date} aria-current={date===today?"date":undefined}
           aria-label={format(date,{dateStyle:"full"})+", "+entries.length+" scheduled"}
           style={!i?{gridColumnStart:new Date(date+"T12:00:00").getDay()+1}:undefined}
-          onClick={()=>{setAnchor(date);setSelected(selected===date?null:date);}}>
+          onClick={()=>{setAnchor(date);setSelected(date);}}>
+          {!month&&<small>{format(date,{weekday:"short"})}</small>}
           <b>{Number(date.slice(-2))}</b>
           <span>{types.map(({label,color,icon:Icon})=>{
             const count=entries.filter(e=>e.type===label).length;
@@ -109,20 +137,17 @@ export default function TrainingCalendar({plans,types,onOpen,onChoose}:Props){
         </button>;
       })}
     </div>
-    <div className={styles.agenda}>
-      {selected&&<button className={styles.clear} type="button" onClick={()=>setSelected(null)}>Show full {period}</button>}
-      {!plans.length?<button className={styles.clear} type="button" onClick={onChoose}>Choose your first program <ChevronRight size={16}/></button>:
-       !days.length?<p>No scheduled items this {period} for the selected plans.</p>:
-       days.map(date=><section key={date}>
-        <h3>{format(date,{weekday:"long",month:"short",day:"numeric"})}</h3>
-        {!byDate.has(date)&&<p>No scheduled items for this day.</p>}
-        {byDate.get(date)?.map(({time,title,planId,type},index)=>{
-          const tab=types.find(t=>t.label===type)??types[0],Icon=tab.icon;
-          return <button type="button" key={planId+":"+index} style={accent(tab.color)} aria-haspopup="dialog" onClick={()=>onOpen(planId)}>
-            <time>{clock(time)}</time><Icon size={18}/><span><b>{title}</b><small>{type} · {planName(planId)}</small></span><ChevronRight size={16}/>
-          </button>;
-        })}
-       </section>)}
-    </div>
+    </>}
+    {selected&&<dialog className={styles.dayDialog} aria-label={format(selected,{dateStyle:"full"})}
+      ref={node=>{if(node&&!node.open)node.showModal();}}
+      onClose={()=>setSelected(null)} onClick={event=>{if(event.target===event.currentTarget)event.currentTarget.close();}}>
+      <div>
+        <header><h2>{format(selected,{dateStyle:"full"})}</h2>
+          <button type="button" aria-label="Close daily schedule" onClick={event=>event.currentTarget.closest("dialog")?.close()}><X size={20}/></button>
+        </header>
+        <div className={styles.agenda}><section>{dayItems(selected)}</section></div>
+      </div>
+    </dialog>}
+    {!plans.length&&<button className={styles.clear} type="button" onClick={onChoose}>Choose your first program <ChevronRight size={16}/></button>}
   </section>;
 }
