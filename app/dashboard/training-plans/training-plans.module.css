@@ -238,7 +238,8 @@
 .totalWeeklySchedule h3{display:flex;align-items:center;justify-content:center;gap:5px}
 .totalWeeklySchedule h3 svg{width:15px;height:15px}
 .totalWeeklySchedule>div{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:5px clamp(8px,4vw,26px);margin-top:4px;font-size:10px;color:#cbd5e1}
-.totalWeeklySchedule>div>span{display:grid;justify-items:center;gap:1px;line-height:13px}
+.trainingTotals{display:flex;align-items:start;gap:clamp(8px,2vw,14px)}
+.totalWeeklySchedule>div>span,.trainingTotals>span{display:grid;justify-items:center;gap:1px;line-height:13px}
 .totalWeeklySchedule b{font-size:17px;line-height:19px;font-weight:900;font-variant-numeric:tabular-nums;color:#fae8ff}
 .totalWeeklySchedule a{display:flex;align-items:center;gap:3px;color:#f0abfc;font-weight:750}
 .totalWeeklySchedule a svg{width:12px;height:12px}
