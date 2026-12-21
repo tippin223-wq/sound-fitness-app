@@ -59,7 +59,7 @@
 .locationLegend > button {display:flex;align-items:center;gap:5px;max-width:100%;padding:2px 5px;border:0;background:none;color:#e2e8f0;font-size:11px;font-weight:750;cursor:pointer;}
 .locationLegend > button > svg:first-child {width:15px;height:15px;filter:drop-shadow(0 0 4px currentColor);}
 .locationLegend > button > svg:last-child {width:14px;height:14px;color:#c4b5fd;}
-.locationLegend span {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.locationLegend span {min-width:0;overflow-wrap:anywhere;}
 .locationMenu {position:absolute;top:calc(100% + 5px);left:50%;transform:translateX(-50%);width:220px;max-width:calc(100vw - 40px);max-height:35dvh;overflow:auto;padding:6px;border:1px solid #c084fc40;border-radius:8px;background:#111c2ff5;backdrop-filter:blur(24px);box-shadow:0 10px 25px #0008;}
 .locationMenu button {display:flex;align-items:center;gap:7px;width:100%;padding:8px;border:0;border-radius:4px;background:none;color:#e2e8f0;font-size:11px;text-align:left;cursor:pointer;}
 .locationMenu button[aria-pressed='true'] {background:#c084fc12;}
@@ -244,7 +244,7 @@
 @media(prefers-reduced-motion:reduce){.ledgerPageTrack{transition:none;}}
 
 .locationLegend > button > svg:first-child {width:15px;height:15px;flex:none;}
-.locationLegend button small {font-size:10px;line-height:1.3;font-weight:650;color:#94a3b8;white-space:nowrap;}
+.locationLegend button small {font-size:10px;line-height:1.3;font-weight:650;color:#94a3b8;white-space:normal;}
 
 .available > .availableTimePages {display:block;width:100%;max-width:100%;min-width:0;overflow:visible;box-sizing:border-box;}
 .availableTimeHeading {display:block;text-align:center;font-size:10px;color:#c4b5fd;}
@@ -401,3 +401,5 @@
 .emptyDates th {padding:4px 1px;background:#c4b5fd12;color:#ddd6fe;font-size:10px;border-bottom:1px solid #c4b5fd38;}
 .emptyDates td {padding:8px 2px;border-bottom:1px solid #ffffff14;}
 .dialog[data-compact='true'] .emptyDates td {padding-block:4px;font-size:10px;}
+
+.locationMenu button small {display:block;}
