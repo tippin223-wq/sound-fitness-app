@@ -234,15 +234,17 @@
 .planArrow svg {width:26px;height:26px;stroke-width:2.7;filter:drop-shadow(0 0 6px currentColor)}
 .planArrow:hover {color:white}
 .heroPlanSlide .programSaved{margin:0;padding:7px 4px;border:0;background:none}
-.totalWeeklySchedule{width:100%;text-align:center;min-width:0}
+.totalWeeklySchedule{container-type:inline-size;width:100%;text-align:center;min-width:0}
 .totalWeeklySchedule h3{display:flex;align-items:center;justify-content:center;gap:5px}
 .totalWeeklySchedule h3 svg{width:15px;height:15px}
 .totalWeeklySchedule>div{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:5px clamp(8px,4vw,26px);margin-top:4px;font-size:10px;color:#cbd5e1}
 .trainingTotals{display:flex;align-items:start;gap:clamp(8px,2vw,14px)}
 .totalWeeklySchedule>div>span,.trainingTotals>span{display:grid;justify-items:center;gap:1px;line-height:13px}
 .totalWeeklySchedule b{font-size:17px;line-height:19px;font-weight:900;font-variant-numeric:tabular-nums;color:#fae8ff}
-.totalWeeklySchedule a{display:flex;align-items:center;gap:3px;color:#f0abfc;font-weight:750}
-.totalWeeklySchedule a svg{width:12px;height:12px}
+.trainingTotals>span {position:relative;isolation:isolate;text-shadow:0 1px 3px #020617,0 0 5px #020617;color:#e2e8f0}
+.trainingTotals>span>svg {position:absolute;z-index:-1;top:50%;left:50%;transform:translate(-50%,-50%);width:52px;height:52px;stroke-width:1.8;color:#67e8f9;opacity:.32;filter:drop-shadow(0 2px 1px #0369a1) drop-shadow(0 0 5px #22d3ee66);pointer-events:none}
+.trainingTotals>span+span>svg {color:#d8b4fe;filter:drop-shadow(0 2px 1px #6d28d9) drop-shadow(0 0 5px #c084fc66)}
+@container (max-width:265px){.totalWeeklySchedule>div{column-gap:9px;font-size:9px}.trainingTotals{gap:6px}}
 .activateSavedPlan{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;padding:6px;border:0;background:none;color:#f0abfc;font-size:11px;font-weight:800;cursor:pointer}
 .activateSavedPlan svg{width:15px;height:15px;flex-shrink:0}
 .pastPlanList>div>button:first-child{display:grid;grid-template-columns:minmax(0,1fr) auto;width:100%;padding:10px;border:1px solid #ffffff20;border-radius:7px;background:#ffffff05;text-align:left;color:#fff}

@@ -20,7 +20,7 @@ import GoalRecap from "@/components/dashboard/GoalRecap";
 import goalStyles from "@/app/dashboard/goals/goals.module.css";
 import type { GoalState } from "@/lib/planning/goals";
 import StrengthPlanBuilder from "@/components/dashboard/StrengthPlanBuilder";
-import { Archive, Apple, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, ClipboardList, Dumbbell, HeartPulse, Target, Flag, BicepsFlexed, Flame, Activity, HeartHandshake, TrendingUp, PersonStanding, UserRound, Cake, Ruler, Scale, ArrowLeft } from "lucide-react";
+import { Archive, Apple, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, ClipboardList, Dumbbell, Timer, HeartPulse, Target, Flag, BicepsFlexed, Flame, Activity, HeartHandshake, TrendingUp, PersonStanding, UserRound, Cake, Ruler, Scale, ArrowLeft } from "lucide-react";
 import { useProfile } from "@/components/profile/ProfileProvider";
 import MemberStatsRail from "@/components/profile/MemberStatsRail";
 import DashboardExperience from "@/components/dashboard/DashboardExperience";
@@ -282,15 +282,14 @@ export default function TrainingPlansPage() {
                 <h3><CalendarDays aria-hidden="true"/>Total weekly schedule</h3>
                 <div>
                   {(!nutrition.length||workouts.length>0)&&<div className={styles.trainingTotals}>
-                    <span><b>{weeklySessions}</b><span>Fitness {weeklySessions===1?"session":"sessions"}<br/>per week</span></span>
-                    {weeklyMinutes>0&&<span><b>{weeklyMinutes}</b><span>Training minutes<br/>per week</span></span>}
+                    <span><Dumbbell aria-hidden="true"/><b>{weeklySessions}</b><span>Fitness {weeklySessions===1?"session":"sessions"}<br/>per week</span></span>
+                    {weeklyMinutes>0&&<span><Timer aria-hidden="true"/><b>{weeklyMinutes}</b><span>Training minutes<br/>per week</span></span>}
                   </div>}
                   {nutrition.length>0&&<span><b>{calories==null?"—":Math.round(calories).toLocaleString()}</b><span>Planned meal<br/>calories per week</span></span>}
-                  <Link href={ROUTES.dashboard.calendar}>View calendar<ChevronRight aria-hidden="true"/></Link>
                 </div>
               </section>
 
-              <div className={styles.planDetails}>{plan ? <>{activePlans.length>1||plan.settings?.programType==="Nutrition"?null:<span><Dumbbell aria-hidden="true"/><strong>{totals(plan).total??"…"}</strong> planned sessions</span>}<Link href={ROUTES.dashboard.calendar}>Review your schedule <ChevronRight aria-hidden="true"/></Link></> : <><span><Dumbbell aria-hidden="true"/>Compare programs by split, difficulty and duration.</span><button type="button" onClick={()=>choose(1)}>Find your program <ChevronRight aria-hidden="true"/></button></>}</div>
+              <div className={styles.planDetails}>{plan ? <>{activePlans.length>1||plan.settings?.programType==="Nutrition"?null:<span><Dumbbell aria-hidden="true"/><strong>{totals(plan).total??"…"}</strong> planned sessions</span>}<button type="button" onClick={()=>choose(2)}>Review your schedule <ChevronDown aria-hidden="true"/></button></> : <><span><Dumbbell aria-hidden="true"/>Compare programs by split, difficulty and duration.</span><button type="button" onClick={()=>choose(1)}>Find your program <ChevronRight aria-hidden="true"/></button></>}</div>
             </div> : index === 1 ? <div className={styles.programColumns} role="group" aria-label="Program types"
               style={{"--program-color":selectedType.color} as import("react").CSSProperties}
               onTouchStart={event=>{
