@@ -190,7 +190,12 @@ export default function TrainingCalendar({plans,types,onOpen,onChoose}:Props){
             </i>}
           </span>
           <span className={styles.sessionIcons}>{training.map(({label,color,icon:Icon,count})=>
-            <i key={label} style={accent(color)} title={label+" · "+count}><Icon aria-hidden="true"/>{count>1&&`×${count}`}</i>
+            <i key={label} style={accent(color)} title={label+" · "+count}>
+              <Icon aria-hidden="true"/>
+              {count>1&&<span className={styles.sessionDots} aria-hidden="true">
+                {Array.from({length:count},(_,index)=><span key={index}/>)}
+              </span>}
+            </i>
           )}</span>
         </button>;
       })}

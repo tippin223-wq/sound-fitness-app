@@ -31,7 +31,10 @@
 .grid button[aria-current=date] b {background:#67e8f9;color:#042131;border-radius:50%;box-shadow:0 0 10px #22d3ee66}
 .grid button[aria-current=date] small,.agenda h3[aria-current=date] {color:#67e8f9}
 .dayHeader {display:flex;align-items:center;justify-content:space-between;width:100%;box-sizing:border-box;padding:0 3px}
-.sessionIcons {display:flex;justify-content:center;flex-wrap:wrap;width:100%;gap:4px}
+.sessionIcons {display:flex;justify-content:center;align-items:flex-start;flex-wrap:wrap;width:100%;gap:4px}
+.sessionIcons i {flex-direction:column}
+.sessionDots {display:flex;justify-content:center;flex-wrap:wrap;gap:1.5px;width:12px}
+.sessionDots>span {width:3px;height:3px;border-radius:50%;background:currentColor}
 .grid i {display:flex;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:700;font-style:normal;color:var(--accent)}
 .grid svg {width:clamp(12px,4cqw,16px);height:clamp(12px,4cqw,16px);stroke-width:2.4}
 .grid[data-month=true] button {min-height:49px;font-size:12px;padding:3px 1px 5px;gap:2px}
