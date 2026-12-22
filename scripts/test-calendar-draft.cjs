@@ -10,7 +10,7 @@ function visit(node) {
 }
 visit(source);
 function harness() {
-  const state = { entries: [], saves: 0, pendingEntry: null, editingEntryId: null, editingEntryTitle: '', editingEntryTime: '', activeSelectedDate: new Date(2026,10,4), view: 'month', highlightedWeekTime: '15:00', toDateKey: () => '2026-11-04', createCalendarEntryId: () => 'draft-one' };
+  const state = { selectedDayMinutes: null, entries: [], saves: 0, pendingEntry: null, editingEntryId: null, editingEntryTitle: '', editingEntryTime: '', activeSelectedDate: new Date(2026,10,4), view: 'month', highlightedWeekTime: '15:00', toDateKey: () => '2026-11-04', createCalendarEntryId: () => 'draft-one' };
   for (const name of ['PendingEntry', 'EditingEntryId', 'EditingEntryTitle', 'EditingEntryTime', 'EditingTimePickerOpen', 'PendingDeleteEntryId', 'SoundSessionMenuOpen']) {
     state['set' + name] = value => { state[name[0].toLowerCase() + name.slice(1)] = value; };
   }
@@ -35,4 +35,11 @@ test('blank titles and invalid times do not save or discard a draft', () => {
   h.state.editingEntryTitle = ' '; h.saveEditedEntry();
   h.state.editingEntryTitle = 'Training'; h.state.editingEntryTime = '25:00'; h.saveEditedEntry();
   assert.equal(h.state.saves, 0); assert.ok(h.state.pendingEntry); assert.equal(h.state.entries.length, 0);
+});
+test('the shared calendar drafts a session at the selected minute without saving it', () => {
+  const h = harness();
+  h.state.selectedDayMinutes = 8 * 60 + 15;
+  h.addUserEntry(option);
+  assert.equal(h.state.editingEntryTime, '08:15');
+  assert.equal(h.state.saves, 0);
 });

@@ -1,5 +1,6 @@
 "use client";
 
+import {openMemberCalendar} from "./openMemberCalendar";
 import Image from "next/image";
 import styles from "./DashboardCalendar.module.css";
 import { calendarMonthColor } from "@/lib/calendar-themes";
@@ -57,6 +58,7 @@ export type CalendarEventFocus = {
 };
 
 type DashboardCalendarProps = {
+  onManage?: (id:string)=>void;
   collapsible?: boolean;
   onCollapsedChange?: (collapsed: boolean) => void;
   items?: DashboardCalendarItem[];
@@ -261,6 +263,7 @@ function groupEventsByDate(events: CalendarEvent[]) {
 }
 
 export default function DashboardCalendar({
+  onManage = openMemberCalendar,
   collapsible = false,
   onCollapsedChange,
   items,
@@ -886,6 +889,7 @@ export default function DashboardCalendar({
                                 </>
                               ) : (
                                 <>
+                                  <button type="button" className="text-[10px] font-bold underline" onClick={()=>onManage("dashboard-entry:"+event.id)}>Details</button>
                                   <button
                                     aria-label={`Edit ${event.title}`}
                                     className="text-[9px] font-black uppercase tracking-[0.12em] opacity-70 hover:opacity-100"
@@ -909,7 +913,9 @@ export default function DashboardCalendar({
                                 </>
                               )}
                             </div>
-                          ) : event.readOnly ? <Link href={event.manageHref || "/dashboard/calendar"} className="mt-2 block text-right text-xs underline">{event.manageHref === "/dashboard/sessions/booking" ? "Manage booking" : "Manage in Training Calendar"}</Link> : null}
+                          ) : event.readOnly && (event.manageHref && event.manageHref !== "/dashboard/calendar" ?
+                            <Link href={event.manageHref} className="mt-2 block text-right text-xs underline">Manage booking</Link>
+                            : <button type="button" onClick={()=>onManage(event.id)} className="mt-2 block w-full text-right text-xs underline">Manage event</button>)}
                         </>
                       )}
                     </div>

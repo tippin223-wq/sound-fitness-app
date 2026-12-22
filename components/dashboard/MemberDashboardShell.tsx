@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import AppHeader from "@/components/AppHeader";
 import OffscreenAnimationPauser from "@/components/dashboard/OffscreenAnimationPauser";
@@ -9,6 +9,10 @@ import PlanningProvider from "@/components/dashboard/PlanningProvider";
 import { ROUTES } from "@/lib/routes";
 import { supabase } from "@/lib/supabaseClient";
 
+import { calendarRequest } from "./openMemberCalendar";
+
+const MemberCalendarDialog = lazy(() => import("./MemberCalendarDialog"));
+
 export default function MemberDashboardShell({
   children,
 }: {
@@ -16,6 +20,14 @@ export default function MemberDashboardShell({
 }) {
   const router = useRouter();
   const pathname = usePathname();
+  const [calendar,setCalendar] = useState<{eventId?:string}|null>(null);
+  useEffect(() => {
+    setCalendar(null);
+    const open = (event: Event) => setCalendar({eventId:(event as CustomEvent<string>).detail});
+    window.addEventListener(calendarRequest,open);
+    return () => window.removeEventListener(calendarRequest,open);
+  }, [pathname]);
+
   const useEmbeddedHeader =
     pathname === ROUTES.dashboard.home ||
     pathname === ROUTES.dashboard.goals ||
@@ -71,10 +83,20 @@ export default function MemberDashboardShell({
   }, [router]);
 
   return (
-    <PlanningProvider><ProfileProvider><div data-member-app className="contents">
+    <PlanningProvider><ProfileProvider><div data-member-app className="contents"
+      onClickCapture={event=>{
+        if(event.defaultPrevented || event.button!==0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        const link=event.target instanceof Element ? event.target.closest("a") : null;
+        if(!link || link.target || link.hasAttribute("download") || link.getAttribute("href")!==ROUTES.dashboard.calendar) return;
+        event.preventDefault();
+        setCalendar({});
+      }}>
       <OffscreenAnimationPauser />
       {useEmbeddedHeader ? null : <AppHeader />}
       {children}
+      {calendar && <Suspense fallback={null}>
+        <MemberCalendarDialog eventId={calendar.eventId} onDismiss={()=>setCalendar(null)}/>
+      </Suspense>}
     </div></ProfileProvider></PlanningProvider>
   );
 }

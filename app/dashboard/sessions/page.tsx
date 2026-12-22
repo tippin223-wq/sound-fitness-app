@@ -3,6 +3,7 @@
 import Image from "next/image";
 import DashboardExperience from "@/components/dashboard/DashboardExperience";
 import SavedPlanDetailsDialog from "@/components/dashboard/SavedPlanDetailsDialog";
+import {openMemberCalendar} from "@/components/dashboard/openMemberCalendar";
 import WorkoutDashboardHero from "@/components/dashboard/WorkoutDashboardHero";
 import sessionsLayout from "./SessionsOrbitLayout.module.css";
 import SessionsCardNavigation from "@/components/dashboard/SessionsCardNavigation";
@@ -2635,12 +2636,12 @@ export default function SessionsPage() {
                         return;
                       }
 
-                      if (isMyPlan && !journey.planIssue) setSavedPlanDetailsOpen(true); else router.push(stage.href);
+                      if (isMyPlan && !journey.planIssue) setSavedPlanDetailsOpen(true); else if (stage.href === ROUTES.dashboard.calendar) openMemberCalendar(); else router.push(stage.href);
                     }}
                     onKeyDown={(event) => {
                       if (event.key === "Enter" || event.key === " ") {
                         event.preventDefault();
-                        if (isMyPlan && !journey.planIssue) setSavedPlanDetailsOpen(true); else router.push(stage.href);
+                        if (isMyPlan && !journey.planIssue) setSavedPlanDetailsOpen(true); else if (stage.href === ROUTES.dashboard.calendar) openMemberCalendar(); else router.push(stage.href);
                       }
                     }}
                     ref={(node) => {
@@ -3503,7 +3504,7 @@ export default function SessionsPage() {
                             event.preventDefault();
                             event.stopPropagation();
                             trainingJourneyPointerMovedRef.current = false;
-                            if (isMyPlan && !journey.planIssue) setSavedPlanDetailsOpen(true); else router.push(stage.href);
+                            if (isMyPlan && !journey.planIssue) setSavedPlanDetailsOpen(true); else if (stage.href === ROUTES.dashboard.calendar) openMemberCalendar(); else router.push(stage.href);
                           }}
                           onPointerDown={(event) => {
                             event.stopPropagation();
