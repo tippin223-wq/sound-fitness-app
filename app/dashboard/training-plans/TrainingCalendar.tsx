@@ -1,8 +1,8 @@
 "use client";
 
-import {useEffect,useRef,useState,type CSSProperties} from "react";
+import {useMemo,useEffect,useRef,useState,type CSSProperties} from "react";
 import {CalendarDays,CalendarRange,List,X,ChevronLeft,ChevronRight,SlidersHorizontal,ChevronDown,RotateCcw,Minus,Check,type LucideIcon} from "lucide-react";
-import {calendarPeriod,shiftDate,trainingEvents,type CalendarPlan,type TrainingEvent} from "@/lib/planning/trainingCalendar";
+import {plannedDayCalories,calendarPeriod,shiftDate,trainingEvents,type CalendarPlan,type TrainingEvent} from "@/lib/planning/trainingCalendar";
 import {localDate} from "@/lib/planning/dates";
 import {workoutPlanType} from "@/lib/programs/planType";
 import styles from "./TrainingCalendar.module.css";
@@ -72,7 +72,7 @@ export default function TrainingCalendar({plans,types,onOpen,onChoose}:Props){
     const next=remove?visible.filter(id=>!ids.includes(id)):[...new Set([...visible,...ids])];
     setIncluded(next.length===allIds.length?null:next);
   }
-  const events=trainingEvents(plans);
+  const events=useMemo(()=>trainingEvents(plans),[plans]);
   const currentWeek=calendarPeriod(today,false);
   const initial=events.some(e=>currentWeek.includes(e.date))?today:
     events.find(e=>e.date>=today)?.date??events.at(-1)?.date??today;
@@ -103,6 +103,7 @@ export default function TrainingCalendar({plans,types,onOpen,onChoose}:Props){
   const showToday=list?Boolean(nearest&&inView!==nearest):!dates.includes(today);
   const leading=month?new Date(start+"T12:00:00").getDay():0;
   const trailing=(7-(leading+dates.length)%7)%7;
+  const nutrition=types.find(type=>type.label==="Nutrition");
   const planName=(id:string)=>plans.find(item=>item.plan.id===id)?.plan.title;
   function dayItems(date:string){
     const items=byDate.get(date);
@@ -175,14 +176,21 @@ export default function TrainingCalendar({plans,types,onOpen,onChoose}:Props){
       {Array.from({length:leading},(_,i)=><div key={"before"+i} aria-hidden="true"/>)}
       {dates.map(date=>{
         const entries=byDate.get(date)??[];
-        const categories=types.map(type=>({...type,count:entries.filter(e=>e.type===type.label).length})).filter(type=>type.count);
+        const calories=plannedDayCalories(entries);
+        const calorieLabel=calories===undefined?"":calories===null?"Planned calories unavailable":calories+" planned calories";
+        const training=types.filter(type=>type.label!=="Nutrition").map(type=>({...type,count:entries.filter(e=>e.type===type.label).length})).filter(type=>type.count);
         return <button type="button" key={date} aria-haspopup="dialog" aria-expanded={selected===date} aria-current={date===today?"date":undefined}
-          aria-label={[format(date,{dateStyle:"full"}),entries.length+" scheduled",...categories.map(type=>type.label+" "+type.count)].join(", ")}
+          aria-label={[format(date,{dateStyle:"full"}),entries.length+" scheduled",calorieLabel,...training.map(type=>type.label+" "+type.count)].filter(Boolean).join(", ")}
           onClick={()=>{setAnchor(date);setSelected(date);}}>
           {!month&&<small>{format(date,{weekday:"short"})}</small>}
-          <b>{Number(date.slice(-2))}</b>
-          <span>{categories.map(({label,color,icon:Icon,count})=>
-            <i key={label} style={accent(color)} title={label+" · "+count}><Icon aria-hidden="true"/>{!month&&count}</i>
+          <span className={styles.dayHeader}>
+            <b>{Number(date.slice(-2))}</b>
+            {nutrition&&calories!==undefined&&<i className={styles.dayCalories} style={accent(nutrition.color)} title={calorieLabel}>
+              <nutrition.icon aria-hidden="true"/>{calories??"—"}
+            </i>}
+          </span>
+          <span className={styles.sessionIcons}>{training.map(({label,color,icon:Icon,count})=>
+            <i key={label} style={accent(color)} title={label+" · "+count}><Icon aria-hidden="true"/>{count>1&&`×${count}`}</i>
           )}</span>
         </button>;
       })}

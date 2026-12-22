@@ -16,3 +16,16 @@ test('multiple plans and meals coexist, including custom times, saved exceptions
   ['c','2026-12-14','07:30'],['a','2026-12-14','11:00'],['b','2026-12-14','11:00'],['c','2026-12-14','12:00'],['a','2026-12-21','11:00'],['b','2026-12-23','11:00']
  ]);
 });
+test('daily calorie totals use visible prescribed portions, including extras, and round only once',()=>{
+ const {plannedDayCalories}=load('lib/planning/trainingCalendar.ts');
+ const food=load('lib/nutrition/mealNutrition.ts').mealFoods[0];
+ const portion=grams=>[{foodId:food.id,grams}];
+ const plan={id:'n',status:'active',weekStartDate:'2026-01-07',settings:{programType:'Nutrition'}};
+ const menu=[{week:1,day:1,kind:'meal',prescription:'Breakfast: Custom.',extraMeals:[{id:'extra',dish:'Extra',type:'Snack',time:'14:00'}],mealIngredients:{Breakfast:portion(51),extra:portion(74)}}];
+ const events=trainingEvents([{plan,weeks:1,menu},{plan:{...plan,id:'second'},weeks:1,menu}]);
+ const kcal=food.per100g.calories;
+ assert.equal(plannedDayCalories(events),Math.round(kcal*2.5));
+ assert.equal(plannedDayCalories(events.filter(e=>e.planId==='n')),Math.round(kcal*1.25));
+ assert.equal(plannedDayCalories([...events,{type:'Nutrition',calories:null}]),null);
+ assert.equal(plannedDayCalories([{type:'Strength'}]),undefined);
+});
