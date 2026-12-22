@@ -103,3 +103,12 @@
 .completedWeek dl div+div {border-left:1px solid #99f6e424;}
 .completedWeek dt {font-size:clamp(10px,1.4vw,12px);line-height:1.25;color:#cbd5e1;}
 .completedWeek dd {margin:0 0 2px;font-size:clamp(18px,2.6vw,24px);font-weight:900;line-height:1.1;color:#ccfbf1;text-shadow:0 2px #115e59,0 0 14px #2dd4bf60;}
+
+.workoutActions {display:grid;grid-auto-flow:column;grid-auto-columns:1fr;justify-content:center;gap:clamp(4px,1cqw,9px);}
+.workoutActions .start {min-width:0;min-height:40px;padding:7px clamp(3px,1.3cqw,14px);white-space:normal;line-height:1.2;cursor:pointer;}
+.workoutActions .startNow {background:linear-gradient(#a5f3fc,#22d3ee);border-color:#a5f3fc;color:#082f49;box-shadow:inset 0 1px #fff8,0 3px #0e7490,0 0 12px #22d3ee26;}
+.workoutActions .startNow:disabled {opacity:.65;cursor:wait;}
+.nextWorkout p[role=alert] {color:#fecaca;}
+@container (max-width:550px) {
+ .workoutActions .start svg {display:none;}
+}

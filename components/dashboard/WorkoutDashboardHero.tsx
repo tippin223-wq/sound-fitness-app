@@ -2,7 +2,8 @@
 import {useEffect,useRef,useState,useSyncExternalStore,type ReactNode} from 'react';
 import {createPortal} from 'react-dom';
 import Link from 'next/link';
-import {UserRound,Cake,Ruler,Scale,Target,Dumbbell,CalendarDays,Plus,ChevronRight,ChevronLeft,Sparkles,X,BicepsFlexed,Flame,Activity,HeartHandshake,PersonStanding} from 'lucide-react';
+import {useRouter} from 'next/navigation';
+import {UserRound,Cake,Ruler,Scale,Target,Dumbbell,CalendarDays,Play,Plus,ChevronRight,ChevronLeft,Sparkles,X,BicepsFlexed,Flame,Activity,HeartHandshake,PersonStanding} from 'lucide-react';
 import {useProfile} from '@/components/profile/ProfileProvider';
 import MemberStatsRail from '@/components/profile/MemberStatsRail';
 import GoalIdentityIcon from './GoalIdentityIcon';
@@ -18,7 +19,7 @@ import {localDate} from '@/lib/planning/dates';
 import type {latestTrainingWeek} from '@/lib/planning/sessionReporting';
 import {assignmentCompleted} from '@/lib/planning/logs';
 import {nextScheduledWorkout,type ScheduledWorkoutPreview} from '@/lib/planning/nextScheduledWorkout';
-import {plannedCalendarItems,readIndependentCalendar,inspectCalendarSources} from '@/lib/planning/calendar';
+import {captureCalendarEditor,startCalendarWorkout,type LinkedCalendarItem,plannedCalendarItems,readIndependentCalendar,inspectCalendarSources} from '@/lib/planning/calendar';
 import {ROUTES} from '@/lib/routes';
 import goalStyles from '@/app/dashboard/goals/goals.module.css';
 import styles from './WorkoutDashboardHero.module.css';
@@ -32,6 +33,34 @@ function usePlanCatalog(activePlan:ReturnType<typeof resolveActiveWorkoutPlan>){
  const catalogId=activePlan?.settings?.catalogProgramId||'',catalogVersion=activePlan?.settings?.catalogProgramVersion||'1';
  useEffect(()=>{setCatalogInfo(null);if(!catalogId)return;const controller=new AbortController();void fetch(`/api/program-catalog?id=${encodeURIComponent(catalogId)}&version=${encodeURIComponent(catalogVersion)}`,{signal:controller.signal}).then(response=>response.ok?response.json():null).then(data=>{const program=data?.definition;if(!controller.signal.aborted&&program?.id===catalogId&&Number.isInteger(program.weeks)&&program.weeks>0&&program.weeks<=52)setCatalogInfo({id:catalogId,version:catalogVersion,weeks:program.weeks});}).catch(()=>{});return()=>controller.abort();},[catalogId,catalogVersion]);
  return catalogInfo?.id===catalogId&&catalogInfo.version===catalogVersion?catalogInfo:null;
+}
+
+function WorkoutActions({item,onView}:{item:ScheduledWorkoutPreview & Partial<LinkedCalendarItem>;onView:()=>void}){
+ const router=useRouter();
+ const [starting,setStarting]=useState(false);
+ const [error,setError]=useState("");
+ const editor=item.assignmentId && !item.bookingId ? captureCalendarEditor() : null;
+ function start(){
+  if(!editor || starting)return;
+  try {
+   setStarting(true);
+   router.push(startCalendarWorkout({time:"",notes:"",status:"",...item},editor));
+  } catch(cause) {
+   setStarting(false);
+   setError(cause instanceof Error?cause.message:"Could not start this workout.");
+  }
+ }
+ return <div>
+  <div className={styles.workoutActions}>
+   <button type="button" className={styles.start} aria-haspopup="dialog" onClick={onView}>
+    <CalendarDays aria-hidden="true"/>View workout
+   </button>
+   {editor&&<button type="button" className={`${styles.start} ${styles.startNow}`} disabled={starting} onClick={start}>
+    <Play aria-hidden="true" fill="currentColor"/>{starting?"Starting…":"Start workout"}
+   </button>}
+  </div>
+  {error&&<p role="alert">{error}</p>}
+ </div>;
 }
 
 export default function WorkoutDashboardHero({message,reviewAction,completedWeek}:{completedWeek:ReturnType<typeof latestTrainingWeek>;message?:string;reviewAction?:ReactNode}){
@@ -105,9 +134,7 @@ export default function WorkoutDashboardHero({message,reviewAction,completedWeek
     </div>}
    </>:ready&&<Link className={styles.emptyLink} href={ROUTES.dashboard.trainingPlans}>{records?.issue?'Review saved plans':'Choose a strength plan'}<ChevronRight aria-hidden="true"/></Link>}</section>
   <section className={styles.nextWorkout}><CalendarDays className={styles.sessionArtwork} aria-hidden="true"/><h2><CalendarDays aria-hidden="true"/>Next scheduled workout</h2><div><strong>{nextWorkout?.title||(calendarIssue?'Review your calendar':'No upcoming workout scheduled')}</strong><p>{nextWorkout?`${dateLabel(nextWorkout.date)}${nextWorkoutTime?` · ${nextWorkoutTime}`:''}`:'Schedule a session in your calendar.'}</p></div>
-   {nextWorkout?<button type="button" className={styles.start} aria-haspopup="dialog" onClick={()=>setPreview(nextWorkout)}>
-    <CalendarDays aria-hidden="true"/>View workout<ChevronRight aria-hidden="true"/>
-   </button>:<Link className={styles.start} href={ROUTES.dashboard.calendar}><CalendarDays aria-hidden="true"/>Schedule workout<ChevronRight aria-hidden="true"/></Link>}
+   {nextWorkout?<WorkoutActions key={nextWorkout.id} item={nextWorkout} onView={()=>setPreview(nextWorkout)}/>:<Link className={styles.start} href={ROUTES.dashboard.calendar}><CalendarDays aria-hidden="true"/>Schedule workout<ChevronRight aria-hidden="true"/></Link>}
   </section>
   </div>
   <section className={styles.completedWeek} aria-label="Completed training">
