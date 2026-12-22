@@ -6,6 +6,7 @@ import { createPortal } from "react-dom";
 import GoalIdentityIcon from "@/components/dashboard/GoalIdentityIcon";
 import {parseWorkoutChanges} from "@/lib/programs/workoutSlots";
 import {savedMenu} from "@/lib/nutrition/savedMenu";
+import {trainingEvents} from "@/lib/planning/trainingCalendar";
 import TrainingCalendar from "./TrainingCalendar";
 import PlanRail from "./PlanRail";
 import {occupiesPlanSlot,workoutPlanType} from "@/lib/programs/planType";
@@ -48,10 +49,10 @@ const programTabs=[
 const programLabel=(value:string)=>value==="Cardio"?"Cardio & Athletic Training":value;
 
 const trainingAreas = [
-  {label:"Sessions", description:"Choose a workout and start your next session.", icon:Dumbbell, href:ROUTES.dashboard.sessions, color:"#38bdf8"},
-  {label:"Fuel", description:"Plan your meals and review your nutrition targets.", icon:Apple, href:ROUTES.nutritionPortal.home, color:"#4ade80"},
-  {label:"Performance", description:"Review your progress and track your results.", icon:TrendingUp, href:ROUTES.performance.home, color:"#fb923c"},
-  {label:"Recovery", description:"Explore recovery options for your next rest day.", icon:HeartPulse, href:ROUTES.dashboard.recovery, color:"#c084fc"},
+  {label:"Sessions", heading:"Next workout", description:"Schedule a strength or cardio workout in your plan.", icon:Dumbbell, href:ROUTES.dashboard.sessions, color:"#38bdf8"},
+  {label:"Fuel", heading:"Next meal", description:"Choose a nutrition plan to see your next meal.", icon:Apple, href:ROUTES.nutritionPortal.home, color:"#4ade80"},
+  {label:"Performance", heading:"Next goal review", description:"Set a review date in Goals to track your progress.", icon:TrendingUp, href:ROUTES.performance.home, color:"#fb923c"},
+  {label:"Recovery", heading:"Next recovery session", description:"Schedule a recovery session in your plan.", icon:HeartPulse, href:ROUTES.dashboard.recovery, color:"#c084fc"},
 ];
 
 function TrainingAreaMenu() {
@@ -143,7 +144,7 @@ export default function TrainingPlansPage() {
   const [programIndex,setProgramIndex]=useState(0);
   const [areaIndex,setAreaIndex]=useState(0);
   const chooseArea=(index:number)=>setAreaIndex(Math.max(0,Math.min(trainingAreas.length-1,index)));
-  const {label:areaLabel,description:areaDescription,href:areaHref,icon:AreaIcon,color:areaColor}=trainingAreas[areaIndex];
+  const {label:areaLabel,heading:areaHeading,description:areaDescription,href:areaHref,icon:AreaIcon,color:areaColor}=trainingAreas[areaIndex];
   const [builderType,setBuilderType]=useState<"Strength"|"Cardio"|"Nutrition"|"Recovery">("Strength");
   const [strengthBuilderOpen,setStrengthBuilderOpen]=useState(false);
   const chooseProgram=(index:number)=>setProgramIndex(Math.max(0,Math.min(programTabs.length-1,index)));
@@ -187,6 +188,24 @@ export default function TrainingPlansPage() {
     const menu=savedMenu(item,definitions[`${item.settings?.catalogProgramId}:${item.settings?.catalogProgramVersion||"1"}`]);
     if(menu)displayMenus.set(item.id,{activities:menu.activities,weeks:menu.weeks,meals:planMealTotals(menu.activities,item.weekStartDate,history?.meals??[],today)});
   }
+  const calendarPlans=activePlans.map(item=>({plan:item,weeks:totals(item).weeks??1,menu:menus.get(item.id)?.activities}));
+  const reviewDate=goals?.goalDeadline;
+  const nowTime=new Date().toTimeString().slice(0,5);
+  const upcoming=active===3 && areaLabel!=="Performance"
+    ? trainingEvents(calendarPlans.filter(({plan})=>{
+        const type=workoutPlanType(plan);
+        if(areaLabel==="Sessions")return type==="Strength"||type==="Cardio";
+        return type===(areaLabel==="Fuel"?"Nutrition":"Recovery");
+      })).find(event=>event.date>today||(event.date===today&&(!event.time||event.time>=nowTime)))
+    : undefined;
+  const review=areaLabel==="Performance"&&reviewDate&&reviewDate>=today?reviewDate:undefined;
+  const previewDate=upcoming?.date??review;
+  const previewTitle=upcoming?.title||(review?(goals?.goalTitle||"Review your progress"):areaDescription);
+  const previewDetails=[
+    previewDate===today?"Today":previewDate&&new Date(previewDate+"T12:00:00").toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"}),
+    upcoming?.time&&new Date(upcoming.date+"T"+upcoming.time).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}),
+    upcoming?.calories!=null&&Math.round(upcoming.calories).toLocaleString("en-US")+" calories"
+  ].filter(Boolean).join(" · ");
   const weeklyByType=new Map<string,number>();
   for(const item of workouts){
     const type=workoutPlanType(item);
@@ -332,7 +351,7 @@ export default function TrainingPlansPage() {
                 </section>)}
               </div>
             </div> : index === 2 ? (records?.issue ? <p role="alert">{records.issue}</p> : active===2 && <TrainingCalendar
-              plans={activePlans.map(item=>({plan:item,weeks:totals(item).weeks??1,menu:menus.get(item.id)?.activities}))}
+              plans={calendarPlans}
               types={programTabs} onOpen={setPlanDetailsId} onChoose={()=>choose(1)}
             />) : <nav className={styles.areaLinks} aria-label="Training area shortcuts"
               style={{"--area-color":areaColor} as import("react").CSSProperties}
@@ -361,8 +380,9 @@ export default function TrainingPlansPage() {
                   <button type="button" aria-label="Next training area" disabled={areaIndex===trainingAreas.length-1} onClick={()=>chooseArea(areaIndex+1)}><ChevronRight/></button>
                 </div>
                 <div aria-live="polite" aria-atomic="true">
-                  <h2>Your next step: {areaLabel}</h2>
-                  <p>{areaDescription}</p>
+                  <h2>{areaHeading}</h2>
+                  <p>{previewTitle}</p>
+                  {previewDetails&&<div className={styles.areaDetails}>{previewDetails}</div>}
                 </div>
                 <Link href={areaHref} className={profileStyles.goalsProceedAction}>
                   <AreaIcon aria-hidden="true" className={profileStyles.navigationBackdropIcon}/>Proceed to {areaLabel} <span aria-hidden="true">›</span>
