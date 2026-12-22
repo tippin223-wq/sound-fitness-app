@@ -24,8 +24,7 @@ import {cardioEffortGuide} from "@/lib/programs/cardioEffortGuide";
 import type {ProgramExerciseChoice} from "@/lib/programs/exerciseChoices";
 export type {ProgramExerciseChoice} from "@/lib/programs/exerciseChoices";
 const customReference=(name:string,id?:string):ExerciseReference|null=>{const item=readCustomExercises<ExerciseCatalogItem>().find(item=>id?item.id===id:item.name===name);return item?{requestedName:name,libraryId:item.id,libraryName:item.name,image:item.image||"",cue:item.cue||"",variationName:item.name,variations:[]}:null;};
-const safeUrl=(value?:string)=>{try{const url=new URL(value || "");return ["http:","https:"].includes(url.protocol)?url.href:undefined;}catch{return undefined;}};
-function youtubeEmbed(value?:string){try{const url=new URL(value || "");const id=url.hostname==="youtu.be"?url.pathname.slice(1):["www.youtube.com","youtube.com"].includes(url.hostname)?url.searchParams.get("v") || url.pathname.match(/^\/(?:embed|shorts)\/([\w-]+)/)?.[1]:null;return id&&/^[\w-]{11}$/.test(id)?`https://www.youtube-nocookie.com/embed/${id}`:null;}catch{return null;}}
+import {safeUrl,youtubeEmbed} from "@/lib/training/exerciseMedia";
 export default function ProgramExerciseReference({previewClassName,scope,exercise,reference:providedReference,choice,onChoice,onDetailsChange,onReset,rpe:defaultRpe,instructions,preparationId,preparationKind,routineVideo}:{previewClassName?:string;onReset?:()=>void;scope?:ExercisePickerScope;routineVideo?:{url:string;label:string};preparationId?:string;instructions?:string[];preparationKind?:string;rpe?:number;exercise:SessionExercise;onDetailsChange?:(details:ExerciseDetails)=>void;reference?:ExerciseReference|null;choice?:ProgramExerciseChoice;onChoice?:(choice?:ProgramExerciseChoice)=>void}){
  const [open,setOpen]=useState(false),[imageFailed,setImageFailed]=useState(false);
  const [guidanceOpen,setGuidanceOpen]=useState(false);

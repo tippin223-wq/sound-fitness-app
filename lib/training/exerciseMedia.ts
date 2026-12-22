@@ -1,0 +1,2 @@
+export const safeUrl=(value?:string)=>{try{const url=new URL(value || "");return ["http:","https:"].includes(url.protocol)?url.href:undefined;}catch{return undefined;}};
+export function youtubeEmbed(value?:string){try{const url=new URL(value || "");const id=url.hostname==="youtu.be"?url.pathname.slice(1):["www.youtube.com","youtube.com"].includes(url.hostname)?url.searchParams.get("v") || url.pathname.match(/^\/(?:embed|shorts)\/([\w-]+)/)?.[1]:null;return id&&/^[\w-]{11}$/.test(id)?`https://www.youtube-nocookie.com/embed/${id}`:null;}catch{return null;}}

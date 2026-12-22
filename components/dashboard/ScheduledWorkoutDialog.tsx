@@ -10,6 +10,7 @@ import type {ScheduledWorkoutPreview} from "@/lib/planning/nextScheduledWorkout"
 import {readWorkoutTargets} from "@/lib/planning/workoutTargets";
 import {planningKeys, planningRecordVersion} from "@/lib/planning/store";
 import {ROUTES} from "@/lib/routes";
+import WorkoutExerciseDemo from "./WorkoutExerciseDemo";
 import styles from "./ScheduledWorkoutDialog.module.css";
 
 type Item = ScheduledWorkoutPreview & Partial<LinkedCalendarItem>;
@@ -71,6 +72,7 @@ export default function ScheduledWorkoutDialog({item,onClose}:{item:Item;onClose
                 {prescription && <p>{prescription}</p>}
                 {notes && <details><summary>Instructions</summary>{notes}</details>}
               </div>
+              <WorkoutExerciseDemo exercise={exercise}/>
             </div>
           </div>;
         })}
