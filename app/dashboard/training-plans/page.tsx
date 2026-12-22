@@ -25,6 +25,7 @@ import { useProfile } from "@/components/profile/ProfileProvider";
 import MemberStatsRail from "@/components/profile/MemberStatsRail";
 import DashboardExperience from "@/components/dashboard/DashboardExperience";
 import SessionsCardNavigation from "@/components/dashboard/SessionsCardNavigation";
+import profileStyles from "@/components/profile/ProfileHero.module.css";
 import styles from "./training-plans.module.css";
 import { planningSnapshot, subscribePlanning } from "@/lib/planning/store";
 import { readEligibleGoals } from "@/lib/planning/goals";
@@ -47,10 +48,10 @@ const programTabs=[
 const programLabel=(value:string)=>value==="Cardio"?"Cardio & Athletic Training":value;
 
 const trainingAreas = [
-  {label:"Sessions", icon:Dumbbell, href:ROUTES.dashboard.sessions, color:"#38bdf8"},
-  {label:"Fuel", icon:Apple, href:ROUTES.nutritionPortal.home, color:"#4ade80"},
-  {label:"Performance", icon:TrendingUp, href:ROUTES.performance.home, color:"#fb923c"},
-  {label:"Recovery", icon:HeartPulse, href:ROUTES.dashboard.recovery, color:"#c084fc"},
+  {label:"Sessions", description:"Choose a workout and start your next session.", icon:Dumbbell, href:ROUTES.dashboard.sessions, color:"#38bdf8"},
+  {label:"Fuel", description:"Plan your meals and review your nutrition targets.", icon:Apple, href:ROUTES.nutritionPortal.home, color:"#4ade80"},
+  {label:"Performance", description:"Review your progress and track your results.", icon:TrendingUp, href:ROUTES.performance.home, color:"#fb923c"},
+  {label:"Recovery", description:"Explore recovery options for your next rest day.", icon:HeartPulse, href:ROUTES.dashboard.recovery, color:"#c084fc"},
 ];
 
 function TrainingAreaMenu() {
@@ -140,6 +141,9 @@ export default function TrainingPlansPage() {
   const [goalReviewOpen,setGoalReviewOpen]=useState(false);
   const [active, setActive] = useState(0);
   const [programIndex,setProgramIndex]=useState(0);
+  const [areaIndex,setAreaIndex]=useState(0);
+  const chooseArea=(index:number)=>setAreaIndex(Math.max(0,Math.min(trainingAreas.length-1,index)));
+  const {label:areaLabel,description:areaDescription,href:areaHref,icon:AreaIcon,color:areaColor}=trainingAreas[areaIndex];
   const [builderType,setBuilderType]=useState<"Strength"|"Cardio"|"Nutrition"|"Recovery">("Strength");
   const [strengthBuilderOpen,setStrengthBuilderOpen]=useState(false);
   const chooseProgram=(index:number)=>setProgramIndex(Math.max(0,Math.min(programTabs.length-1,index)));
@@ -237,7 +241,7 @@ export default function TrainingPlansPage() {
   const selectedType=programTabs[programIndex];
   return <DashboardExperience headerOnly headerOnlyViewport>{ledgerPlan&&createPortal(<dialog className={`${styles.planDetailsDialog} ${styles.planLedgerDialog}`} aria-label="Full program session ledger" ref={node=>{if(node&&!node.open)node.showModal();}} onCancel={()=>setLedgerPlanId(null)}><button type="button" className={styles.planDetailsClose} aria-label="Close session ledger" onClick={()=>setLedgerPlanId(null)}>×</button><small>Program session ledger</small><h2>{ledgerPlan.title}</h2><p>{totals(ledgerPlan).remaining??"—"} sessions remaining · {totals(ledgerPlan).completed} completed · {totals(ledgerPlan).missed??"—"} missed · {totals(ledgerPlan).total??"—"} planned sessions</p><p>Dates follow your saved routine across the full program. Review individual sessions in Calendar.</p><div className={styles.fullLedgerRows}>{ledgerRows.map(row=><div key={row.id}><small>Week {row.week}</small><time dateTime={row.date}>{new Date(`${row.date}T12:00:00`).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"})}</time><span>{row.time}</span><strong>{row.title}</strong><small data-completed={row.status==="Completed"}>{row.status}</small></div>)}</div></dialog>,document.body)}{pastPlanType&&createPortal(<dialog className={styles.planDetailsDialog} aria-label={`Past ${pastPlanType.toLowerCase()} plans`} ref={node=>{if(node&&!node.open)node.showModal();}} onCancel={()=>setPastPlanType(null)}><button type="button" className={styles.planDetailsClose} aria-label="Close past plans" onClick={()=>setPastPlanType(null)}>×</button><small><Archive aria-hidden="true"/></small><h2>Past {programLabel(pastPlanType).toLowerCase()} plans</h2>{pastPlans.length?<div className={styles.pastPlanList}>{pastPlans.map(item=><div key={item.id}><button type="button" onClick={()=>{setPastPlanType(null);setPlanDetailsId(item.id);}}><strong>{item.title}</strong><span>Week of {item.weekStartDate} · {item.status=== "archived"?"Archived":"Saved draft"}</span><ChevronRight aria-hidden="true"/></button>{item.status==='draft'&&<button type="button" className={styles.activateSavedPlan} onClick={()=>{activateSavedPlan(item.id);}}>Activate plan</button>}</div>)}{activationIssue&&<p role="alert">{activationIssue}</p>}</div>:<p>No past plans for this program type yet.</p>}</dialog>,document.body)}{displayedPlan&&<SavedPlanDetailsDialog plan={displayedPlan} onClose={()=>setPlanDetailsId(null)}/>}{goalReviewOpen && createPortal(<dialog className={goalStyles.fullGoalRecapDialog} aria-label="Review active goal" ref={node=>{if(node&&!node.open)node.showModal();}} onCancel={()=>setGoalReviewOpen(false)} onClick={event=>{if(event.target===event.currentTarget)setGoalReviewOpen(false);}}><button type="button" className={goalStyles.fullRecapClose} aria-label="Close goal review" onClick={()=>setGoalReviewOpen(false)}>×</button>{goals ? <GoalRecap goalId={goals.activeGoalId} goals={{...goals,planDirections:goals.planDirections || []} as GoalState} currentWeightLb={Number(goals.currentWeight)>0?Number(goals.currentWeight):null} targetWeightLb={Number(goals.goalWeight)>0?Number(goals.goalWeight):null} displayUnit={metric?"kg":"lb"} startDate={goals.goalStartDate || ""}/> : <p>No active saved goal yet.</p>}</dialog>,document.body)}{strengthBuilderOpen && createPortal(<dialog className={styles.strengthBuilderDialog} aria-label={`Build ${programLabel(builderType).toLowerCase()} plan`} style={{"--program-color":programTabs.find(tab=>tab.label===builderType)?.color} as import("react").CSSProperties} ref={node=>{if(node&&!node.open)node.showModal();}} onCancel={()=>setStrengthBuilderOpen(false)} onPointerDown={event=>event.stopPropagation()} onPointerUp={event=>event.stopPropagation()} onClick={event=>event.stopPropagation()}><button type="button" className={styles.builderClose} aria-label="Close strength plan builder" onClick={()=>setStrengthBuilderOpen(false)}>×</button><StrengthPlanBuilder key={builderType} embedded programType={builderType} onReturnToMenu={()=>{setStrengthBuilderOpen(false);chooseProgram(programTabs.findIndex(tab=>tab.label===builderType));choose(0);}}/></dialog>,document.body)}
     <div className={styles.shell}>
-      <SessionsCardNavigation labelPrefix="training plans" accentColor="#e879f9" showTitle={false} showHorizontalIndicators={false} rows={sections.map((section,index)=>({title:section.title,cards:index===1?programTabs.map(item=>({title:programLabel(item.label),icon:item.label === "Strength" ? "Workout" : item.label === "Nutrition" ? "Fuel" : "Plan"})):[{title:section.label,icon:"Plan"}]}))} row={active} card={active===1?programIndex:0} onRow={choose} onCard={chooseProgram} onNavigate={direction=>{if(direction === "up" || direction === "down")choose(active+(direction === "up" ? -1 : 1));else if(active===1)chooseProgram(programIndex+(direction === "left" ? -1 : 1));}}/>
+      <SessionsCardNavigation labelPrefix="training plans" accentColor="#e879f9" showTitle={false} showHorizontalIndicators={false} rows={sections.map((section,index)=>({title:section.title,cards:index===1?programTabs.map(item=>({title:programLabel(item.label),icon:item.label === "Strength" ? "Workout" : item.label === "Nutrition" ? "Fuel" : "Plan"})):index===3?trainingAreas.map(area=>({title:area.label,icon:area.label})):[{title:section.label,icon:"Plan"}]}))} row={active} card={active===1?programIndex:active===3?areaIndex:0} onRow={choose} onCard={active===3?chooseArea:chooseProgram} onNavigate={direction=>{if(direction === "up" || direction === "down")choose(active+(direction === "up" ? -1 : 1));else if(active===1)chooseProgram(programIndex+(direction === "left" ? -1 : 1));else if(active===3)chooseArea(areaIndex+(direction==="left"?-1:1));}}/>
       <header className={styles.tabs} data-hero={active===0}>
       {active === 0 && <div className={styles.heroNav}><Link href={ROUTES.dashboard.goals} className={styles.backGoalsLink} style={{color:"#fbbf24"}}><ChevronLeft aria-hidden="true"/><Flag aria-hidden="true"/><span className={styles.navigationLabel}><Flag aria-hidden="true" className={styles.navigationBackdropIcon}/><span>Back to goals</span></span></Link><TrainingAreaMenu/></div>}
       {active !== 0 && <><p className={styles.eyebrow}>Training plans</p><h1 className={styles.title}>{sections[active].title}</h1></>}
@@ -330,14 +334,40 @@ export default function TrainingPlansPage() {
             </div> : index === 2 ? (records?.issue ? <p role="alert">{records.issue}</p> : active===2 && <TrainingCalendar
               plans={activePlans.map(item=>({plan:item,weeks:totals(item).weeks??1,menu:menus.get(item.id)?.activities}))}
               types={programTabs} onOpen={setPlanDetailsId} onChoose={()=>choose(1)}
-            />) : <nav className={styles.areaLinks} aria-label="Training area shortcuts">
-              {trainingAreas.map(({label,href,icon:Icon,color})=>(
-                <Link key={label} href={href} style={{"--area-color":color} as import("react").CSSProperties}>
-                  <Icon aria-hidden="true" size={26}/>
-                  {label}
-                  <ChevronRight aria-hidden="true" size={20}/>
+            />) : <nav className={styles.areaLinks} aria-label="Training area shortcuts"
+              style={{"--area-color":areaColor} as import("react").CSSProperties}
+              onKeyDown={event=>{
+                if(event.key!=="ArrowLeft"&&event.key!=="ArrowRight")return;
+                event.preventDefault();
+                chooseArea(areaIndex+(event.key==="ArrowLeft"?-1:1));
+              }}
+              onTouchStart={event=>{
+                const touch=event.touches[0];
+                swipeStart.current=event.touches.length===1?{x:touch.clientX,y:touch.clientY}:null;
+              }}
+              onTouchCancel={()=>{swipeStart.current=null;}}
+              onTouchEnd={event=>{
+                const start=swipeStart.current;
+                swipeStart.current=null;
+                if(!start)return;
+                const touch=event.changedTouches[0];
+                const dx=touch.clientX-start.x,dy=touch.clientY-start.y;
+                if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.4)chooseArea(areaIndex+(dx<0?1:-1));
+              }}>
+              <div className={`${profileStyles.goalsProceedContent} ${styles.areaProceed}`}>
+                <div className={styles.areaSelector}>
+                  <button type="button" aria-label="Previous training area" disabled={areaIndex===0} onClick={()=>chooseArea(areaIndex-1)}><ChevronLeft/></button>
+                  <AreaIcon aria-hidden="true" className={profileStyles.goalsProceedIcon}/>
+                  <button type="button" aria-label="Next training area" disabled={areaIndex===trainingAreas.length-1} onClick={()=>chooseArea(areaIndex+1)}><ChevronRight/></button>
+                </div>
+                <div aria-live="polite" aria-atomic="true">
+                  <h2>Your next step: {areaLabel}</h2>
+                  <p>{areaDescription}</p>
+                </div>
+                <Link href={areaHref} className={profileStyles.goalsProceedAction}>
+                  <AreaIcon aria-hidden="true" className={profileStyles.navigationBackdropIcon}/>Proceed to {areaLabel} <span aria-hidden="true">›</span>
                 </Link>
-              ))}
+              </div>
             </nav>}
           </div>
         </div></section>)}

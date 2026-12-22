@@ -345,15 +345,26 @@
 .areaMenu :is(a,button):focus-visible {outline:2px solid #67e8f9;outline-offset:-2px}
 
 .areaLinks {
-  display:grid;gap:12px;width:100%;max-width:660px;margin:4px auto;
+  --area-light:color-mix(in srgb,var(--area-color) 48%,white);
+  --area-shadow:color-mix(in srgb,var(--area-color) 45%,#020617);
+  --area-glow:color-mix(in srgb,var(--area-color) 30%,transparent);
+  min-height:100%;display:grid;place-items:center;overflow:clip;touch-action:pan-y pinch-zoom;
 }
-.areaLinks a {
-  display:grid;grid-template-columns:32px 1fr 20px;align-items:center;gap:12px;
-  min-height:clamp(64px,10dvh,88px);padding:12px 18px;border-radius:18px;
-  border:1px solid color-mix(in srgb,var(--area-color) 26%,transparent);
-  background:linear-gradient(105deg,color-mix(in srgb,var(--area-color) 14%,transparent),#ffffff04);
-  font-size:17px;font-weight:750;color:#f8fafc;
+.areaLinks .areaProceed {padding:16px 0;box-sizing:border-box;min-width:0}
+.areaLinks .areaProceed::before {background:radial-gradient(ellipse at 50% 40%,var(--area-glow),transparent 70%)}
+.areaSelector {display:flex;align-items:center;justify-content:center;gap:clamp(6px,4vw,28px)}
+.areaSelector button {display:grid;place-items:center;width:40px;height:54px;background:none;border:0;padding:0;color:var(--area-light);cursor:pointer}
+.areaSelector button:disabled {opacity:.22;cursor:default}
+.areaSelector button svg {width:30px;height:30px;filter:drop-shadow(0 2px 1px #020617)}
+.areaSelector > svg {
+  margin:0;color:var(--area-light);
+  filter:drop-shadow(-1px -1px 0 white) drop-shadow(1px 2px 0 var(--area-color)) drop-shadow(1px 3px 0 var(--area-shadow)) drop-shadow(0 12px 10px #02061799) drop-shadow(0 0 20px var(--area-glow));
 }
-.areaLinks svg {color:var(--area-color)}
-.areaLinks svg:first-child {filter:drop-shadow(0 0 7px color-mix(in srgb,var(--area-color) 45%,transparent))}
-.areaLinks a:is(:hover,:focus-visible) {border-color:var(--area-color);background-color:#ffffff08}
+.areaProceed h2 {margin:24px 0 0;font-size:clamp(19px,5vw,24px);font-weight:900;color:var(--area-light);text-shadow:0 3px 1px var(--area-shadow)}
+.areaProceed p {max-width:384px;margin:12px auto 0;font-size:14px;line-height:1.7;color:#cbd5e1}
+.areaProceed a {--navigation-aura:var(--area-glow);color:var(--area-light);text-shadow:0 2px 0 var(--area-shadow),0 4px 5px #020617}
+.areaProceed a::before {background:radial-gradient(ellipse,var(--area-glow),transparent 75%)}
+@media(max-height:620px){
+ .areaSelector > svg {width:82px !important;height:82px !important}
+ .areaProceed h2,.areaProceed a {margin-top:12px}
+}
