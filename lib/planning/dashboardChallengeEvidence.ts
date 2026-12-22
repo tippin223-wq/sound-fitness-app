@@ -1,3 +1,4 @@
+import { ROUTES } from "@/lib/routes";
 import type { DashboardPlanEvidence } from "./dashboardPlanEvidence";
 import type { DashboardGoalTargets } from "./dashboardGoalTargets";
 import type { DashboardSessionEvidence } from "./dashboardSessionEvidence";
@@ -10,7 +11,7 @@ export function dashboardChallengeEvidence(category: string, goals: DashboardGoa
   if (activity && ["strength", "cardio", "performance"].includes(category)) {
     const count = activity.scheduled.filter(event => event.lane === category).length;
     return [{ label: "Saved calendar events", valueLabel: `${count} planned`, progress: null,
-      detail: "Saved events in your selected calendar week. Planned events are not completed workouts.", sourceLabel: "Training calendar", href: "/dashboard/calendar", reward: "Rewards unavailable" }];
+      detail: "Saved events in your selected calendar week. Planned events are not completed workouts.", sourceLabel: "Calendar", href: ROUTES.dashboard.calendar, reward: "Rewards unavailable" }];
   }
   if (activity && category === "nutrition") return activity.health.nutritionRows.map(row => ({
     label: `${row.label} logging`, valueLabel: activity.health.nutritionIssue ? "Review records" : `${row.days}/7 days`, progress: null,

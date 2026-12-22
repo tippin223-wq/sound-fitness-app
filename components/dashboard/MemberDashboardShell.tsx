@@ -1,7 +1,7 @@
 "use client";
 
 import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import AppHeader from "@/components/AppHeader";
 import OffscreenAnimationPauser from "@/components/dashboard/OffscreenAnimationPauser";
 import { ProfileProvider } from "@/components/profile/ProfileProvider";
@@ -12,6 +12,18 @@ import { supabase } from "@/lib/supabaseClient";
 import { calendarRequest } from "./openMemberCalendar";
 
 const MemberCalendarDialog = lazy(() => import("./MemberCalendarDialog"));
+
+// Bookmarks and external links open the same dialog over the dashboard.
+function CalendarDeepLink() {
+  const params = useSearchParams();
+  const router = useRouter();
+  if (params.get("calendar") !== "open") return null;
+  return <MemberCalendarDialog onDismiss={() => {
+    const query = new URLSearchParams(params);
+    query.delete("calendar");
+    router.replace(ROUTES.dashboard.home + (query.size ? "?" + query : ""), {scroll:false});
+  }}/>;
+}
 
 export default function MemberDashboardShell({
   children,
@@ -94,9 +106,10 @@ export default function MemberDashboardShell({
       <OffscreenAnimationPauser />
       {useEmbeddedHeader ? null : <AppHeader />}
       {children}
-      {calendar && <Suspense fallback={null}>
-        <MemberCalendarDialog eventId={calendar.eventId} onDismiss={()=>setCalendar(null)}/>
-      </Suspense>}
+      <Suspense fallback={null}>
+        {calendar ? <MemberCalendarDialog eventId={calendar.eventId} onDismiss={()=>setCalendar(null)}/>
+          : pathname === ROUTES.dashboard.home && <CalendarDeepLink/>}
+      </Suspense>
     </div></ProfileProvider></PlanningProvider>
   );
 }

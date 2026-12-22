@@ -1,5 +1,6 @@
 "use client";
 
+import { ROUTES } from "@/lib/routes";
 import TrainingJourneyNavigator from "@/components/dashboard/TrainingJourneyNavigator";
 
 import { useSyncExternalStore } from "react";
@@ -40,7 +41,7 @@ export default function DashboardProgressPage() {
 
         {planReview && <section role="alert" aria-label="Saved plans need review" className="rounded-2xl border border-amber-300/30 p-5 text-amber-200">
           <p>{planReview}</p><p className="mt-2">Scheduled completion is paused. Valid logged workouts and feedback remain available.</p>
-          <a href="/dashboard/calendar" className="mt-3 block underline">Review and export original plans in Calendar</a>
+          <a href={ROUTES.dashboard.calendar} className="mt-3 block underline">Review and export original plans in Calendar</a>
         </section>}
 
         {feedbackReview.length > 0 && <section role="alert" aria-label="Feedback records need review" className="rounded-2xl border border-amber-300/30 p-5 text-amber-200">

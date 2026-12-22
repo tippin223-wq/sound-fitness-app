@@ -1,4 +1,5 @@
 "use client";
+import { ROUTES } from "@/lib/routes";
 import {useEffect,useLayoutEffect,useRef,useState,type CSSProperties,type ReactNode} from "react";
 import Link from "next/link";
 import {createPortal} from "react-dom";
@@ -90,7 +91,7 @@ function AvailableStartTimes({hours,time,onSelect,formatTime}:{hours:number[];ti
 function ScheduleWarningDot({warnings}:{warnings:string[]}) {
  const [open,setOpen]=useState(false);
  if(!warnings.length)return null;
- return <><button type="button" className={styles.scheduleWarningDot} aria-label={`Schedule warning: ${warnings.join(" ")}`} title={warnings.join("\n")} onClick={()=>setOpen(true)}><span/></button>{open&&createPortal(<dialog className={styles.workoutRecap} aria-label="Schedule warnings" ref={node=>{if(node&&!node.open)node.showModal();}} onCancel={()=>setOpen(false)}><button type="button" className={styles.close} aria-label="Close schedule warnings" onClick={()=>setOpen(false)}><X/></button><h2>Schedule warning</h2><ul>{warnings.map(warning=><li key={warning}>{warning}</li>)}</ul><Link href="/dashboard/calendar">Review Calendar</Link></dialog>,document.body)}</>;
+ return <><button type="button" className={styles.scheduleWarningDot} aria-label={`Schedule warning: ${warnings.join(" ")}`} title={warnings.join("\n")} onClick={()=>setOpen(true)}><span/></button>{open&&createPortal(<dialog className={styles.workoutRecap} aria-label="Schedule warnings" ref={node=>{if(node&&!node.open)node.showModal();}} onCancel={()=>setOpen(false)}><button type="button" className={styles.close} aria-label="Close schedule warnings" onClick={()=>setOpen(false)}><X/></button><h2>Schedule warning</h2><ul>{warnings.map(warning=><li key={warning}>{warning}</li>)}</ul><Link href={ROUTES.dashboard.calendar}>Review Calendar</Link></dialog>,document.body)}</>;
 }
 function ProgramDatePages({rows,color,letters,locations,formatTime,events}:{events:ScheduleEvent[];rows:ReturnType<typeof programScheduleLedger>;color:(id:string)=>string;letters:Record<string,string>;locations:ReturnType<typeof scheduleLocations>;formatTime:(time:string)=>string}) {
  const rail=useRef<HTMLDivElement>(null);

@@ -1,6 +1,14 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  async redirects() {
+    return ["/dashboard/calendar", "/dashboard/training-calendar"].map(source => ({
+      source,
+      destination: "/dashboard?calendar=open",
+      permanent: false,
+    }));
+  },
+
   // Keep production verification builds separate from a running local preview.
   distDir: process.env.SF_DIST_DIR || ".next",
   // Strict Mode double-invokes every mount effect in dev. On this page that

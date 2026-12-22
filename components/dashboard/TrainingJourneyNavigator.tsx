@@ -114,7 +114,7 @@ export const trainingJourneySteps: JourneyItem[] = [
     label: "Calendar",
     shortLabel: "Calendar",
     subtitle: "Schedule",
-    requestedHref: "/dashboard/calendar",
+    requestedHref: ROUTES.dashboard.calendar,
     href: ROUTES.dashboard.calendar,
     available: true,
   },

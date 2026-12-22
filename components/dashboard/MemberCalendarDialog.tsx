@@ -449,7 +449,7 @@ export default function MemberCalendarDialog({onDismiss, eventId}: {onDismiss:()
     } catch (cause) { setCalendarError(cause instanceof Error ? cause.message : "Workout controls could not be reviewed. Your edits remain open."); }
   }
 
-  return <dialog aria-label="Training calendar" ref={node=>{if(node&&!node.open)node.showModal();}}
+  return <dialog aria-label="Calendar" ref={node=>{if(node&&!node.open)node.showModal();}}
     onCancel={event=>{
       event.preventDefault();
       if(editorItem) setEditorItem(null);

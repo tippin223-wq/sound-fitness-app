@@ -73,8 +73,7 @@ export const DASHBOARD_ROUTES = {
   social: route("/dashboard/social"),
   socialPost: route("/dashboard/social/post"),
   stats: route("/dashboard/stats"),
-  calendar: route("/dashboard/calendar"),
-  trainingCalendar: route("/dashboard/training-calendar"),
+  calendar: route("/dashboard?calendar=open"),
   videoReview: route("/dashboard/video-review"),
 } as const;
 

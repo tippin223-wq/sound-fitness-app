@@ -827,6 +827,9 @@ export default function DashboardCalendar({
                               </div>
                             ) : null}
                           </div>
+                          {selectedEvents.some(other => other.id !== event.id && other.time === editingEntryTime && other.status !== "Completed") && (
+                            <p role="status" className="text-xs font-semibold text-amber-200">Another event starts at this time.</p>
+                          )}
                           <div className="flex shrink-0 items-center justify-end gap-2">
                             <button
                               className="rounded-lg border border-emerald-200/30 bg-emerald-300/15 px-2.5 py-2 text-[9px] font-black uppercase tracking-[0.12em] text-emerald-100"
@@ -913,7 +916,7 @@ export default function DashboardCalendar({
                                 </>
                               )}
                             </div>
-                          ) : event.readOnly && (event.manageHref && event.manageHref !== "/dashboard/calendar" ?
+                          ) : event.readOnly && (event.manageHref ?
                             <Link href={event.manageHref} className="mt-2 block text-right text-xs underline">Manage booking</Link>
                             : <button type="button" onClick={()=>onManage(event.id)} className="mt-2 block w-full text-right text-xs underline">Manage event</button>)}
                         </>

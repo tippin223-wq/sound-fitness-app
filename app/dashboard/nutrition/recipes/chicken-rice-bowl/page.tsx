@@ -1,3 +1,4 @@
+import { ROUTES } from "@/lib/routes";
 import Link from "next/link";
 
 export default function ClientSiteMapPage() {
@@ -36,7 +37,7 @@ export default function ClientSiteMapPage() {
         },
         {
           name: "Calendar",
-          url: "/dashboard/calendar",
+          url: ROUTES.dashboard.calendar,
           status: "Built",
           connectsTo: ["Workout Detail", "Booking", "Progress"],
           purpose:
