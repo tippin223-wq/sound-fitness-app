@@ -5912,6 +5912,11 @@ test('calendar launch selects the assigned template and preserves its completion
   store.writePlanning(store.planningKeys.templates, [template]);
   const { assignment } = plans.assignTemplateToPlanDay({ planId: plan.id, dayId: plan.days[0].id, template });
   const item = calendar.plannedCalendarItems().find(item => item.assignmentId === assignment.id);
+  const beforePreview = store.planningSnapshot();
+  const preview = calendar.previewCalendarWorkout(item);
+  assert.deepEqual(preview.template.exercises, template.exercises);
+  assert.equal(preview.assignmentId, assignment.id);
+  assert.equal(store.planningSnapshot(), beforePreview);
   const destination = calendar.startCalendarWorkout(item, calendar.captureCalendarEditor());
   assert.equal(destination, '/dashboard/sessions/workout?template=calendar%20launch%20%2F%20template');
   const context = plans.getActiveWorkoutSessionContext();

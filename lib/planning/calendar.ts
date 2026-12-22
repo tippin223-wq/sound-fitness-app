@@ -1,5 +1,5 @@
 import {allPlanDays} from "../programs/programCalendarSchedule";
-import { readWorkoutPlans, startPlanWorkout } from "@/lib/localData/workoutPlanData";
+import { assignmentTemplateIssue, readWorkoutPlans, startPlanWorkout } from "@/lib/localData/workoutPlanData";
 import { resolveUniqueSavedWorkoutTemplate } from "@/lib/localData/workoutBuilderData";
 import { ROUTES } from "@/lib/routes";
 import { assignmentCompleted, readAvailableWorkoutLogs, type PlanningLog } from "./logs";
@@ -57,9 +57,8 @@ export function assertCalendarEditor(editor: CalendarEditor) {
   if (!editor.account || editor.account !== current.account || editor.generation !== current.generation) throw new Error("Your calendar account changed. Copy your open edits before reloading.");
   if (editor.plans !== current.plans || editor.independent !== current.independent || editor.personal !== current.personal || editor.bookings !== current.bookings) throw new Error("Calendar records changed while you were editing. Copy your open edits, then close and reopen the event to review the latest calendar.");
 }
-/** Launch the canonical assignment only after checking the calendar the member saw. */
-export function startCalendarWorkout(item: LinkedCalendarItem, editor: CalendarEditor) {
-  assertCalendarEditor(editor);
+/** Resolve the saved exercises without opening or replacing a workout session. */
+export function previewCalendarWorkout(item: LinkedCalendarItem) {
   if (item.bookingId || !item.assignmentId || !item.planId || !item.planDayId || item.id !== `plan-assignment:${item.assignmentId}`) throw new Error("Choose a saved workout in My Plan before starting. Website bookings are managed through Sessions & booking.");
   const plan = readWorkoutPlans().find(plan => plan.id === item.planId);
   const day = plan?allPlanDays(plan).find(day => day.id === item.planDayId):undefined;
@@ -67,8 +66,17 @@ export function startCalendarWorkout(item: LinkedCalendarItem, editor: CalendarE
   if (!day || !assignment || day.date !== item.date || assignment.templateTitle !== item.title) throw new Error("This calendar workout changed. Refresh the calendar before starting.");
   const template = resolveUniqueSavedWorkoutTemplate(assignment.templateId);
   if (!template) throw new Error("Saved workout unavailable. Review this assignment in My Plan before starting.");
+  const issue = assignmentTemplateIssue(assignment, template);
+  if (issue) throw new Error(issue);
+  return { template, planId: item.planId, dayId: item.planDayId, assignmentId: item.assignmentId, sets: assignment.setsPerExercise };
+}
+
+/** Launch the canonical assignment only after checking the calendar the member saw. */
+export function startCalendarWorkout(item: LinkedCalendarItem, editor: CalendarEditor) {
+  assertCalendarEditor(editor);
+  const { template, planId, dayId, assignmentId } = previewCalendarWorkout(item);
   assertWorkoutLaunchEditor(editor.launch);
-  startPlanWorkout(item.planId, item.planDayId, item.assignmentId, template);
+  startPlanWorkout(planId, dayId, assignmentId, template);
   return `${ROUTES.dashboard.sessionWorkout}?template=${encodeURIComponent(template.id)}`;
 }
 export function startCalendarEditorWorkout(item: LinkedCalendarItem, saved: LinkedCalendarItem | undefined, editor: CalendarEditor) {

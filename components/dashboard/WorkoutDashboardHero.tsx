@@ -7,6 +7,7 @@ import {useProfile} from '@/components/profile/ProfileProvider';
 import MemberStatsRail from '@/components/profile/MemberStatsRail';
 import GoalIdentityIcon from './GoalIdentityIcon';
 import GoalRecap from './GoalRecap';
+import ScheduledWorkoutDialog from './ScheduledWorkoutDialog';
 import SavedPlanDetailsDialog from './SavedPlanDetailsDialog';
 import {readEligibleGoals,type GoalState} from '@/lib/planning/goals';
 import {planningSnapshot,subscribePlanning} from '@/lib/planning/store';
@@ -67,6 +68,7 @@ export default function WorkoutDashboardHero({message,reviewAction,completedWeek
  const weeklyMinutes=strengthPlan?parseWeeklyWorkoutSchedule(strengthPlan.settings?.weeklyWorkoutSchedule).reduce((sum,slot)=>sum+slot.durationMinutes,0):0;
  const calendarIssue=ready?inspectCalendarSources().issue:'';
  const nextWorkout=ready&&!calendarIssue?nextScheduledWorkout([...plannedCalendarItems().filter(item=>records?.plans.some(plan=>plan.id===item.planId&&plan.status==='active')),...readIndependentCalendar<ScheduledWorkoutPreview>()],now):null;
+ const [preview,setPreview]=useState<ScheduledWorkoutPreview|null>(null);
  const nextWorkoutTime=nextWorkout?.time?new Date(`${nextWorkout.date}T${nextWorkout.time}:00`).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}):'';
  const [recapOpen,setRecapOpen]=useState(false),[planDetailsOpen,setPlanDetailsOpen]=useState(false);
  const targetSummary=[Number(goals?.muscleGain)>0?`+${goals?.muscleGain} lb muscle`:null,Number(goals?.fatLoss)>0?`−${goals?.fatLoss} lb fat`:null].filter(Boolean).join(' · ');
@@ -103,7 +105,11 @@ export default function WorkoutDashboardHero({message,reviewAction,completedWeek
     </div>
     <div className={styles.planFacts}><span><CalendarDays aria-hidden="true"/><b>{totals?.weekly}</b> sessions/week</span>{totals?.weeks!==null&&<span><Clock3 aria-hidden="true"/><b>{totals?.weeks}</b> weeks</span>}{totals?.remaining!==null&&<span><Dumbbell aria-hidden="true"/><b>{totals?.remaining}</b> sessions remaining</span>}{weeklyMinutes>0&&<span><Clock3 aria-hidden="true"/><b>{weeklyMinutes}</b> min/week</span>}{catalogInfo?.difficulty!==null&&catalogInfo?.difficulty!==undefined&&<span><Activity aria-hidden="true"/><b>{catalogInfo.difficulty}/10</b> difficulty</span>}{(strengthPlan.settings?.split||catalogInfo?.split)&&<span><Dumbbell aria-hidden="true"/>{strengthPlan.settings?.split||catalogInfo?.split}</span>}</div>{strengthPlan.settings?.progression&&<p className={styles.progression}>Progression · <b>{strengthPlan.settings.progression}</b></p>}</>:ready&&<Link className={styles.emptyLink} href={ROUTES.dashboard.trainingPlans}>{records?.issue?'Review saved plans':'Choose a strength plan'}<ChevronRight aria-hidden="true"/></Link>}</section>
   </div>
-  <section className={styles.nextWorkout}><CalendarDays className={styles.sessionArtwork} aria-hidden="true"/><div><small>Next scheduled workout</small><h2>{nextWorkout?.title||(calendarIssue?'Review your calendar':'No upcoming workout scheduled')}</h2><p>{nextWorkout?`${dateLabel(nextWorkout.date)}${nextWorkoutTime?` · ${nextWorkoutTime}`:''}`:'Schedule a session in your calendar.'}</p></div><Link className={styles.start} href={ROUTES.dashboard.calendar}><CalendarDays aria-hidden="true"/><span>{nextWorkout?'View workout':'Schedule workout'}</span><ChevronRight aria-hidden="true"/></Link></section>
+  <section className={styles.nextWorkout}><CalendarDays className={styles.sessionArtwork} aria-hidden="true"/><div><small>Next scheduled workout</small><h2>{nextWorkout?.title||(calendarIssue?'Review your calendar':'No upcoming workout scheduled')}</h2><p>{nextWorkout?`${dateLabel(nextWorkout.date)}${nextWorkoutTime?` · ${nextWorkoutTime}`:''}`:'Schedule a session in your calendar.'}</p></div>
+   {nextWorkout?<button type="button" className={styles.start} aria-haspopup="dialog" onClick={()=>setPreview(nextWorkout)}>
+    <CalendarDays aria-hidden="true"/>View workout<ChevronRight aria-hidden="true"/>
+   </button>:<Link className={styles.start} href={ROUTES.dashboard.calendar}><CalendarDays aria-hidden="true"/>Schedule workout<ChevronRight aria-hidden="true"/></Link>}
+  </section>
   <section className={styles.completedWeek} aria-label="Completed training">
    <h2><Activity aria-hidden="true"/>Completed training
     <span>{dateLabel(completedWeek.start)} – {dateLabel(completedWeek.end)}, {completedWeek.end.slice(0,4)}</span>
@@ -117,6 +123,7 @@ export default function WorkoutDashboardHero({message,reviewAction,completedWeek
   </section>
   <section className={styles.recommendations}><h2><Sparkles aria-hidden="true"/>Recommended next steps</h2><div>{recommendations.map(({title,detail,href,Icon,color})=><Link key={title} href={href} style={{'--recommendation-color':color} as import('react').CSSProperties}><Icon aria-hidden="true"/><div><strong>{title}</strong><span>{detail}</span></div><ChevronRight aria-hidden="true"/></Link>)}</div></section>
   {(message||reviewAction||records?.issue||scheduleIssue)&&<div className={styles.notice}>{message&&<p role="status">{message}</p>}{records?.issue&&<p>{records.issue}</p>}{scheduleIssue&&<p>{scheduleIssue}</p>}{reviewAction}</div>}
+  {preview&&<ScheduledWorkoutDialog item={preview} onClose={()=>setPreview(null)}/>}
   {planDetailsOpen&&strengthPlan&&<SavedPlanDetailsDialog plan={strengthPlan} onClose={()=>setPlanDetailsOpen(false)}/>}
   {recapOpen&&goals&&createPortal(<dialog className={goalStyles.fullGoalRecapDialog} aria-label="Active goal recap" ref={node=>{if(node&&!node.open)node.showModal();}} onCancel={()=>setRecapOpen(false)}><button type="button" className={goalStyles.fullRecapClose} aria-label="Close goal recap" onClick={()=>setRecapOpen(false)}><X/></button><GoalRecap goalId={goals.activeGoalId} goals={{...goals,planDirections:goals.planDirections||[]} as GoalState} currentWeightLb={weight>0?(metric?weight/.45359237:weight):null} targetWeightLb={Number(goals.goalWeight)>0?Number(goals.goalWeight):null} displayUnit={metric?'kg':'lb'} startDate={goals.goalStartDate||''}/></dialog>,document.body)}
  </div>;
