@@ -3,7 +3,7 @@
 import Image from "next/image";
 import DashboardExperience from "@/components/dashboard/DashboardExperience";
 import SavedPlanDetailsDialog from "@/components/dashboard/SavedPlanDetailsDialog";
-import {openMemberCalendar} from "@/components/dashboard/openMemberCalendar";
+import SessionWorkspace from "./SessionWorkspace";
 import WorkoutDashboardHero from "@/components/dashboard/WorkoutDashboardHero";
 import sessionsLayout from "./SessionsOrbitLayout.module.css";
 import SessionsCardNavigation from "@/components/dashboard/SessionsCardNavigation";
@@ -274,7 +274,7 @@ const UPPER_TRAINING_JOURNEY_TITLES = new Set([
   "Performance",
   "Stats",
   "Progress",
-  "Calendar",
+
   "Appointments",
   "Messages",
   "Packages",
@@ -284,13 +284,11 @@ const UPPER_TRAINING_JOURNEY_TITLES = new Set([
 const TRAINING_JOURNEY_HERO_LAYER = -1;
 const TRAINING_JOURNEY_LAYER_SPACING = 520;
 const TRAINING_JOURNEY_HORIZONTAL_INPUT_DELAY_MS = 520;
-const TRAINING_JOURNEY_DEFAULT_CORE_TITLE = "My Plan";
+
 const SESSIONS_HERO_ACTIVE_SCALE = 1;
 const SESSIONS_HERO_PREVIEW_SCALE = 0.44;
 const TRAINING_JOURNEY_DROPDOWN_TITLES = [
-  "My Plan",
-  "Workout Builder",
-  "Exercise Library",
+
   "Session History",
 ] as const;
 const DEFAULT_SESSIONS_PROFILE_HUB_INDEX = 1;
@@ -409,17 +407,6 @@ const getTrainingJourneyUrgencyTone = (status: WorkoutJourneyStageStatus) => {
   };
 };
 
-const getTrainingJourneyRowUrgencyStatus = (
-  stages: WorkoutJourneyStage[],
-): WorkoutJourneyStageStatus => {
-  if (stages.some((stage) => stage.status === "Current")) return "Current";
-  if (stages.some((stage) => stage.status === "Next")) return "Next";
-  if (stages.some((stage) => stage.status === "Unlocked")) return "Unlocked";
-  if (stages.some((stage) => stage.status === "Locked")) return "Locked";
-
-  return "Complete";
-};
-
 export default function SessionsPage() {
   const router = useRouter();
   const [savedTemplates, setSavedTemplates] = useState<
@@ -463,7 +450,7 @@ export default function SessionsPage() {
   const [
     activeTrainingJourneyPositions,
     setActiveTrainingJourneyPositions,
-  ] = useState([1, 0]);
+  ] = useState([0, 0, 0, 0, 0, 0]);
   const [activeHeroAchievementIndex, setActiveHeroAchievementIndex] =
     useState(0);
   const [heroAchievementSlideDirection, setHeroAchievementSlideDirection] =
@@ -476,8 +463,6 @@ export default function SessionsPage() {
   } | null>(null);
   const trainingJourneyPointerMovedRef = useRef(false);
   const trainingJourneyOrbitRef = useRef<HTMLDivElement | null>(null);
-  const trainingJourneyCardRefs = useRef<(HTMLElement | null)[]>([]);
-  const trainingJourneyRowTitleRefs = useRef<(HTMLDivElement | null)[]>([]);
   const trainingJourneyHorizontalInputLockRef = useRef(0);
   const trainingJourneyWheelCaptureRef = useRef(false);
   const trainingJourneyWheelLockRef = useRef(0);
@@ -516,10 +501,6 @@ export default function SessionsPage() {
   });
   const [activeSessionsDashboardIndex, setActiveSessionsDashboardIndex] =
     useState(3);
-  const [trainingJourneyCardHeights, setTrainingJourneyCardHeights] =
-    useState<number[]>([]);
-  const [trainingJourneyRowTitleHeights, setTrainingJourneyRowTitleHeights] =
-    useState<number[]>([]);
   const [
     sessionsDashboardSlideDirection,
     setSessionsDashboardSlideDirection,
@@ -715,6 +696,7 @@ export default function SessionsPage() {
 
   const activePlan = readSessionPlanSummary();
   const [savedPlanDetailsOpen,setSavedPlanDetailsOpen]=useState(false);
+  const [selectedStrengthId,setSelectedStrengthId]=useState<string|null>(null);
 
   const recentWorkoutSummaries = useMemo(
     () => buildRecentWorkoutSummaries(workoutLogs),
@@ -762,8 +744,7 @@ export default function SessionsPage() {
 
   const journey = useMemo(() => sessionJourneyEvidence(planningCache, savedTemplates, workoutLogs), [planningCache, savedTemplates, workoutLogs]);
   const workoutJourneyStages: WorkoutJourneyStage[] = useMemo(() => [
-    { title: "Profile + Goals", helper: "Reported Profile foundation fields and saved Goals.", href: journey.goalsSaved ? ROUTES.dashboard.profile : ROUTES.dashboard.goals, icon: "👤", nextAction: journey.goalsSaved ? "Review Profile" : "Save Goals", progress: journey.foundation, status: journey.foundation === 100 ? "Complete" : "Current" },
-    { title: "My Plan", helper: journey.planIssue || "A saved non-archived week reviewed against current Goals.", href: journey.planIssue ? ROUTES.dashboard.calendar : ROUTES.dashboard.trainingPlans, icon: "📅", nextAction: journey.planIssue ? "Review and export original plans" : "Review saved week", progress: journey.planIssue ? null : journey.plan ? 100 : 0, status: journey.planIssue ? "Current" : journey.plan ? "Complete" : journey.goalsSaved ? "Current" : "Next" },
+    { title: "Current Workout", helper: "View your training plan and log a scheduled workout.", href: ROUTES.dashboard.sessionWorkout, icon: "Workout", nextAction: "Start workout", progress: null, status: "Current" },
     { title: "Workout Builder", helper: journey.templateReviewCount ? `${journey.templateReviewCount} saved workout(s) need review before use. Ready workouts remain available; originals are preserved.` : "A valid saved workout template with exercises.", href: ROUTES.workoutBuilder.home, icon: "🏋️", nextAction: journey.templateReviewCount ? "Review saved templates" : journey.templates ? "Use saved template" : "Build first template", progress: journey.templates ? 100 : journey.templateReviewCount ? null : 0, status: journey.templates ? "Complete" : journey.templateReviewCount ? "Current" : "Next" },
     { title: "Exercise Library", helper: "Exercise references recorded in saved templates or completed workouts.", href: ROUTES.dashboard.exerciseLibrary, icon: "📚", nextAction: "Browse movements", progress: journey.library ? 100 : 0, status: journey.library ? "Complete" : "Next" },
     { title: "Session History", helper: "At least one valid saved workout completion.", href: ROUTES.dashboard.sessionHistory, icon: "▶", nextAction: journey.history ? "Review logs" : "Start first log", progress: journey.history ? 100 : 0, status: journey.history ? "Complete" : journey.assignments ? "Current" : "Next" },
@@ -986,51 +967,13 @@ export default function SessionsPage() {
     heroAchievementWheelLockRef.current = now;
     rotateHeroAchievement(primaryDelta > 0 ? "right" : "left");
   };
-  const upperTrainingJourneyStages = useMemo(
-    () =>
-      workoutJourneyStages.filter((stage) =>
-        UPPER_TRAINING_JOURNEY_TITLES.has(stage.title),
-      ),
-    [workoutJourneyStages],
-  );
-  const foundationTrainingJourneyStages = useMemo(
-    () =>
-      workoutJourneyStages.filter((stage) => stage.title === "Profile + Goals"),
-    [workoutJourneyStages],
-  );
-  const mainTrainingJourneyStages = useMemo(
-    () =>
-      workoutJourneyStages.filter(
-        (stage) =>
-          stage.title !== "Profile + Goals" &&
-          !UPPER_TRAINING_JOURNEY_TITLES.has(stage.title),
-      ),
-    [workoutJourneyStages],
-  );
-  const combinedTrainingJourneyStages = useMemo(
-    () => [
-      ...foundationTrainingJourneyStages,
-      ...mainTrainingJourneyStages,
-      ...upperTrainingJourneyStages,
-    ],
-    [
-      foundationTrainingJourneyStages,
-      mainTrainingJourneyStages,
-      upperTrainingJourneyStages,
-    ],
-  );
-  const trainingJourneyStageLayers = useMemo(
-    () =>
-      [
-        [...foundationTrainingJourneyStages, ...mainTrainingJourneyStages],
-        upperTrainingJourneyStages,
-      ].filter((layer) => layer.length > 0),
-    [
-      foundationTrainingJourneyStages,
-      mainTrainingJourneyStages,
-      upperTrainingJourneyStages,
-    ],
-  );
+  const trainingJourneyStageLayers = useMemo(() => [
+    ...["Current Workout","Workout Builder","Calendar","Exercise Library","Session History"].map(title =>
+      workoutJourneyStages.filter(stage => stage.title === title)),
+    workoutJourneyStages.filter(stage => UPPER_TRAINING_JOURNEY_TITLES.has(stage.title)),
+  ], [workoutJourneyStages]);
+  const combinedTrainingJourneyStages = useMemo(() => trainingJourneyStageLayers.flat(), [trainingJourneyStageLayers]);
+
   const trainingJourneyLayerStartIndexes = useMemo(() => {
     let startIndex = 0;
 
@@ -1096,103 +1039,7 @@ export default function SessionsPage() {
     }
   }, [activeTrainingJourneyStage?.title, openTrainingJourneyDropdown]);
   const getTrainingJourneyLayerLabel = (layer: number) =>
-    layer === TRAINING_JOURNEY_HERO_LAYER
-      ? "Hero"
-      : layer === 0
-        ? "Core Flow"
-        : layer === 1
-          ? "Systems"
-          : `Row ${layer + 1}`;
-  const trainingJourneyLayerMenuItems = Array.from(
-    { length: totalTrainingJourneyLayers },
-    (_, layer) => ({
-      label: getTrainingJourneyLayerLabel(layer),
-      layer,
-    }),
-  );
-  const trainingJourneyLayerUrgencyItems = trainingJourneyLayerMenuItems.map(
-    (item) => {
-      const status = getTrainingJourneyRowUrgencyStatus(
-        trainingJourneyStageLayers[item.layer] || [],
-      );
-
-      return {
-        ...item,
-        status,
-        tone: getTrainingJourneyUrgencyTone(status),
-      };
-    },
-  );
-  const defaultTrainingJourneyCoreIndex =
-    combinedTrainingJourneyStages.findIndex(
-      (stage) => stage.title === TRAINING_JOURNEY_DEFAULT_CORE_TITLE,
-    );
-  const defaultTrainingJourneyCoreLayer =
-    defaultTrainingJourneyCoreIndex >= 0
-      ? getTrainingJourneyLayer(defaultTrainingJourneyCoreIndex)
-      : 0;
-  const defaultTrainingJourneyCorePosition =
-    defaultTrainingJourneyCoreIndex >= 0
-      ? defaultTrainingJourneyCoreIndex -
-        getTrainingJourneyLayerStart(defaultTrainingJourneyCoreLayer)
-      : 1;
-  useEffect(() => {
-    let animationFrame = 0;
-    const arraysMatch = (left: number[], right: number[]) =>
-      left.length === right.length &&
-      left.every((value, index) => value === right[index]);
-    const updateMeasurements = () => {
-      const nextCardHeights = combinedTrainingJourneyStages.map(
-        (_, index) => trainingJourneyCardRefs.current[index]?.offsetHeight || 0,
-      );
-      const nextRowTitleHeights = Array.from(
-        { length: totalTrainingJourneyLayers },
-        (_, layer) => trainingJourneyRowTitleRefs.current[layer]?.offsetHeight || 0,
-      );
-
-      setTrainingJourneyCardHeights((currentHeights) =>
-        arraysMatch(currentHeights, nextCardHeights)
-          ? currentHeights
-          : nextCardHeights,
-      );
-      setTrainingJourneyRowTitleHeights((currentHeights) =>
-        arraysMatch(currentHeights, nextRowTitleHeights)
-          ? currentHeights
-          : nextRowTitleHeights,
-      );
-    };
-    const scheduleMeasurements = () => {
-      if (animationFrame) {
-        window.cancelAnimationFrame(animationFrame);
-      }
-      animationFrame = window.requestAnimationFrame(updateMeasurements);
-    };
-    const observer =
-      typeof ResizeObserver !== "undefined"
-        ? new ResizeObserver(scheduleMeasurements)
-        : null;
-
-    scheduleMeasurements();
-    trainingJourneyCardRefs.current
-      .slice(0, combinedTrainingJourneyStages.length)
-      .forEach((node) => {
-        if (node) observer?.observe(node);
-      });
-    trainingJourneyRowTitleRefs.current
-      .slice(0, totalTrainingJourneyLayers)
-      .forEach((node) => {
-        if (node) observer?.observe(node);
-      });
-    window.addEventListener("resize", scheduleMeasurements);
-
-    return () => {
-      if (animationFrame) {
-        window.cancelAnimationFrame(animationFrame);
-      }
-      observer?.disconnect();
-      window.removeEventListener("resize", scheduleMeasurements);
-    };
-  }, [combinedTrainingJourneyStages.length, totalTrainingJourneyLayers]);
+    layer < 0 ? "Overview" : trainingJourneyStageLayers[layer]?.length === 1 ? trainingJourneyStageLayers[layer][0].title : "Systems";
   const getTrainingJourneyOrbitDistance = (index: number) => {
     const stageLayer = getTrainingJourneyLayer(index);
     const layerSize = getTrainingJourneyLayerSize(stageLayer);
@@ -1217,21 +1064,6 @@ export default function SessionsPage() {
     if (!combinedTrainingJourneyStages.length) return;
 
     if (direction === "up" || direction === "down") {
-      if (
-        direction === "down" &&
-        activeTrainingJourneyLayer === TRAINING_JOURNEY_HERO_LAYER
-      ) {
-        setActiveTrainingJourneyPositions((currentPositions) => {
-          const nextPositions = [...currentPositions];
-
-          nextPositions[defaultTrainingJourneyCoreLayer] =
-            defaultTrainingJourneyCorePosition;
-
-          return nextPositions;
-        });
-        setActiveTrainingJourneyLayer(defaultTrainingJourneyCoreLayer);
-        return;
-      }
 
       setActiveTrainingJourneyLayer((currentLayer) =>
         direction === "up"
@@ -2275,15 +2107,18 @@ export default function SessionsPage() {
   if (completionConflicts.length) return <WorkoutHistoryReviewNotice area="Sessions reporting" issues={["Saved device and cloud workout completions disagree. Review both original records and their assignment links in History before using these reports."]} />;
   if (workoutSource.length !== workoutLogs.length) return <WorkoutHistoryReviewNotice area="Sessions reporting" issues={["Some saved workouts have invalid dates, exercise values, explicit load units or repeated identities. Review and export the original records in History before using these reports."]} />;
 
+  const workspace = activeTrainingJourneyLayer >= 0 && activeTrainingJourneyLayer < 4;
   return (
     <DashboardExperience headerOnly headerOnlyViewport>
-    {savedPlanDetailsOpen&&<SavedPlanDetailsDialog onClose={()=>setSavedPlanDetailsOpen(false)}/>} 
+    {savedPlanDetailsOpen&&<SavedPlanDetailsDialog onClose={()=>setSavedPlanDetailsOpen(false)}/>}
+
     <main className={`${sessionsLayout.viewport} h-[100dvh] w-[100vw] overflow-hidden bg-[radial-gradient(circle_at_top,_rgba(56,189,248,0.16),_transparent_30%),linear-gradient(180deg,#020617_0%,#0f172a_100%)] text-white`}>
       <section className="relative flex h-full w-full flex-col overflow-hidden p-0">
         <SessionsCardNavigation
           showTitle={activeTrainingJourneyLayer>=0}
-          showHorizontalIndicators={activeTrainingJourneyLayer>=0}
-          rows={[{title: "Overview", cards:[{title:"Workout Dashboard",icon:"Workout"}]}, ...trainingJourneyStageLayers.map((stages,index)=>({title:index===0?"Workout flow":"Systems",cards:stages.map(stage=>({title:stage.title,icon:stage.icon}))}))]}
+          showHorizontalIndicators={activeTrainingJourneyLayer>=0 && getTrainingJourneyLayerSize(activeTrainingJourneyLayer)>1}
+          horizontalNavigation={activeTrainingJourneyLayer>=0 && getTrainingJourneyLayerSize(activeTrainingJourneyLayer)>1}
+          rows={[{title: "Overview", cards:[{title:"Workout Dashboard",icon:"Workout"}]}, ...trainingJourneyStageLayers.map((stages,index)=>({title:getTrainingJourneyLayerLabel(index),icon:["Workout","Builder","Calendar","Library","Stats","Settings"][index],cards:stages.map(stage=>({title:stage.title,icon:stage.icon}))}))]}
           row={activeTrainingJourneyLayer + 1}
           card={activeTrainingJourneyLayer < 0 ? 0 : activeTrainingJourneyPositions[activeTrainingJourneyLayer] || 0}
           onNavigate={rotateTrainingJourney}
@@ -2291,7 +2126,12 @@ export default function SessionsPage() {
           onCard={position=>{if(activeTrainingJourneyLayer>=0)setActiveTrainingJourneyPositions(current=>{const next=[...current];next[activeTrainingJourneyLayer]=position;return next;});}}
         />
         <section className="relative flex h-full w-full max-w-none flex-col overflow-hidden rounded-none border-y border-cyan-100/18 bg-[radial-gradient(circle_at_16%_0%,rgba(34,211,238,0.22),transparent_34%),radial-gradient(circle_at_88%_12%,rgba(251,191,36,0.14),transparent_30%),linear-gradient(135deg,rgba(15,23,42,0.88),rgba(2,6,23,0.72))] p-0 shadow-[0_34px_120px_rgba(0,0,0,0.42),0_0_52px_rgba(34,211,238,0.10)] backdrop-blur-xl">
-          <div className="relative z-10 min-h-0 flex-1 overflow-hidden py-0 [perspective:1600px]">
+          <SessionWorkspace key={generation} row={workspace ? activeTrainingJourneyStage.title : null}
+            selectedId={selectedStrengthId} onSelect={setSelectedStrengthId}
+            templates={savedTemplates} startTemplate={startTemplateWorkout}
+            message={launcherMessage} review={launchReviewAction}
+            onNavigate={rotateTrainingJourney}/>
+          <div style={workspace?{display:"none"}:undefined} className="relative z-10 min-h-0 flex-1 overflow-hidden py-0 [perspective:1600px]">
 
             <section
               className="relative h-full min-h-0 overflow-visible rounded-[34px] transition-all duration-700 ease-out [transform-style:preserve-3d]"
@@ -2351,6 +2191,7 @@ export default function SessionsPage() {
             >
               <article
                 aria-current={isTrainingJourneyHeroActive ? "step" : undefined}
+                inert={!isTrainingJourneyHeroActive}
                 aria-label="Workout hero command center"
                 data-sessions-hero-card
                 className={`absolute left-1/2 top-1/2 z-50 w-[min(calc(100vw-1.5rem),1736px)] overflow-hidden rounded-[34px] border bg-[radial-gradient(circle_at_16%_0%,rgba(34,211,238,0.22),transparent_34%),radial-gradient(circle_at_88%_12%,rgba(251,191,36,0.14),transparent_30%),linear-gradient(135deg,rgba(15,23,42,0.9),rgba(2,6,23,0.74))] p-3 text-left shadow-2xl backdrop-blur-xl transition-[border-color,background-color,box-shadow] duration-300 [--sessions-hero-active-y:44px] sm:p-4 sm:[--sessions-hero-active-y:-12px] lg:w-[min(calc(100vw-11rem),1600px)] lg:p-4 lg:[--sessions-hero-active-y:-60px] ${
@@ -2380,132 +2221,20 @@ export default function SessionsPage() {
                     "transform 560ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 360ms ease, filter 360ms ease",
                 }}
               >
-                <WorkoutDashboardHero completedWeek={completedWeek} message={launcherMessage} reviewAction={launchReviewAction}/>
+                <WorkoutDashboardHero selectedId={selectedStrengthId} setSelectedId={setSelectedStrengthId} completedWeek={completedWeek} message={launcherMessage} reviewAction={launchReviewAction}/>
               </article>
 
-              {[
-                {
-                  helper: "Profile + Goals, My Plan, Builder, Exercise Library, Session History",
-                  label: "Core Workout Flow",
-                  layer: 0,
-                  tone: "border-cyan-200/26 bg-cyan-300/10 text-cyan-100",
-                },
-                {
-                  helper: "Insights, Performance, Stats, Progress, Calendar, Appointments, Messages, Packages, Achievements",
-                  label: "Systems Row",
-                  layer: 1,
-                  tone: "border-amber-200/26 bg-amber-300/10 text-amber-100",
-                },
-              ].map((row) => {
-                const isActiveRow = row.layer === activeTrainingJourneyLayer;
-                const rowLayerOffset =
-                  row.layer - activeTrainingJourneyLayer;
-                const previewShift =
-                  isTrainingJourneyHeroActive && row.layer >= 0 ? 120 : 0;
-                const rowCenterOffset =
-                  -8 +
-                  rowLayerOffset * TRAINING_JOURNEY_LAYER_SPACING +
-                  previewShift;
-                const rowLayerSize = getTrainingJourneyLayerSize(row.layer);
-                const rowActivePosition = Math.min(
-                  activeTrainingJourneyPositions[row.layer] || 0,
-                  rowLayerSize - 1,
-                );
-                const rowActiveIndex =
-                  getTrainingJourneyLayerStart(row.layer) + rowActivePosition;
-                const rowActiveCardHeight =
-                  trainingJourneyCardHeights[rowActiveIndex] || 304;
-                const rowTitleHeight =
-                  trainingJourneyRowTitleHeights[row.layer] || 44;
-                const activeRowLabelClearance = Math.max(
-                  236,
-                  Math.min(
-                    440,
-                    (rowActiveCardHeight * 1.04) / 2 + rowTitleHeight + 52,
-                  ),
-                );
-                const unclampedLabelOffset =
-                  rowCenterOffset -
-                  (isActiveRow ? activeRowLabelClearance : 220);
-                const labelOffset = Math.max(
-                  -560,
-                  Math.min(360, unclampedLabelOffset),
-                );
-                const isRowAboveActive = rowLayerOffset < 0;
-                const rowStages = trainingJourneyStageLayers[row.layer] || [];
 
-                return (
-                  <div
-                    aria-hidden="true"
-                    data-sessions-legacy-row-title
-                    className={`pointer-events-none absolute left-1/2 top-1/2 z-40 w-[min(90%,500px)] rounded-2xl border px-3 py-2 text-center shadow-[0_16px_44px_rgba(0,0,0,0.30)] backdrop-blur ${row.tone}`}
-                    key={row.label}
-                    ref={(node) => {
-                      trainingJourneyRowTitleRefs.current[row.layer] = node;
-                    }}
-                    style={{
-                      opacity: isTrainingJourneyHeroActive
-                        ? 0
-                        : isActiveRow
-                          ? 1
-                          : isRowAboveActive
-                            ? 0.08
-                            : 0.5,
-                      transform: `translate(-50%, ${labelOffset}px)`,
-                      transition:
-                        "opacity 360ms ease, transform 560ms cubic-bezier(0.2, 0.8, 0.2, 1)",
-                    }}
-                  >
-                    <div className="text-[9px] font-black uppercase tracking-[0.16em]">
-                      {row.label}
-                    </div>
-                    <div className="mt-1 text-[10px] font-bold leading-4 text-slate-300">
-                      {row.helper}
-                    </div>
-                    <div className="mt-2 flex items-center justify-center gap-1">
-                      {rowStages.map((stage, stagePosition) => {
-                        const urgencyTone = getTrainingJourneyUrgencyTone(
-                          stage.status,
-                        );
-                        const isActiveStage =
-                          isActiveRow && stagePosition === rowActivePosition;
-
-                        return (
-                          <span
-                            className={`relative grid h-5 place-items-center rounded-full border transition-all duration-300 ${
-                              isActiveStage
-                                ? `w-8 ${urgencyTone.ring} shadow-[0_0_14px_rgba(34,211,238,0.16)]`
-                                : "w-5 border-white/10 bg-slate-950/48 text-slate-400"
-                            }`}
-                            key={`${row.label}-${stage.title}-row-indicator`}
-                            title={`${stage.title}: ${urgencyTone.label}`}
-                          >
-                            <DashboardTabIcon
-                              className="h-2.5 w-2.5"
-                              label={stage.title}
-                              name={stage.icon}
-                            />
-                            <span
-                              className={`absolute -right-0.5 -top-0.5 h-1.5 w-1.5 rounded-full border ${urgencyTone.dot}`}
-                            />
-                          </span>
-                        );
-                      })}
-                    </div>
-                  </div>
-                );
-              })}
 
               {combinedTrainingJourneyStages.map((stage, index) => {
+                if (getTrainingJourneyLayer(index)<4) return null;
                 const styles = workoutJourneyStatusStyles[stage.status];
                 const isCurrent = stage.status === "Current";
                 const isNext = stage.status === "Next";
                 const isComplete = stage.status === "Complete";
-                const isFoundation = stage.title === "Profile + Goals";
+
                 const isAchievements = stage.title === "Achievements";
-                const isMyPlan = stage.title === "My Plan";
-                const isWorkoutBuilder = stage.title === "Workout Builder";
-                const isExerciseLibrary = stage.title === "Exercise Library";
+
                 const isSessionHistory = stage.title === "Session History";
                 const isUpperSystem = UPPER_TRAINING_JOURNEY_TITLES.has(
                   stage.title,
@@ -2537,11 +2266,7 @@ export default function SessionsPage() {
                   isActiveOrbit &&
                   dropdownTitle !== null &&
                   openTrainingJourneyDropdown === dropdownTitle;
-                const myPlanSnapshotOpen = isMyPlan && isDropdownOpen;
-                const workoutBuilderDropdownOpen =
-                  isWorkoutBuilder && isDropdownOpen;
-                const exerciseLibraryDropdownOpen =
-                  isExerciseLibrary && isDropdownOpen;
+
                 const workoutLogDropdownOpen =
                   isSessionHistory && isDropdownOpen;
                 const isLayerLeadCard = absDistance === 0;
@@ -2591,38 +2316,23 @@ export default function SessionsPage() {
                 return (
                   <article
                     aria-current={isCurrent ? "step" : undefined}
+                    inert={!isFocusedLayer}
                     aria-label={`Open ${stage.title}`}
                     className={`group absolute left-1/2 top-1/2 flex flex-col justify-between overflow-hidden rounded-[28px] border text-left shadow-2xl transition-[border-color,background-color,box-shadow] duration-300 ${
-                      isMyPlan
-                        ? myPlanSnapshotOpen
-                          ? "w-[min(90vw,620px)] p-0"
-                          : "aspect-square w-[min(84vw,320px)] p-0"
-                        : isWorkoutBuilder
-                          ? workoutBuilderDropdownOpen
-                            ? "w-[min(90vw,620px)] p-0"
-                            : "aspect-square w-[min(84vw,320px)] p-0"
-                          : isExerciseLibrary
-                            ? exerciseLibraryDropdownOpen
-                              ? "w-[min(90vw,620px)] p-0"
-                              : "aspect-square w-[min(84vw,320px)] p-0"
-                            : isSessionHistory
+                      isSessionHistory
                               ? workoutLogDropdownOpen
                                 ? "w-[min(90vw,720px)] p-0"
                                 : "aspect-square w-[min(84vw,320px)] p-0"
                               : "min-h-[304px] w-[270px] p-4 sm:w-[340px]"
                     } ${
-                      isMyPlan ||
-                      isWorkoutBuilder ||
-                      isExerciseLibrary ||
+
                       isSessionHistory
                         ? "border-transparent bg-transparent shadow-none"
                         : isActiveOrbit
                         ? `${styles.card} !border-cyan-100/75 !bg-slate-950/92 ring-2 ring-cyan-100/45 shadow-[0_30px_94px_rgba(0,0,0,0.58),0_0_48px_rgba(34,211,238,0.34)]`
                         : styles.card
                     } ${
-                      isMyPlan ||
-                      isWorkoutBuilder ||
-                      isExerciseLibrary ||
+
                       isSessionHistory
                         ? ""
                         : isLayerLeadCard && !isActiveOrbit
@@ -2636,16 +2346,13 @@ export default function SessionsPage() {
                         return;
                       }
 
-                      if (isMyPlan && !journey.planIssue) setSavedPlanDetailsOpen(true); else if (stage.href === ROUTES.dashboard.calendar) openMemberCalendar(); else router.push(stage.href);
+                      router.push(stage.href);
                     }}
                     onKeyDown={(event) => {
                       if (event.key === "Enter" || event.key === " ") {
                         event.preventDefault();
-                        if (isMyPlan && !journey.planIssue) setSavedPlanDetailsOpen(true); else if (stage.href === ROUTES.dashboard.calendar) openMemberCalendar(); else router.push(stage.href);
+                        router.push(stage.href);
                       }
-                    }}
-                    ref={(node) => {
-                      trainingJourneyCardRefs.current[index] = node;
                     }}
                     role="link"
                     style={{
@@ -2667,9 +2374,7 @@ export default function SessionsPage() {
                     <span
                       aria-hidden="true"
                       className={`pointer-events-none absolute inset-0 ${
-                        isMyPlan ||
-                        isWorkoutBuilder ||
-                        isExerciseLibrary ||
+
                         isSessionHistory
                           ? "bg-transparent"
                           : isLayerLeadCard
@@ -2679,516 +2384,7 @@ export default function SessionsPage() {
                           : "bg-slate-950/16"
                       }`}
                     />
-                    {isMyPlan ? (
-                      <div className="relative z-10 flex h-full flex-col">
-                        {myPlanSnapshotOpen ? (
-                          <button
-                            aria-expanded={myPlanSnapshotOpen}
-                            className="flex w-full items-center justify-between gap-4 rounded-[24px] border border-emerald-300/38 bg-[radial-gradient(circle_at_18%_0%,rgba(52,211,153,0.26),transparent_38%),rgba(5,46,34,0.82)] p-4 text-left shadow-[0_20px_54px_rgba(0,0,0,0.40),0_0_26px_rgba(52,211,153,0.14),inset_0_1px_0_rgba(255,255,255,0.08)] transition hover:border-emerald-200/60 hover:bg-emerald-400/18"
-                            onClick={(event) => {
-                              event.preventDefault();
-                              event.stopPropagation();
-                              setOpenTrainingJourneyDropdown((currentTitle) =>
-                                currentTitle === "My Plan" ? null : "My Plan",
-                              );
-                            }}
-                            onPointerDown={(event) => event.stopPropagation()}
-                            type="button"
-                          >
-                            <span className="min-w-0">
-                              <span className="block text-[10px] font-black uppercase tracking-[0.22em] text-emerald-300">
-                                Current Plan Snapshot
-                              </span>
-                              <span className="mt-2 block truncate text-2xl font-black text-white">
-                                {activePlan.title}
-                              </span>
-                              <span className="mt-1 block truncate text-xs font-semibold text-slate-400">
-                                {activePlan.type} - {activePlan.phase}
-                              </span>
-                            </span>
-                            <span
-                              aria-hidden="true"
-                              className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl border border-emerald-100/28 bg-emerald-300 text-sm font-black text-slate-950 shadow-[0_0_18px_rgba(52,211,153,0.24)]"
-                            >
-                              ^
-                            </span>
-                          </button>
-                        ) : (
-                          <div className="relative flex h-full flex-col justify-between rounded-[28px] border border-emerald-300/32 bg-[radial-gradient(circle_at_20%_0%,rgba(52,211,153,0.22),transparent_38%),rgba(6,78,59,0.30)] p-5 shadow-[0_26px_70px_rgba(0,0,0,0.42),0_0_32px_rgba(52,211,153,0.14),inset_0_1px_0_rgba(255,255,255,0.07)]">
-                            <button
-                              aria-expanded={myPlanSnapshotOpen}
-                              aria-label="Expand current plan snapshot"
-                              className="absolute right-3 top-3 grid h-10 w-10 place-items-center rounded-2xl border border-emerald-100/28 bg-emerald-300 text-sm font-black text-slate-950 shadow-[0_0_18px_rgba(52,211,153,0.24)]"
-                              onClick={(event) => {
-                                event.preventDefault();
-                                event.stopPropagation();
-                                setOpenTrainingJourneyDropdown("My Plan");
-                              }}
-                              onPointerDown={(event) =>
-                                event.stopPropagation()
-                              }
-                              type="button"
-                            >
-                              v
-                            </button>
-
-                            <div className="pr-10">
-                              <p className="text-[10px] font-black uppercase tracking-[0.22em] text-emerald-300">
-                                Current Plan Snapshot
-                              </p>
-                              <h3 className="mt-4 text-2xl font-black leading-tight text-white">
-                                {activePlan.title}
-                              </h3>
-                              <p className="mt-2 text-xs font-semibold leading-5 text-slate-400">
-                                {activePlan.type} - {activePlan.phase}
-                              </p>
-                            </div>
-
-                            <button type="button" aria-haspopup="dialog"
-                              className="inline-flex min-h-[42px] items-center justify-center rounded-2xl bg-emerald-300 px-4 text-[10px] font-black uppercase tracking-[0.14em] text-slate-950 transition hover:-translate-y-0.5 hover:bg-emerald-200"
-                              
-                              onClick={(event)=>{event.stopPropagation();setSavedPlanDetailsOpen(true);}}
-                              onPointerDown={(event) =>
-                                event.stopPropagation()
-                              }
-                            >
-                              View plan details
-                            </button>
-                          </div>
-                        )}
-
-                        <div
-                          className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
-                            myPlanSnapshotOpen
-                              ? "grid-rows-[1fr] opacity-100"
-                              : "grid-rows-[0fr] opacity-0"
-                          }`}
-                        >
-                          <div className="min-h-0 overflow-hidden">
-                            <div className="mt-4 rounded-[26px] border border-emerald-300/40 bg-[radial-gradient(circle_at_18%_0%,rgba(52,211,153,0.30),transparent_36%),linear-gradient(180deg,rgba(6,78,59,0.66),rgba(2,44,34,0.82))] p-4 shadow-[0_24px_64px_rgba(0,0,0,0.44),0_0_34px_rgba(52,211,153,0.16),inset_0_1px_0_rgba(255,255,255,0.08)]">
-                              <div className="flex items-start justify-between gap-3">
-                                <span
-                                  className={`grid h-12 w-12 place-items-center rounded-2xl border text-xl ${styles.marker}`}
-                                  aria-hidden="true"
-                                >
-                                  {stage.icon}
-                                </span>
-                                <span
-                                  className={`rounded-full border px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.12em] ${styles.badge}`}
-                                >
-                                  {stage.status}
-                                </span>
-                              </div>
-
-                              <h3 className="mt-4 text-xl font-black uppercase tracking-tight text-white drop-shadow-[0_0_14px_rgba(52,211,153,0.18)]">
-                                {stage.title}
-                              </h3>
-                              <span className="mt-2 inline-flex rounded-full border border-emerald-200/28 bg-emerald-300/14 px-2 py-1 text-[8px] font-black uppercase tracking-[0.12em] text-emerald-100">
-                                Core Workout Flow
-                              </span>
-                              <p className="mt-2 line-clamp-3 text-sm font-semibold leading-6 text-slate-100">
-                                {stage.helper}
-                              </p>
-
-                              <div className="mt-3 grid grid-cols-2 gap-2">
-                                {[
-                                  ["Plan", activePlan.type],
-                                  ["Phase", activePlan.phase],
-                                  ["Weekly", activePlan.weeklyTarget],
-                                  ["Focus", activePlan.primaryFocus],
-                                ].map(([label, value]) => (
-                                  <div
-                                    className="rounded-2xl border border-emerald-200/12 bg-emerald-950/36 p-3"
-                                    key={label}
-                                  >
-                                    <p className="text-[8px] font-black uppercase tracking-[0.12em] text-slate-500">
-                                      {label}
-                                    </p>
-                                    <p className="mt-1 truncate text-[10px] font-black text-emerald-50">
-                                      {value}
-                                    </p>
-                                  </div>
-                                ))}
-                              </div>
-
-                              <div className="mt-4">
-                                <div className="flex items-center justify-between gap-3 text-[9px] font-black uppercase tracking-[0.12em] text-slate-500">
-                                  <span>{stage.progress === null ? "Not tracked" : stage.progress + "%"}</span>
-                                  <span>{stage.nextAction}</span>
-                                </div>
-                                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-950/80">
-                                  <span
-                                    className="block h-full rounded-full bg-emerald-300 shadow-[0_0_16px_rgba(52,211,153,0.30)]"
-                                    style={{ width: `${stage.progress ?? 0}%` }}
-                                  />
-                                </div>
-                              </div>
-
-                              <button type="button" aria-haspopup="dialog"
-                                className="mt-4 inline-flex w-full items-center justify-center rounded-2xl border border-emerald-200/35 bg-emerald-300/14 px-4 py-3 text-[10px] font-black uppercase tracking-[0.14em] text-emerald-50 shadow-[0_0_24px_rgba(52,211,153,0.12)] transition hover:-translate-y-0.5 hover:bg-emerald-300/20"
-                                
-                                onClick={(event)=>{event.stopPropagation();setSavedPlanDetailsOpen(true);}}
-                                onPointerDown={(event) =>
-                                  event.stopPropagation()
-                                }
-                              >
-                                View plan details
-                              </button>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    ) : isWorkoutBuilder ? (
-                      <div className="relative z-10 flex h-full flex-col">
-                        {workoutBuilderDropdownOpen ? (
-                          <button
-                            aria-expanded={workoutBuilderDropdownOpen}
-                            className="flex w-full items-center justify-between gap-4 rounded-[24px] border border-yellow-300/38 bg-[radial-gradient(circle_at_18%_0%,rgba(250,204,21,0.24),transparent_38%),rgba(66,48,5,0.82)] p-4 text-left shadow-[0_20px_54px_rgba(0,0,0,0.40),0_0_26px_rgba(250,204,21,0.13),inset_0_1px_0_rgba(255,255,255,0.08)] transition hover:border-yellow-200/60 hover:bg-yellow-400/18"
-                            onClick={(event) => {
-                              event.preventDefault();
-                              event.stopPropagation();
-                              setOpenTrainingJourneyDropdown((currentTitle) =>
-                                currentTitle === "Workout Builder"
-                                  ? null
-                                  : "Workout Builder",
-                              );
-                            }}
-                            onPointerDown={(event) => event.stopPropagation()}
-                            type="button"
-                          >
-                            <span className="min-w-0">
-                              <span className="block text-[10px] font-black uppercase tracking-[0.22em] text-yellow-300">
-                                Workout Builder
-                              </span>
-                              <span className="mt-2 block truncate text-2xl font-black text-white">
-                                Builder + saved templates
-                              </span>
-                              <span className="mt-1 block truncate text-xs font-semibold text-yellow-100/75">
-                                {savedTemplates.length} saved templates
-                              </span>
-                            </span>
-                            <span
-                              aria-hidden="true"
-                              className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl border border-yellow-100/28 bg-yellow-300 text-sm font-black text-slate-950 shadow-[0_0_18px_rgba(250,204,21,0.24)]"
-                            >
-                              ^
-                            </span>
-                          </button>
-                        ) : (
-                          <div className="relative flex h-full flex-col justify-between rounded-[28px] border border-yellow-300/34 bg-[radial-gradient(circle_at_20%_0%,rgba(250,204,21,0.24),transparent_38%),rgba(66,48,5,0.36)] p-5 shadow-[0_26px_70px_rgba(0,0,0,0.42),0_0_32px_rgba(250,204,21,0.14),inset_0_1px_0_rgba(255,255,255,0.07)]">
-                            <button
-                              aria-expanded={workoutBuilderDropdownOpen}
-                              aria-label="Expand workout builder"
-                              className="absolute right-3 top-3 grid h-10 w-10 place-items-center rounded-2xl border border-yellow-100/28 bg-yellow-300 text-sm font-black text-slate-950 shadow-[0_0_18px_rgba(250,204,21,0.24)]"
-                              onClick={(event) => {
-                                event.preventDefault();
-                                event.stopPropagation();
-                                setOpenTrainingJourneyDropdown(
-                                  "Workout Builder",
-                                );
-                              }}
-                              onPointerDown={(event) =>
-                                event.stopPropagation()
-                              }
-                              type="button"
-                            >
-                              v
-                            </button>
-
-                            <div className="pr-10">
-                              <p className="text-[10px] font-black uppercase tracking-[0.22em] text-yellow-300">
-                                Workout Builder
-                              </p>
-                              <h3 className="mt-4 text-2xl font-black leading-tight text-white">
-                                Builder + saved templates
-                              </h3>
-                              <p className="mt-2 text-xs font-semibold leading-5 text-yellow-100/75">
-                                {savedTemplates.length} saved templates
-                              </p>
-                            </div>
-
-                            <Link
-                              className="inline-flex min-h-[42px] items-center justify-center rounded-2xl bg-yellow-300 px-4 text-[10px] font-black uppercase tracking-[0.14em] text-slate-950 transition hover:-translate-y-0.5 hover:bg-yellow-200"
-                              href={ROUTES.workoutBuilder.home}
-                              onClick={(event) => event.stopPropagation()}
-                              onPointerDown={(event) =>
-                                event.stopPropagation()
-                              }
-                            >
-                              Builder Page
-                            </Link>
-                          </div>
-                        )}
-
-                        <div
-                          className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
-                            workoutBuilderDropdownOpen
-                              ? "grid-rows-[1fr] opacity-100"
-                              : "grid-rows-[0fr] opacity-0"
-                          }`}
-                        >
-                          <div className="min-h-0 overflow-hidden">
-                            <div className="mt-4 rounded-[26px] border border-yellow-300/40 bg-[radial-gradient(circle_at_18%_0%,rgba(250,204,21,0.28),transparent_36%),linear-gradient(180deg,rgba(92,65,6,0.66),rgba(45,31,2,0.84))] p-4 shadow-[0_24px_64px_rgba(0,0,0,0.44),0_0_34px_rgba(250,204,21,0.14),inset_0_1px_0_rgba(255,255,255,0.08)]">
-                              <div className="flex items-start justify-between gap-3">
-                                <div>
-                                  <p className="text-[10px] font-black uppercase tracking-[0.18em] text-yellow-300">
-                                    Builder Status
-                                  </p>
-                                  <h3 className="mt-2 text-xl font-black uppercase tracking-tight text-white">
-                                    Workout Builder
-                                  </h3>
-                                </div>
-                                <span className="rounded-full border border-yellow-300/22 bg-yellow-400/14 px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.12em] text-yellow-100">
-                                  {templateSourceLabel}
-                                </span>
-                              </div>
-
-                              <div className="mt-3 grid grid-cols-2 gap-2">
-                                {[
-                                  ["Templates", String(savedTemplates.length)],
-                                  [
-                                    "Active Source",
-                                    activeSessionTemplate?.title ||
-                                      "Quick Session",
-                                  ],
-                                  ["Logged Sets", String(workoutStats.totalSets)],
-                                  ["Readiness", activePlan.recovery],
-                                ].map(([label, value]) => (
-                                  <div
-                                    className="rounded-2xl border border-yellow-200/12 bg-yellow-950/34 p-3"
-                                    key={label}
-                                  >
-                                    <p className="text-[9px] font-black uppercase tracking-[0.14em] text-yellow-100/45">
-                                      {label}
-                                    </p>
-                                    <p className="mt-1 truncate text-sm font-black text-white">
-                                      {value}
-                                    </p>
-                                  </div>
-                                ))}
-                              </div>
-
-                              <div className="mt-4">
-                                <div className="flex items-center justify-between text-[9px] font-black uppercase tracking-[0.12em] text-yellow-100/45">
-                                  <span>{stage.progress === null ? "Not tracked" : stage.progress + "%"}</span>
-                                  <span>Build Flow</span>
-                                </div>
-                                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-950/80">
-                                  <span
-                                    className="block h-full rounded-full bg-yellow-300 shadow-[0_0_16px_rgba(250,204,21,0.30)]"
-                                    style={{ width: `${stage.progress ?? 0}%` }}
-                                  />
-                                </div>
-                              </div>
-                            </div>
-
-                            <div className="mt-3 rounded-[26px] border border-yellow-300/34 bg-[radial-gradient(circle_at_84%_0%,rgba(250,204,21,0.22),transparent_34%),rgba(45,31,2,0.78)] p-4 shadow-[0_18px_54px_rgba(0,0,0,0.36),0_0_26px_rgba(250,204,21,0.12)]">
-                              <div className="flex items-center justify-between gap-3">
-                                <p className="text-[10px] font-black uppercase tracking-[0.18em] text-yellow-300">
-                                  Saved Templates
-                                </p>
-                                <span className="rounded-full border border-yellow-300/22 bg-yellow-400/14 px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.12em] text-yellow-100">
-                                  {savedTemplates.length} saved
-                                </span>
-                              </div>
-
-                              {launcherMessage ? (
-                                <p role="status" className="mt-3 rounded-2xl border border-cyan-300/20 bg-slate-950/70 px-3 py-2 text-xs text-cyan-100">
-                                  {launcherMessage}
-                                </p>
-                              ) : null}
-                      {launchReviewAction}
-                              <div className="mt-3 grid gap-3">
-                                {savedTemplates.length > 0 ? (
-                                  savedTemplates.slice(0, 3).map((template) => (
-                                    <div
-                                      className="rounded-[20px] border border-white/10 bg-slate-950/56 p-3"
-                                      key={`builder-template-${template.id}`}
-                                    >
-                                      <div className="flex items-start justify-between gap-3">
-                                        <div className="min-w-0">
-                                          <h4 className="truncate text-sm font-black text-white">
-                                            {template.title}
-                                          </h4>
-                                          <p className="mt-1 text-[10px] font-semibold text-slate-500">
-                                            {template.exercises.length} exercise
-                                            {template.exercises.length === 1
-                                              ? ""
-                                              : "s"}
-                                          </p>
-                                        </div>
-                                        {activeSessionTemplate?.id ===
-                                        template.id ? (
-                                          <span className="rounded-full border border-cyan-300/20 bg-cyan-400/10 px-2 py-1 text-[9px] font-black text-cyan-200">
-                                            Active
-                                          </span>
-                                        ) : null}
-                                      </div>
-                                      <p className="mt-2 line-clamp-1 text-[10px] font-semibold text-slate-400">
-                                        {template.exercises
-                                          .slice(0, 3)
-                                          .map((exercise) => exercise.name)
-                                          .join(" / ")}
-                                        {template.exercises.length > 3
-                                          ? " / ..."
-                                          : ""}
-                                      </p>
-                                      <button
-                                        className="mt-3 min-h-[38px] w-full rounded-2xl bg-yellow-300 px-3 py-2 text-[10px] font-black uppercase tracking-[0.14em] text-slate-950 transition hover:-translate-y-0.5 hover:bg-yellow-200"
-                                        onClick={(event) => {
-                                          event.stopPropagation();
-                                          startTemplateWorkout(template);
-                                        }}
-                                        onPointerDown={(event) =>
-                                          event.stopPropagation()
-                                        }
-                                        type="button"
-                                      >
-                                        Start Template
-                                      </button>
-                                    </div>
-                                  ))
-                                ) : (
-                                  <div className="rounded-[20px] border border-dashed border-yellow-200/20 bg-slate-950/42 p-4 text-sm leading-6 text-yellow-100/70">
-                                    No saved templates yet.
-                                  </div>
-                                )}
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    ) : isExerciseLibrary ? (
-                      <div className="relative z-10 flex h-full flex-col">
-                        {exerciseLibraryDropdownOpen ? (
-                          <button
-                            aria-expanded={exerciseLibraryDropdownOpen}
-                            className="flex w-full items-center justify-between gap-4 rounded-[24px] border border-cyan-300/38 bg-[radial-gradient(circle_at_18%_0%,rgba(34,211,238,0.25),transparent_38%),rgba(8,47,73,0.82)] p-4 text-left shadow-[0_20px_54px_rgba(0,0,0,0.40),0_0_26px_rgba(34,211,238,0.14),inset_0_1px_0_rgba(255,255,255,0.08)] transition hover:border-cyan-200/60 hover:bg-cyan-400/18"
-                            onClick={(event) => {
-                              event.preventDefault();
-                              event.stopPropagation();
-                              setOpenTrainingJourneyDropdown((currentTitle) =>
-                                currentTitle === "Exercise Library"
-                                  ? null
-                                  : "Exercise Library",
-                              );
-                            }}
-                            onPointerDown={(event) => event.stopPropagation()}
-                            type="button"
-                          >
-                            <span className="min-w-0">
-                              <span className="block text-[10px] font-black uppercase tracking-[0.22em] text-cyan-300">
-                                Exercise Library
-                              </span>
-                              <span className="mt-2 block truncate text-2xl font-black text-white">
-                                Recorded weekly patterns
-                              </span>
-                              <span className="mt-1 block truncate text-xs font-semibold text-cyan-100/75">
-                                {weeklyPatternSets} sets this week
-                              </span>
-                            </span>
-                            <span
-                              aria-hidden="true"
-                              className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl border border-cyan-100/28 bg-cyan-300 text-sm font-black text-slate-950 shadow-[0_0_18px_rgba(34,211,238,0.24)]"
-                            >
-                              ^
-                            </span>
-                          </button>
-                        ) : (
-                          <div className="relative flex h-full flex-col justify-between rounded-[28px] border border-cyan-300/34 bg-[radial-gradient(circle_at_20%_0%,rgba(34,211,238,0.24),transparent_38%),rgba(8,47,73,0.36)] p-5 shadow-[0_26px_70px_rgba(0,0,0,0.42),0_0_32px_rgba(34,211,238,0.14),inset_0_1px_0_rgba(255,255,255,0.07)]">
-                            <button
-                              aria-expanded={exerciseLibraryDropdownOpen}
-                              aria-label="Expand exercise library"
-                              className="absolute right-3 top-3 grid h-10 w-10 place-items-center rounded-2xl border border-cyan-100/28 bg-cyan-300 text-sm font-black text-slate-950 shadow-[0_0_18px_rgba(34,211,238,0.24)]"
-                              onClick={(event) => {
-                                event.preventDefault();
-                                event.stopPropagation();
-                                setOpenTrainingJourneyDropdown(
-                                  "Exercise Library",
-                                );
-                              }}
-                              onPointerDown={(event) =>
-                                event.stopPropagation()
-                              }
-                              type="button"
-                            >
-                              v
-                            </button>
-
-                            <div className="pr-10">
-                              <p className="text-[10px] font-black uppercase tracking-[0.22em] text-cyan-300">
-                                Exercise Library
-                              </p>
-                              <h3 className="mt-4 text-2xl font-black leading-tight text-white">
-                                Recorded weekly patterns
-                              </h3>
-                              <p className="mt-2 text-xs font-semibold leading-5 text-cyan-100/75">
-                                {weeklyPatternSets} sets this week
-                              </p>
-                            </div>
-
-                            <Link
-                              className="inline-flex min-h-[42px] items-center justify-center rounded-2xl bg-cyan-300 px-4 text-[10px] font-black uppercase tracking-[0.14em] text-slate-950 transition hover:-translate-y-0.5 hover:bg-cyan-200"
-                              href={ROUTES.dashboard.exerciseLibrary}
-                              onClick={(event) => event.stopPropagation()}
-                              onPointerDown={(event) =>
-                                event.stopPropagation()
-                              }
-                            >
-                              Library Page
-                            </Link>
-                          </div>
-                        )}
-
-                        <div
-                          className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
-                            exerciseLibraryDropdownOpen
-                              ? "grid-rows-[1fr] opacity-100"
-                              : "grid-rows-[0fr] opacity-0"
-                          }`}
-                        >
-                          <div className="min-h-0 overflow-hidden">
-                            <div className="mt-4 rounded-[26px] border border-cyan-300/40 bg-[radial-gradient(circle_at_18%_0%,rgba(34,211,238,0.30),transparent_36%),linear-gradient(180deg,rgba(8,47,73,0.68),rgba(3,26,43,0.84))] p-4 shadow-[0_24px_64px_rgba(0,0,0,0.44),0_0_34px_rgba(34,211,238,0.16),inset_0_1px_0_rgba(255,255,255,0.08)]">
-                              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                                <div className="min-w-0">
-                                  <p className="text-[10px] font-black uppercase tracking-[0.22em] text-cyan-300">
-                                    Exercise Library
-                                  </p>
-                                  <h3 className="mt-2 text-2xl font-black text-white">
-                                    Recorded weekly patterns
-                                  </h3>
-                                  <p className="mt-2 max-w-[34rem] text-sm font-semibold leading-6 text-cyan-50/78">
-                                    Largest recorded movement-pattern groups this week. Shares describe saved sets; category targets are not recorded.
-                                  </p>
-                                </div>
-                                <span className="w-fit rounded-full border border-cyan-300/24 bg-cyan-400/14 px-3 py-2 text-[10px] font-black uppercase tracking-[0.14em] text-cyan-100">
-                                  {weeklyPatternSets} sets this week
-                                </span>
-                              </div>
-
-                              <div className="mt-4 grid flex-1 gap-3">
-                                {weeklyPatterns.length === 0 ? (
-                                  <p className="text-sm text-cyan-100/75">No recorded sets this week. Complete a workout to see its saved movement patterns here.</p>
-                                ) : weeklyPatterns.slice(0, 3).map(group => (
-                                  <div className="rounded-[22px] border border-cyan-200/12 bg-slate-950/54 p-3" key={group.label}>
-                                    <div className="flex items-start justify-between gap-3">
-                                      <p className="text-sm font-black text-white">{group.label}</p>
-                                      <span className="text-xs font-semibold text-cyan-100">{group.weeklySets} recorded sets</span>
-                                    </div>
-                                    <div className="mt-3 flex items-center gap-3">
-                                      <div aria-hidden="true" className="h-2 flex-1 overflow-hidden rounded-full bg-slate-950/80">
-                                        <span className="block h-full rounded-full bg-cyan-300" style={{ width: group.sharePercent + "%" }} />
-                                      </div>
-                                      <span className="text-xs text-cyan-100/75">{Math.round(group.sharePercent)}% of weekly sets</span>
-                                    </div>
-                                  </div>
-                                ))}
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    ) : isSessionHistory ? (
+                    {isSessionHistory ? (
                       <div className="relative z-10 flex h-full flex-col">
                         {workoutLogDropdownOpen ? (
                           <button
@@ -3367,14 +2563,7 @@ export default function SessionsPage() {
                           className={`grid h-12 w-12 place-items-center rounded-2xl border text-xl ${styles.marker}`}
                           aria-hidden="true"
                         >
-                          {isFoundation ? (
-                            <span className="relative grid h-full w-full place-items-center">
-                              <span className="text-lg leading-none">👤</span>
-                              <span className="absolute -bottom-1 -right-1 grid h-5 w-5 place-items-center rounded-full border border-amber-100/40 bg-slate-950 text-[11px] shadow-[0_0_12px_rgba(250,204,21,0.22)]">
-                                🎯
-                              </span>
-                            </span>
-                          ) : isComplete ? (
+                          {isComplete ? (
                             "✓"
                           ) : (
                             stage.icon
@@ -3417,28 +2606,7 @@ export default function SessionsPage() {
                         {stage.helper}
                       </p>
 
-                      {isFoundation ? (
-                        <div className="mt-3 grid grid-cols-2 gap-2">
-                          {[
-                            ["Goal", activePlan.primaryFocus],
-                            ["Style", activePlan.split],
-                            ["Readiness", activePlan.recovery],
-                            ["Experience", activePlan.phase],
-                          ].map(([label, value]) => (
-                            <span
-                              key={label}
-                              className="rounded-2xl border border-cyan-200/14 bg-slate-950/52 px-2.5 py-2"
-                            >
-                              <span className="block text-[8px] font-black uppercase tracking-[0.12em] text-slate-500">
-                                {label}
-                              </span>
-                              <span className="mt-1 block truncate text-[10px] font-black text-cyan-50">
-                                {value}
-                              </span>
-                            </span>
-                          ))}
-                        </div>
-                      ) : null}
+
 
                       {isAchievements ? (
                         <div className="mt-3 rounded-2xl border border-amber-200/18 bg-amber-300/8 p-3">
@@ -3504,7 +2672,7 @@ export default function SessionsPage() {
                             event.preventDefault();
                             event.stopPropagation();
                             trainingJourneyPointerMovedRef.current = false;
-                            if (isMyPlan && !journey.planIssue) setSavedPlanDetailsOpen(true); else if (stage.href === ROUTES.dashboard.calendar) openMemberCalendar(); else router.push(stage.href);
+                            router.push(stage.href);
                           }}
                           onPointerDown={(event) => {
                             event.stopPropagation();
@@ -3944,7 +3112,7 @@ export default function SessionsPage() {
 
               <div className="mt-5 flex flex-wrap gap-3">
                 <button type="button" aria-haspopup="dialog"
-                  
+
                   className="rounded-2xl bg-emerald-400 px-4 py-3 text-xs font-black uppercase tracking-[0.14em] text-slate-950 hover:bg-emerald-300"
                  onClick={()=>setSavedPlanDetailsOpen(true)}>
                   View plan details

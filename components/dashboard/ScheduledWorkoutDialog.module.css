@@ -35,3 +35,10 @@
 .viewer video,.viewer iframe {display:block;width:100%;aspect-ratio:16/9;max-height:64dvh;border:0;border-radius:12px;background:black;}
 .viewer video {aspect-ratio:auto;}
 .viewer a,.viewer p {display:block;text-align:center;margin:10px 0;color:#a5f3fc;font-size:14px;}
+
+.dialog.inline {display:flex;flex-direction:column;min-height:0;flex:1;width:100%;max-height:none;margin:0;background:transparent;box-shadow:none;border:0;border-radius:0;}
+.dialog.inline header {padding:5px 10px 12px;text-align:center;}
+.dialog.inline header h2 {margin:0;font-size:18px;}
+.dialog.inline footer {padding:10px 6px 4px;}
+.dialog.inline footer a,.dialog.inline footer button {max-width:300px;margin:auto;}
+.dialog.inline .body {padding:0 8px;}

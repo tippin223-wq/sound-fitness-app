@@ -1,6 +1,6 @@
 .root { position:absolute;inset:0;z-index:75;pointer-events:none;--dashboard-row-menu-top:6px; }
 .title { position:absolute;top:29px;left:102px;right:12px;font-size:clamp(14px,2.8vw,22px);line-height:1.2;font-weight:900;text-transform:uppercase;letter-spacing:.06em;text-shadow:0 1px #164e63,0 2px #082f49,0 4px 9px #020617; }
-.vertical { position:absolute;left:5px;top:96px;display:flex;flex-direction:column;gap:12px;pointer-events:auto; padding:10px 8px; background:linear-gradient(90deg,#020713e6,#02071370,transparent); }
+.vertical { position:absolute;left:5px;top:96px;max-height:calc(100% - 104px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;display:flex;flex-direction:column;gap:12px;pointer-events:auto; padding:10px 8px; background:linear-gradient(90deg,#020713e6,#02071370,transparent); }
 .vertical button { display:grid;justify-items:center;gap:4px;width:48px;min-height:50px;color:#64748b;font-size:8px;font-weight:800;text-transform:uppercase;position:relative; }
 .vertical svg { width:24px;height:24px; }
 .vertical button[aria-current=true] { color:#a5f3fc;filter:drop-shadow(0 0 7px #22d3ee80); }

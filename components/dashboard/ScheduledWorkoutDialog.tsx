@@ -27,7 +27,7 @@ function loadPreview(item: Item) {
   }
 }
 
-export default function ScheduledWorkoutDialog({item,onClose}:{item:Item;onClose:()=>void}) {
+export default function ScheduledWorkoutDialog({item,onClose,inline=false,resume=false}:{item:Item;onClose?:()=>void;inline?:boolean;resume?:boolean}) {
   const router = useRouter();
   const [preview] = useState(()=>loadPreview(item));
   const [error,setError] = useState("");
@@ -47,12 +47,11 @@ export default function ScheduledWorkoutDialog({item,onClose}:{item:Item;onClose
     }
   }
 
-  return createPortal(
-    <dialog className={styles.dialog} aria-labelledby="scheduled-workout-title" ref={node=>{if(node&&!node.open)node.showModal();}} onCancel={onClose}>
+  const content = <>
       <header>
-        <button type="button" aria-label="Close workout preview" onClick={onClose}><X/></button>
-        <small><Dumbbell size={17}/>Workout preview</small>
-        <h2 id="scheduled-workout-title">{item.title}</h2>
+        {!inline&&<button type="button" aria-label="Close workout preview" onClick={onClose}><X/></button>}
+        {!inline&&<small><Dumbbell size={17}/>Workout preview</small>}
+        <h2 id={inline?undefined:"scheduled-workout-title"}>{item.title}</h2>
         <p>{[date,time,exercises && exercises.length+(exercises.length===1?" exercise":" exercises")].filter(Boolean).join(" · ")}</p>
       </header>
       <div className={styles.body}>
@@ -79,9 +78,14 @@ export default function ScheduledWorkoutDialog({item,onClose}:{item:Item;onClose
       </div>
       <footer>
         {error && <p role="alert">{error}</p>}
-        {exercises ? <button type="button" disabled={starting} onClick={start}><Play size={17}/>{starting?"Starting…":"Start workout"}</button>
+        {resume ? <Link href={ROUTES.dashboard.sessionWorkout}>Resume workout</Link> : exercises ? <button type="button" disabled={starting} onClick={start}><Play size={17}/>{starting?"Starting…":"Start workout"}</button>
           : <Link href={ROUTES.dashboard.trainingPlans}>View training plans</Link>}
       </footer>
+  </>;
+  if(inline) return <div className={`${styles.dialog} ${styles.inline}`}>{content}</div>;
+  return createPortal(
+    <dialog className={styles.dialog} aria-labelledby="scheduled-workout-title" ref={node=>{if(node&&!node.open)node.showModal();}} onCancel={onClose}>
+      {content}
     </dialog>,document.body
   );
 }

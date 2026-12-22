@@ -63,7 +63,7 @@ function WorkoutActions({item,onView}:{item:ScheduledWorkoutPreview & Partial<Li
  </div>;
 }
 
-export default function WorkoutDashboardHero({message,reviewAction,completedWeek}:{completedWeek:ReturnType<typeof latestTrainingWeek>;message?:string;reviewAction?:ReactNode}){
+export default function WorkoutDashboardHero({message,reviewAction,completedWeek,selectedId,setSelectedId}:{selectedId:string|null;setSelectedId:(id:string)=>void;completedWeek:ReturnType<typeof latestTrainingWeek>;message?:string;reviewAction?:ReactNode}){
  const {profile}=useProfile();
  const snapshot=useSyncExternalStore(subscribePlanning,planningSnapshot,()=>emptySnapshot),ready=snapshot!==emptySnapshot;
  const text=(key:string)=>typeof profile[key]==='string'?profile[key] as string:'';
@@ -78,7 +78,7 @@ export default function WorkoutDashboardHero({message,reviewAction,completedWeek
  const resolvedWeeks=activePlan?planProgramWeeks(activePlan,activeCatalog?.weeks):null,planRevision=JSON.stringify(activePlan);
  useEffect(()=>{if(!activePlan||resolvedWeeks===null){setScheduleIssue('');return;}try{ensureActiveProgramCalendar(activePlan.id,resolvedWeeks,capturePlanEditor(activePlan));setScheduleIssue('');}catch(cause){setScheduleIssue(cause instanceof Error?cause.message:'Review your program calendar.');}},[planRevision,resolvedWeeks]);
  const strengthPlans=records?.plans.filter(plan=>plan.status==="active"&&workoutPlanType(plan)==="Strength")??[];
- const [selectedId,setSelectedId]=useState<string|null>(null);
+
  const strengthPlan=strengthPlans.find(plan=>plan.id===selectedId)??strengthPlans.find(plan=>plan.id===activePlan?.id)??strengthPlans[0]??null;
  const planIndex=strengthPlans.indexOf(strengthPlan);
  const multiple=strengthPlans.length>1;
