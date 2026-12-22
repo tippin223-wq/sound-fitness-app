@@ -1,7 +1,7 @@
 import type { PlanningLog } from "./logs";
-import { activityTimestamp } from "./dates";
-import { statsCompletedSessions, statsExerciseClassification, statsExerciseMetrics, statsHistoryIncludes, statsSetDistribution } from "./statsEvidence";
-import { workoutSetCount } from "./history";
+import { activityTimestamp, localDate } from "./dates";
+import { statsWeekBounds, statsCompletedSessions, statsExerciseClassification, statsExerciseMetrics, statsHistoryIncludes, statsSetDistribution } from "./statsEvidence";
+import { workoutHistory, workoutSetCount } from "./history";
 import { recordedWorkoutLoadUnit, workoutLoadInPounds, workoutNumericTotalsIssue } from "./loadUnitEvidence";
 import { unitWorkloadLabel, unitWorkloadSummary } from "./unitWorkload";
 import { validExerciseSemanticMetadata } from "./exerciseSemanticMetadata";
@@ -71,4 +71,23 @@ export function sessionWeekPatterns(logs: readonly PlanningLog[], now = new Date
     }
   }
   return statsSetDistribution([...groups.values()]).sort((a, b) => b.weeklySets - a.weeklySets || a.label.localeCompare(b.label));
+}
+
+
+/** Sessions passes validated completions. Anchor the week to the latest saved workout. */
+export function latestTrainingWeek(logs: ReturnType<typeof sessionReportLogs>, now = new Date()) {
+  const history = workoutHistory(logs, now);
+  const anchor = history[0] ? new Date(activityTimestamp(history[0].completedAt)) : now;
+  const { start, end } = statsWeekBounds(anchor);
+  const firstDay = localDate(start);
+  const week = history.filter(log => log.date >= firstDay);
+  const timed = week.filter(log => log.durationMinutes !== null);
+  return {
+    start: firstDay, end: localDate(end),
+    workouts: week.length,
+    days: new Set(week.map(log => log.date)).size,
+    sets: week.reduce((sum, log) => sum + log.loggedSets, 0),
+    minutes: week.length && !timed.length ? null : timed.reduce((sum, log) => sum + (log.durationMinutes ?? 0), 0),
+    partial: timed.length > 0 && timed.length < week.length,
+  };
 }

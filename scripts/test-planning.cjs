@@ -10858,3 +10858,17 @@ test('nutrition plans save and update without creating workouts or replacing act
  assert.equal(changed.settings.catalogProgramId,input.settings.catalogProgramId);
  assert.equal(changed.settings.workoutChanges,input.settings.workoutChanges);
 });
+
+test('Latest training week includes only logged work from the last active Monday through Sunday', () => {
+  const now = new Date(2026, 9, 26, 12);
+  const workout = (id, day, timed) => {
+    const completedAt = new Date(2026, 9, day, 12).toISOString();
+    return { id, title: 'Training', completedAt, startedAt: timed ? new Date(2026, 9, day, 11, 30).toISOString() : null,
+      entries: [{ exerciseName: 'Squat', date: completedAt, sets: '3', reps: '8', weight: '20' }] };
+  };
+  const summary = logs => sessionReporting.latestTrainingWeek(sessionReporting.sessionReportLogs(logs, now), now);
+  assert.deepEqual(summary([workout('a',12,true), workout('b',18,true), workout('c',18,false), workout('old',11,true), workout('future',27,true)]),
+    { start:'2026-10-12', end:'2026-10-18', workouts:3, days:2, sets:9, minutes:60, partial:true });
+  assert.equal(summary([workout('a',12,false)]).minutes, null);
+  assert.deepEqual(summary([]), { start:'2026-10-26', end:'2026-11-01', workouts:0, days:0, sets:0, minutes:0, partial:false });
+});

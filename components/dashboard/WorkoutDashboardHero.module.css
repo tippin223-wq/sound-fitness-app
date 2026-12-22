@@ -82,3 +82,13 @@
 .planArrow {display:grid;place-items:center;height:38px;padding:0;border:none;background:none;color:#f5d0fe;cursor:pointer;}
 .planArrow svg {width:23px;height:23px;filter:drop-shadow(0 2px 2px #020617);}
 .planArrow:disabled {opacity:.24;cursor:default;}
+
+.completedWeek {padding:5px 0 9px;border-bottom:1px solid #67e8f91c;background:radial-gradient(ellipse closest-side,#2dd4bf0e,transparent);}
+.completedWeek h2 {display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:3px 6px;margin:0 0 6px;color:#99f6e4;font-size:12px;font-weight:850;line-height:16px;}
+.completedWeek h2 svg {width:16px;height:16px;}
+.completedWeek h2 span {color:#cbd5e1;font-size:10px;font-weight:600;}
+.completedWeek dl {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0 auto;max-width:760px;}
+.completedWeek dl div {display:flex;flex-direction:column-reverse;justify-content:flex-end;align-items:center;text-align:center;}
+.completedWeek dl div+div {border-left:1px solid #99f6e424;}
+.completedWeek dt {font-size:clamp(10px,1.4vw,12px);line-height:1.25;color:#cbd5e1;}
+.completedWeek dd {margin:0 0 2px;font-size:clamp(18px,2.6vw,24px);font-weight:900;line-height:1.1;color:#ccfbf1;text-shadow:0 2px #115e59,0 0 14px #2dd4bf60;}

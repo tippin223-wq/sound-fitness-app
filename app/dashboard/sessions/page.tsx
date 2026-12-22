@@ -45,7 +45,7 @@ import { sessionBillingSummary, type SessionBillingResult } from "@/lib/planning
 import { cloudHistorySnapshot, serverCloudHistory, mergeAvailableWorkoutLogs, workoutCompletionConflicts } from "@/lib/planning/availableLogs";
 import type { PlanningLog } from "@/lib/planning/logs";
 import { captureWorkoutHistoryRecovery } from "@/lib/planning/workoutHistoryRecovery";
-import { sessionReportLogs, sessionWeekMetrics, sessionWeekPatterns, sessionWeekWorkload, sessionWorkoutWorkload } from "@/lib/planning/sessionReporting";
+import { latestTrainingWeek, sessionReportLogs, sessionWeekMetrics, sessionWeekPatterns, sessionWeekWorkload, sessionWorkoutWorkload } from "@/lib/planning/sessionReporting";
 import { usePlanningDay } from "@/lib/planning/usePlanningDay";
 import { readSessionPlanSummary } from "@/lib/planning/sessionPlanSummary";
 import { sessionRewardSummary, sessionRewardLabel } from "@/lib/planning/sessionRewards";
@@ -451,6 +451,7 @@ export default function SessionsPage() {
   const completionConflicts = useMemo(() => historyRecovery.issues.length ? [] : workoutCompletionConflicts(Array.isArray(localLogs) ? localLogs : [], cloudCache.logs), [localLogs, cloudCache, historyRecovery.issues.length]);
   const workoutSource = useMemo(() => historyRecovery.issues.length ? [] : mergeAvailableWorkoutLogs(Array.isArray(localLogs) ? localLogs : [], cloudCache.logs), [localLogs, cloudCache, historyRecovery.issues.length]);
   const workoutLogs = useMemo(() => reportingDay ? sessionReportLogs(workoutSource) : [], [workoutSource, reportingDay]);
+  const completedWeek = useMemo(() => latestTrainingWeek(workoutLogs), [workoutLogs]);
   const workoutLogEntries = useMemo(() => workoutLogs.flatMap(log => log.entries), [workoutLogs]);
   const logSourceLabel = "Saved workout completions";
   const [launcherMessage, setLauncherMessage] = useState("");
@@ -2378,7 +2379,7 @@ export default function SessionsPage() {
                     "transform 560ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 360ms ease, filter 360ms ease",
                 }}
               >
-                <WorkoutDashboardHero message={launcherMessage} reviewAction={launchReviewAction}/>
+                <WorkoutDashboardHero completedWeek={completedWeek} message={launcherMessage} reviewAction={launchReviewAction}/>
               </article>
 
               {[
