@@ -1,5 +1,5 @@
 "use client";
-import {useEffect,useState,useSyncExternalStore,type ReactNode} from 'react';
+import {useEffect,useRef,useState,useSyncExternalStore,type ReactNode} from 'react';
 import {createPortal} from 'react-dom';
 import Link from 'next/link';
 import {UserRound,Cake,Ruler,Scale,Target,Dumbbell,CalendarDays,Clock3,Plus,ChevronRight,ChevronLeft,Sparkles,X,BicepsFlexed,Flame,Activity,HeartHandshake,PersonStanding} from 'lucide-react';
@@ -11,6 +11,7 @@ import SavedPlanDetailsDialog from './SavedPlanDetailsDialog';
 import {readEligibleGoals,type GoalState} from '@/lib/planning/goals';
 import {planningSnapshot,subscribePlanning} from '@/lib/planning/store';
 import {getActiveWorkoutPlanId,inspectWorkoutPlans,resolveActiveWorkoutPlan,capturePlanEditor,ensureActiveProgramCalendar} from '@/lib/localData/workoutPlanData';
+import {workoutPlanType} from '@/lib/programs/planType';
 import {programDifficulty} from "@/lib/programs/programPresentation";
 import {programSplitMetadata} from "@/lib/programs/programTaxonomy";
 import {parseWeeklyWorkoutSchedule} from "@/lib/planning/weeklyWorkoutSchedule";
@@ -27,6 +28,13 @@ const directionIcons:Record<string,typeof Target>={'Build Muscle':BicepsFlexed,'
 const directionColors:Record<string,string>={'Build Muscle':'#c084fc','Lose Fat':'#fb7185',Strength:'#facc15',Conditioning:'#38bdf8',Mobility:'#2dd4bf',Recovery:'#34d399'};
 const dateLabel=(value?:string)=>{const date=new Date(`${value}T12:00:00`);return Number.isFinite(date.getTime())?date.toLocaleDateString(undefined,{month:'short',day:'numeric'}):'';};
 
+function usePlanCatalog(activePlan:ReturnType<typeof resolveActiveWorkoutPlan>){
+ const [catalogInfo,setCatalogInfo]=useState<{id:string;version:string;weeks:number;difficulty:number|null;split?:string}|null>(null);
+ const catalogId=activePlan?.settings?.catalogProgramId||'',catalogVersion=activePlan?.settings?.catalogProgramVersion||'1';
+ useEffect(()=>{setCatalogInfo(null);if(!catalogId)return;const controller=new AbortController();void fetch(`/api/program-catalog?id=${encodeURIComponent(catalogId)}&version=${encodeURIComponent(catalogVersion)}`,{signal:controller.signal}).then(response=>response.ok?response.json():null).then(data=>{const program=data?.definition;if(!controller.signal.aborted&&program?.id===catalogId&&Number.isInteger(program.weeks)&&program.weeks>0&&program.weeks<=52)setCatalogInfo({id:catalogId,version:catalogVersion,weeks:program.weeks,difficulty:programDifficulty(program),split:programSplitMetadata(program).split});}).catch(()=>{});return()=>controller.abort();},[catalogId,catalogVersion]);
+ return catalogInfo?.id===catalogId&&catalogInfo.version===catalogVersion?catalogInfo:null;
+}
+
 export default function WorkoutDashboardHero({message,reviewAction}:{message?:string;reviewAction?:ReactNode}){
  const {profile}=useProfile();
  const snapshot=useSyncExternalStore(subscribePlanning,planningSnapshot,()=>emptySnapshot),ready=snapshot!==emptySnapshot;
@@ -37,13 +45,23 @@ export default function WorkoutDashboardHero({message,reviewAction}:{message?:st
  const age=Number.isFinite(birthday.getTime())?now.getFullYear()-birthday.getFullYear()-(now.getMonth()<birthday.getMonth()||now.getMonth()===birthday.getMonth()&&now.getDate()<birthday.getDate()?1:0):null;
  const goals=ready?readEligibleGoals():null,records=ready?inspectWorkoutPlans():null;
  const activePlan=records?resolveActiveWorkoutPlan(records.plans,getActiveWorkoutPlanId()):null;
- const [catalogInfo,setCatalogInfo]=useState<{id:string;version:string;weeks:number;difficulty:number|null;split?:string}|null>(null),[scheduleIssue,setScheduleIssue]=useState('');
- const catalogId=activePlan?.settings?.catalogProgramId||'',catalogVersion=activePlan?.settings?.catalogProgramVersion||'1';
- useEffect(()=>{setCatalogInfo(null);if(!catalogId)return;const controller=new AbortController();void fetch(`/api/program-catalog?id=${encodeURIComponent(catalogId)}&version=${encodeURIComponent(catalogVersion)}`,{signal:controller.signal}).then(response=>response.ok?response.json():null).then(data=>{const program=data?.definition;if(!controller.signal.aborted&&program?.id===catalogId&&Number.isInteger(program.weeks)&&program.weeks>0&&program.weeks<=52)setCatalogInfo({id:catalogId,version:catalogVersion,weeks:program.weeks,difficulty:programDifficulty(program),split:programSplitMetadata(program).split});}).catch(()=>{});return()=>controller.abort();},[catalogId,catalogVersion]);
- const catalogWeeks=catalogInfo?.id===catalogId&&catalogInfo.version===catalogVersion?catalogInfo.weeks:undefined;
- const resolvedWeeks=activePlan?planProgramWeeks(activePlan,catalogWeeks):null,planRevision=JSON.stringify(activePlan);
+ const [scheduleIssue,setScheduleIssue]=useState('');
+ const activeCatalog=usePlanCatalog(activePlan);
+ const resolvedWeeks=activePlan?planProgramWeeks(activePlan,activeCatalog?.weeks):null,planRevision=JSON.stringify(activePlan);
  useEffect(()=>{if(!activePlan||resolvedWeeks===null){setScheduleIssue('');return;}try{ensureActiveProgramCalendar(activePlan.id,resolvedWeeks,capturePlanEditor(activePlan));setScheduleIssue('');}catch(cause){setScheduleIssue(cause instanceof Error?cause.message:'Review your program calendar.');}},[planRevision,resolvedWeeks]);
- const strengthPlan=activePlan&&(activePlan.settings?.programType||'Strength')==='Strength'?activePlan:null;
+ const strengthPlans=records?.plans.filter(plan=>plan.status==="active"&&workoutPlanType(plan)==="Strength")??[];
+ const [selectedId,setSelectedId]=useState<string|null>(null);
+ const strengthPlan=strengthPlans.find(plan=>plan.id===selectedId)??strengthPlans.find(plan=>plan.id===activePlan?.id)??strengthPlans[0]??null;
+ const planIndex=strengthPlans.indexOf(strengthPlan);
+ const multiple=strengthPlans.length>1;
+ const touchStart=useRef<{x:number;y:number}|null>(null);
+ const movePlan=(step:number)=>{
+  const next=strengthPlans[planIndex+step];
+  if(next)setSelectedId(next.id);
+ };
+ const otherCatalog=usePlanCatalog(strengthPlan===activePlan?null:strengthPlan);
+ const catalogInfo=strengthPlan===activePlan?activeCatalog:otherCatalog;
+ const catalogWeeks=catalogInfo?.weeks;
  const totals=strengthPlan?planSessionTotals(strengthPlan,catalogWeeks,assignmentCompleted,localDate()):null;
  const weeklyMinutes=strengthPlan?parseWeeklyWorkoutSchedule(strengthPlan.settings?.weeklyWorkoutSchedule).reduce((sum,slot)=>sum+slot.durationMinutes,0):0;
  const calendarIssue=ready?inspectCalendarSources().issue:'';
@@ -61,7 +79,28 @@ export default function WorkoutDashboardHero({message,reviewAction}:{message?:st
   <MemberStatsRail stacked heightCm={height>0?(metric?height:height*2.54):null} weightKg={weight>0?(metric?weight:weight*.45359237):null} accent="#67e8f9">{age!==null&&age>=0&&<span><Cake aria-hidden="true"/>{age} years</span>}{text('gender')&&<span><UserRound aria-hidden="true"/>{text('gender')}</span>}{height>0&&<span><Ruler aria-hidden="true"/>{metric?`${height} cm`:`${Math.floor(height/12)}′ ${height%12}″`}</span>}{weight>0&&<span><Scale aria-hidden="true"/>{weight} {metric?'kg':'lb'}</span>}</MemberStatsRail>
   <div className={`${styles.activeOverview} ${styles.planOverview}`}>
 
-   <section className={styles.plan}><Dumbbell className={styles.sectionArtwork} aria-hidden="true"/><h2><Dumbbell aria-hidden="true"/>Active strength plan</h2>{strengthPlan?<><button type="button" className={styles.planTitle} aria-haspopup="dialog" onClick={()=>setPlanDetailsOpen(true)}><strong>{strengthPlan.title}</strong><ChevronRight aria-hidden="true"/></button><div className={styles.planFacts}><span><CalendarDays aria-hidden="true"/><b>{totals?.weekly}</b> sessions/week</span>{totals?.weeks!==null&&<span><Clock3 aria-hidden="true"/><b>{totals?.weeks}</b> weeks</span>}{totals?.remaining!==null&&<span><Dumbbell aria-hidden="true"/><b>{totals?.remaining}</b> sessions remaining</span>}{weeklyMinutes>0&&<span><Clock3 aria-hidden="true"/><b>{weeklyMinutes}</b> min/week</span>}{catalogInfo?.difficulty!==null&&catalogInfo?.difficulty!==undefined&&<span><Activity aria-hidden="true"/><b>{catalogInfo.difficulty}/10</b> difficulty</span>}{(strengthPlan.settings?.split||catalogInfo?.split)&&<span><Dumbbell aria-hidden="true"/>{strengthPlan.settings?.split||catalogInfo?.split}</span>}</div>{strengthPlan.settings?.progression&&<p className={styles.progression}>Progression · <b>{strengthPlan.settings.progression}</b></p>}</>:<Link className={styles.emptyLink} href={ROUTES.dashboard.trainingPlans}>{records?.issue?'Review saved plans':'Choose a strength plan'}<ChevronRight aria-hidden="true"/></Link>}</section>
+   <section className={styles.plan}><Dumbbell className={styles.sectionArtwork} aria-hidden="true"/><h2><Dumbbell aria-hidden="true"/>Active strength plan{multiple&&<span>{planIndex+1} of {strengthPlans.length}</span>}</h2>
+   {strengthPlan?<>
+    <div className={multiple?styles.planSwitcher:undefined}
+     onTouchStart={event=>{
+      const touch=event.touches[0];
+      touchStart.current=multiple&&event.touches.length===1?{x:touch.clientX,y:touch.clientY}:null;
+     }}
+     onTouchCancel={()=>{touchStart.current=null;}}
+     onTouchEnd={event=>{
+      const start=touchStart.current;
+      touchStart.current=null;
+      if(!start)return;
+      const touch=event.changedTouches[0],dx=touch.clientX-start.x,dy=touch.clientY-start.y;
+      if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.4)movePlan(dx<0?1:-1);
+     }}>
+     {multiple&&<button type="button" className={styles.planArrow} aria-label="Previous strength plan" disabled={planIndex===0} onClick={()=>movePlan(-1)}><ChevronLeft/></button>}
+     <button type="button" className={styles.planTitle} aria-haspopup="dialog" onClick={()=>setPlanDetailsOpen(true)}>
+      <strong aria-live="polite">{strengthPlan.title}</strong>{!multiple&&<ChevronRight aria-hidden="true"/>}
+     </button>
+     {multiple&&<button type="button" className={styles.planArrow} aria-label="Next strength plan" disabled={planIndex===strengthPlans.length-1} onClick={()=>movePlan(1)}><ChevronRight/></button>}
+    </div>
+    <div className={styles.planFacts}><span><CalendarDays aria-hidden="true"/><b>{totals?.weekly}</b> sessions/week</span>{totals?.weeks!==null&&<span><Clock3 aria-hidden="true"/><b>{totals?.weeks}</b> weeks</span>}{totals?.remaining!==null&&<span><Dumbbell aria-hidden="true"/><b>{totals?.remaining}</b> sessions remaining</span>}{weeklyMinutes>0&&<span><Clock3 aria-hidden="true"/><b>{weeklyMinutes}</b> min/week</span>}{catalogInfo?.difficulty!==null&&catalogInfo?.difficulty!==undefined&&<span><Activity aria-hidden="true"/><b>{catalogInfo.difficulty}/10</b> difficulty</span>}{(strengthPlan.settings?.split||catalogInfo?.split)&&<span><Dumbbell aria-hidden="true"/>{strengthPlan.settings?.split||catalogInfo?.split}</span>}</div>{strengthPlan.settings?.progression&&<p className={styles.progression}>Progression · <b>{strengthPlan.settings.progression}</b></p>}</>:ready&&<Link className={styles.emptyLink} href={ROUTES.dashboard.trainingPlans}>{records?.issue?'Review saved plans':'Choose a strength plan'}<ChevronRight aria-hidden="true"/></Link>}</section>
   </div>
   <section className={styles.nextWorkout}><CalendarDays className={styles.sessionArtwork} aria-hidden="true"/><div><small>Next scheduled workout</small><h2>{nextWorkout?.title||(calendarIssue?'Review your calendar':'No upcoming workout scheduled')}</h2><p>{nextWorkout?`${dateLabel(nextWorkout.date)}${nextWorkoutTime?` · ${nextWorkoutTime}`:''}`:'Schedule a session in your calendar.'}</p></div><Link className={styles.start} href={ROUTES.dashboard.calendar}><CalendarDays aria-hidden="true"/><span>{nextWorkout?'View workout':'Schedule workout'}</span><ChevronRight aria-hidden="true"/></Link></section>
   <section className={styles.recommendations}><h2><Sparkles aria-hidden="true"/>Recommended next steps</h2><div>{recommendations.map(({title,detail,href,Icon,color})=><Link key={title} href={href} style={{'--recommendation-color':color} as import('react').CSSProperties}><Icon aria-hidden="true"/><div><strong>{title}</strong><span>{detail}</span></div><ChevronRight aria-hidden="true"/></Link>)}</div></section>
