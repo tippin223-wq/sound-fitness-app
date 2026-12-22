@@ -2,7 +2,7 @@
 import {useEffect,useRef,useState,useSyncExternalStore,type ReactNode} from 'react';
 import {createPortal} from 'react-dom';
 import Link from 'next/link';
-import {UserRound,Cake,Ruler,Scale,Target,Dumbbell,CalendarDays,Clock3,Plus,ChevronRight,ChevronLeft,Sparkles,X,BicepsFlexed,Flame,Activity,HeartHandshake,PersonStanding} from 'lucide-react';
+import {UserRound,Cake,Ruler,Scale,Target,Dumbbell,CalendarDays,Plus,ChevronRight,ChevronLeft,Sparkles,X,BicepsFlexed,Flame,Activity,HeartHandshake,PersonStanding} from 'lucide-react';
 import {useProfile} from '@/components/profile/ProfileProvider';
 import MemberStatsRail from '@/components/profile/MemberStatsRail';
 import GoalIdentityIcon from './GoalIdentityIcon';
@@ -13,9 +13,6 @@ import {readEligibleGoals,type GoalState} from '@/lib/planning/goals';
 import {planningSnapshot,subscribePlanning} from '@/lib/planning/store';
 import {getActiveWorkoutPlanId,inspectWorkoutPlans,resolveActiveWorkoutPlan,capturePlanEditor,ensureActiveProgramCalendar} from '@/lib/localData/workoutPlanData';
 import {workoutPlanType} from '@/lib/programs/planType';
-import {programDifficulty} from "@/lib/programs/programPresentation";
-import {programSplitMetadata} from "@/lib/programs/programTaxonomy";
-import {parseWeeklyWorkoutSchedule} from "@/lib/planning/weeklyWorkoutSchedule";
 import {planProgramWeeks,planSessionTotals} from '@/lib/programs/planSessionTotals';
 import {localDate} from '@/lib/planning/dates';
 import type {latestTrainingWeek} from '@/lib/planning/sessionReporting';
@@ -31,9 +28,9 @@ const directionColors:Record<string,string>={'Build Muscle':'#c084fc','Lose Fat'
 const dateLabel=(value?:string)=>{const date=new Date(`${value}T12:00:00`);return Number.isFinite(date.getTime())?date.toLocaleDateString(undefined,{month:'short',day:'numeric'}):'';};
 
 function usePlanCatalog(activePlan:ReturnType<typeof resolveActiveWorkoutPlan>){
- const [catalogInfo,setCatalogInfo]=useState<{id:string;version:string;weeks:number;difficulty:number|null;split?:string}|null>(null);
+ const [catalogInfo,setCatalogInfo]=useState<{id:string;version:string;weeks:number}|null>(null);
  const catalogId=activePlan?.settings?.catalogProgramId||'',catalogVersion=activePlan?.settings?.catalogProgramVersion||'1';
- useEffect(()=>{setCatalogInfo(null);if(!catalogId)return;const controller=new AbortController();void fetch(`/api/program-catalog?id=${encodeURIComponent(catalogId)}&version=${encodeURIComponent(catalogVersion)}`,{signal:controller.signal}).then(response=>response.ok?response.json():null).then(data=>{const program=data?.definition;if(!controller.signal.aborted&&program?.id===catalogId&&Number.isInteger(program.weeks)&&program.weeks>0&&program.weeks<=52)setCatalogInfo({id:catalogId,version:catalogVersion,weeks:program.weeks,difficulty:programDifficulty(program),split:programSplitMetadata(program).split});}).catch(()=>{});return()=>controller.abort();},[catalogId,catalogVersion]);
+ useEffect(()=>{setCatalogInfo(null);if(!catalogId)return;const controller=new AbortController();void fetch(`/api/program-catalog?id=${encodeURIComponent(catalogId)}&version=${encodeURIComponent(catalogVersion)}`,{signal:controller.signal}).then(response=>response.ok?response.json():null).then(data=>{const program=data?.definition;if(!controller.signal.aborted&&program?.id===catalogId&&Number.isInteger(program.weeks)&&program.weeks>0&&program.weeks<=52)setCatalogInfo({id:catalogId,version:catalogVersion,weeks:program.weeks});}).catch(()=>{});return()=>controller.abort();},[catalogId,catalogVersion]);
  return catalogInfo?.id===catalogId&&catalogInfo.version===catalogVersion?catalogInfo:null;
 }
 
@@ -65,7 +62,6 @@ export default function WorkoutDashboardHero({message,reviewAction,completedWeek
  const catalogInfo=strengthPlan===activePlan?activeCatalog:otherCatalog;
  const catalogWeeks=catalogInfo?.weeks;
  const totals=strengthPlan?planSessionTotals(strengthPlan,catalogWeeks,assignmentCompleted,localDate()):null;
- const weeklyMinutes=strengthPlan?parseWeeklyWorkoutSchedule(strengthPlan.settings?.weeklyWorkoutSchedule).reduce((sum,slot)=>sum+slot.durationMinutes,0):0;
  const calendarIssue=ready?inspectCalendarSources().issue:'';
  const nextWorkout=ready&&!calendarIssue?nextScheduledWorkout([...plannedCalendarItems().filter(item=>records?.plans.some(plan=>plan.id===item.planId&&plan.status==='active')),...readIndependentCalendar<ScheduledWorkoutPreview>()],now):null;
  const [preview,setPreview]=useState<ScheduledWorkoutPreview|null>(null);
@@ -80,7 +76,7 @@ export default function WorkoutDashboardHero({message,reviewAction,completedWeek
   <nav className={styles.heroNavigation} aria-label="Workout navigation"><Link href={ROUTES.dashboard.trainingPlans}><ChevronLeft aria-hidden="true"/><span className={styles.backProgramsLabel}><Dumbbell aria-hidden="true"/><span>Back to programs</span></span></Link></nav>
   <div className={`${styles.activeOverview} ${styles.identityAndGoal}`}>  <header className={styles.identity}><Link href={ROUTES.dashboard.profile} className={styles.photo} aria-label="Open profile">{photo?<img src={photo} alt=""/>:<UserRound aria-hidden="true"/>}</Link><div><h1>{name}</h1>{handle&&<p>@{handle}</p>}</div></header>   <section className={styles.goal}><span className={`${styles.sectionArtwork} ${styles.goalArtwork}`} aria-hidden="true">{goals?.planDirections?.slice(0,2).map(direction=>{const Icon=directionIcons[direction]||Target;return <Icon key={direction} style={{color:directionColors[direction]||'#fbbf24'}}/>;})}</span><h2><Target aria-hidden="true"/>Active goal</h2>{goals?<><button type="button" className={styles.goalTitle} onClick={()=>setRecapOpen(true)} aria-haspopup="dialog">{goals.goalIcon?<GoalIdentityIcon name={goals.goalIcon}/>:<Target aria-hidden="true"/>}<strong>{goals.goalTitle||goals.primaryGoal||'Your goal'}</strong><ChevronRight aria-hidden="true"/></button>{targetSummary&&<p>{targetSummary}</p>}{goals.goalStartDate&&goals.goalDeadline&&<p className={styles.timeline}><CalendarDays aria-hidden="true"/>{dateLabel(goals.goalStartDate)} – {dateLabel(goals.goalDeadline)}</p>}</>:<Link className={styles.emptyLink} href={ROUTES.dashboard.goals}>Choose an active goal <ChevronRight aria-hidden="true"/></Link>}</section></div>
   <MemberStatsRail stacked heightCm={height>0?(metric?height:height*2.54):null} weightKg={weight>0?(metric?weight:weight*.45359237):null} accent="#67e8f9">{age!==null&&age>=0&&<span><Cake aria-hidden="true"/>{age} years</span>}{text('gender')&&<span><UserRound aria-hidden="true"/>{text('gender')}</span>}{height>0&&<span><Ruler aria-hidden="true"/>{metric?`${height} cm`:`${Math.floor(height/12)}′ ${height%12}″`}</span>}{weight>0&&<span><Scale aria-hidden="true"/>{weight} {metric?'kg':'lb'}</span>}</MemberStatsRail>
-  <div className={`${styles.activeOverview} ${styles.planOverview}`}>
+  <div className={styles.planOverview}>
 
    <section className={styles.plan}><Dumbbell className={styles.sectionArtwork} aria-hidden="true"/><h2><Dumbbell aria-hidden="true"/>Active strength plan{multiple&&<span>{planIndex+1} of {strengthPlans.length}</span>}</h2>
    {strengthPlan?<>
@@ -103,13 +99,17 @@ export default function WorkoutDashboardHero({message,reviewAction,completedWeek
      </button>
      {multiple&&<button type="button" className={styles.planArrow} aria-label="Next strength plan" disabled={planIndex===strengthPlans.length-1} onClick={()=>movePlan(1)}><ChevronRight/></button>}
     </div>
-    <div className={styles.planFacts}><span><CalendarDays aria-hidden="true"/><b>{totals?.weekly}</b> sessions/week</span>{totals?.weeks!==null&&<span><Clock3 aria-hidden="true"/><b>{totals?.weeks}</b> weeks</span>}{totals?.remaining!==null&&<span><Dumbbell aria-hidden="true"/><b>{totals?.remaining}</b> sessions remaining</span>}{weeklyMinutes>0&&<span><Clock3 aria-hidden="true"/><b>{weeklyMinutes}</b> min/week</span>}{catalogInfo?.difficulty!==null&&catalogInfo?.difficulty!==undefined&&<span><Activity aria-hidden="true"/><b>{catalogInfo.difficulty}/10</b> difficulty</span>}{(strengthPlan.settings?.split||catalogInfo?.split)&&<span><Dumbbell aria-hidden="true"/>{strengthPlan.settings?.split||catalogInfo?.split}</span>}</div>{strengthPlan.settings?.progression&&<p className={styles.progression}>Progression · <b>{strengthPlan.settings.progression}</b></p>}</>:ready&&<Link className={styles.emptyLink} href={ROUTES.dashboard.trainingPlans}>{records?.issue?'Review saved plans':'Choose a strength plan'}<ChevronRight aria-hidden="true"/></Link>}</section>
-  </div>
-  <section className={styles.nextWorkout}><CalendarDays className={styles.sessionArtwork} aria-hidden="true"/><div><small>Next scheduled workout</small><h2>{nextWorkout?.title||(calendarIssue?'Review your calendar':'No upcoming workout scheduled')}</h2><p>{nextWorkout?`${dateLabel(nextWorkout.date)}${nextWorkoutTime?` · ${nextWorkoutTime}`:''}`:'Schedule a session in your calendar.'}</p></div>
+    {totals&&<div className={styles.planFacts}>
+      <span><b>{totals.weekly}</b>{totals.weekly===1?"Session":"Sessions"}/week</span>
+      {totals.remaining!==null&&<span><b>{totals.remaining}</b>Remaining</span>}
+    </div>}
+   </>:ready&&<Link className={styles.emptyLink} href={ROUTES.dashboard.trainingPlans}>{records?.issue?'Review saved plans':'Choose a strength plan'}<ChevronRight aria-hidden="true"/></Link>}</section>
+  <section className={styles.nextWorkout}><CalendarDays className={styles.sessionArtwork} aria-hidden="true"/><h2><CalendarDays aria-hidden="true"/>Next scheduled workout</h2><div><strong>{nextWorkout?.title||(calendarIssue?'Review your calendar':'No upcoming workout scheduled')}</strong><p>{nextWorkout?`${dateLabel(nextWorkout.date)}${nextWorkoutTime?` · ${nextWorkoutTime}`:''}`:'Schedule a session in your calendar.'}</p></div>
    {nextWorkout?<button type="button" className={styles.start} aria-haspopup="dialog" onClick={()=>setPreview(nextWorkout)}>
     <CalendarDays aria-hidden="true"/>View workout<ChevronRight aria-hidden="true"/>
    </button>:<Link className={styles.start} href={ROUTES.dashboard.calendar}><CalendarDays aria-hidden="true"/>Schedule workout<ChevronRight aria-hidden="true"/></Link>}
   </section>
+  </div>
   <section className={styles.completedWeek} aria-label="Completed training">
    <h2><Activity aria-hidden="true"/>Completed training
     <span>{dateLabel(completedWeek.start)} – {dateLabel(completedWeek.end)}, {completedWeek.end.slice(0,4)}</span>
