@@ -192,9 +192,9 @@ export default function TrainingCalendar({plans,types,onOpen,onChoose}:Props){
           <span className={styles.sessionIcons}>{training.map(({label,color,icon:Icon,count})=>
             <i key={label} style={accent(color)} title={label+" · "+count}>
               <Icon aria-hidden="true"/>
-              {count>1&&<span className={styles.sessionDots} aria-hidden="true">
+              <span className={styles.sessionDots} aria-hidden="true">
                 {Array.from({length:count},(_,index)=><span key={index}/>)}
-              </span>}
+              </span>
             </i>
           )}</span>
         </button>;

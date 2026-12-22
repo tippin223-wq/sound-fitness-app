@@ -38,10 +38,20 @@
 .grid i {display:flex;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:700;font-style:normal;color:var(--accent)}
 .grid svg {width:clamp(12px,4cqw,16px);height:clamp(12px,4cqw,16px);stroke-width:2.4}
 .grid[data-month=true] button {min-height:49px;font-size:12px;padding:3px 1px 5px;gap:2px}
-.grid .dayCalories {font-size:clamp(10px,1.5cqw,12px);font-variant-numeric:tabular-nums;line-height:1.15}
+.grid .dayCalories {
+  gap:4px;padding:3px 5px;border-radius:8px;
+  background:linear-gradient(135deg,#34d39921,#34d39909);
+  box-shadow:inset 0 1px #86efac24;
+  color:#bbf7d0;font-size:clamp(10px,1.5cqw,12px);font-variant-numeric:tabular-nums;line-height:1.15;
+  text-shadow:0 1px 2px #022c22;
+}
+.dayCalories svg {color:var(--accent);fill:#4ade8040;filter:drop-shadow(0 0 3px #4ade8044)}
+@container(max-width:660px){
+  .grid .dayCalories {padding:2px;gap:2px}
+}
 @container(max-width:570px){
   .dayHeader {padding:0 1px}
-  .grid .dayCalories {flex-direction:column;gap:1px}
+  .grid .dayCalories {flex-direction:column;gap:1px;padding:1px 2px;border-radius:6px}
   .grid button b {width:20px;height:20px;font-size:11px}
   .sessionIcons {gap:2px}
   .grid i {font-size:10px;gap:1px}
@@ -49,7 +59,7 @@
 @container(max-width:375px){
   .dayHeader {padding:0;flex-wrap:wrap}
   .grid button b {width:17px;height:17px;font-size:10px}
-  .grid .dayCalories {font-size:9px;margin-left:auto}
+  .grid .dayCalories {padding:0;font-size:9px;margin-left:auto;letter-spacing:-.02em;background:none;box-shadow:none}
   .sessionIcons {gap:1px}
 }
 .agenda {margin-top:12px}
