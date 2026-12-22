@@ -379,7 +379,7 @@ export default function TrainingPlansPage() {
                   <AreaIcon aria-hidden="true" className={profileStyles.goalsProceedIcon}/>
                   <button type="button" aria-label="Next training area" disabled={areaIndex===trainingAreas.length-1} onClick={()=>chooseArea(areaIndex+1)}><ChevronRight/></button>
                 </div>
-                <div aria-live="polite" aria-atomic="true">
+                <div className={styles.areaPreview} aria-live="polite" aria-atomic="true">
                   <h2>{areaHeading}</h2>
                   <p>{previewTitle}</p>
                   {previewDetails&&<div className={styles.areaDetails}>{previewDetails}</div>}
