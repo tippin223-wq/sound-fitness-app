@@ -32,7 +32,9 @@ import {
 import {
   inspectCalendarSources,
   plannedCalendarItems,
+  previewCalendarWorkout,
 } from "@/lib/planning/calendar";
+import { planProgramWeeks } from "@/lib/programs/planSessionTotals";
 import { workoutPlanType } from "@/lib/programs/planType";
 import { localDate } from "@/lib/planning/dates";
 import { ROUTES } from "@/lib/routes";
@@ -50,10 +52,11 @@ type Props = {
   onNavigate: (direction: "up" | "down") => void;
 };
 
-function CurrentWorkout({
+function ProgramOverview({
   selectedId,
   onSelect,
 }: Pick<Props, "selectedId" | "onSelect">) {
+  const [previewId, setPreviewId] = useState("");
   const [chosen, setChosen] = useState("");
   const [details, setDetails] = useState(false);
   const records = inspectWorkoutPlans();
@@ -90,17 +93,51 @@ function CurrentWorkout({
     );
   const context = getActiveWorkoutSessionContext();
   const pending = sessions.filter((item) => item.status === "Planned");
+  const today = localDate();
   const item =
     sessions.find((s) => s.id === chosen) ??
     pending.find(
-      (s) => context?.assignmentId && s.assignmentId === context.assignmentId,
+      (s) => s.date === today && s.assignmentId === context?.assignmentId,
     ) ??
-    pending.find((s) => s.date >= localDate()) ??
-    pending.at(-1) ??
+    pending.find((s) => s.date === today) ??
+    sessions.find((s) => s.date === today) ??
+    pending.find((s) => s.date > today) ??
     sessions.at(-1);
   const index = item ? sessions.indexOf(item) : -1;
+  const weeks = planProgramWeeks(plan);
+  const completed = sessions.filter((s) => s.status === "Completed").length;
+  const weekly = plan.days.reduce(
+    (count, day) => count + day.assignments.length,
+    0,
+  );
+  const focus = plan.settings?.primaryFocus || plan.goal;
+  const resume =
+    !!context?.assignmentId && item?.assignmentId === context.assignmentId;
+  const date =
+    item &&
+    new Date(item.date + "T12:00:00").toLocaleDateString(undefined, {
+      weekday: "short",
+      month: "short",
+      day: "numeric",
+    });
+  const time =
+    item?.time &&
+    new Date(item.date + "T" + item.time).toLocaleTimeString(undefined, {
+      hour: "numeric",
+      minute: "2-digit",
+    });
+  const intro = item && item.status === "Planned" ? workoutIntro(item) : null;
+  const caption = !item
+    ? ""
+    : item.date === today
+      ? "Today’s workout"
+      : item.date < today
+        ? "Past workout"
+        : item === pending.find((s) => s.date > today)
+          ? "Next scheduled workout"
+          : "Upcoming workout";
   return (
-    <>
+    <div className={styles.program}>
       <div className={styles.controls}>
         <select
           aria-label="Active training plan"
@@ -116,13 +153,47 @@ function CurrentWorkout({
             </option>
           ))}
         </select>
-        <button onClick={() => setDetails(true)}>Plan details</button>
+        <button onClick={() => setDetails(true)}>Full program</button>
       </div>
       {details && (
         <SavedPlanDetailsDialog plan={plan} onClose={() => setDetails(false)} />
       )}
+      <section className={styles.summary} aria-label="Program details">
+        <small>
+          {[workoutPlanType(plan), plan.settings?.programDifficulty]
+            .filter(Boolean)
+            .join(" · ")}
+        </small>
+        <h2>{plan.title}</h2>
+        {focus && focus !== plan.title && <p>{focus}</p>}
+        <div className={styles.facts}>
+          {weeks && (
+            <span>
+              <strong>{weeks}</strong>
+              {weeks === 1 ? "week" : "weeks"}
+            </span>
+          )}
+          <span>
+            <strong>{weekly}</strong>
+            {weekly === 1 ? "session / week" : "sessions / week"}
+          </span>
+          <span>
+            <strong>
+              {completed} / {sessions.length}
+            </strong>
+            completed
+          </span>
+        </div>
+        {!!sessions.length && (
+          <progress
+            aria-label="Scheduled workouts completed"
+            value={completed}
+            max={sessions.length}
+          />
+        )}
+      </section>
       {item ? (
-        <>
+        <section className={styles.intro} aria-label="Workout introduction">
           <div className={styles.pager}>
             <button
               disabled={index === 0}
@@ -142,31 +213,55 @@ function CurrentWorkout({
               <ChevronRight />
             </button>
           </div>
+          <div aria-live="polite">
+            <small>
+              {caption}
+              {resume ? " · In progress" : ""}
+            </small>
+            <h3>{item.title}</h3>
+            <p>
+              {[
+                date,
+                time,
+                intro?.count &&
+                  intro.count +
+                    (intro.count === 1 ? " exercise" : " exercises"),
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </p>
+            {intro?.highlight && (
+              <p className={styles.highlight}>{intro.highlight}</p>
+            )}
+          </div>
           {item.status === "Planned" ? (
-            <ScheduledWorkoutDialog
-              key={item.id + item.date + item.time}
-              inline
-              item={item}
-              resume={
-                !!context?.assignmentId &&
-                item.assignmentId === context.assignmentId
-              }
-            />
+            <>
+              <button
+                className={styles.primary}
+                onClick={() => setPreviewId(item.id)}
+              >
+                Preview workout <ChevronRight size={18} />
+              </button>
+              {previewId === item.id && (
+                <ScheduledWorkoutDialog
+                  item={item}
+                  resume={resume}
+                  onClose={() => setPreviewId("")}
+                />
+              )}
+            </>
           ) : (
-            <div className={styles.empty}>
-              <h2>{item.title}</h2>
-              <p>
-                {item.date} · {item.status}
-              </p>
+            <>
+              <p>{item.status}</p>
               <Link
                 className={styles.primary}
                 href={ROUTES.dashboard.sessionHistory}
               >
                 View history
               </Link>
-            </div>
+            </>
           )}
-        </>
+        </section>
       ) : (
         <div className={styles.empty}>
           <p>No workouts scheduled for this plan.</p>
@@ -175,8 +270,30 @@ function CurrentWorkout({
           </Link>
         </div>
       )}
-    </>
+    </div>
   );
+}
+
+function workoutIntro(item: ReturnType<typeof plannedCalendarItems>[number]) {
+  try {
+    const { exercises } = previewCalendarWorkout(item).template;
+    const main = exercises.filter((e) =>
+      e.workoutTargets?.notes?.startsWith("Main workout"),
+    );
+    const highlights = (main.length ? main : exercises)
+      .slice(0, 2)
+      .map((e) => e.name);
+    return {
+      count: exercises.length,
+      highlight: highlights.length
+        ? (main.length ? "Main focus · " : "Featuring · ") +
+          highlights.join(" and ")
+        : "",
+    };
+  } catch {
+    // The full preview explains missing or changed assignments.
+    return null;
+  }
 }
 
 function ExercisePicker({
@@ -437,8 +554,8 @@ export default function SessionWorkspace(props: Props) {
         if (start[direction]) onNavigate(direction);
       }}
     >
-      {row === "Current Workout" ? (
-        <CurrentWorkout {...props} />
+      {row === "Program Overview" ? (
+        <ProgramOverview {...props} />
       ) : row === "Calendar" ? (
         <DashboardCalendar />
       ) : (

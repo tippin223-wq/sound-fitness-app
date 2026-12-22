@@ -744,7 +744,7 @@ export default function SessionsPage() {
 
   const journey = useMemo(() => sessionJourneyEvidence(planningCache, savedTemplates, workoutLogs), [planningCache, savedTemplates, workoutLogs]);
   const workoutJourneyStages: WorkoutJourneyStage[] = useMemo(() => [
-    { title: "Current Workout", helper: "View your training plan and log a scheduled workout.", href: ROUTES.dashboard.sessionWorkout, icon: "Workout", nextAction: "Start workout", progress: null, status: "Current" },
+    { title: "Program Overview", helper: "Review your program and preview the scheduled workout.", href: ROUTES.dashboard.trainingPlans, icon: "Workout", nextAction: "View program", progress: null, status: "Current" },
     { title: "Workout Builder", helper: journey.templateReviewCount ? `${journey.templateReviewCount} saved workout(s) need review before use. Ready workouts remain available; originals are preserved.` : "A valid saved workout template with exercises.", href: ROUTES.workoutBuilder.home, icon: "🏋️", nextAction: journey.templateReviewCount ? "Review saved templates" : journey.templates ? "Use saved template" : "Build first template", progress: journey.templates ? 100 : journey.templateReviewCount ? null : 0, status: journey.templates ? "Complete" : journey.templateReviewCount ? "Current" : "Next" },
     { title: "Exercise Library", helper: "Exercise references recorded in saved templates or completed workouts.", href: ROUTES.dashboard.exerciseLibrary, icon: "📚", nextAction: "Browse movements", progress: journey.library ? 100 : 0, status: journey.library ? "Complete" : "Next" },
     { title: "Session History", helper: "At least one valid saved workout completion.", href: ROUTES.dashboard.sessionHistory, icon: "▶", nextAction: journey.history ? "Review logs" : "Start first log", progress: journey.history ? 100 : 0, status: journey.history ? "Complete" : journey.assignments ? "Current" : "Next" },
@@ -968,7 +968,7 @@ export default function SessionsPage() {
     rotateHeroAchievement(primaryDelta > 0 ? "right" : "left");
   };
   const trainingJourneyStageLayers = useMemo(() => [
-    ...["Current Workout","Workout Builder","Calendar","Exercise Library","Session History"].map(title =>
+    ...["Program Overview","Workout Builder","Calendar","Exercise Library","Session History"].map(title =>
       workoutJourneyStages.filter(stage => stage.title === title)),
     workoutJourneyStages.filter(stage => UPPER_TRAINING_JOURNEY_TITLES.has(stage.title)),
   ], [workoutJourneyStages]);
