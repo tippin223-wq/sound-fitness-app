@@ -188,7 +188,8 @@ export default function TrainingCalendar({plans,types,onOpen,onChoose}:Props){
           <span className={styles.dayHeader}>
             <b>{Number(date.slice(-2))}</b>
             {nutrition&&calories!==undefined&&<i className={styles.dayCalories} style={accent(nutrition.color)} title={calorieLabel}>
-              <nutrition.icon aria-hidden="true"/>{calories??"—"}
+              <nutrition.icon aria-hidden="true"/>
+              <span className={styles.calorieValue}>{calories??"—"}{calories!=null&&<span>kcal</span>}</span>
             </i>}
           </span>
           <span className={styles.sessionIcons}>{training.map(({label,color,icon:Icon,count})=>
