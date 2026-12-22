@@ -89,6 +89,8 @@ export default function TrainingCalendar({plans,types,onOpen,onChoose}:Props){
   const period=month?"month":"week";
   const title=month?format(start,{month:"long",year:"numeric"}):
     format(start,{month:"short",day:"numeric"})+" – "+format(end,{month:"short",day:"numeric",year:"numeric"});
+  const shortTitle=month?format(start,{month:"short",year:"numeric"}):
+    format(start,{month:"short",day:"numeric"})+"–"+format(end,start.slice(0,7)===end.slice(0,7)?{day:"numeric"}:{month:"short",day:"numeric"});
   const move=(date:string)=>{setAnchor(date);setSelected(null);};
   const days=Array.from(byDate.keys());
   const nearest=days.find(date=>date>=today)??days.at(-1);
@@ -122,10 +124,21 @@ export default function TrainingCalendar({plans,types,onOpen,onChoose}:Props){
         {views.map(({label,Icon})=><button type="button" key={label} aria-pressed={view===label}
           title={label+" view"} aria-label={label+" view"} onClick={()=>setView(label)}><Icon size={19} aria-hidden="true"/></button>)}
       </div>
+      <div className={styles.dates}>
+        {list?<strong>Scheduled items</strong>:<>
+          <button type="button" aria-label={"Previous "+period} onClick={()=>move(shiftDate(start,-1))}><ChevronLeft/></button>
+          <strong aria-live="polite" title={title}><span>{title}</span><span className={styles.shortDate}>{shortTitle}</span></strong>
+          <button type="button" aria-label={"Next "+period} onClick={()=>move(shiftDate(end,1))}><ChevronRight/></button>
+        </>}
+        {showToday&&<button className={styles.today} type="button" title="Today" aria-label="Today" onClick={()=>{
+          move(today);
+          if(list)todayEntry.current?.scrollIntoView({block:"nearest"});
+        }}><RotateCcw size={15}/>Today</button>}
+      </div>
       <div className={styles.filterBox} ref={filterBox}>
         <button type="button" className={styles.trigger} ref={trigger} aria-expanded={filters}
           aria-label={`Filter plans, ${all?"All":labels.join(", ")||"None"}`} onClick={()=>setFilters(!filters)}>
-          <SlidersHorizontal size={16}/><span>{summary}</span><ChevronDown size={15}/>
+          <SlidersHorizontal size={16}/><span>{summary}</span><span className={styles.shortFilter}>{all?"All":visible.length||"None"}</span><ChevronDown size={15}/>
         </button>
         {filters&&<div className={styles.menu} role="group" aria-label="Filter by plan type">
           <button type="button" disabled={!plans.length} aria-pressed={all?true:visible.length?"mixed":false}
@@ -149,17 +162,6 @@ export default function TrainingCalendar({plans,types,onOpen,onChoose}:Props){
           </details>}
         </div>}
       </div>
-    </div>
-    <div className={styles.dates}>
-      {list?<strong>Scheduled items</strong>:<>
-        <button type="button" aria-label={"Previous "+period} onClick={()=>move(shiftDate(start,-1))}><ChevronLeft/></button>
-        <strong aria-live="polite">{title}</strong>
-        <button type="button" aria-label={"Next "+period} onClick={()=>move(shiftDate(end,1))}><ChevronRight/></button>
-      </>}
-      {showToday&&<button className={styles.today} type="button" title="Today" aria-label="Today" onClick={()=>{
-        move(today);
-        if(list)todayEntry.current?.scrollIntoView({block:"nearest"});
-      }}><RotateCcw size={15}/>Today</button>}
     </div>
     {!visible.length&&plans.length>0&&<p role="status" className={styles.notice}>Select plans in the filter to see your schedule.</p>}
     {plans.some(({plan,menu})=>visible.includes(plan.id)&&workoutPlanType(plan)==="Nutrition"&&!menu)&&
