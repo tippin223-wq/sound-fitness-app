@@ -75,10 +75,10 @@
 .recommendations h2 {display:flex;align-items:center;justify-content:center;gap:5px;margin:0 0 9px;font-size:11px;font-weight:850;color:#c4b5fd;}
 .recommendations h2 svg {width:16px;height:16px;}
 .recommendations>div {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
-.recommendations a {position:relative;display:flex;align-items:center;gap:7px;min-width:0;padding:9px 6px;background:radial-gradient(ellipse at left,color-mix(in srgb,var(--recommendation-color) 10%,transparent),transparent 85%);color:var(--recommendation-color);}
+.recommendations a {position:relative;display:flex;align-items:center;justify-content:center;text-align:center;gap:7px;min-width:0;padding:9px 6px;background:radial-gradient(ellipse at center,color-mix(in srgb,var(--recommendation-color) 10%,transparent),transparent 85%);color:var(--recommendation-color);}
 .recommendations a>svg {width:23px;height:23px;flex:0 0 auto;filter:drop-shadow(0 2px #020617);}
 .recommendations a>svg:last-child {width:13px;height:13px;}
-.recommendations a>div {flex:1;min-width:0;}
+.recommendations a>div {min-width:0;}
 .recommendations strong {display:block;font-size:11px;font-weight:850;line-height:15px;}
 .recommendations span {display:block;font-size:9px;line-height:13px;color:#94a3b8;margin-top:3px;}
 .notice {font-size:11px;color:#a5f3fc;line-height:16px;}
@@ -106,7 +106,7 @@
 
 .workoutActions {display:grid;grid-auto-flow:column;grid-auto-columns:1fr;justify-content:center;gap:clamp(4px,1cqw,9px);}
 .workoutActions .start {min-width:0;min-height:40px;padding:7px clamp(3px,1.3cqw,14px);white-space:normal;line-height:1.2;cursor:pointer;}
-.workoutActions .startNow {background:linear-gradient(#a5f3fc,#22d3ee);border-color:#a5f3fc;color:#082f49;box-shadow:inset 0 1px #fff8,0 3px #0e7490,0 0 12px #22d3ee26;}
+.workoutActions .startNow {background:none;border:0;color:#a5f3fc;box-shadow:none;text-shadow:0 0 10px #22d3ee55;}
 .workoutActions .startNow:disabled {opacity:.65;cursor:wait;}
 .nextWorkout p[role=alert] {color:#fecaca;}
 @container (max-width:550px) {
