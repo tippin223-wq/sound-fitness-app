@@ -3,7 +3,7 @@ import {useEffect,useRef,useState,useSyncExternalStore,type ReactNode} from 'rea
 import {createPortal} from 'react-dom';
 import Link from 'next/link';
 import {useRouter} from 'next/navigation';
-import {UserRound,Cake,Ruler,Scale,Target,Dumbbell,CalendarDays,Play,Plus,ChevronRight,ChevronLeft,Sparkles,X,BicepsFlexed,Flame,Activity,HeartHandshake,PersonStanding} from 'lucide-react';
+import {UserRound,Cake,Ruler,Scale,Flag,Target,Dumbbell,CalendarDays,CalendarClock,CalendarCheck2,Eye,Play,CirclePlus,ChevronRight,ChevronLeft,Sparkles,X,BicepsFlexed,Flame,Activity,HeartHandshake,PersonStanding} from 'lucide-react';
 import {useProfile} from '@/components/profile/ProfileProvider';
 import MemberStatsRail from '@/components/profile/MemberStatsRail';
 import GoalIdentityIcon from './GoalIdentityIcon';
@@ -53,7 +53,7 @@ function WorkoutActions({item,onView}:{item:ScheduledWorkoutPreview & Partial<Li
  return <div>
   <div className={styles.workoutActions}>
    <button type="button" className={styles.start} aria-haspopup="dialog" onClick={onView}>
-    <CalendarDays aria-hidden="true"/>View workout
+    <Eye aria-hidden="true"/>View workout
    </button>
    {editor&&<button type="button" className={`${styles.start} ${styles.startNow}`} disabled={starting} onClick={start}>
     <Play aria-hidden="true" fill="currentColor"/>{starting?"Starting…":"Start workout"}
@@ -98,12 +98,12 @@ export default function WorkoutDashboardHero({message,reviewAction,completedWeek
  const [recapOpen,setRecapOpen]=useState(false),[planDetailsOpen,setPlanDetailsOpen]=useState(false);
  const targetSummary=[Number(goals?.muscleGain)>0?`+${goals?.muscleGain} lb muscle`:null,Number(goals?.fatLoss)>0?`−${goals?.fatLoss} lb fat`:null].filter(Boolean).join(' · ');
  const recommendations=[
-  !goals?{title:'Set your direction',detail:'Choose your next goal',href:ROUTES.dashboard.goals,Icon:Target,color:'#fbbf24'}:!strengthPlan?{title:'Find your strength plan',detail:'Choose a program for your goal',href:ROUTES.dashboard.trainingPlans,Icon:Dumbbell,color:'#e879f9'}:{title:'Check your schedule',detail:'See your planned sessions',href:ROUTES.dashboard.calendar,Icon:CalendarDays,color:'#67e8f9'},
-  {title:'Start a new workout',detail:'Create your own workout',href:ROUTES.workoutBuilder.home,Icon:Plus,color:'#67e8f9'},
+  !goals?{title:'Set your direction',detail:'Choose your next goal',href:ROUTES.dashboard.goals,Icon:Target,color:'#fbbf24'}:!strengthPlan?{title:'Find your strength plan',detail:'Choose a program for your goal',href:ROUTES.dashboard.trainingPlans,Icon:Dumbbell,color:'#e879f9'}:{title:'Check your schedule',detail:'See your planned sessions',href:ROUTES.dashboard.calendar,Icon:CalendarCheck2,color:'#67e8f9'},
+  {title:'Start a new workout',detail:'Create your own workout',href:ROUTES.workoutBuilder.home,Icon:CirclePlus,color:'#5eead4'},
  ];
  return <div className={styles.hero}>
   <nav className={styles.heroNavigation} aria-label="Workout navigation"><Link href={ROUTES.dashboard.trainingPlans}><ChevronLeft aria-hidden="true"/><span className={styles.backProgramsLabel}><Dumbbell aria-hidden="true"/><span>Back to programs</span></span></Link></nav>
-  <div className={`${styles.activeOverview} ${styles.identityAndGoal}`}>  <header className={styles.identity}><Link href={ROUTES.dashboard.profile} className={styles.photo} aria-label="Open profile">{photo?<img src={photo} alt=""/>:<UserRound aria-hidden="true"/>}</Link><div><h1>{name}</h1>{handle&&<p>@{handle}</p>}</div></header>   <section className={styles.goal}><span className={`${styles.sectionArtwork} ${styles.goalArtwork}`} aria-hidden="true">{goals?.planDirections?.slice(0,2).map(direction=>{const Icon=directionIcons[direction]||Target;return <Icon key={direction} style={{color:directionColors[direction]||'#fbbf24'}}/>;})}</span><h2><Target aria-hidden="true"/>Active goal</h2>{goals?<><button type="button" className={styles.goalTitle} onClick={()=>setRecapOpen(true)} aria-haspopup="dialog">{goals.goalIcon?<GoalIdentityIcon name={goals.goalIcon}/>:<Target aria-hidden="true"/>}<strong>{goals.goalTitle||goals.primaryGoal||'Your goal'}</strong><ChevronRight aria-hidden="true"/></button>{targetSummary&&<p>{targetSummary}</p>}{goals.goalStartDate&&goals.goalDeadline&&<p className={styles.timeline}><CalendarDays aria-hidden="true"/>{dateLabel(goals.goalStartDate)} – {dateLabel(goals.goalDeadline)}</p>}</>:<Link className={styles.emptyLink} href={ROUTES.dashboard.goals}>Choose an active goal <ChevronRight aria-hidden="true"/></Link>}</section></div>
+  <div className={`${styles.activeOverview} ${styles.identityAndGoal}`}>  <header className={styles.identity}><Link href={ROUTES.dashboard.profile} className={styles.photo} aria-label="Open profile">{photo?<img src={photo} alt=""/>:<UserRound aria-hidden="true"/>}</Link><div><h1>{name}</h1>{handle&&<p>@{handle}</p>}</div></header>   <section className={styles.goal}><span className={`${styles.sectionArtwork} ${styles.goalArtwork}`} aria-hidden="true">{goals?.planDirections?.slice(0,2).map(direction=>{const Icon=directionIcons[direction]||Target;return <Icon key={direction} style={{color:directionColors[direction]||'#fbbf24'}}/>;})}</span><h2><Flag aria-hidden="true"/>Active goal</h2>{goals?<><button type="button" className={styles.goalTitle} onClick={()=>setRecapOpen(true)} aria-haspopup="dialog">{goals.goalIcon?<GoalIdentityIcon name={goals.goalIcon}/>:<Target aria-hidden="true"/>}<strong>{goals.goalTitle||goals.primaryGoal||'Your goal'}</strong><ChevronRight aria-hidden="true"/></button>{targetSummary&&<p>{targetSummary}</p>}{goals.goalStartDate&&goals.goalDeadline&&<p className={styles.timeline}><CalendarDays aria-hidden="true"/>{dateLabel(goals.goalStartDate)} – {dateLabel(goals.goalDeadline)}</p>}</>:<Link className={styles.emptyLink} href={ROUTES.dashboard.goals}>Choose an active goal <ChevronRight aria-hidden="true"/></Link>}</section></div>
   <MemberStatsRail stacked heightCm={height>0?(metric?height:height*2.54):null} weightKg={weight>0?(metric?weight:weight*.45359237):null} accent="#67e8f9">{age!==null&&age>=0&&<span><Cake aria-hidden="true"/>{age} years</span>}{text('gender')&&<span><UserRound aria-hidden="true"/>{text('gender')}</span>}{height>0&&<span><Ruler aria-hidden="true"/>{metric?`${height} cm`:`${Math.floor(height/12)}′ ${height%12}″`}</span>}{weight>0&&<span><Scale aria-hidden="true"/>{weight} {metric?'kg':'lb'}</span>}</MemberStatsRail>
   <div className={styles.planOverview}>
 
@@ -133,7 +133,7 @@ export default function WorkoutDashboardHero({message,reviewAction,completedWeek
       {totals.remaining!==null&&<span><b>{totals.remaining}</b>Remaining</span>}
     </div>}
    </>:ready&&<Link className={styles.emptyLink} href={ROUTES.dashboard.trainingPlans}>{records?.issue?'Review saved plans':'Choose a strength plan'}<ChevronRight aria-hidden="true"/></Link>}</section>
-  <section className={styles.nextWorkout}><CalendarDays className={styles.sessionArtwork} aria-hidden="true"/><h2><CalendarDays aria-hidden="true"/>Next scheduled workout</h2><div><strong>{nextWorkout?.title||(calendarIssue?'Review your calendar':'No upcoming workout scheduled')}</strong><p>{nextWorkout?`${dateLabel(nextWorkout.date)}${nextWorkoutTime?` · ${nextWorkoutTime}`:''}`:'Schedule a session in your calendar.'}</p></div>
+  <section className={styles.nextWorkout}><CalendarDays className={styles.sessionArtwork} aria-hidden="true"/><h2><CalendarClock aria-hidden="true"/>Next scheduled workout</h2><div><strong>{nextWorkout?.title||(calendarIssue?'Review your calendar':'No upcoming workout scheduled')}</strong><p>{nextWorkout?`${dateLabel(nextWorkout.date)}${nextWorkoutTime?` · ${nextWorkoutTime}`:''}`:'Schedule a session in your calendar.'}</p></div>
    {nextWorkout?<WorkoutActions key={nextWorkout.id} item={nextWorkout} onView={()=>setPreview(nextWorkout)}/>:<Link className={styles.start} href={ROUTES.dashboard.calendar}><CalendarDays aria-hidden="true"/>Schedule workout<ChevronRight aria-hidden="true"/></Link>}
   </section>
   </div>

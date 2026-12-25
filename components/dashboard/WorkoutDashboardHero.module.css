@@ -18,7 +18,7 @@
 .identityAndGoal {align-items:center;padding-left:90px;min-height:0;box-sizing:border-box;}
 .identityAndGoal .identity {padding-left:0;min-height:0;}
 .identityAndGoal>.goal {padding-block:2px;}
-.identityAndGoal>.goal h2 {margin-bottom:3px;font-size:9px;letter-spacing:.04em;gap:4px;}
+.identityAndGoal>.goal h2 {margin-bottom:3px;font-size:clamp(10px,1.5cqw,12px);letter-spacing:.06em;gap:6px;}
 .identityAndGoal>.goal .goalTitle strong {font-size:clamp(12px,1.8vw,16px);line-height:1.2;}
 .identityAndGoal>.goal p {font-size:9px;line-height:12px;margin-top:3px;}
 .identityAndGoal>.goal .sectionArtwork {top:0;width:48px;height:48px;}
@@ -28,20 +28,20 @@
 .goalDirectionMarks svg {width:12px;height:12px;}
 .planOverview {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 1fr auto;border-block:1px solid #67e8f91c;padding-block:10px;}
 .planOverview>section {position:relative;isolation:isolate;display:grid;grid-row:1/-1;grid-template-rows:subgrid;justify-items:center;align-items:center;min-width:0;text-align:center;padding-inline:6px;row-gap:6px;}
-.planOverview h2 {display:flex;align-items:center;justify-content:center;gap:5px;margin:0;color:var(--section-color);font-size:clamp(10px,1.5cqw,12px);font-weight:850;line-height:1.3;text-transform:uppercase;letter-spacing:.05em;text-wrap:balance;}
+.planOverview h2 {display:flex;align-items:center;justify-content:center;gap:5px;margin:0;color:var(--section-color);font-size:clamp(10px,1.65cqw,13px);font-weight:850;line-height:1.3;text-transform:uppercase;letter-spacing:.05em;text-wrap:balance;}
 .planOverview h2 svg {width:14px;height:14px;flex:none;}
 .planOverview h2 span {white-space:nowrap;letter-spacing:0;}
 .planOverview>section::before {content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse,color-mix(in srgb,var(--section-color) 11%,transparent),transparent 72%);}
 .planOverview .plan>div {width:100%;max-width:310px;min-width:0;}
 @container (max-width:450px) {
- .planOverview h2 svg,.planOverview .start svg {display:none;}
+ .planOverview .nextWorkout>a svg {display:none;}
  .planOverview h2 {font-size:9px;letter-spacing:.025em;}
  .planOverview .planSwitcher {grid-template-columns:26px minmax(0,1fr) 26px;}
  .planOverview .planArrow svg {width:19px;height:19px;}
  .planOverview .start {padding:9px 6px;font-size:10px;white-space:normal;}
 }
 .activeOverview>section {position:relative;isolation:isolate;min-width:0;padding:9px 0;}
-.activeOverview>section::before {content:'';position:absolute;inset:0 -8px;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 30% 40%,color-mix(in srgb,var(--section-color) 12%,transparent),transparent 72%);}
+.identityAndGoal>.goal::before {content:'';position:absolute;inset:-12% 0 -12% -6%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 50% 50%,#fbbf242b, #fbbf2412 48%,transparent 100%);}
 .goal {--section-color:#fbbf24;}
 .plan {--section-color:#e879f9;text-align:center;}
 .plan .sectionArtwork {right:50%;top:50%;transform:translate(50%,-50%);opacity:.08;}
@@ -75,17 +75,17 @@
 .recommendations h2 {display:flex;align-items:center;justify-content:center;gap:5px;margin:0 0 9px;font-size:11px;font-weight:850;color:#c4b5fd;}
 .recommendations h2 svg {width:16px;height:16px;}
 .recommendations>div {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
-.recommendations a {position:relative;display:flex;align-items:center;justify-content:center;text-align:center;gap:7px;min-width:0;padding:9px 6px;background:radial-gradient(ellipse at center,color-mix(in srgb,var(--recommendation-color) 10%,transparent),transparent 85%);color:var(--recommendation-color);}
-.recommendations a>svg {width:23px;height:23px;flex:0 0 auto;filter:drop-shadow(0 2px #020617);}
+.recommendations a {position:relative;display:flex;align-items:center;justify-content:center;text-align:center;gap:7px;min-width:0;padding:9px 6px;background:radial-gradient(ellipse at center,color-mix(in srgb,var(--recommendation-color) 10%,transparent),transparent 70%);color:var(--recommendation-color);}
+.recommendations a>svg {width:23px;height:23px;flex:0 0 auto;}
 .recommendations a>svg:last-child {width:13px;height:13px;}
 .recommendations a>div {min-width:0;}
-.recommendations strong {display:block;font-size:11px;font-weight:850;line-height:15px;}
-.recommendations span {display:block;font-size:9px;line-height:13px;color:#94a3b8;margin-top:3px;}
+.recommendations strong {display:block;font-size:clamp(11px,1.7cqw,14px);font-weight:850;line-height:15px;}
+.recommendations span {display:block;font-size:clamp(9px,1.4cqw,11px);line-height:13px;color:#94a3b8;margin-top:3px;}
 .notice {font-size:11px;color:#a5f3fc;line-height:16px;}
 .hero a:focus-visible,.hero button:focus-visible {outline:2px solid #67e8f9;outline-offset:3px;}
 @media(max-width:600px){.identity .plansLink{display:none;}}
 @media(max-width:600px){.identityAndGoal{padding-left:0;padding-top:48px;gap:12px}.identityAndGoal .identity{gap:7px}.identityAndGoal .identity h1{font-size:18px}.identityAndGoal .photo{width:38px;height:38px;flex-basis:38px}}
-@media(max-width:420px){.photo{width:44px;height:44px;flex-basis:44px}.plansLink>svg:first-child{display:none}.plansLink{font-size:9px}.identity{gap:8px}.start{padding:9px 7px;font-size:10px}.start>svg:last-child{display:none}.recommendations a{padding-inline:0;gap:5px}.recommendations a>svg{width:19px;height:19px}}
+@media(max-width:420px){.photo{width:44px;height:44px;flex-basis:44px}.plansLink>svg:first-child{display:none}.plansLink{font-size:9px}.identity{gap:8px}.start{padding:9px 7px;font-size:10px}.nextWorkout>a.start>svg:last-child{display:none}.recommendations a{padding-inline:0;gap:5px}.recommendations a>svg{width:19px;height:19px}}
 @media(max-height:650px){.hero{gap:6px}.activeOverview>section{padding-block:5px}.planOverview{padding-block:6px}.recommendations h2{margin-bottom:4px}.recommendations a{padding-block:5px}}
 
 .planSwitcher {display:grid;grid-template-columns:36px minmax(0,1fr) 36px;align-items:center;touch-action:pan-y pinch-zoom;}
@@ -94,10 +94,10 @@
 .planArrow svg {width:23px;height:23px;filter:drop-shadow(0 2px 2px #020617);}
 .planArrow:disabled {opacity:.24;cursor:default;}
 
-.completedWeek {padding:5px 0 9px;border-bottom:1px solid #67e8f91c;background:radial-gradient(ellipse closest-side,#2dd4bf0e,transparent);}
-.completedWeek h2 {display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:3px 6px;margin:0 0 6px;color:#99f6e4;font-size:12px;font-weight:850;line-height:16px;}
+.completedWeek {--section-color:#5eead4;padding:5px 0 9px;border-bottom:1px solid #67e8f91c;background:radial-gradient(ellipse closest-side,#2dd4bf0e,transparent);}
+.completedWeek h2 {display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:3px 6px;margin:0 0 6px;color:#99f6e4;text-transform:uppercase;letter-spacing:.06em;font-size:clamp(11px,1.65cqw,13px);font-weight:850;line-height:16px;}
 .completedWeek h2 svg {width:16px;height:16px;}
-.completedWeek h2 span {flex-basis:100%;text-align:center;color:#cbd5e1;font-size:10px;font-weight:600;}
+.completedWeek h2 span {flex-basis:100%;text-align:center;text-shadow:none;text-transform:none;letter-spacing:normal;color:#cbd5e1;font-size:10px;font-weight:600;}
 .completedWeek dl {display:flex;width:fit-content;max-width:100%;margin:0 auto;}
 .completedWeek dl div {display:flex;padding-inline:clamp(5px,2vw,14px);flex-direction:column-reverse;justify-content:flex-end;align-items:center;text-align:center;}
 .completedWeek dl div+div {border-left:1px solid #99f6e424;}
@@ -105,10 +105,33 @@
 .completedWeek dd {margin:0 0 2px;font-size:clamp(18px,2.6vw,24px);font-weight:900;line-height:1.1;color:#ccfbf1;text-shadow:0 2px #115e59,0 0 14px #2dd4bf60;}
 
 .workoutActions {display:grid;grid-auto-flow:column;grid-auto-columns:1fr;justify-content:center;gap:clamp(4px,1cqw,9px);}
-.workoutActions .start {min-width:0;min-height:40px;padding:7px clamp(3px,1.3cqw,14px);white-space:normal;line-height:1.2;cursor:pointer;}
-.workoutActions .startNow {background:none;border:0;color:#a5f3fc;box-shadow:none;text-shadow:0 0 10px #22d3ee55;}
+.workoutActions .start {min-width:0;min-height:40px;font-size:clamp(10px,1.55cqw,13px);padding:7px clamp(3px,1.3cqw,14px);white-space:normal;line-height:1.2;cursor:pointer;}
+.workoutActions .startNow {background:none;border:0;box-shadow:none;}
 .workoutActions .startNow:disabled {opacity:.65;cursor:wait;}
 .nextWorkout p[role=alert] {color:#fecaca;}
 @container (max-width:550px) {
- .workoutActions .start svg {display:none;}
+ .workoutActions .start {flex-direction:column;gap:3px;padding:4px 2px;text-wrap:balance;}
 }
+
+.goal h2,.planOverview h2,.completedWeek h2 {--hero-accent:var(--section-color);}
+.recommendations a {--hero-accent:var(--recommendation-color);}
+.workoutActions .start {--hero-accent:#67e8f9;}
+.workoutActions .startNow {--hero-accent:#5eead4;}
+
+.goal h2,.planOverview h2,.completedWeek h2,.recommendations strong,.workoutActions .start {
+  color:color-mix(in srgb,var(--hero-accent) 73%,white);
+  font-weight:900;
+  text-shadow:0 1px color-mix(in srgb,var(--hero-accent) 32%,#020617),0 2px 3px #020617,0 0 12px color-mix(in srgb,var(--hero-accent) 26%,transparent);
+}
+.goal h2 svg,.planOverview h2 svg,.completedWeek h2 svg,.workoutActions .start svg {
+  flex:none;
+  width:clamp(15px,2.6cqw,21px);
+  height:clamp(15px,2.6cqw,21px);
+}
+.goal h2 svg,.planOverview h2 svg,.completedWeek h2 svg,.recommendations a>svg:first-child,.workoutActions .start svg {
+  color:var(--hero-accent);
+  stroke-width:2.35;
+  filter:drop-shadow(0 1px #020617) drop-shadow(0 0 5px color-mix(in srgb,currentColor 48%,transparent));
+}
+.goalTitle strong,.planTitle strong,.nextWorkout strong {text-shadow:0 2px 2px #020617,0 0 12px color-mix(in srgb,var(--section-color) 24%,transparent);}
+.goalTitle>svg:first-child {color:#fbbf24;filter:drop-shadow(0 0 5px #fbbf2455);}
