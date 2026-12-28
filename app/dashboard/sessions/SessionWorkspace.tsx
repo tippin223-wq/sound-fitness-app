@@ -1,9 +1,21 @@
 "use client";
 
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
+  BookOpen,
+  ChevronDown,
+  Dumbbell,
+  HeartPulse,
+  Activity,
   ChevronLeft,
   ChevronRight,
   Plus,
@@ -52,6 +64,139 @@ type Props = {
   onNavigate: (direction: "up" | "down") => void;
 };
 
+function ProgramHeader({
+  plans,
+  selected,
+  onSelect,
+  onDetails,
+}: {
+  plans: ReturnType<typeof inspectWorkoutPlans>["plans"];
+  selected: string;
+  onSelect: (id: string) => void;
+  onDetails: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  const root = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const list = useRef<HTMLDivElement>(null);
+  const plan = plans.find((p) => p.id === selected);
+  function close() {
+    setOpen(false);
+    trigger.current?.focus();
+  }
+  useEffect(() => {
+    if (!open) return;
+    const dismiss = (event: Event) => {
+      if (event.target instanceof Node && !root.current?.contains(event.target))
+        setOpen(false);
+    };
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("focusin", dismiss);
+    list.current
+      ?.querySelector<HTMLButtonElement>('[aria-pressed="true"]')
+      ?.focus();
+    return () => {
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("focusin", dismiss);
+    };
+  }, [open]);
+  return (
+    <header className={styles.programHeader}>
+      <div
+        ref={root}
+        className={styles.planPicker}
+        onKeyDown={(event) => {
+          if (event.key === "Escape" && open) {
+            event.preventDefault();
+            close();
+            return;
+          }
+          if (!["ArrowUp", "ArrowDown", "Home", "End"].includes(event.key))
+            return;
+          event.preventDefault();
+          if (!open) {
+            setOpen(true);
+            return;
+          }
+          const buttons = Array.from(
+            list.current?.querySelectorAll("button") ?? [],
+          );
+          const index = buttons.findIndex((b) => b === document.activeElement);
+          const next =
+            event.key === "Home"
+              ? 0
+              : event.key === "End"
+                ? buttons.length - 1
+                : index + (event.key === "ArrowDown" ? 1 : -1);
+          buttons[(next + buttons.length) % buttons.length]?.focus();
+        }}
+      >
+        <h1>
+          <button
+            ref={trigger}
+            className={styles.planTrigger}
+            aria-expanded={open}
+            aria-controls={open ? id : undefined}
+            onClick={() => setOpen(!open)}
+          >
+            <span>Program Overview</span>
+            <strong>{plan?.title}</strong>
+            <ChevronDown aria-hidden="true" />
+          </button>
+        </h1>
+        {open && (
+          <div
+            id={id}
+            ref={list}
+            role="group"
+            aria-label="Active training plans"
+            className={styles.planOptions}
+          >
+            {plans.map((p) => {
+              const type = workoutPlanType(p);
+              const Icon =
+                type === "Strength"
+                  ? Dumbbell
+                  : type === "Recovery"
+                    ? HeartPulse
+                    : Activity;
+              return (
+                <button
+                  key={p.id}
+                  data-type={type}
+                  aria-pressed={selected === p.id}
+                  onClick={() => {
+                    onSelect(p.id);
+                    close();
+                  }}
+                >
+                  <Icon aria-hidden="true" />
+                  <span>
+                    <small>{type}</small>
+                    {p.title}
+                  </span>
+                  {selected === p.id && <Check aria-hidden="true" />}
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+      <button
+        className={styles.fullProgram}
+        title="Full program"
+        aria-label="Full program"
+        aria-haspopup="dialog"
+        onClick={onDetails}
+      >
+        <BookOpen aria-hidden="true" />
+        <span>Full program</span>
+      </button>
+    </header>
+  );
+}
+
 function ProgramOverview({
   selectedId,
   onSelect,
@@ -62,9 +207,13 @@ function ProgramOverview({
   const records = inspectWorkoutPlans();
   if (records.issue || inspectCalendarSources().issue)
     return (
-      <Link className={styles.primary} href={ROUTES.dashboard.calendar}>
-        Review saved schedule
-      </Link>
+      <>
+        {" "}
+        <h1 className={styles.programHeader}>Program Overview</h1>
+        <Link className={styles.primary} href={ROUTES.dashboard.calendar}>
+          Review saved schedule
+        </Link>
+      </>
     );
   const plans = records.plans.filter(
     (plan) => plan.status === "active" && workoutPlanType(plan) !== "Nutrition",
@@ -80,6 +229,7 @@ function ProgramOverview({
   if (!plan)
     return (
       <div className={styles.empty}>
+        <h1 className={styles.programHeader}>Program Overview</h1>
         <h2>No active training plan</h2>
         <Link className={styles.primary} href={ROUTES.dashboard.trainingPlans}>
           Choose a training plan
@@ -137,140 +287,138 @@ function ProgramOverview({
           ? "Next scheduled workout"
           : "Upcoming workout";
   return (
-    <div className={styles.program}>
-      <div className={styles.controls}>
-        <select
-          aria-label="Active training plan"
-          value={plan.id}
-          onChange={(e) => {
-            onSelect(e.target.value);
-            setChosen("");
-          }}
-        >
-          {plans.map((p) => (
-            <option value={p.id} key={p.id}>
-              {p.title} · {workoutPlanType(p)}
-            </option>
-          ))}
-        </select>
-        <button onClick={() => setDetails(true)}>Full program</button>
-      </div>
-      {details && (
-        <SavedPlanDetailsDialog plan={plan} onClose={() => setDetails(false)} />
-      )}
-      <section className={styles.summary} aria-label="Program details">
-        <small>
-          {[workoutPlanType(plan), plan.settings?.programDifficulty]
-            .filter(Boolean)
-            .join(" · ")}
-        </small>
-        <h2>{plan.title}</h2>
-        {focus && focus !== plan.title && <p>{focus}</p>}
-        <div className={styles.facts}>
-          {weeks && (
-            <span>
-              <strong>{weeks}</strong>
-              {weeks === 1 ? "week" : "weeks"}
-            </span>
-          )}
-          <span>
-            <strong>{weekly}</strong>
-            {weekly === 1 ? "session / week" : "sessions / week"}
-          </span>
-          <span>
-            <strong>
-              {completed} / {sessions.length}
-            </strong>
-            completed
-          </span>
-        </div>
-        {!!sessions.length && (
-          <progress
-            aria-label="Scheduled workouts completed"
-            value={completed}
-            max={sessions.length}
+    <>
+      <ProgramHeader
+        plans={plans}
+        selected={plan.id}
+        onSelect={(id) => {
+          onSelect(id);
+          setChosen("");
+          setPreviewId("");
+        }}
+        onDetails={() => setDetails(true)}
+      />
+      <div className={styles.program} key={plan.id}>
+        {details && (
+          <SavedPlanDetailsDialog
+            plan={plan}
+            onClose={() => setDetails(false)}
           />
         )}
-      </section>
-      {item ? (
-        <section className={styles.intro} aria-label="Workout introduction">
-          <div className={styles.pager}>
-            <button
-              disabled={index === 0}
-              aria-label="Previous scheduled workout"
-              onClick={() => setChosen(sessions[index - 1].id)}
-            >
-              <ChevronLeft />
-            </button>
-            <span>
-              Workout {index + 1} of {sessions.length}
-            </span>
-            <button
-              disabled={index === sessions.length - 1}
-              aria-label="Next scheduled workout"
-              onClick={() => setChosen(sessions[index + 1].id)}
-            >
-              <ChevronRight />
-            </button>
-          </div>
-          <div aria-live="polite">
-            <small>
-              {caption}
-              {resume ? " · In progress" : ""}
-            </small>
-            <h3>{item.title}</h3>
-            <p>
-              {[
-                date,
-                time,
-                intro?.count &&
-                  intro.count +
-                    (intro.count === 1 ? " exercise" : " exercises"),
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-            </p>
-            {intro?.highlight && (
-              <p className={styles.highlight}>{intro.highlight}</p>
+        <section className={styles.summary} aria-label="Program details">
+          <small>
+            {[workoutPlanType(plan), plan.settings?.programDifficulty]
+              .filter(Boolean)
+              .join(" · ")}
+          </small>
+          <h2>{plan.title}</h2>
+          {focus && focus !== plan.title && <p>{focus}</p>}
+          <div className={styles.facts}>
+            {weeks && (
+              <span>
+                <strong>{weeks}</strong>
+                {weeks === 1 ? "week" : "weeks"}
+              </span>
             )}
+            <span>
+              <strong>{weekly}</strong>
+              {weekly === 1 ? "session / week" : "sessions / week"}
+            </span>
+            <span>
+              <strong>
+                {completed} / {sessions.length}
+              </strong>
+              completed
+            </span>
           </div>
-          {item.status === "Planned" ? (
-            <>
-              <button
-                className={styles.primary}
-                onClick={() => setPreviewId(item.id)}
-              >
-                Preview workout <ChevronRight size={18} />
-              </button>
-              {previewId === item.id && (
-                <ScheduledWorkoutDialog
-                  item={item}
-                  resume={resume}
-                  onClose={() => setPreviewId("")}
-                />
-              )}
-            </>
-          ) : (
-            <>
-              <p>{item.status}</p>
-              <Link
-                className={styles.primary}
-                href={ROUTES.dashboard.sessionHistory}
-              >
-                View history
-              </Link>
-            </>
+          {!!sessions.length && (
+            <progress
+              aria-label="Scheduled workouts completed"
+              value={completed}
+              max={sessions.length}
+            />
           )}
         </section>
-      ) : (
-        <div className={styles.empty}>
-          <p>No workouts scheduled for this plan.</p>
-          <Link href={ROUTES.dashboard.trainingPlans}>
-            Review training plans
-          </Link>
-        </div>
-      )}
-    </div>
+        {item ? (
+          <section className={styles.intro} aria-label="Workout introduction">
+            <div className={styles.pager}>
+              <button
+                disabled={index === 0}
+                aria-label="Previous scheduled workout"
+                onClick={() => setChosen(sessions[index - 1].id)}
+              >
+                <ChevronLeft />
+              </button>
+              <span>
+                Workout {index + 1} of {sessions.length}
+              </span>
+              <button
+                disabled={index === sessions.length - 1}
+                aria-label="Next scheduled workout"
+                onClick={() => setChosen(sessions[index + 1].id)}
+              >
+                <ChevronRight />
+              </button>
+            </div>
+            <div aria-live="polite">
+              <small>
+                {caption}
+                {resume ? " · In progress" : ""}
+              </small>
+              <h3>{item.title}</h3>
+              <p>
+                {[
+                  date,
+                  time,
+                  intro?.count &&
+                    intro.count +
+                      (intro.count === 1 ? " exercise" : " exercises"),
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </p>
+              {intro?.highlight && (
+                <p className={styles.highlight}>{intro.highlight}</p>
+              )}
+            </div>
+            {item.status === "Planned" ? (
+              <>
+                <button
+                  className={styles.primary}
+                  onClick={() => setPreviewId(item.id)}
+                >
+                  Preview workout <ChevronRight size={18} />
+                </button>
+                {previewId === item.id && (
+                  <ScheduledWorkoutDialog
+                    item={item}
+                    resume={resume}
+                    onClose={() => setPreviewId("")}
+                  />
+                )}
+              </>
+            ) : (
+              <>
+                <p>{item.status}</p>
+                <Link
+                  className={styles.primary}
+                  href={ROUTES.dashboard.sessionHistory}
+                >
+                  View history
+                </Link>
+              </>
+            )}
+          </section>
+        ) : (
+          <div className={styles.empty}>
+            <p>No workouts scheduled for this plan.</p>
+            <Link href={ROUTES.dashboard.trainingPlans}>
+              Review training plans
+            </Link>
+          </div>
+        )}
+      </div>
+    </>
   );
 }
 
@@ -493,7 +641,8 @@ export default function SessionWorkspace(props: Props) {
     if (
       !(target instanceof Element) ||
       !root.contains(target) ||
-      target.closest("dialog,input,select,[data-calendar-editor]")
+      target.closest("dialog,input,select,[data-calendar-editor]") ||
+      target.closest("header")?.classList.contains(styles.programHeader)
     )
       return false;
     for (

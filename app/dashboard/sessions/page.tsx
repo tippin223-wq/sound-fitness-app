@@ -2115,7 +2115,7 @@ export default function SessionsPage() {
     <main className={`${sessionsLayout.viewport} h-[100dvh] w-[100vw] overflow-hidden bg-[radial-gradient(circle_at_top,_rgba(56,189,248,0.16),_transparent_30%),linear-gradient(180deg,#020617_0%,#0f172a_100%)] text-white`}>
       <section className="relative flex h-full w-full flex-col overflow-hidden p-0">
         <SessionsCardNavigation
-          showTitle={activeTrainingJourneyLayer>=0}
+          showTitle={activeTrainingJourneyLayer>0}
           showHorizontalIndicators={activeTrainingJourneyLayer>=0 && getTrainingJourneyLayerSize(activeTrainingJourneyLayer)>1}
           horizontalNavigation={activeTrainingJourneyLayer>=0 && getTrainingJourneyLayerSize(activeTrainingJourneyLayer)>1}
           rows={[{title: "Overview", cards:[{title:"Workout Dashboard",icon:"Workout"}]}, ...trainingJourneyStageLayers.map((stages,index)=>({title:getTrainingJourneyLayerLabel(index),icon:["Workout","Builder","Calendar","Library","Stats","Settings"][index],cards:stages.map(stage=>({title:stage.title,icon:stage.icon}))}))]}
