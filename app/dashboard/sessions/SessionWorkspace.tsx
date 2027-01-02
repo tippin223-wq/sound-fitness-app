@@ -203,6 +203,49 @@ function ProgramHeader({
   );
 }
 
+function DifficultyGauge({ value }: { value?: string }) {
+  const level = value && /^(?:[1-9]|10)$/.test(value) ? Number(value) : 0;
+  return (
+    <div
+      className={styles.difficulty}
+      role="img"
+      aria-label={`Difficulty: ${level ? level + " out of 10" : value || "unspecified"}`}
+    >
+      <svg viewBox="0 0 108 58" aria-hidden="true">
+        {Array.from({ length: 10 }, (_, i) => (
+          <path
+            key={i}
+            d="M 6 54 A 48 48 0 0 1 7.64 41.58"
+            transform={`rotate(${i * 18 + 1.5} 54 54)`}
+            fill="none"
+            strokeWidth="9"
+            stroke={i < level ? `hsl(${174 + i * 4} 90% 65%)` : "#33495e"}
+          />
+        ))}
+        {(!value || level > 0) && (
+          <text
+            x="54"
+            y="51"
+            textAnchor="middle"
+            fill="#fff"
+            fontSize="28"
+            fontWeight="850"
+          >
+            {level || "—"}
+            {level > 0 && (
+              <tspan fontSize="15" fill="#bae6fd">
+                /10
+              </tspan>
+            )}
+          </text>
+        )}
+      </svg>
+      {value && !level && <strong>{value}</strong>}
+      Difficulty
+    </div>
+  );
+}
+
 function TitleScroller({
   label,
   index,
@@ -366,11 +409,6 @@ export function ProgramOverview({
         : undefined;
   const intro = item ? workoutIntro(item) : null;
   const difficulty = plan.settings?.programDifficulty?.trim();
-  const difficultyLabel =
-    difficulty &&
-    (/^(?:[1-9]|10)$/.test(difficulty)
-      ? `Difficulty ${difficulty}/10`
-      : `Difficulty ${difficulty}`);
   const caption = !item
     ? ""
     : item.date === today
@@ -396,28 +434,30 @@ export function ProgramOverview({
           />
         )}
         <section className={styles.summary} aria-label="Program details">
-          <div className={styles.planHeading}>
-            <div className={styles.planIdentity}>
-              <small>
-                {[
-                  workoutPlanType(plan),
-                  difficultyLabel,
-                  plans.length > 1 &&
-                    `Program ${planIndex + 1} of ${plans.length}`,
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
-              </small>
-              <TitleScroller
-                label="program"
-                index={planIndex}
-                count={plans.length}
-                onChange={(i) => choosePlan(plans[i].id)}
-              >
-                <h2 aria-live="polite">{plan.title}</h2>
-              </TitleScroller>
-              {focus && focus !== plan.title && <p>{focus}</p>}
-            </div>
+          <div className={styles.planIdentity}>
+            <small>
+              {[
+                workoutPlanType(plan),
+                plans.length > 1 &&
+                  `Program ${planIndex + 1} of ${plans.length}`,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </small>
+            <TitleScroller
+              label="program"
+              index={planIndex}
+              count={plans.length}
+              onChange={(i) => choosePlan(plans[i].id)}
+            >
+              <h2 title={plan.title} aria-live="polite">
+                {plan.title}
+              </h2>
+            </TitleScroller>
+          </div>
+          <DifficultyGauge value={difficulty} />
+          <div className={styles.planDetails}>
+            {focus && focus !== plan.title && <p>{focus}</p>}
             <div className={styles.programDates}>
               <span className={styles.factDate}>
                 Start date<strong>{programDate(plan.weekStartDate, 0)}</strong>
@@ -429,129 +469,131 @@ export function ProgramOverview({
                 </strong>
               </span>
             </div>
-          </div>
-          <div className={styles.facts}>
-            {weeks && (
-              <span>
-                <strong>{weeks}</strong>
-                {weeks === 1 ? "week" : "weeks"}
-              </span>
-            )}
-            <span>
-              <strong>{weekly}</strong>
-              {weekly === 1 ? "session / week" : "sessions / week"}
-            </span>
-            <span>
-              <strong>
-                {completed} / {sessions.length}
-              </strong>
-              completed
-            </span>
-          </div>
-          {!!sessions.length && (
-            <progress
-              aria-label="Scheduled workouts completed"
-              value={completed}
-              max={sessions.length}
-            />
-          )}
-        </section>
-        {item ? (
-          <section
-            className={styles.intro}
-            aria-label="Workout introduction"
-            data-outcome={outcome}
-          >
-            {intro?.candidates.length ? (
-              <WorkoutBackdrop key={item.id} exercises={intro.candidates} />
-            ) : null}
-            {outcome === "completed" && (
-              <Check
-                aria-hidden="true"
-                className={styles.outcomeMark}
-                strokeWidth={4}
-              />
-            )}
-            {outcome === "missed" && (
-              <Circle
-                aria-hidden="true"
-                className={styles.outcomeMark}
-                strokeWidth={2.2}
-              />
-            )}
-            <div className={styles.workoutDetails} aria-live="polite">
-              <div className={styles.workoutCount}>
-                Workout {index + 1} of {sessions.length}
-              </div>
-              <small>
-                {caption}
-                {outcome === "completed"
-                  ? " · Completed"
-                  : outcome === "missed"
-                    ? " · Missed"
-                    : resume
-                      ? " · In progress"
-                      : ""}
-              </small>
-              <TitleScroller
-                label="scheduled workout"
-                index={index}
-                count={sessions.length}
-                onChange={(i) => setChosen(sessions[i].id)}
-              >
-                <h3>{item.title}</h3>
-              </TitleScroller>
-              <p>
-                {[
-                  date,
-                  time,
-                  intro?.count &&
-                    intro.count +
-                      (intro.count === 1 ? " exercise" : " exercises"),
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
-              </p>
-              {intro?.highlight && (
-                <p className={styles.highlight}>{intro.highlight}</p>
+            <div className={styles.facts}>
+              {weeks && (
+                <span>
+                  <strong>{weeks}</strong>
+                  {weeks === 1 ? "week" : "weeks"}
+                </span>
               )}
+              <span>
+                <strong>{weekly}</strong>
+                {weekly === 1 ? "session / week" : "sessions / week"}
+              </span>
+              <span>
+                <strong>
+                  {completed} / {sessions.length}
+                </strong>
+                completed
+              </span>
             </div>
-            {item.status === "Planned" ? (
-              <>
-                <button
-                  className={styles.primary}
-                  onClick={() => setPreviewId(item.id)}
-                >
-                  Preview workout <ChevronRight size={18} />
-                </button>
-                {previewId === item.id && (
-                  <ScheduledWorkoutDialog
-                    item={item}
-                    resume={resume}
-                    onClose={() => setPreviewId("")}
-                  />
-                )}
-              </>
-            ) : (
-              <>
-                {!outcome && <p>{item.status}</p>}
-                <Link
-                  className={styles.primary}
-                  href={ROUTES.dashboard.sessionHistory + "?area=" + area}
-                >
-                  View history
-                </Link>
-              </>
+            {!!sessions.length && (
+              <progress
+                aria-label="Scheduled workouts completed"
+                value={completed}
+                max={sessions.length}
+              />
             )}
-          </section>
-        ) : (
-          <div className={styles.empty}>
-            <p>No workouts scheduled for this plan.</p>
-            <Link href={ROUTES.dashboard.trainingPlans}>
-              Review training plans
-            </Link>
           </div>
-        )}
+        </section>
+        <div className={styles.workoutScroll}>
+          {item ? (
+            <section
+              className={styles.intro}
+              aria-label="Workout introduction"
+              data-outcome={outcome}
+            >
+              {intro?.candidates.length ? (
+                <WorkoutBackdrop key={item.id} exercises={intro.candidates} />
+              ) : null}
+              {outcome === "completed" && (
+                <Check
+                  aria-hidden="true"
+                  className={styles.outcomeMark}
+                  strokeWidth={4}
+                />
+              )}
+              {outcome === "missed" && (
+                <Circle
+                  aria-hidden="true"
+                  className={styles.outcomeMark}
+                  strokeWidth={2.2}
+                />
+              )}
+              <div className={styles.workoutDetails} aria-live="polite">
+                <div className={styles.workoutCount}>
+                  Workout {index + 1} of {sessions.length}
+                </div>
+                <small>
+                  {caption}
+                  {outcome === "completed"
+                    ? " · Completed"
+                    : outcome === "missed"
+                      ? " · Missed"
+                      : resume
+                        ? " · In progress"
+                        : ""}
+                </small>
+                <TitleScroller
+                  label="scheduled workout"
+                  index={index}
+                  count={sessions.length}
+                  onChange={(i) => setChosen(sessions[i].id)}
+                >
+                  <h3>{item.title}</h3>
+                </TitleScroller>
+                <p>
+                  {[
+                    date,
+                    time,
+                    intro?.count &&
+                      intro.count +
+                        (intro.count === 1 ? " exercise" : " exercises"),
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </p>
+                {intro?.highlight && (
+                  <p className={styles.highlight}>{intro.highlight}</p>
+                )}
+              </div>
+              {item.status === "Planned" ? (
+                <>
+                  <button
+                    className={styles.primary}
+                    onClick={() => setPreviewId(item.id)}
+                  >
+                    Preview workout <ChevronRight size={18} />
+                  </button>
+                  {previewId === item.id && (
+                    <ScheduledWorkoutDialog
+                      item={item}
+                      resume={resume}
+                      onClose={() => setPreviewId("")}
+                    />
+                  )}
+                </>
+              ) : (
+                <>
+                  {!outcome && <p>{item.status}</p>}
+                  <Link
+                    className={styles.primary}
+                    href={ROUTES.dashboard.sessionHistory + "?area=" + area}
+                  >
+                    View history
+                  </Link>
+                </>
+              )}
+            </section>
+          ) : (
+            <div className={styles.empty}>
+              <p>No workouts scheduled for this plan.</p>
+              <Link href={ROUTES.dashboard.trainingPlans}>
+                Review training plans
+              </Link>
+            </div>
+          )}
+        </div>
       </div>
     </>
   );
