@@ -22,6 +22,7 @@ import {nextScheduledWorkout,type ScheduledWorkoutPreview} from '@/lib/planning/
 import {captureCalendarEditor,startCalendarWorkout,type LinkedCalendarItem,plannedCalendarItems,readIndependentCalendar,inspectCalendarSources} from '@/lib/planning/calendar';
 import {ROUTES} from '@/lib/routes';
 import goalStyles from '@/app/dashboard/goals/goals.module.css';
+import type {SharedProgram} from "@/lib/programs/types";
 import styles from './WorkoutDashboardHero.module.css';
 const emptySnapshot={};
 const directionIcons:Record<string,typeof Target>={'Build Muscle':BicepsFlexed,'Lose Fat':Flame,Strength:Dumbbell,Conditioning:Activity,Mobility:PersonStanding,Recovery:HeartHandshake};
@@ -29,9 +30,9 @@ const directionColors:Record<string,string>={'Build Muscle':'#c084fc','Lose Fat'
 const dateLabel=(value?:string)=>{const date=new Date(`${value}T12:00:00`);return Number.isFinite(date.getTime())?date.toLocaleDateString(undefined,{month:'short',day:'numeric'}):'';};
 
 function usePlanCatalog(activePlan:ReturnType<typeof resolveActiveWorkoutPlan>){
- const [catalogInfo,setCatalogInfo]=useState<{id:string;version:string;weeks:number}|null>(null);
+ const [catalogInfo,setCatalogInfo]=useState<{id:string;version:string;weeks:number;definition:SharedProgram}|null>(null);
  const catalogId=activePlan?.settings?.catalogProgramId||'',catalogVersion=activePlan?.settings?.catalogProgramVersion||'1';
- useEffect(()=>{setCatalogInfo(null);if(!catalogId)return;const controller=new AbortController();void fetch(`/api/program-catalog?id=${encodeURIComponent(catalogId)}&version=${encodeURIComponent(catalogVersion)}`,{signal:controller.signal}).then(response=>response.ok?response.json():null).then(data=>{const program=data?.definition;if(!controller.signal.aborted&&program?.id===catalogId&&Number.isInteger(program.weeks)&&program.weeks>0&&program.weeks<=52)setCatalogInfo({id:catalogId,version:catalogVersion,weeks:program.weeks});}).catch(()=>{});return()=>controller.abort();},[catalogId,catalogVersion]);
+ useEffect(()=>{setCatalogInfo(null);if(!catalogId)return;const controller=new AbortController();void fetch(`/api/program-catalog?id=${encodeURIComponent(catalogId)}&version=${encodeURIComponent(catalogVersion)}`,{signal:controller.signal}).then(response=>response.ok?response.json():null).then(data=>{const program=data?.definition;if(!controller.signal.aborted&&program?.id===catalogId&&Number.isInteger(program.weeks)&&program.weeks>0&&program.weeks<=52)setCatalogInfo({id:catalogId,version:catalogVersion,weeks:program.weeks,definition:program});}).catch(()=>{});return()=>controller.abort();},[catalogId,catalogVersion]);
  return catalogInfo?.id===catalogId&&catalogInfo.version===catalogVersion?catalogInfo:null;
 }
 
@@ -89,6 +90,18 @@ export default function WorkoutDashboardHero({openSchedule,message,reviewAction,
  };
  const otherCatalog=usePlanCatalog(strengthPlan===activePlan?null:strengthPlan);
  const catalogInfo=strengthPlan===activePlan?activeCatalog:otherCatalog;
+ const [repairMessage,setRepairMessage]=useState("");
+ const selectedRevision=JSON.stringify(strengthPlan);
+ useEffect(()=>{
+  setRepairMessage("");
+  if(!strengthPlan||catalogInfo?.definition.id!=="muscle-building")return;
+  const editor=capturePlanEditor(strengthPlan);
+  let cancelled=false;
+  void import("@/lib/planning/upgradeMuscleBuilding").then(({upgradeMuscleBuilding})=>{
+    if(!cancelled)upgradeMuscleBuilding(catalogInfo.definition,editor);
+  }).catch(cause=>{if(!cancelled)setRepairMessage(cause instanceof Error?cause.message:"Could not update the saved workout schedule.");});
+  return ()=>{cancelled=true;};
+ },[catalogInfo,selectedRevision]);
  const catalogWeeks=catalogInfo?.weeks;
  const totals=strengthPlan?planSessionTotals(strengthPlan,catalogWeeks,assignmentCompleted,localDate()):null;
  const calendarIssue=ready?inspectCalendarSources().issue:'';
@@ -149,7 +162,7 @@ export default function WorkoutDashboardHero({openSchedule,message,reviewAction,
    </dl>
   </section>
   <section className={styles.recommendations}><h2><Sparkles aria-hidden="true"/>Recommended next steps</h2><div>{recommendations.map(({title,detail,href,Icon,color})=><Link key={title} href={href} onClick={href===ROUTES.dashboard.calendar?event=>{event.preventDefault();openSchedule();}:undefined} style={{'--recommendation-color':color} as import('react').CSSProperties}><Icon aria-hidden="true"/><div><strong>{title}</strong><span>{detail}</span></div><ChevronRight aria-hidden="true"/></Link>)}</div></section>
-  {(message||reviewAction||records?.issue||scheduleIssue)&&<div className={styles.notice}>{message&&<p role="status">{message}</p>}{records?.issue&&<p>{records.issue}</p>}{scheduleIssue&&<p>{scheduleIssue}</p>}{reviewAction}</div>}
+  {(message||reviewAction||records?.issue||scheduleIssue||repairMessage)&&<div className={styles.notice}>{message&&<p role="status">{message}</p>}{records?.issue&&<p>{records.issue}</p>}{scheduleIssue&&<p>{scheduleIssue}</p>}{repairMessage&&<p>{repairMessage}</p>}{reviewAction}</div>}
   {preview&&<ScheduledWorkoutDialog item={preview} onClose={()=>setPreview(null)}/>}
   {planDetailsOpen&&strengthPlan&&<SavedPlanDetailsDialog plan={strengthPlan} onClose={()=>setPlanDetailsOpen(false)}/>}
   {recapOpen&&goals&&createPortal(<dialog className={goalStyles.fullGoalRecapDialog} aria-label="Active goal recap" ref={node=>{if(node&&!node.open)node.showModal();}} onCancel={()=>setRecapOpen(false)}><button type="button" className={goalStyles.fullRecapClose} aria-label="Close goal recap" onClick={()=>setRecapOpen(false)}><X/></button><GoalRecap goalId={goals.activeGoalId} goals={{...goals,planDirections:goals.planDirections||[]} as GoalState} currentWeightLb={weight>0?(metric?weight/.45359237:weight):null} targetWeightLb={Number(goals.goalWeight)>0?Number(goals.goalWeight):null} displayUnit={metric?'kg':'lb'} startDate={goals.goalStartDate||''}/></dialog>,document.body)}

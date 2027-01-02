@@ -10900,3 +10900,78 @@ test('training areas keep mixed program assignments, templates and history in th
   assert.equal(areas.strengthTemplate({id:'Recovery-template',exercises:[]}),false);
   assert.equal(areas.strengthTemplate({id:'Strength-template',exercises:[]}),true);
 });
+
+function muscleBuildingFixture(sequence='AABCD',phased=false){
+  goals.saveGoalsRecord(sampleGoals());
+  const original=require('../lib/programs/catalog.v1.json').find(p=>p.id==='muscle-building');
+  const base=phased?load('lib/programs/sessionMinimums.ts').completeCatalogSessions(load('lib/programs/trainingPhases.ts').phasedProgramPreview(original)):original;
+  const workouts=base.activities.filter(a=>a.week===1&&a.kind==='workout');
+  const slots=[...sequence].map((letter,index)=>({
+    id:'slot-'+index,day:['Monday','Tuesday','Wednesday','Thursday','Friday'][index],
+    time:'09:00',durationMinutes:45,location:'gym',workoutId:workouts[letter.charCodeAt(0)-65].id
+  }));
+  const scheduledWorkouts=slots.map(({day,time},index)=>({day,time,template:{
+    id:'program-workout-'+index,title:'Muscle Building · Workout '+sequence[index],
+    exercises:[{id:'squat',name:'Squat',equipment:'Bodyweight'}],createdAt:'2026-10-12',updatedAt:'2026-10-12'
+  }}));
+  const plan=plans.saveWorkoutPlanConfiguration({
+    planId:null,title:'Muscle Building',goal:'Strength',weekStartDate:dates.localDate(),
+    settings:{split:'Upper / Lower',weeklyTarget:slots.length+' workouts',primaryFocus:'Strength',secondaryFocus:'',progression:'Double Progression',phase:'Foundation',notes:'',
+      programDurationWeeks:12,programType:'Strength',catalogProgramId:base.id,catalogProgramVersion:String(base.version),weeklyWorkoutSchedule:JSON.stringify(slots)},
+    trainingDays:slots.map(({day},i)=>({day,title:'Workout '+sequence[i],focus:'Strength',notes:''})),
+    editor:plans.capturePlanEditor(),assignMatches:false,templates:[],profile:{},scheduledWorkouts
+  }).plan;
+  const {upgradeMuscleBuilding}=load('lib/planning/upgradeMuscleBuilding.ts');
+  return {base,slots,plan,repair:()=>upgradeMuscleBuilding(base,plans.capturePlanEditor(plans.readWorkoutPlans()[0]))};
+}
+
+test('Muscle Building upgrade replaces only the extra A with a launchable Workout E over twelve weeks',()=>{
+  const {repair,base,slots}=muscleBuildingFixture();
+  const before=calendar.plannedCalendarItems();
+  assert.equal(before.length,60);
+  assert.equal(repair(),true);
+  const after=calendar.plannedCalendarItems();
+  const [plan]=plans.readWorkoutPlans();
+  const {parseWorkoutChanges,applyWorkoutChanges}=load('lib/programs/workoutSlots.ts');
+  const program=applyWorkoutChanges(base,parseWorkoutChanges(plan.settings.workoutChanges));
+  const schedule=JSON.parse(plan.settings.weeklyWorkoutSchedule);
+  assert.equal(load('lib/planning/weeklyWorkoutSchedule.ts').weeklyWorkoutScheduleReady(schedule,program),true);
+  assert.deepEqual(schedule.map(({workoutId,...slot})=>slot),slots.map(({workoutId,...slot})=>slot));
+  assert.deepEqual(after.map(e=>[e.id,e.date,e.time]),before.map(e=>[e.id,e.date,e.time]));
+  for(let i=0;i<60;i+=5)assert.equal(after.slice(i,i+5).map(e=>e.title.at(-1)).join(''),'AEBCD');
+  const {template}=calendar.previewCalendarWorkout(after[1]);
+  assert.equal(template.title,'Muscle Building · Workout E');
+  assert.deepEqual(template.exercises.filter(e=>e.workoutTargets.notes.startsWith('Main workout')).map(e=>e.name),['Suitcase Carry','Glute Bridge March','Plank']);
+  for(const section of ['Warm-up','Cool-down'])assert.ok(template.exercises.filter(e=>e.workoutTargets.notes.startsWith(section)).length>=2);
+  const snapshot=store.planningSnapshot();assert.equal(repair(),false);assert.equal(snapshot,store.planningSnapshot());
+  calendar.startCalendarWorkout(after[1],calendar.captureCalendarEditor());
+  assert.equal(plans.getActiveWorkoutSessionContext().templateId,template.id);
+});
+test('Muscle Building upgrade protects logged and active sessions and retains edited times',()=>{
+  const {repair}=muscleBuildingFixture();
+  const before=calendar.plannedCalendarItems();
+  calendar.saveCalendarItems(before.map((e,i)=>i===11?{...e,time:'14:15'}:e),calendar.captureCalendarEditor());
+  calendar.startCalendarWorkout(before[6],calendar.captureCalendarEditor());
+  logs.recordPlanningLog({id:'done',title:before[1].title,assignmentId:before[1].assignmentId,completedAt:new Date().toISOString(),entries:[]});
+  assert.equal(repair(),true);
+  const after=calendar.plannedCalendarItems();
+  for(const index of [1,6])assert.equal(after[index].title,before[index].title);
+  assert.equal(after[11].time,'14:15');assert.match(after[11].title,/Workout E$/);
+});
+test('Muscle Building upgrade leaves four-day plans alone',()=>{
+  const {repair}=muscleBuildingFixture('ABCD');
+  const before=store.planningSnapshot();assert.equal(repair(),false);assert.equal(before,store.planningSnapshot());
+});
+test('Muscle Building upgrade rolls back both plan and templates on device save failure',()=>{
+  const {repair}=muscleBuildingFixture();
+  const before=store.planningSnapshot();failure=true;
+  try{assert.throws(repair,/Quota/);}finally{failure=false;}
+  assert.deepEqual(store.planningSnapshot(),before);
+});
+
+test('Muscle Building upgrade also handles the phased catalog and an A repeated at the week boundary',()=>{
+  const {repair}=muscleBuildingFixture('ABCDA',true);
+  assert.equal(repair(),true);
+  const events=calendar.plannedCalendarItems();
+  assert.equal(events.map(e=>e.title.at(-1)).join(''),'ABCDE'.repeat(12));
+});

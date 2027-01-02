@@ -1262,3 +1262,6 @@
 .careAreas svg {width:17px;height:17px}
 .careAreas button {display:grid;place-items:center;flex:0 0 28px;height:32px;border:0;padding:0;background:none;cursor:pointer}
 .careAreas button:disabled {opacity:.3;cursor:default}
+
+.addFifth {width:100%;padding:10px;margin:4px 0 14px;background:linear-gradient(110deg,#164e63,#134e4a);border:1px solid #67e8f955;border-radius:12px;font-size:14px;font-weight:850;color:#cffafe;}
+.addFifth small {display:block;margin-top:3px;font-weight:500;color:#99f6e4;}
