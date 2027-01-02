@@ -27,6 +27,9 @@ import {
 import DashboardCalendar from "@/components/dashboard/DashboardCalendar";
 import SavedPlanDetailsDialog from "@/components/dashboard/SavedPlanDetailsDialog";
 import ScheduledWorkoutDialog from "@/components/dashboard/ScheduledWorkoutDialog";
+import { exercisePhoto } from "@/lib/training/exercisePhotos";
+import { safeUrl } from "@/lib/training/exerciseMedia";
+import { usePublishedEntry } from "@/lib/usePublishedContent";
 import WorkoutExerciseDemo from "@/components/dashboard/WorkoutExerciseDemo";
 import {
   getActiveWorkoutPlanId,
@@ -361,7 +364,13 @@ export function ProgramOverview({
       : item?.status === "Planned" && item.date < today && !resume
         ? "missed"
         : undefined;
-  const intro = item && item.status === "Planned" ? workoutIntro(item) : null;
+  const intro = item ? workoutIntro(item) : null;
+  const difficulty = plan.settings?.programDifficulty?.trim();
+  const difficultyLabel =
+    difficulty &&
+    (/^(?:[1-9]|10)$/.test(difficulty)
+      ? `Difficulty ${difficulty}/10`
+      : `Difficulty ${difficulty}`);
   const caption = !item
     ? ""
     : item.date === today
@@ -387,34 +396,41 @@ export function ProgramOverview({
           />
         )}
         <section className={styles.summary} aria-label="Program details">
-          <small>
-            {[
-              workoutPlanType(plan),
-              plan.settings?.programDifficulty,
-              plans.length > 1 && `Program ${planIndex + 1} of ${plans.length}`,
-            ]
-              .filter(Boolean)
-              .join(" · ")}
-          </small>
-          <TitleScroller
-            label="program"
-            index={planIndex}
-            count={plans.length}
-            onChange={(i) => choosePlan(plans[i].id)}
-          >
-            <h2 aria-live="polite">{plan.title}</h2>
-          </TitleScroller>
-          {focus && focus !== plan.title && <p>{focus}</p>}
+          <div className={styles.planHeading}>
+            <div className={styles.planIdentity}>
+              <small>
+                {[
+                  workoutPlanType(plan),
+                  difficultyLabel,
+                  plans.length > 1 &&
+                    `Program ${planIndex + 1} of ${plans.length}`,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </small>
+              <TitleScroller
+                label="program"
+                index={planIndex}
+                count={plans.length}
+                onChange={(i) => choosePlan(plans[i].id)}
+              >
+                <h2 aria-live="polite">{plan.title}</h2>
+              </TitleScroller>
+              {focus && focus !== plan.title && <p>{focus}</p>}
+            </div>
+            <div className={styles.programDates}>
+              <span className={styles.factDate}>
+                Start date<strong>{programDate(plan.weekStartDate, 0)}</strong>
+              </span>
+              <span className={styles.factDate}>
+                End date
+                <strong>
+                  {weeks ? programDate(plan.weekStartDate, weeks * 7 - 1) : "—"}
+                </strong>
+              </span>
+            </div>
+          </div>
           <div className={styles.facts}>
-            <span className={styles.factDate}>
-              <strong>{programDate(plan.weekStartDate, 0)}</strong>Start date
-            </span>
-            <span className={styles.factDate}>
-              <strong>
-                {weeks ? programDate(plan.weekStartDate, weeks * 7 - 1) : "—"}
-              </strong>
-              End date
-            </span>
             {weeks && (
               <span>
                 <strong>{weeks}</strong>
@@ -446,6 +462,9 @@ export function ProgramOverview({
             aria-label="Workout introduction"
             data-outcome={outcome}
           >
+            {intro?.candidates.length ? (
+              <WorkoutBackdrop key={item.id} exercises={intro.candidates} />
+            ) : null}
             {outcome === "completed" && (
               <Check
                 aria-hidden="true"
@@ -538,16 +557,49 @@ export function ProgramOverview({
   );
 }
 
+function WorkoutBackdrop({
+  exercises,
+}: {
+  exercises: LocalWorkoutBuilderTemplate["exercises"];
+}) {
+  const [index, setIndex] = useState(0);
+  const first = exercises[0];
+  const published = usePublishedEntry(
+    "exercises",
+    first.id,
+    !exercisePhoto(first.id),
+  );
+  const sources = exercises.map(
+    (e) => exercisePhoto(e.semanticVariationId) || exercisePhoto(e.id),
+  );
+  if (!sources[0]) sources[0] = safeUrl(published?.fields?.["Image URL"]);
+  const src = sources.slice(index).find(Boolean);
+  if (!src) return null;
+  return (
+    <img
+      key={src}
+      src={src}
+      className={styles.workoutPhoto}
+      alt=""
+      onError={() => setIndex(sources.indexOf(src, index) + 1)}
+    />
+  );
+}
+
 function workoutIntro(item: ReturnType<typeof plannedCalendarItems>[number]) {
   try {
     const { exercises } = previewCalendarWorkout(item).template;
     const main = exercises.filter((e) =>
       e.workoutTargets?.notes?.startsWith("Main workout"),
     );
-    const highlights = (main.length ? main : exercises)
-      .slice(0, 2)
-      .map((e) => e.name);
+    const candidates = main.length
+      ? main
+      : exercises.filter(
+          (e) => !/^(Warm-up|Cool-down)/.test(e.workoutTargets?.notes || ""),
+        );
+    const highlights = candidates.slice(0, 2).map((e) => e.name);
     return {
+      candidates,
       count: exercises.length,
       highlight: highlights.length
         ? (main.length ? "Main focus · " : "Featuring · ") +
