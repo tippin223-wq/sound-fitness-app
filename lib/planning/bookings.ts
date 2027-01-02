@@ -16,7 +16,7 @@ export function projectBookedSessions(rows: MemberSession[]) {
   return rows.filter(row => ["scheduled", "pending_approval", "completed"].includes(row.status)).flatMap(row => {
     const start = new Date(row.starts_at);
     if (Number.isNaN(start.getTime())) return [];
-    const type = /nutrition/i.test(row.service_type || "") ? "Nutrition" : /stretch|mobility/i.test(row.service_type || "") ? "Mobility" : "Strength";
+    const type = /nutrition/i.test(row.service_type || "") ? "Nutrition" : /stretch|mobility|recovery/i.test(row.service_type || "") ? "Mobility" : /cardio|conditioning/i.test(row.service_type || "") ? "Conditioning" : "Strength";
     return [{ id: `website-booking:${row.id}`, bookingId: row.id,
       date: `${start.getFullYear()}-${String(start.getMonth() + 1).padStart(2, "0")}-${String(start.getDate()).padStart(2, "0")}`,
       time: `${String(start.getHours()).padStart(2, "0")}:${String(start.getMinutes()).padStart(2, "0")}`,

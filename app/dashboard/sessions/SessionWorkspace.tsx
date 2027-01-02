@@ -36,6 +36,8 @@ import {
   toWorkoutBuilderSelectedExercise,
   type LocalWorkoutBuilderTemplate,
 } from "@/lib/localData/workoutBuilderData";
+import { exerciseLibrarySection } from "@/lib/training/exerciseLibrarySections";
+import type { WorkoutArea } from "@/lib/planning/trainingArea";
 import { getExerciseCatalogWithLegacyFallback } from "@/lib/training/normalizedExerciseCatalog";
 import {
   captureBuilderWorkoutLaunch,
@@ -197,10 +199,11 @@ function ProgramHeader({
   );
 }
 
-function ProgramOverview({
+export function ProgramOverview({
   selectedId,
   onSelect,
-}: Pick<Props, "selectedId" | "onSelect">) {
+  area="Strength",
+}: Pick<Props, "selectedId" | "onSelect"> & {area?:WorkoutArea}) {
   const [previewId, setPreviewId] = useState("");
   const [chosen, setChosen] = useState("");
   const [details, setDetails] = useState(false);
@@ -216,23 +219,20 @@ function ProgramOverview({
       </>
     );
   const plans = records.plans.filter(
-    (plan) => plan.status === "active" && workoutPlanType(plan) !== "Nutrition",
+    (plan) => plan.status === "active" && workoutPlanType(plan) === area,
   );
   const activeId = getActiveWorkoutPlanId();
-  const strength = plans.filter((plan) => workoutPlanType(plan) === "Strength");
   const plan =
     plans.find((p) => p.id === selectedId) ??
-    strength.find((p) => p.id === activeId) ??
-    strength[0] ??
     plans.find((p) => p.id === activeId) ??
     plans[0];
   if (!plan)
     return (
       <div className={styles.empty}>
         <h1 className={styles.programHeader}>Program Overview</h1>
-        <h2>No active training plan</h2>
+        <h2>No active {area.toLowerCase()} plan</h2>
         <Link className={styles.primary} href={ROUTES.dashboard.trainingPlans}>
-          Choose a training plan
+          Choose a {area.toLowerCase()} plan
         </Link>
       </div>
     );
@@ -402,7 +402,7 @@ function ProgramOverview({
                 <p>{item.status}</p>
                 <Link
                   className={styles.primary}
-                  href={ROUTES.dashboard.sessionHistory}
+                  href={ROUTES.dashboard.sessionHistory+"?area="+area}
                 >
                   View history
                 </Link>
@@ -464,7 +464,7 @@ function ExercisePicker({
   const [error, setError] = useState("");
   const [starting, setStarting] = useState(false);
   const [limit, setLimit] = useState(16);
-  const catalog = useMemo(() => getExerciseCatalogWithLegacyFallback(), []);
+  const catalog = useMemo(() => getExerciseCatalogWithLegacyFallback().filter(item=>exerciseLibrarySection(item)==="Strength"), []);
   const matches = catalog.filter((e) =>
     [e.name, e.body, e.equipment, e.pattern]
       .join(" ")
@@ -706,7 +706,7 @@ export default function SessionWorkspace(props: Props) {
       {row === "Program Overview" ? (
         <ProgramOverview {...props} />
       ) : row === "Calendar" ? (
-        <DashboardCalendar />
+        <DashboardCalendar trainingArea="workout" />
       ) : (
         <ExercisePicker
           {...props}

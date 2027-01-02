@@ -9567,8 +9567,8 @@ test('actual Stats clock rebuilds completion and workload snapshots across midni
 
 
 function actualSessionsDatedReports(sourceLogs) {
-  const source=fs.readFileSync(path.join(root,'app/dashboard/sessions/page.tsx'),'utf8'),ast=ts.createSourceFile('sessions.tsx',source,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX),names=['workoutLogs','workoutConstellationMetrics','weeklyPatterns','workoutRewardStats','journey'],nodes={};function visit(n){if(ts.isVariableDeclaration(n)&&names.includes(n.name.getText(ast)))nodes[n.name.getText(ast)]=n;ts.forEachChild(n,visit);}visit(ast);assert.match(source,/const reportingDay = usePlanningDay\(\)/);for(const name of names)assert.ok(nodes[name]);
-  let index=0;const cache=[],env={exports:{},workoutSource:sourceLogs,reportingDay:'',savedTemplates:[],planningCache:store.planningSnapshot(),planningKeys:store.planningKeys,WORKOUT_VOLUME_UNIT_UNKNOWN:'Unit unknown',...sessionReporting,sessionRewardSummary:sessionRewards.sessionRewardSummary,sessionJourneyEvidence:sessionJourney.sessionJourneyEvidence,useMemo:(callback,deps)=>{const key=index++,previous=cache[key];if(previous&&previous.deps.length===deps.length&&deps.every((value,i)=>Object.is(value,previous.deps[i])))return previous.value;const value=callback();cache[key]={deps:[...deps],value};return value;}};const code=ts.transpileModule(names.map(name=>'const '+nodes[name].getText(ast)+';').join('\n')+'\nexports.result={'+names.join(',')+'};',{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+  const source=fs.readFileSync(path.join(root,'app/dashboard/sessions/page.tsx'),'utf8'),ast=ts.createSourceFile('sessions.tsx',source,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX),names=['areas','validLogs','workoutLogs','workoutConstellationMetrics','weeklyPatterns','workoutRewardStats','journey'],nodes={};function visit(n){if(ts.isVariableDeclaration(n)&&names.includes(n.name.getText(ast)))nodes[n.name.getText(ast)]=n;ts.forEachChild(n,visit);}visit(ast);assert.match(source,/const reportingDay = usePlanningDay\(\)/);for(const name of names)assert.ok(nodes[name]);
+  let index=0;const cache=[],env={exports:{},inspectWorkoutPlans:plans.inspectWorkoutPlans,trainingAreaIndex:load('lib/planning/trainingArea.ts').trainingAreaIndex,workoutSource:sourceLogs,reportingDay:'',savedTemplates:[],planningCache:store.planningSnapshot(),planningKeys:store.planningKeys,WORKOUT_VOLUME_UNIT_UNKNOWN:'Unit unknown',...sessionReporting,sessionRewardSummary:sessionRewards.sessionRewardSummary,sessionJourneyEvidence:sessionJourney.sessionJourneyEvidence,useMemo:(callback,deps)=>{const key=index++,previous=cache[key];if(previous&&previous.deps.length===deps.length&&deps.every((value,i)=>Object.is(value,previous.deps[i])))return previous.value;const value=callback();cache[key]={deps:[...deps],value};return value;}};const code=ts.transpileModule(names.map(name=>'const '+nodes[name].getText(ast)+';').join('\n')+'\nexports.result={'+names.join(',')+'};',{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
   return day=>{env.reportingDay=day;index=0;new Function(...Object.keys(env),code)(...Object.values(env));return env.exports.result;};
 }
 
@@ -10876,4 +10876,27 @@ test('Latest training week includes only logged work from the last active Monday
     { start:'2026-10-12', end:'2026-10-18', workouts:3, days:2, sets:9, minutes:60, partial:true });
   assert.equal(summary([workout('a',12,false)]).minutes, null);
   assert.deepEqual(summary([]), { start:'2026-10-26', end:'2026-11-01', workouts:0, days:0, sets:0, minutes:0, partial:false });
+});
+
+test('training areas keep mixed program assignments, templates and history in their own dashboards', () => {
+  const {trainingAreaIndex} = load('lib/planning/trainingArea.ts');
+  goals.saveGoalsRecord(sampleGoals());
+  const {plan} = plans.createWorkoutPlan({title:'Strength'});
+  plans.assignTemplateToPlanDay({planId:plan.id,dayId:plan.days[0].id,template:saveAssignmentTemplateFixture({id:'barbell',title:'Strength A',exercises:[{id:'squat',name:'Squat'}]})});
+  const [saved] = plans.readWorkoutPlans();
+  const records = ['Strength','Cardio','Recovery','Nutrition'].map(area=>({
+    ...saved,id:area,status:'active',settings:{...saved.settings,programType:area},
+    days:saved.days.map(day=>({...day,id:area+day.id,assignments:day.assignments.map(a=>({...a,id:area+'-assignment',templateId:area+'-template'}))}))
+  }));
+  plans.writeWorkoutPlans(records);
+  assert.deepEqual(dashboardCalendar.planningDashboardCalendarItems().map(e=>e.type),['workout','cardio','recovery','nutrition']);
+  const areas=trainingAreaIndex(records);
+  const entries=[{exerciseId:'cycling',exerciseName:'Bike'}];
+  assert.equal(areas.log({entries,planId:'Strength'}),'Strength');
+  assert.equal(areas.log({entries,assignmentId:'Recovery-assignment'}),'Recovery');
+  assert.equal(areas.log({entries:[],templateId:'Cardio-template'}),'Cardio');
+  assert.equal(areas.log({entries}),'Cardio');
+  assert.equal(areas.log({entries:[...entries,{exerciseId:'squat',exerciseName:'Squat'}]}),'Strength');
+  assert.equal(areas.strengthTemplate({id:'Recovery-template',exercises:[]}),false);
+  assert.equal(areas.strengthTemplate({id:'Strength-template',exercises:[]}),true);
 });

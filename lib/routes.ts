@@ -65,6 +65,7 @@ export const DASHBOARD_ROUTES = {
   mobilityLibrary: route("/dashboard/recovery/mobility-library"),
   recoveryRecommendations: route("/dashboard/recovery/recommendations"),
   sessions: route("/dashboard/sessions"),
+  cardio: route("/dashboard/cardio"),
   sessionBooking: route("/dashboard/sessions/booking"),
   sessionHistory: route("/dashboard/sessions/history"),
   sessionNotes: route("/dashboard/sessions/session-notes"),

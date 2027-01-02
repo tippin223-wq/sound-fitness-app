@@ -1,3 +1,4 @@
+import { workoutPlanType } from "../programs/planType";
 import { getActiveWorkoutPlan, planGoalsNeedReview } from "@/lib/localData/workoutPlanData";
 import { planningKeys, planningSnapshot } from "./store";
 import { validatePlanningImport } from "./importValidation";
@@ -10,7 +11,8 @@ export function readSessionPlanSummary() {
   const original = snapshot[planningKeys.plans];
   const selection = snapshot[planningKeys.active];
   const invalid = Object.hasOwn(snapshot, planningKeys.plans) && (original == null || Boolean(validatePlanningImport({ [planningKeys.plans]: original }))) || selection != null && typeof selection !== "string";
-  const plan = invalid ? null : getActiveWorkoutPlan();
+  const active = invalid ? null : getActiveWorkoutPlan();
+  const plan = active && workoutPlanType(active) === 'Strength' ? active : null;
   const settings = plan?.settings && typeof plan.settings === "object" && !Array.isArray(plan.settings) ? plan.settings : null;
   const text = (value: unknown, fallback: string) => typeof value === "string" && value.trim() ? value.trim() : fallback;
   const review = Boolean(plan && planGoalsNeedReview(plan));

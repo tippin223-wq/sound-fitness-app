@@ -1,5 +1,7 @@
 "use client";
 
+import { inspectWorkoutPlans } from "@/lib/localData/workoutPlanData";
+import {trainingAreaIndex,type WorkoutArea} from "@/lib/planning/trainingArea";
 import { useState, useSyncExternalStore } from "react";
 import { planningOwner, planningAccountGeneration, planningSnapshot, subscribePlanning } from "@/lib/planning/store";
 import { readAvailableWorkoutLogs, readPlanningLogs, planningLogUploadConfirmed, pendingWorkoutUploads, exportPendingWorkoutUploads } from "@/lib/planning/logs";
@@ -22,7 +24,7 @@ function subscribeSession(callback: () => void) {
   window.addEventListener("popstate", callback);
   return () => { window.removeEventListener("hashchange", callback); window.removeEventListener("popstate", callback); };
 }
-export default function WorkoutHistoryView({ latest = false }: { latest?: boolean }) {
+export default function WorkoutHistoryView({ latest = false,area }: { latest?: boolean;area?:WorkoutArea }) {
   useSyncExternalStore(subscribePlanning, planningSnapshot, planningSnapshot);
   const cloud = useSyncExternalStore(subscribePlanning, cloudHistorySnapshot, serverCloudHistory);
   const ready = useSyncExternalStore(subscribeReady, clientReady, serverReady);
@@ -57,7 +59,8 @@ export default function WorkoutHistoryView({ latest = false }: { latest?: boolea
   const dateReview = captureWorkoutDateReview();
   const availableLogs = readAvailableWorkoutLogs();
   const historyVersion = JSON.stringify(availableLogs);
-  const history = workoutHistory(availableLogs);
+  const areas = area ? trainingAreaIndex(inspectWorkoutPlans().plans) : null;
+  const history = workoutHistory(areas ? availableLogs.filter(log=>areas.log(log)===area) : availableLogs);
   const account = planningOwner();
   const generation = planningAccountGeneration();
   const conflicts = workoutCompletionConflicts(readPlanningLogs(), cloud.logs);
@@ -107,7 +110,7 @@ export default function WorkoutHistoryView({ latest = false }: { latest?: boolea
     <div className="mx-auto max-w-7xl space-y-6">
       <section className="rounded-[32px] border border-white/10 bg-white/[0.05] p-6">
         <p className="text-xs uppercase tracking-widest text-sky-300">Sound Fitness</p>
-        <h1 className="mt-3 text-4xl font-bold">{latest ? visible.length ? requested ? "Saved workout" : "Latest saved workout" : "No matching saved workout" : "Workout History"}</h1>
+        <h1 className="mt-3 text-4xl font-bold">{latest ? visible.length ? requested ? "Saved workout" : "Latest saved workout" : "No matching saved workout" : area ? area+" history" : "Workout History"}</h1>
         <p className="mt-3 text-slate-300">Completed sessions from your saved planning records and loaded cloud workout history. Account sync status appears above.</p>
         <p role="status" className="mt-2 text-sm text-slate-400">{cloud.status}</p>
         <p className="mt-2 text-sm text-slate-400">Elapsed time uses recorded start/end timestamps and may include breaks. It is shown only when both were recorded.</p>

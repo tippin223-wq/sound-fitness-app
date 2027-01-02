@@ -1,3 +1,4 @@
+import { workoutPlanType } from "../programs/planType";
 import { planningSnapshot } from "./store";
 import { readEligibleGoals } from "./goals";
 import { readStatsJourneyFoundations } from "./statsSource";
@@ -10,7 +11,7 @@ import { sessionReportLogs } from "./sessionReporting";
 export function sessionJourneyEvidence(snapshot: Record<string, unknown>, templates: unknown, logs: readonly PlanningLog[], now = new Date()) {
   const current = snapshot === planningSnapshot();
   const planSource = current ? inspectWorkoutPlans() : { plans: [], issue: "" };
-  const plans = planSource.plans;
+  const plans = planSource.plans.filter(plan=>workoutPlanType(plan)==="Strength");
   const goals = current ? readEligibleGoals(now) : null;
   const reviewed = goals ? plans.filter(plan => !planGoalsNeedReview(plan)) : [];
   const completed = current ? sessionReportLogs(logs, now) : [];

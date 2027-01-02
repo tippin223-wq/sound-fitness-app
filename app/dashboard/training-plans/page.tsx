@@ -49,7 +49,8 @@ const programTabs=[
 const programLabel=(value:string)=>value==="Cardio"?"Cardio & Athletic Training":value;
 
 const trainingAreas = [
-  {label:"Sessions", heading:"Next workout", description:"Schedule a strength or cardio workout in your plan.", icon:Dumbbell, href:ROUTES.dashboard.sessions, color:"#38bdf8"},
+  {label:"Sessions", heading:"Next workout", description:"Schedule a strength workout in your plan.", icon:Dumbbell, href:ROUTES.dashboard.sessions, color:"#38bdf8"},
+  {label:"Cardio", heading:"Next cardio workout", description:"Schedule a cardio workout in your plan.", icon:Activity, href:ROUTES.dashboard.cardio, color:"#fb923c"},
   {label:"Fuel", heading:"Next meal", description:"Choose a nutrition plan to see your next meal.", icon:Apple, href:ROUTES.nutritionPortal.home, color:"#4ade80"},
   {label:"Performance", heading:"Next goal review", description:"Set a review date in Goals to track your progress.", icon:TrendingUp, href:ROUTES.performance.home, color:"#fb923c"},
   {label:"Recovery", heading:"Next recovery session", description:"Schedule a recovery session in your plan.", icon:HeartPulse, href:ROUTES.dashboard.recovery, color:"#c084fc"},
@@ -194,7 +195,8 @@ export default function TrainingPlansPage() {
   const upcoming=active===3 && areaLabel!=="Performance"
     ? trainingEvents(calendarPlans.filter(({plan})=>{
         const type=workoutPlanType(plan);
-        if(areaLabel==="Sessions")return type==="Strength"||type==="Cardio";
+        if(areaLabel==="Sessions")return type==="Strength";
+        if(areaLabel==="Cardio")return type==="Cardio";
         return type===(areaLabel==="Fuel"?"Nutrition":"Recovery");
       })).find(event=>event.date>today||(event.date===today&&(!event.time||event.time>=nowTime)))
     : undefined;

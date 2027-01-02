@@ -1,5 +1,6 @@
 "use client";
 
+import AreaSchedule from "../sessions/AreaSchedule";
 import LibraryPageShell, {
   type LibraryItem,
 } from "@/components/dashboard/library/LibraryPageShell";
@@ -94,6 +95,8 @@ const recoveryItems: LibraryItem[] = [
 
 export default function RecoveryLibraryPage() {
   return (
+    <>
+    <div className="bg-slate-950 px-3 pt-6 text-white"><AreaSchedule area="Recovery"/></div>
     <LibraryPageShell
       actionLabel="Add to Recovery Plan"
       categories={categories}
@@ -111,5 +114,6 @@ export default function RecoveryLibraryPage() {
       subtitle="Mobility, cooldowns, soreness support, low-load recovery, and tissue-care options."
       title="🩹 Recovery Library"
     />
+    </>
   );
 }

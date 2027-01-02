@@ -1,3 +1,4 @@
+import {workoutPlanType} from "../programs/planType";
 import {allPlanDays} from "../programs/programCalendarSchedule";
 import { assignmentTemplateIssue, readWorkoutPlans, startPlanWorkout } from "@/lib/localData/workoutPlanData";
 import { resolveUniqueSavedWorkoutTemplate } from "@/lib/localData/workoutBuilderData";
@@ -92,7 +93,7 @@ export function plannedCalendarItems() {
     date: day.date, time: assignment.time || "", title: assignment.templateTitle,
     notes: assignment.notes, linkedPlan: plan.title, linkedWorkout: assignment.templateTitle,
     bodyFocus: day.focus || plan.goal, duration: 45, phase: plan.settings?.phase || "",
-    status: planAssignmentStatus(plan.id, day.id, assignment), type: "Strength",
+    status: planAssignmentStatus(plan.id, day.id, assignment), type: workoutPlanType(plan)==="Cardio" ? "Conditioning" : workoutPlanType(plan),
   }))));
 }
 export function dashboardCalendarType(type: string) {

@@ -4,6 +4,8 @@ import Image from "next/image";
 import DashboardExperience from "@/components/dashboard/DashboardExperience";
 import SavedPlanDetailsDialog from "@/components/dashboard/SavedPlanDetailsDialog";
 import SessionWorkspace from "./SessionWorkspace";
+import { trainingAreaIndex } from "@/lib/planning/trainingArea";
+import { inspectWorkoutPlans } from "@/lib/localData/workoutPlanData";
 import WorkoutDashboardHero from "@/components/dashboard/WorkoutDashboardHero";
 import sessionsLayout from "./SessionsOrbitLayout.module.css";
 import SessionsCardNavigation from "@/components/dashboard/SessionsCardNavigation";
@@ -409,7 +411,7 @@ const getTrainingJourneyUrgencyTone = (status: WorkoutJourneyStageStatus) => {
 
 export default function SessionsPage() {
   const router = useRouter();
-  const [savedTemplates, setSavedTemplates] = useState<
+  const [allTemplates, setSavedTemplates] = useState<
     LocalWorkoutBuilderTemplate[]
   >([]);
   const [activeSessionTemplate, setActiveSessionTemplate] =
@@ -435,10 +437,13 @@ export default function SessionsPage() {
   const cloudCache = useSyncExternalStore(subscribePlanning, cloudHistorySnapshot, serverCloudHistory);
   const reportingDay = usePlanningDay();
   const historyRecovery = captureWorkoutHistoryRecovery();
+  const areas = useMemo(()=>trainingAreaIndex(inspectWorkoutPlans().plans),[planningCache]);
+  const savedTemplates = useMemo(()=>allTemplates.filter(areas.strengthTemplate),[allTemplates,areas]);
   const localLogs = planningCache[planningKeys.logs];
   const completionConflicts = useMemo(() => historyRecovery.issues.length ? [] : workoutCompletionConflicts(Array.isArray(localLogs) ? localLogs : [], cloudCache.logs), [localLogs, cloudCache, historyRecovery.issues.length]);
   const workoutSource = useMemo(() => historyRecovery.issues.length ? [] : mergeAvailableWorkoutLogs(Array.isArray(localLogs) ? localLogs : [], cloudCache.logs), [localLogs, cloudCache, historyRecovery.issues.length]);
-  const workoutLogs = useMemo(() => reportingDay ? sessionReportLogs(workoutSource) : [], [workoutSource, reportingDay]);
+  const validLogs = useMemo(() => reportingDay ? sessionReportLogs(workoutSource) : [], [workoutSource, reportingDay]);
+  const workoutLogs = useMemo(()=>validLogs.filter(log=>areas.log(log)==="Strength"),[validLogs,areas]);
   const completedWeek = useMemo(() => latestTrainingWeek(workoutLogs), [workoutLogs]);
   const workoutLogEntries = useMemo(() => workoutLogs.flatMap(log => log.entries), [workoutLogs]);
   const logSourceLabel = "Saved workout completions";
@@ -747,7 +752,7 @@ export default function SessionsPage() {
     { title: "Program Overview", helper: "Review your program and preview the scheduled workout.", href: ROUTES.dashboard.trainingPlans, icon: "Workout", nextAction: "View program", progress: null, status: "Current" },
     { title: "Workout Builder", helper: journey.templateReviewCount ? `${journey.templateReviewCount} saved workout(s) need review before use. Ready workouts remain available; originals are preserved.` : "A valid saved workout template with exercises.", href: ROUTES.workoutBuilder.home, icon: "🏋️", nextAction: journey.templateReviewCount ? "Review saved templates" : journey.templates ? "Use saved template" : "Build first template", progress: journey.templates ? 100 : journey.templateReviewCount ? null : 0, status: journey.templates ? "Complete" : journey.templateReviewCount ? "Current" : "Next" },
     { title: "Exercise Library", helper: "Exercise references recorded in saved templates or completed workouts.", href: ROUTES.dashboard.exerciseLibrary, icon: "📚", nextAction: "Browse movements", progress: journey.library ? 100 : 0, status: journey.library ? "Complete" : "Next" },
-    { title: "Session History", helper: "At least one valid saved workout completion.", href: ROUTES.dashboard.sessionHistory, icon: "▶", nextAction: journey.history ? "Review logs" : "Start first log", progress: journey.history ? 100 : 0, status: journey.history ? "Complete" : journey.assignments ? "Current" : "Next" },
+    { title: "Session History", helper: "At least one valid saved workout completion.", href: ROUTES.dashboard.sessionHistory+"?area=Strength", icon: "▶", nextAction: journey.history ? "Review logs" : "Start first log", progress: journey.history ? 100 : 0, status: journey.history ? "Complete" : journey.assignments ? "Current" : "Next" },
     { title: "Insights", helper: "Review available analytics. Completion of this tool is not tracked here.", href: ROUTES.dashboard.insights, icon: "🧠", nextAction: "Open insights", progress: null, status: "Next" },
     { title: "Performance", helper: "Performance testing completion is not tracked here.", href: ROUTES.performance.home, icon: "⚡", nextAction: "Open performance", progress: null, status: "Next" },
     { title: "Stats", helper: "Recorded workout reporting is available after a saved completion.", href: ROUTES.dashboard.stats, icon: "Stat", nextAction: "Open stats", progress: journey.history ? 100 : 0, status: journey.history ? "Complete" : "Next" },
@@ -2105,7 +2110,7 @@ export default function SessionsPage() {
 
   if (historyRecovery.issues.length) return <WorkoutHistoryReviewNotice area="Sessions reporting" issues={historyRecovery.issues} />;
   if (completionConflicts.length) return <WorkoutHistoryReviewNotice area="Sessions reporting" issues={["Saved device and cloud workout completions disagree. Review both original records and their assignment links in History before using these reports."]} />;
-  if (workoutSource.length !== workoutLogs.length) return <WorkoutHistoryReviewNotice area="Sessions reporting" issues={["Some saved workouts have invalid dates, exercise values, explicit load units or repeated identities. Review and export the original records in History before using these reports."]} />;
+  if (workoutSource.length !== validLogs.length) return <WorkoutHistoryReviewNotice area="Sessions reporting" issues={["Some saved workouts have invalid dates, exercise values, explicit load units or repeated identities. Review and export the original records in History before using these reports."]} />;
 
   const workspace = activeTrainingJourneyLayer >= 0 && activeTrainingJourneyLayer < 4;
   return (
@@ -2221,7 +2226,7 @@ export default function SessionsPage() {
                     "transform 560ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 360ms ease, filter 360ms ease",
                 }}
               >
-                <WorkoutDashboardHero selectedId={selectedStrengthId} setSelectedId={setSelectedStrengthId} completedWeek={completedWeek} message={launcherMessage} reviewAction={launchReviewAction}/>
+                <WorkoutDashboardHero openSchedule={()=>selectTrainingJourneyLayer(2)} selectedId={selectedStrengthId} setSelectedId={setSelectedStrengthId} completedWeek={completedWeek} message={launcherMessage} reviewAction={launchReviewAction}/>
               </article>
 
 
@@ -2455,7 +2460,7 @@ export default function SessionsPage() {
 
                             <Link
                               className="inline-flex min-h-[42px] items-center justify-center rounded-2xl bg-emerald-300 px-4 text-[10px] font-black uppercase tracking-[0.14em] text-slate-950 transition hover:-translate-y-0.5 hover:bg-emerald-200"
-                              href={ROUTES.dashboard.sessionHistory}
+                              href={ROUTES.dashboard.sessionHistory+"?area=Strength"}
                               onClick={(event) => event.stopPropagation()}
                               onPointerDown={(event) =>
                                 event.stopPropagation()
@@ -2999,7 +3004,7 @@ export default function SessionsPage() {
                       ) : null}
                     </div>
                     <Link
-                      href={ROUTES.dashboard.sessionHistory}
+                      href={ROUTES.dashboard.sessionHistory+"?area=Strength"}
                       className="mt-4 inline-flex min-h-[40px] items-center justify-center rounded-2xl border border-emerald-200/24 bg-emerald-300/10 px-4 text-xs font-black uppercase tracking-[0.14em] text-emerald-100 transition hover:-translate-y-0.5 hover:bg-emerald-300/16"
                     >
                       Review Session
@@ -3017,7 +3022,7 @@ export default function SessionsPage() {
 
             <div className="mt-5 grid gap-3 sm:grid-cols-2">
               <Link
-                href={ROUTES.dashboard.sessionHistory}
+                href={ROUTES.dashboard.sessionHistory+"?area=Strength"}
                 className="min-h-[44px] rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 text-center text-sm font-black text-slate-200 transition hover:bg-white/10"
               >
                 Session History

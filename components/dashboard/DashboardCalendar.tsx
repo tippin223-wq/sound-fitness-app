@@ -58,6 +58,7 @@ export type CalendarEventFocus = {
 };
 
 type DashboardCalendarProps = {
+  trainingArea?: "workout" | "cardio" | "recovery";
   onManage?: (id:string)=>void;
   collapsible?: boolean;
   onCollapsedChange?: (collapsed: boolean) => void;
@@ -263,6 +264,7 @@ function groupEventsByDate(events: CalendarEvent[]) {
 }
 
 export default function DashboardCalendar({
+  trainingArea,
   onManage = openMemberCalendar,
   collapsible = false,
   onCollapsedChange,
@@ -354,12 +356,16 @@ export default function DashboardCalendar({
     };
   }, [editingEntryTime, editingTimePickerOpen]);
 
+  const soundOptions = soundSessionAddOptions.filter(option =>
+    !trainingArea || option.type === trainingArea || (trainingArea === "workout" && option.type === "training")
+  );
   const eventsByDate = useMemo(
     () =>
       groupEventsByDate(
-        normalizeItems(items, activeCursorDate, activeToday, userEntries),
+        normalizeItems(items, activeCursorDate, activeToday, userEntries).filter(event=>
+          !trainingArea || event.type===trainingArea || (trainingArea==="workout" && event.type==="training")),
       ),
-    [activeCursorDate, activeToday, items, userEntries],
+    [activeCursorDate, activeToday, items, userEntries, trainingArea],
   );
 
   function addUserEntry(option: CalendarAddOption) {
@@ -1463,8 +1469,8 @@ export default function DashboardCalendar({
                   role="group"
                 >
                   {(soundSessionMenuOpen
-                    ? soundSessionAddOptions
-                    : calendarAddOptions
+                    ? soundOptions
+                    : calendarAddOptions.filter(option=>!trainingArea || option.type===trainingArea)
                   ).map((option) => {
                     const Icon = option.icon;
                     return (
@@ -1490,7 +1496,7 @@ export default function DashboardCalendar({
                       </button>
                     );
                   })}
-                  {!soundSessionMenuOpen ? (
+                  {soundOptions.length > 0 && !soundSessionMenuOpen ? (
                     <button
                       aria-expanded={false}
                       aria-label="Choose Sound Session type"

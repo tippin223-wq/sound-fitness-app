@@ -63,7 +63,7 @@ function WorkoutActions({item,onView}:{item:ScheduledWorkoutPreview & Partial<Li
  </div>;
 }
 
-export default function WorkoutDashboardHero({message,reviewAction,completedWeek,selectedId,setSelectedId}:{selectedId:string|null;setSelectedId:(id:string)=>void;completedWeek:ReturnType<typeof latestTrainingWeek>;message?:string;reviewAction?:ReactNode}){
+export default function WorkoutDashboardHero({openSchedule,message,reviewAction,completedWeek,selectedId,setSelectedId}:{openSchedule:()=>void;selectedId:string|null;setSelectedId:(id:string)=>void;completedWeek:ReturnType<typeof latestTrainingWeek>;message?:string;reviewAction?:ReactNode}){
  const {profile}=useProfile();
  const snapshot=useSyncExternalStore(subscribePlanning,planningSnapshot,()=>emptySnapshot),ready=snapshot!==emptySnapshot;
  const text=(key:string)=>typeof profile[key]==='string'?profile[key] as string:'';
@@ -72,7 +72,7 @@ export default function WorkoutDashboardHero({message,reviewAction,completedWeek
  const height=Number(text('height')),weight=Number(text('currentWeight')||text('weight')),birthday=new Date(`${text('birthday')}T12:00:00`),now=new Date();
  const age=Number.isFinite(birthday.getTime())?now.getFullYear()-birthday.getFullYear()-(now.getMonth()<birthday.getMonth()||now.getMonth()===birthday.getMonth()&&now.getDate()<birthday.getDate()?1:0):null;
  const goals=ready?readEligibleGoals():null,records=ready?inspectWorkoutPlans():null;
- const activePlan=records?resolveActiveWorkoutPlan(records.plans,getActiveWorkoutPlanId()):null;
+ const activePlan=records?resolveActiveWorkoutPlan(records.plans.filter(p=>workoutPlanType(p)==="Strength"),getActiveWorkoutPlanId()):null;
  const [scheduleIssue,setScheduleIssue]=useState('');
  const activeCatalog=usePlanCatalog(activePlan);
  const resolvedWeeks=activePlan?planProgramWeeks(activePlan,activeCatalog?.weeks):null,planRevision=JSON.stringify(activePlan);
@@ -92,7 +92,7 @@ export default function WorkoutDashboardHero({message,reviewAction,completedWeek
  const catalogWeeks=catalogInfo?.weeks;
  const totals=strengthPlan?planSessionTotals(strengthPlan,catalogWeeks,assignmentCompleted,localDate()):null;
  const calendarIssue=ready?inspectCalendarSources().issue:'';
- const nextWorkout=ready&&!calendarIssue?nextScheduledWorkout([...plannedCalendarItems().filter(item=>records?.plans.some(plan=>plan.id===item.planId&&plan.status==='active')),...readIndependentCalendar<ScheduledWorkoutPreview>()],now):null;
+ const nextWorkout=ready&&!calendarIssue?nextScheduledWorkout([...plannedCalendarItems().filter(item=>item.planId===strengthPlan?.id),...readIndependentCalendar<ScheduledWorkoutPreview>().filter(item=>/^(strength|hypertrophy|training|workout)$/i.test(item.type||""))],now):null;
  const [preview,setPreview]=useState<ScheduledWorkoutPreview|null>(null);
  const nextWorkoutTime=nextWorkout?.time?new Date(`${nextWorkout.date}T${nextWorkout.time}:00`).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}):'';
  const [recapOpen,setRecapOpen]=useState(false),[planDetailsOpen,setPlanDetailsOpen]=useState(false);
@@ -134,7 +134,7 @@ export default function WorkoutDashboardHero({message,reviewAction,completedWeek
     </div>}
    </>:ready&&<Link className={styles.emptyLink} href={ROUTES.dashboard.trainingPlans}>{records?.issue?'Review saved plans':'Choose a strength plan'}<ChevronRight aria-hidden="true"/></Link>}</section>
   <section className={styles.nextWorkout}><CalendarDays className={styles.sessionArtwork} aria-hidden="true"/><h2><CalendarClock aria-hidden="true"/>Next scheduled workout</h2><div><strong>{nextWorkout?.title||(calendarIssue?'Review your calendar':'No upcoming workout scheduled')}</strong><p>{nextWorkout?`${dateLabel(nextWorkout.date)}${nextWorkoutTime?` · ${nextWorkoutTime}`:''}`:'Schedule a session in your calendar.'}</p></div>
-   {nextWorkout?<WorkoutActions key={nextWorkout.id} item={nextWorkout} onView={()=>setPreview(nextWorkout)}/>:<Link className={styles.start} href={ROUTES.dashboard.calendar}><CalendarDays aria-hidden="true"/>Schedule workout<ChevronRight aria-hidden="true"/></Link>}
+   {nextWorkout?<WorkoutActions key={nextWorkout.id} item={nextWorkout} onView={()=>setPreview(nextWorkout)}/>:<button type="button" className={styles.start} onClick={openSchedule}><CalendarDays aria-hidden="true"/>Schedule workout<ChevronRight aria-hidden="true"/></button>}
   </section>
   </div>
   <section className={styles.completedWeek} aria-label="Completed training">
@@ -148,7 +148,7 @@ export default function WorkoutDashboardHero({message,reviewAction,completedWeek
     <div><dt>{completedWeek.partial?'Minutes (partial)':'Minutes'}</dt><dd>{completedWeek.minutes??'—'}</dd></div>
    </dl>
   </section>
-  <section className={styles.recommendations}><h2><Sparkles aria-hidden="true"/>Recommended next steps</h2><div>{recommendations.map(({title,detail,href,Icon,color})=><Link key={title} href={href} style={{'--recommendation-color':color} as import('react').CSSProperties}><Icon aria-hidden="true"/><div><strong>{title}</strong><span>{detail}</span></div><ChevronRight aria-hidden="true"/></Link>)}</div></section>
+  <section className={styles.recommendations}><h2><Sparkles aria-hidden="true"/>Recommended next steps</h2><div>{recommendations.map(({title,detail,href,Icon,color})=><Link key={title} href={href} onClick={href===ROUTES.dashboard.calendar?event=>{event.preventDefault();openSchedule();}:undefined} style={{'--recommendation-color':color} as import('react').CSSProperties}><Icon aria-hidden="true"/><div><strong>{title}</strong><span>{detail}</span></div><ChevronRight aria-hidden="true"/></Link>)}</div></section>
   {(message||reviewAction||records?.issue||scheduleIssue)&&<div className={styles.notice}>{message&&<p role="status">{message}</p>}{records?.issue&&<p>{records.issue}</p>}{scheduleIssue&&<p>{scheduleIssue}</p>}{reviewAction}</div>}
   {preview&&<ScheduledWorkoutDialog item={preview} onClose={()=>setPreview(null)}/>}
   {planDetailsOpen&&strengthPlan&&<SavedPlanDetailsDialog plan={strengthPlan} onClose={()=>setPlanDetailsOpen(false)}/>}
