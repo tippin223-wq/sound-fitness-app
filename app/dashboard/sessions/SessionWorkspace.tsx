@@ -20,6 +20,7 @@ import {
   ChevronRight,
   Plus,
   Check,
+  Circle,
   Play,
   Search,
 } from "lucide-react";
@@ -199,11 +200,83 @@ function ProgramHeader({
   );
 }
 
+function TitleScroller({
+  label,
+  index,
+  count,
+  onChange,
+  children,
+}: {
+  label: string;
+  index: number;
+  count: number;
+  onChange: (index: number) => void;
+  children: ReactNode;
+}) {
+  const start = useRef<{ x: number; y: number } | null>(null);
+  if (count < 2) return <div className={styles.singleTitle}>{children}</div>;
+  return (
+    <div
+      className={styles.titleScroller}
+      onTouchStart={(e) => {
+        const point = e.touches[0];
+        start.current =
+          e.touches.length === 1
+            ? { x: point.clientX, y: point.clientY }
+            : null;
+      }}
+      onTouchCancel={() => {
+        start.current = null;
+      }}
+      onTouchEnd={(e) => {
+        const origin = start.current;
+        start.current = null;
+        if (!origin) return;
+        const point = e.changedTouches[0],
+          dx = point.clientX - origin.x,
+          dy = point.clientY - origin.y;
+        if (Math.abs(dx) < 36 || Math.abs(dx) < Math.abs(dy) * 1.35) return;
+        const next = index + (dx < 0 ? 1 : -1);
+        if (next >= 0 && next < count) onChange(next);
+      }}
+    >
+      <button
+        type="button"
+        aria-label={"Previous " + label}
+        disabled={index === 0}
+        onClick={() => onChange(index - 1)}
+      >
+        <ChevronLeft />
+      </button>
+      {children}
+      <button
+        type="button"
+        aria-label={"Next " + label}
+        disabled={index === count - 1}
+        onClick={() => onChange(index + 1)}
+      >
+        <ChevronRight />
+      </button>
+    </div>
+  );
+}
+
+function programDate(start: string, offset: number) {
+  const day = new Date(start + "T12:00:00");
+  if (!Number.isFinite(day.getTime())) return "—";
+  day.setDate(day.getDate() + offset);
+  return day.toLocaleDateString(undefined, {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+}
+
 export function ProgramOverview({
   selectedId,
   onSelect,
-  area="Strength",
-}: Pick<Props, "selectedId" | "onSelect"> & {area?:WorkoutArea}) {
+  area = "Strength",
+}: Pick<Props, "selectedId" | "onSelect"> & { area?: WorkoutArea }) {
   const [previewId, setPreviewId] = useState("");
   const [chosen, setChosen] = useState("");
   const [details, setDetails] = useState(false);
@@ -236,6 +309,12 @@ export function ProgramOverview({
         </Link>
       </div>
     );
+  const planIndex = plans.indexOf(plan);
+  function choosePlan(id: string) {
+    onSelect(id);
+    setChosen("");
+    setPreviewId("");
+  }
   const sessions = plannedCalendarItems()
     .filter((item) => item.planId === plan.id)
     .sort(
@@ -276,6 +355,12 @@ export function ProgramOverview({
       hour: "numeric",
       minute: "2-digit",
     });
+  const outcome =
+    item?.status === "Completed"
+      ? "completed"
+      : item?.status === "Planned" && item.date < today && !resume
+        ? "missed"
+        : undefined;
   const intro = item && item.status === "Planned" ? workoutIntro(item) : null;
   const caption = !item
     ? ""
@@ -291,14 +376,10 @@ export function ProgramOverview({
       <ProgramHeader
         plans={plans}
         selected={plan.id}
-        onSelect={(id) => {
-          onSelect(id);
-          setChosen("");
-          setPreviewId("");
-        }}
+        onSelect={choosePlan}
         onDetails={() => setDetails(true)}
       />
-      <div className={styles.program} key={plan.id}>
+      <div className={styles.program}>
         {details && (
           <SavedPlanDetailsDialog
             plan={plan}
@@ -307,13 +388,33 @@ export function ProgramOverview({
         )}
         <section className={styles.summary} aria-label="Program details">
           <small>
-            {[workoutPlanType(plan), plan.settings?.programDifficulty]
+            {[
+              workoutPlanType(plan),
+              plan.settings?.programDifficulty,
+              plans.length > 1 && `Program ${planIndex + 1} of ${plans.length}`,
+            ]
               .filter(Boolean)
               .join(" · ")}
           </small>
-          <h2>{plan.title}</h2>
+          <TitleScroller
+            label="program"
+            index={planIndex}
+            count={plans.length}
+            onChange={(i) => choosePlan(plans[i].id)}
+          >
+            <h2 aria-live="polite">{plan.title}</h2>
+          </TitleScroller>
           {focus && focus !== plan.title && <p>{focus}</p>}
           <div className={styles.facts}>
+            <span className={styles.factDate}>
+              <strong>{programDate(plan.weekStartDate, 0)}</strong>Start date
+            </span>
+            <span className={styles.factDate}>
+              <strong>
+                {weeks ? programDate(plan.weekStartDate, weeks * 7 - 1) : "—"}
+              </strong>
+              End date
+            </span>
             {weeks && (
               <span>
                 <strong>{weeks}</strong>
@@ -340,32 +441,47 @@ export function ProgramOverview({
           )}
         </section>
         {item ? (
-          <section className={styles.intro} aria-label="Workout introduction">
-            <div className={styles.pager}>
-              <button
-                disabled={index === 0}
-                aria-label="Previous scheduled workout"
-                onClick={() => setChosen(sessions[index - 1].id)}
-              >
-                <ChevronLeft />
-              </button>
-              <span>
+          <section
+            className={styles.intro}
+            aria-label="Workout introduction"
+            data-outcome={outcome}
+          >
+            {outcome === "completed" && (
+              <Check
+                aria-hidden="true"
+                className={styles.outcomeMark}
+                strokeWidth={4}
+              />
+            )}
+            {outcome === "missed" && (
+              <Circle
+                aria-hidden="true"
+                className={styles.outcomeMark}
+                strokeWidth={2.2}
+              />
+            )}
+            <div className={styles.workoutDetails} aria-live="polite">
+              <div className={styles.workoutCount}>
                 Workout {index + 1} of {sessions.length}
-              </span>
-              <button
-                disabled={index === sessions.length - 1}
-                aria-label="Next scheduled workout"
-                onClick={() => setChosen(sessions[index + 1].id)}
-              >
-                <ChevronRight />
-              </button>
-            </div>
-            <div aria-live="polite">
+              </div>
               <small>
                 {caption}
-                {resume ? " · In progress" : ""}
+                {outcome === "completed"
+                  ? " · Completed"
+                  : outcome === "missed"
+                    ? " · Missed"
+                    : resume
+                      ? " · In progress"
+                      : ""}
               </small>
-              <h3>{item.title}</h3>
+              <TitleScroller
+                label="scheduled workout"
+                index={index}
+                count={sessions.length}
+                onChange={(i) => setChosen(sessions[i].id)}
+              >
+                <h3>{item.title}</h3>
+              </TitleScroller>
               <p>
                 {[
                   date,
@@ -399,10 +515,10 @@ export function ProgramOverview({
               </>
             ) : (
               <>
-                <p>{item.status}</p>
+                {!outcome && <p>{item.status}</p>}
                 <Link
                   className={styles.primary}
-                  href={ROUTES.dashboard.sessionHistory+"?area="+area}
+                  href={ROUTES.dashboard.sessionHistory + "?area=" + area}
                 >
                   View history
                 </Link>
@@ -464,7 +580,13 @@ function ExercisePicker({
   const [error, setError] = useState("");
   const [starting, setStarting] = useState(false);
   const [limit, setLimit] = useState(16);
-  const catalog = useMemo(() => getExerciseCatalogWithLegacyFallback().filter(item=>exerciseLibrarySection(item)==="Strength"), []);
+  const catalog = useMemo(
+    () =>
+      getExerciseCatalogWithLegacyFallback().filter(
+        (item) => exerciseLibrarySection(item) === "Strength",
+      ),
+    [],
+  );
   const matches = catalog.filter((e) =>
     [e.name, e.body, e.equipment, e.pattern]
       .join(" ")
