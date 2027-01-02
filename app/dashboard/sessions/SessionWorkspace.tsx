@@ -385,6 +385,18 @@ export function ProgramOverview({
     (count, day) => count + day.assignments.length,
     0,
   );
+  const split = plan.settings?.split?.trim();
+  const trainingDays = plan.days.filter((day) => day.assignments.length).length;
+  const eyebrow =
+    area !== "Strength"
+      ? area
+      : split && !/^(any split|flexible|not specified)$/i.test(split)
+        ? split === "Strength + Mobility"
+          ? "Mixed split"
+          : split
+        : trainingDays > 1
+          ? `${trainingDays}-day split`
+          : area;
   const focus = plan.settings?.primaryFocus || plan.goal;
   const resume =
     !!context?.assignmentId && item?.assignmentId === context.assignmentId;
@@ -436,13 +448,14 @@ export function ProgramOverview({
         <section className={styles.summary} aria-label="Program details">
           <div className={styles.planIdentity}>
             <small>
-              {[
-                workoutPlanType(plan),
-                plans.length > 1 &&
-                  `Program ${planIndex + 1} of ${plans.length}`,
-              ]
-                .filter(Boolean)
-                .join(" · ")}
+              <span title={eyebrow}>{eyebrow}</span>
+              {plans.length > 1 && (
+                <span
+                  aria-label={`Program ${planIndex + 1} of ${plans.length}`}
+                >
+                  {planIndex + 1} / {plans.length}
+                </span>
+              )}
             </small>
             <TitleScroller
               label="program"
